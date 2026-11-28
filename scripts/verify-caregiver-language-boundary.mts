@@ -57,6 +57,12 @@ assert.equal(caregiverSafeGeneratedText("The change intelligence detected a new 
 assert.equal(caregiverSafeGeneratedText("This is a living care record."), null);
 assert.equal(caregiverSafeGeneratedText("FastAPI returned a payload containing person_id."), null);
 assert.equal(caregiverSafeGeneratedText("Document processing_failed."), null);
+assert.equal(caregiverSafeGeneratedText("The RAG pipeline used an LLM and vector database."), null);
+assert.equal(caregiverSafeGeneratedText("The webhook failed because the token budget was exceeded."), null);
+assert.equal(caregiverSafeGeneratedText("status: pending_review"), null);
+assert.equal(caregiverSafeGeneratedText('{"status":"processing","request_id":"abc123"}'), null);
+assert.equal(caregiverSafeGeneratedText("Her INR was 2.4 and her oxygen saturation was 96%."), "Her INR was 2.4 and her oxygen saturation was 96%.");
+
 assert.equal(caregiverSafeGeneratedText("The AI Companion can answer questions about care."), null);
 assert.equal(caregiverSafeGeneratedText("A companion visits your mother every afternoon."), "A companion visits your mother every afternoon.");
 assert.equal(caregiverSafeGeneratedText("Your mother's appointment is still pending."), "Your mother's appointment is still pending.");
