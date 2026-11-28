@@ -438,7 +438,6 @@ assert.match(policySettings, /Your choice is saved/);
 // Check caregiver-visible source only: internal implementation comments are
 // useful to maintainers and must not be mistaken for rendered interface copy.
 const identityRecoveryUi = identityRecovery
-  .replace(/\\/\\*[\\s\\S]*?\\*\\//g, "")
   .split("\n")
   .filter((line) => !line.trimStart().startsWith("//"))
   .join("\n");
