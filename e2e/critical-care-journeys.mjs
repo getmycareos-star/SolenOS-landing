@@ -3904,6 +3904,7 @@ await record("12b invited caregiver sees the shared care record in a separate br
     expires_at: accepted.payload.expires_at,
   }, "/workspace/settings");
   const settingsPage = settingsBrowser.page;
+  await settingsPage.getByRole("tab", { name: /^Access/ }).click();
   await settingsPage.locator("#settings-caregivers summary").click();
   await settingsPage.getByRole("heading", { name: "Your care responsibilities" }).waitFor({ timeout: 20_000 });
   await settingsPage.getByLabel("Add a care responsibility").fill("Appointment follow-up");
@@ -3945,6 +3946,7 @@ await record("12b invited caregiver sees the shared care record in a separate br
   }, "/workspace/settings");
   const primarySettingsPage = primarySettingsBrowser.page;
   primarySettingsPage.on("dialog", (dialog) => dialog.accept());
+  await primarySettingsPage.getByRole("tab", { name: /^Access/ }).click();
   await primarySettingsPage.locator("#settings-caregivers summary").click();
   await primarySettingsPage.getByRole("heading", { name: "People with access" }).waitFor({ timeout: 20_000 });
   await primarySettingsPage.getByRole("button", { name: "Pause access", exact: true }).click();
@@ -4157,6 +4159,7 @@ await record("12b invited caregiver sees the shared care record in a separate br
   );
 
   await settingsPage.reload();
+  await settingsPage.getByRole("tab", { name: /^Access/ }).click();
   await settingsPage.locator("#settings-caregivers summary").click();
   await settingsPage.getByText("Different caregiver accounts", { exact: true }).waitFor({ timeout: 20_000 });
   await settingsPage.getByLabel("Perspective review explanation").fill(
