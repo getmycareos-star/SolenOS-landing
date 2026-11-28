@@ -892,6 +892,9 @@ assert.match(appShellLanguage, /care information already saved in SolenOS/,
 assert.match(settings, /Ask us to delete care information/);
 assert.match(settings, /We first check that you are allowed to make the request/);
 assert.match(settings, /privacyRequestStatusLabel/);
+assert.doesNotMatch(settings, /Reference:\s*\{erasureRequest\.id\}|Reference \{item\.id\}/,
+  "opaque privacy-request identifiers must never be rendered in caregiver-facing settings");
+
 assert.doesNotMatch(settings, /server-held care information|legal holds|provider copies|backup-retention periods|server sign-out|previous session may remain valid|Submit care-record erasure request|erasureRequest\.status\.replace|item\.status\.replace/,
   "privacy settings must explain deletion and sign-out outcomes without backend or legal-process jargon");
 assert.match(identityRecovery, /Devices and account access/);
