@@ -31,7 +31,7 @@ async function createPersistentShare(
     }
     return { id: data.id };
   } catch {
-    return { error: "The care backend could not be reached. Shared content was not saved.", status: 502 };
+    return { error: "We couldn’t connect to SolenOS. Your shared content wasn’t saved.", status: 502 };
   }
 }
 
