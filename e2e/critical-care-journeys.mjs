@@ -1637,7 +1637,9 @@ await record("01c workspace links, browser back, More menu and account form vali
   });
   assert.ok([401, 403].includes(revokedReauthenticatedTokenResponse.status), "the reauthenticated bearer token must no longer access the care profile");
   const securitySection = page.locator("#settings-security");
-  await securitySection.locator("summary").click();
+  await securitySection.evaluate((element) => {
+    if (element instanceof HTMLDetailsElement && !element.open) element.open = true;
+  });
   await page.locator("#identity-recovery-email").fill(accountEmail);
   await page.locator("#identity-recovery-code").fill(initialRecoveryCode);
   await page.locator("#identity-recovery-password").fill(recoveredPassword);
