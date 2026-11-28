@@ -210,6 +210,10 @@ assert.ok(notificationCenter.includes('"/read"') && !notificationCenter.includes
 assert.ok(notificationCenter.includes('addEventListener("personIdChanged", resetForCareRecipientChange)') && notificationCenter.includes("scopeSequenceRef.current += 1") && notificationCenter.includes("setNotifications([])"), "the notification inbox and preferences clear and reload for the active care recipient");
 assert.ok(needsAttention.includes("/open-loops") && !needsAttention.includes('postJSON("/notifications"') && !needsAttention.includes('patchJSON("/notifications"'), "Needs attention owns unresolved care matter state independently of the notification inbox");
 
+assert.ok(settings.includes('role="tablist"') && settings.includes('role="tabpanel"'), "Settings groups its destinations into four clear categories");
+assert.ok(settings.includes('activeCategory === "personal"') && settings.includes('activeCategory === "access"') && settings.includes('activeCategory === "privacy"'), "Settings mounts only the selected category");
+assert.ok(settings.includes('categoryForSection') && settings.includes('"settings-caregiver-preferences": "personal"') && settings.includes('"settings-security": "access"'), "legacy Settings deep links select the correct category");
+assert.ok(settings.includes('label: "Personal"') && settings.includes('label: "Notifications"') && settings.includes('label: "Access"') && settings.includes('label: "Privacy & help"'), "Settings exposes four concise caregiver categories");
 assert.ok(settings.includes('href="/workspace/notifications"'), "Settings links to the separate notification destination");
 assert.ok(notificationCenter.includes("/read"), "marking a notification read uses its own notification endpoint");
 assert.ok(needsAttention.includes("/open-loops?limit="), "Needs attention retrieves persisted follow-ups from their own service");
