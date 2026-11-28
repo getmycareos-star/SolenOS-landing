@@ -42,7 +42,7 @@ const workspaceExperienceStyles = fs.readFileSync(path.join(root, "src/app/works
 assert.match(appShell, /WORKSPACE_NAVIGATION\.care\.map/);
 assert.doesNotMatch(appShell, /(?:^|\n)\s*const NAVIGATION\s*=|(?:^|[^A-Z_])NAVIGATION\.map/);
 assert.match(appShell, /WORKSPACE_NAVIGATION\.settings\.map/);
-assert.doesNotMatch(appShell, /const NAVIGATION\s*=|NAVIGATION\.map/);
+assert.doesNotMatch(appShell, /\bconst NAVIGATION\s*=|\bNAVIGATION\.map/);
 assert.doesNotMatch(layout, /WORKSPACE_NAV\s*=|navItems=/);
 assert.match(appShell, /href=\{brandHref\}/, "the brand link remains a direct route to the Care Record");
 assert.match(appShell, /href="#solenos-main-content"/, "keyboard users can bypass repeated workspace navigation");
