@@ -811,7 +811,7 @@ function PrivacyCard() {
           <strong>Ask us to delete care information</strong>
           {erasureRequest && (
             <>
-              <p role="status">We received your request. Reference: {erasureRequest.id}. {privacyRequestStatusLabel(erasureRequest.status)}.</p>
+              <p role="status">We received your request. {privacyRequestStatusLabel(erasureRequest.status)}.</p>
               <p>{caregiverSafeGeneratedText(erasureRequest.message) || "Your request is saved. We will show its status here when an update is available."}</p>
               <p>This is only a request. Your Care Record stays in place until we finish reviewing it and tell you what has been deleted.</p>
             </>
@@ -820,7 +820,7 @@ function PrivacyCard() {
             <div aria-label="Previous requests to delete care information">
               <strong>Request history</strong>
               {erasureHistory.map((item) => (
-                <p key={item.id}>Reference {item.id} · {privacyRequestStatusLabel(item.status)} · {item.requested_at ? new Date(item.requested_at).toLocaleDateString() : "Date unavailable"}</p>
+                <p key={item.id}>{privacyRequestStatusLabel(item.status)} · {item.requested_at ? new Date(item.requested_at).toLocaleDateString() : "Date unavailable"}</p>
               ))}
             </div>
           )}
