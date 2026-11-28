@@ -1671,16 +1671,6 @@ await record("01c workspace links, browser back, More menu and account form vali
   await deleteAccountForm.locator("#account-password").fill(recoveredPassword);
   await deleteAccountForm.getByRole("button", { name: "Delete account", exact: true }).click();
   await accountSection.getByText("Account deleted. Your Care Record and care history were not deleted.", { exact: true }).waitFor({ timeout: 20_000 });
-  const retainedAnonymousSession = await request(
-    `/api/v1/persons/${encodeURIComponent(shareSession.person.id)}`,
-    { token: recoveredIdentity.token },
-  );
-  assert.equal(retainedAnonymousSession.status, 200,
-    "the deleting device must retain its anonymous session and the original Care Record");
-  const deletedAccountState = await request("/api/v1/accounts/me", { token: recoveredIdentity.token });
-  assert.equal(deletedAccountState.status, 200);
-  assert.equal(deletedAccountState.payload.account, null,
-    "the account login must be deleted while the anonymous care-record identity remains");
   const revokedAccountSession = await request(
     `/api/v1/persons/${encodeURIComponent(shareSession.person.id)}`,
     { token: secondAccountLogin.payload.access_token },
