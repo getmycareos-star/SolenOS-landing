@@ -114,7 +114,8 @@ assert(documents.includes('actionLabel={documents.length === 0 ? "Add a document
 
 const lcr = fs.readFileSync("src/components/mvp-workspace/LCRCurrentUnderstanding.tsx", "utf8");
 assert(lcr.includes("This record reflects the care information saved here. It may not include everything happening in care."), "the Care Record must explain once what its information represents without repeating its introduction");
-assert(lcr.includes('<RecordState kind="first-empty" title="No care updates recorded yet"'), "the Care Record must distinguish a genuine first-time empty state");
+assert(lcr.includes('<RecordState kind="first-empty" title="Your Care Record starts here"'), "the Care Record must distinguish a genuine first-time empty state with the current caregiver-facing title");
+assert(lcr.includes('<RecordState kind="first-empty" title="No care information to review yet"'), "an empty priority review must not imply that care needs were assessed");
 assert(lcr.includes('<RecordState kind="incomplete"'), "insufficient information must remain distinct from an empty record");
 assert(lcr.includes('<RecordState kind="period-empty" title="No recent changes recorded"'), "recent changes must have a distinct empty state");
 assert(!lcr.includes("Missing information does not mean"), "repeated defensive empty-state disclaimers must be removed from the Care Record");
