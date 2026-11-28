@@ -16,6 +16,12 @@ const caregiverCopySources = [
   "src/lib/situation-entry/caregiver-facing-uncertainty.ts",
   "src/lib/situation-entry/caregiver-response-dto.ts",
   "src/lib/support-signal-system/message-templates.ts",
+  "src/lib/mvp-input-architecture/first-input.ts",
+  "src/lib/attention-engine/attention-labels.ts",
+  "src/lib/response-intelligence/attention-label.ts",
+  "src/lib/mvp-surface-area/aha-moment.ts",
+  "src/lib/document-intelligence/caregiver-translation.ts",
+  "src/lib/voice/voice-controller/build-spoken-response.ts",
   "src/lib/mvp-workspace/caregiver-surface.ts",
 ];
 const sharedLanguageHelpers = ["src/lib/caregiver-language.ts"];
@@ -192,13 +198,13 @@ for (const file of files) {
     }
     if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer &&
       (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer)) &&
-      /(?:Label|Message|Messages|Status|Title|Description|Text|Copy|Response|Summary|Recognition|Confirmation|Acknowledgement|Redirect|View|Behavior|Progress|MetaLabel|WhatChanged|OrientationLines)$/.test(node.name.text)) {
+      /(?:Label|Message|Messages|Status|Title|Description|Text|Copy|Response|Summary|Recognition|Confirmation|Acknowledgement|Redirect|View|Behavior|Progress|MetaLabel|WhatChanged|OrientationLines|Translation|Caregiver)$/.test(node.name.text)) {
       if (ts.isBlock(node.initializer.body)) collectFunctionReturns(node.initializer.body);
       else collectDisplayExpression(sourceFile, node.initializer.body);
     }
     if ((ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node)) &&
       node.name && ts.isIdentifier(node.name) &&
-      /(?:Label|Message|Messages|Status|Title|Description|Text|Copy|Response|Summary|Recognition|Confirmation|Acknowledgement|Redirect|View|Behavior|Progress|MetaLabel|WhatChanged|OrientationLines)$/.test(node.name.text) && node.body) {
+      /(?:Label|Message|Messages|Status|Title|Description|Text|Copy|Response|Summary|Recognition|Confirmation|Acknowledgement|Redirect|View|Behavior|Progress|MetaLabel|WhatChanged|OrientationLines|Translation|Caregiver)$/.test(node.name.text) && node.body) {
       collectFunctionReturns(node.body);
     }
     if (ts.isJsxText(node)) {
