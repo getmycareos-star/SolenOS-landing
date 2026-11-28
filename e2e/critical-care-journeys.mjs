@@ -2039,6 +2039,7 @@ await record("01e notification preferences, refresh and read receipt work in the
 
 await record("01f caregiver-created freshness review schedules persist to the Care Record", async () => {
   const { context, page, pageErrors } = await createBrowserPage(session, "/workspace/care-continuity", { width: 390, height: 844 });
+  await page.getByRole("heading", { name: "Notes and documents behind care information" }).waitFor({ timeout: 20_000 });
   await page.getByText("Check whether information is still up to date", { exact: true }).click();
   await page.getByLabel("What kind of information is this for?").fill("Medication history");
   await page.getByLabel("Review after this many days (optional)").fill("30");
