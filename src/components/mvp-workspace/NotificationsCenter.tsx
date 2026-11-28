@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Bell, Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
-import { caregiverSafeGeneratedText, caregiverStatusLabel } from "@/lib/caregiver-language";
+import { caregiverSafeGeneratedText, caregiverSourceText, caregiverStatusLabel } from "@/lib/caregiver-language";
 import { deleteJSON, ensureAnonymousSession, getCaregiverId, getPersonId, getJSON, patchJSON, putJSON } from "@/api/client";
 
 type CareNotification = {
@@ -331,10 +331,10 @@ export function NotificationsCenter() {
         {inboxError && <p className="mobile-settings-hint" role="alert">{inboxError}</p>}
         {!inboxLoading && !inboxError && notifications.length === 0 && <p className="mobile-settings-hint">No notifications yet. When a care update or saved reminder is available, it will appear here.</p>}
         {notifications.map((item) => (
-          <article key={item.id} className="mobile-settings-row" aria-label={caregiverSafeGeneratedText(item.title) || "Care notification"}>
+          <article key={item.id} className="mobile-settings-row" aria-label={item.category === "reminder_due" ? (caregiverSourceText(item.title) || "Care reminder") : (caregiverSafeGeneratedText(item.title) || "Care notification")}>
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span className="mobile-settings-label">{caregiverSafeGeneratedText(item.title) || "Care update"}</span>
-              <span className="mobile-settings-hint">{caregiverSafeGeneratedText(item.body) || "Open your Care Record to review this update."}</span>
+              <span className="mobile-settings-label">{item.category === "reminder_due" ? (caregiverSourceText(item.title) || "Care reminder") : (caregiverSafeGeneratedText(item.title) || "Care update")}</span>
+              <span className="mobile-settings-hint">{item.category === "reminder_due" ? (caregiverSourceText(item.body) || "This care reminder is due.") : (caregiverSafeGeneratedText(item.body) || "Open your Care Record to review this update.")}</span>
               <span className="mobile-settings-hint">{item.created_at ? new Date(item.created_at).toLocaleString() : "Date unavailable"} · {caregiverStatusLabel(item.priority) || "Priority not available"} · {notificationCategoryLabel(item.category)}</span>
               {notificationReviewHref(item.category) && (
                 <Link href={notificationReviewHref(item.category)!} className="mobile-settings-hint">
