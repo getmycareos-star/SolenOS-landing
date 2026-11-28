@@ -739,7 +739,7 @@ export default function TimelinePage() {
               <h3 className="timeline-latest-event-title">{caregiverSafeAssistantText(latestEvent.title) || "Care update"}</h3>
               <p className="timeline-latest-meta">{eventTimeSummary(latestEvent)} · {eventCategory(latestEvent)}</p>
               <p className="timeline-latest-description">{parseDescription(latestEvent.description) || "No event description was saved."}</p>
-              <p className="timeline-event-provenance-note">This is the latest saved update. For the current care summary, return to Care information.</p>
+              <p className="timeline-event-provenance-note">This is the latest saved update. For the current care summary, <Link href="/workspace/care-continuity">return to your Care Record</Link>.</p>
             </>
           ) : null}
         </section>
