@@ -1218,6 +1218,7 @@ const locationPermission = read("../src/lib/permissions/useLocationPermission.ts
 const globalErrorPage = read("../src/app/global-error.tsx");
 const firstInput = read("../src/lib/mvp-input-architecture/first-input.ts");
 const settingsPage = read("../src/app/workspace/settings/page.tsx");
+const notificationsCenter = read("../src/components/mvp-workspace/NotificationsCenter.tsx");
 assert.match(followUpsPage, /const reasonCandidates = \[\.\.\.new Set\(\[\.\.\.\(loop\?\.priority_reasons \|\| \[\]\), \.\.\.\(item\.priority_basis \|\| \[\]\), \.\.\.\(item\.reason \? \[item\.reason\] : \[\]\)\]\)\]/,
   "Follow-ups must retain the count of explanations before filtering");
 assert.match(followUpsPage, /reasonLines\.length < reasonCandidates\.length/,
@@ -1244,9 +1245,9 @@ assert.match(globalErrorPage, /If you were saving an update, check your Care Rec
   "global errors must not claim an unverified save succeeded or that data is safe");
 assert.doesNotMatch(globalErrorPage, /Your care information is safe|Error ID:/,
   "global errors must avoid unsupported safety claims and technical labels");
-assert.match(settingsPage, /caregiverSafeGeneratedText\(item\.title\)/, "notification titles must use caregiver-safe generated copy");
-assert.match(settingsPage, /caregiverSafeGeneratedText\(item\.body\)/, "notification bodies must use caregiver-safe generated copy");
-assert.match(settingsPage, /caregiverStatusLabel\(item\.priority\)/, "notification priority codes must be translated before display");
+assert.match(notificationsCenter, /caregiverSafeGeneratedText\(item\.title\)/, "notification titles must use caregiver-safe generated copy");
+assert.match(notificationsCenter, /caregiverSafeGeneratedText\(item\.body\)/, "notification bodies must use caregiver-safe generated copy");
+assert.match(notificationsCenter, /caregiverStatusLabel\(item\.priority\)/, "notification priority codes must be translated before display");
 assert.match(settingsPage, /caregiverSafeGeneratedText\(erasureRequest\.message\)/, "privacy request messages from the server must use caregiver-safe generated copy");
 assert.match(reminders, /error && reminders\.length === 0 \? null : visibleReminders\.length === 0/, "a failed reminder read must not be presented as an empty saved list");
 
