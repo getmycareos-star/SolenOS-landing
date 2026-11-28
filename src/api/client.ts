@@ -713,6 +713,9 @@ export async function signInToAccount(email: string, password: string): Promise<
   window.localStorage.removeItem(ANONYMOUS_SESSION_REVOKED_KEY);
   window.localStorage.setItem(ANONYMOUS_TOKEN_KEY, result.access_token);
   window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, result.expires_at);
+  // Preserve the success notice before the identity-change event can remount
+  // Settings and discard AccountCard's local React state.
+  try { window.sessionStorage.setItem(ACCOUNT_SIGNED_IN_NOTICE_STORAGE, "1"); } catch {}
   setCareIdentity(result.person_id, result.caregiver_id);
   return result;
 }
