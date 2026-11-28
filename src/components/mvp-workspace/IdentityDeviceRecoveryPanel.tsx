@@ -19,6 +19,8 @@ type Device = {
 };
 
 const INSTALLATION_KEY = "solenos_device_installation_key_v1";
+const RECOVERY_SUCCESS_STORAGE_KEY = "solenos_identity_recovery_success_v1";
+const RECOVERY_SUCCESS_MESSAGE = "Your account is ready. You are signed in on this device.";
 
 function getInstallationKey(): string {
   let key = window.localStorage.getItem(INSTALLATION_KEY);
@@ -67,6 +69,33 @@ export function IdentityDeviceRecoveryPanel() {
   }, []);
 
   useEffect(() => { void loadDevices(); }, [loadDevices]);
+
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(RECOVERY_SUCCESS_STORAGE_KEY);
+      if (!raw) return;
+      window.sessionStorage.removeItem(RECOVERY_SUCCESS_STORAGE_KEY);
+      const saved = JSON.parse(raw) as { message?: unknown; recovery_code?: unknown };
+      if (saved.message === RECOVERY_SUCCESS_MESSAGE) {
+        setRecoveryMessage(RECOVERY_SUCCESS_MESSAGE);
+      }
+      if (
+        typeof saved.recovery_code === "string" &&
+        saved.recovery_code.length >= 32 &&
+        saved.recovery_code.length <= 200
+      ) {
+        setReplacementRecoveryCode(saved.recovery_code);
+      }
+    } catch {
+      // Recovery confirmation is best-effort UI continuity; the server recovery
+      // operation and authenticated identity do not depend on session storage.
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!recoveryMessage) return;
+    try { window.sessionStorage.removeItem(RECOVERY_SUCCESS_STORAGE_KEY); } catch {}
+  }, [recoveryMessage]);
 
   const registerThisDevice = async () => {
     if (!getAnonymousAccessToken()) {
@@ -127,12 +156,23 @@ export function IdentityDeviceRecoveryPanel() {
         recovery_code?: string;
       };
       if (!response.ok) throw new Error(body.detail || "We couldn't recover this account.");
+      // Preserve the one-time recovery result before sign-in changes the active
+      // identity and can remount this panel. The remounted panel consumes it.
+      const recoveryCodeToShow = typeof body.recovery_code === "string" ? body.recovery_code : "";
+      try {
+        window.sessionStorage.setItem(RECOVERY_SUCCESS_STORAGE_KEY, JSON.stringify({
+          message: RECOVERY_SUCCESS_MESSAGE,
+          recovery_code: recoveryCodeToShow,
+        }));
+      } catch {
+        // If storage is unavailable, the still-mounted panel can render local state below.
+      }
       // The recovery endpoint revokes every old session. Sign in immediately
       // with the new password to establish a fresh bearer on this device.
       await signInToAccount(email, newPassword);
       await loadDevices();
-      setRecoveryMessage("Your account is ready. You are signed in on this device.");
-      setReplacementRecoveryCode(body.recovery_code || "");
+      setRecoveryMessage(RECOVERY_SUCCESS_MESSAGE);
+      setReplacementRecoveryCode(recoveryCodeToShow);
       setRecoveryCode("");
       setNewPassword("");
       show("You're back in your account.", "success");
