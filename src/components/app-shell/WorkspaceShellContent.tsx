@@ -8,7 +8,7 @@ import { AppShell } from "@/components/app-shell/AppShell";
 import { WorkspaceNavigationAccessibility } from "@/components/app-shell/WorkspaceNavigationAccessibility";
 import { WorkspaceRouteBreadcrumbs } from "@/components/app-shell/WorkspaceRouteBreadcrumbs";
 import { GlobalDisplayPreferences } from "@/components/accessibility/GlobalDisplayPreferences";
-import { caregiverSafeAssistantText, caregiverStatusLabel } from "@/lib/caregiver-language";
+import { caregiverSafeGeneratedText, caregiverStatusLabel } from "@/lib/caregiver-language";
 import { useWorkspace } from "@/lib/workspace-context";
 import { getJSON } from "@/api/client";
 
@@ -68,7 +68,7 @@ function CareContextBar() {
             </>
           ) : active ? (
             <>
-              <span className="care-context-name">{caregiverSafeAssistantText(active.title) || "Care information"}</span>
+              <span className="care-context-name">{caregiverSafeGeneratedText(active.title) || "Care information"}</span>
               <span className={`care-context-status care-context-status--${active.status}`}>
                 {caregiverStatusLabel(active.status) || "Status not available"}
               </span>
