@@ -337,7 +337,7 @@ const CAREGIVER_PRODUCT_TERMS: Readonly<Record<string, string>> = {
   retrieval: "Finding earlier care information",
   "open loops": "Things that still need attention", open_loops: "Things that still need attention",
   "longitudinal history": "Care history over time", longitudinal_history: "Care history over time",
-  "ai companion": "Ask SolenOS", ai_companion: "Ask SolenOS",
+  "ai companion": "Care Assistant", ai_companion: "Care Assistant",
   "epistemic status": "What is known, what is unclear, or not recorded",
   assessment_coverage: "What information was checked",
   "source attribution": "Who shared this information",
