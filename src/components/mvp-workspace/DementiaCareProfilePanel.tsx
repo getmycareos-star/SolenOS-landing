@@ -270,7 +270,7 @@ export default function DementiaCareProfilePanel({ personId }: { personId: strin
         <h3 className="text-base font-semibold text-[var(--text)]">About the person and their care</h3>
         <p className="mt-1 text-sm text-[var(--muted)]">
           Add what is known. You can leave information unknown or come back to it later.
-          Known details can become this person’s starting point for future comparisons. Earlier reports remain in the care history.
+          Known details can become this person’s starting point after you review them. They remain caregiver-reported, not medically verified. Earlier reports remain in the care history.
         </p>
       </div>
       {loading ? <p role="status" className="text-sm text-[var(--muted)]">Loading saved information…</p> : null}
