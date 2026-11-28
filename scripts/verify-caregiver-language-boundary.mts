@@ -690,7 +690,6 @@ assert.match(statusCareDelta, /Check the summary against saved information/);
 assert.match(statusCareDelta, /Model-generated clinician summaries are withheld until they have their own evidence evaluation/);
 const careRecordOverview = read("../src/components/app-shell/CareRecordOverview.tsx");
 const persistedOrientation = read("../src/components/mvp-workspace/PersistedCareOrientation.tsx");
-const howItWorksPage = read("../src/app/how-it-works/page.tsx");
 const trustContent = read("../src/lib/trust-content/index.ts");
 const howItWorksCopy = trustContent.slice(trustContent.indexOf("export const HOW_IT_WORKS = {"), trustContent.indexOf("export const FIRST_USE ="));
 assert.match(howItWorksPage, /Care Record/);
@@ -1336,7 +1335,6 @@ assert.match(dementiaObservation, /const loadSequenceRef = useRef\(0\)[\s\S]*?if
 assert.match(dementiaProfile, /const loadSequenceRef = useRef\(0\)[\s\S]*?if \(!isCurrentRequest\(\)\) return[\s\S]*?return \(\) => \{ loadSequenceRef\.current \+= 1; \};/,
   "late profile reads must not overwrite the active care record after a scope change");
 const currentUnderstanding = read("../src/components/mvp-workspace/LCRCurrentUnderstanding.tsx");
-const policySettings = read("../src/components/mvp-workspace/PolicySettingsPanel.tsx");
 assert.match(currentUnderstanding, /DementiaCareProfilePanel key=\{personId\}/,
   "the dementia profile must remount when the active person changes");
 assert.match(currentUnderstanding, /DementiaObservationPanel key=\{personId\}/,
