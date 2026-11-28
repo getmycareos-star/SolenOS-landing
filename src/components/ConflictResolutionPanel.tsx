@@ -136,7 +136,7 @@ export default function ConflictResolutionPanel({ personId }: { personId?: strin
       return;
     }
     if ((status === "resolved" || status === "partially_resolved") && evidenceIds.length === 0) {
-      setError("Add at least one saved note or document from this Care Record before marking the disagreement as resolved.");
+      setError("Add at least one saved note or document from this Care Record before marking the disagreement as resolved or partly resolved.");
       return;
     }
     if (status === "partially_resolved" && (!scope.trim() || !unresolvedRemainder.trim())) {
@@ -210,13 +210,13 @@ export default function ConflictResolutionPanel({ personId }: { personId?: strin
         <textarea style={{ ...field, minHeight: 60 }} value={unresolvedRemainder} onChange={(event) => setUnresolvedRemainder(event.target.value)} />
       </label>
       {evidence.length > 0 ? (
-        <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 9 }}>Notes or documents you checked (required to mark this as resolved)
+        <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 9 }}>Notes or documents you checked (required to mark this resolved or partly resolved)
           <select multiple style={{ ...field, minHeight: 100 }} value={evidenceIds} onChange={(event) => setEvidenceIds(Array.from(event.target.selectedOptions, (option) => option.value))}>
             {evidence.map((item) => <option key={item.id} value={item.id}>Saved note or document · {caregiverSourceText(item.source_text.slice(0, 80)) || "Original wording is not available"}</option>)}
           </select>
         </label>
       ) : <div role="status" style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 9 }}>
-        <p>No notes or documents are saved yet. Add one before marking this disagreement as resolved. SolenOS will not create supporting evidence on your behalf.</p>
+        <p>No notes or documents are saved yet. Add one before marking this disagreement as resolved or partly resolved. SolenOS will not create supporting evidence on your behalf.</p>
         <a href="/workspace/documents">Open Documents to add a note or document</a>
         <button type="button" style={{ ...button, marginLeft: 8 }} onClick={() => void loadRecords()} disabled={loading || saving}>Refresh saved items</button>
       </div>}
