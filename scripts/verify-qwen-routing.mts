@@ -189,6 +189,7 @@ assert(!companion.includes("care_update_candidates"), "Companion must not treat 
 assert(companion.includes("pendingCareUpdates"), "Companion must load only caregiver-created review proposals.");
 assert(companion.includes("/companion/care-updates"), "Companion must use the caregiver-scoped review endpoints.");
 assert(companion.includes("reviewCareUpdate"), "Companion care reports must require an explicit caregiver decision.");
+assert(!companion.includes("source_message_id === response.source_message_id"), "Ordinary chat turns must not poll for proposals; only an explicit caregiver save action may create one.");
 assert(companion.includes("Nothing is added to your Care Record unless you choose to save a message as a care note and approve it."), "Companion must disclose the explicit approval boundary.");
 assert(!companion.includes("AppointmentWorkspace") && !companion.includes("CareHandoffSharing"), "Appointment and handoff workflows must remain outside the conversational interface.");
 
