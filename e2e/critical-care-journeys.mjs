@@ -854,7 +854,7 @@ await record("01a dementia profile review window and observation persistence are
   await page.getByLabel("Diagnosis, if a healthcare professional has shared one status").selectOption("unknown");
   await page.getByLabel("Diagnosis, if a healthcare professional has shared one review interval").selectOption("90");
   await page.getByRole("button", { name: "Save" }).first().click();
-  await page.getByText("Saved: Diagnosis, if a healthcare professional has shared one.", { exact: true }).waitFor({ timeout: 20_000 });
+  await page.getByText("Reviewed and saved: Diagnosis, if a healthcare professional has shared one.", { exact: true }).waitFor({ timeout: 20_000 });
   const identityEventsDuringSamePersonSave = await page.evaluate(
     () => window.__personIdChangeEventsAfterStableLoad ?? 0,
   );
