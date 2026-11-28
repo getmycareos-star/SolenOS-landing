@@ -190,10 +190,10 @@ const dailyCareHistory = read("../src/app/workspace/timeline/page.tsx");
 const dailyCareRecentDocuments = read("../src/components/workflows/DailyCareRecentDocuments.tsx");
 const naturalDailyUpdate = read("../src/components/workflows/NaturalLanguageDailyUpdate.tsx");
 const dailyCareOfflineQueue = read("../src/components/workflows/DailyCareOfflineQueueNotice.tsx");
-const openLoopsPage = read("../src/app/workspace/open-loops/page.tsx");
-assert.match(openLoopsPage, /caregiverSourceText\(loop\.title\)/,
+const openLoopsSource = read("../src/app/workspace/open-loops/page.tsx");
+assert.match(openLoopsSource, /caregiverSourceText\(loop\.title\)/,
   "saved follow-up titles must preserve original caregiver wording");
-assert.match(openLoopsPage, /caregiverSourceText\(loop\.description\)/,
+assert.match(openLoopsSource, /caregiverSourceText\(loop\.description\)/,
   "saved follow-up descriptions must preserve original caregiver wording");
 const situationResponse = read("../src/components/mvp-workspace/SituationResponsePanel.tsx");
 const sourceIndicator = read("../src/components/trust/SourceIndicator.tsx");
@@ -934,10 +934,10 @@ assert.doesNotMatch(reminders, /CARE CONTINUITY|Living Care Record|in-app notifi
   "reminders must not expose internal continuity or delivery terminology");
 assert.match(reminders, /Reminders you add will appear here/,
   "reminders empty state must explain what the caregiver will see");
-const openLoopsCaregiverCopy = openLoopsPage.replace(/^import .*;?$/gm, "");
+const openLoopsCaregiverCopy = openLoopsSource.replace(/^import .*;?$/gm, "");
 assert.doesNotMatch(openLoopsCaregiverCopy, /\b(?:database|API|OCR|provenance|reconciliation|assertion|schema|JSON|freshness|extraction|lineage|algorithm|metadata|pipeline|backend|frontend|checksum|fingerprint|PostgreSQL|SQL|idempotency|retrieval)\b/i,
   "Follow-ups caregiver-facing content must not expose internal record-processing terms (imports are excluded)");
-assert.match(openLoopsPage, /Follow-ups/);
+assert.match(openLoopsSource, /Follow-ups/);
 
 
 assert.doesNotMatch(shareSummaryLanguage, /server-issued care session|anonymous session|API error/i,
@@ -1079,11 +1079,11 @@ assert.doesNotMatch(lcr, /care record session|Open Loop record|action could not 
 assert.match(lcr, /We couldn't confirm your access to the Care Record/);
 assert.match(lcr, /We couldn't save this as an agreed next step/);
 
-assert.doesNotMatch(openLoopsPage, /Appointment connection|Linked to an appointment in this care record|Not established|Record action taken|What we know:.*epistemic/i,
+assert.doesNotMatch(openLoopsSource, /Appointment connection|Linked to an appointment in this care record|Not established|Record action taken|What we know:.*epistemic/i,
   "Follow-ups must describe appointments and actions in familiar terms");
-assert.match(openLoopsPage, /Related appointment/);
-assert.match(openLoopsPage, /Save what you did/);
-assert.match(openLoopsPage, /There may still be something that needs attention, even if it is not shown here/);
+assert.match(openLoopsSource, /Related appointment/);
+assert.match(openLoopsSource, /Save what you did/);
+assert.match(openLoopsSource, /There may still be something that needs attention, even if it is not shown here/);
 
 assert.doesNotMatch(changeIntelligence, /Loading saved notes and documents|Review notes and documents|Care updates considered|Time period:|Information:.*Review:/,
   "care change history must avoid internal labels and stiff technical phrasing");
@@ -1098,10 +1098,10 @@ assert.doesNotMatch(conflictReview, /Review status|Supporting information|review
   "reports that differ must use plain caregiver wording");
 assert.match(conflictReview, /What did you find\?/);
 assert.match(conflictReview, /Notes or documents you checked/);
-assert.doesNotMatch(openLoopsPage, /SolenOS could not check what needs attention|Record action|CARE FOLLOW-UPS/i,
+assert.doesNotMatch(openLoopsSource, /SolenOS could not check what needs attention|Record action|CARE FOLLOW-UPS/i,
   "Follow-ups must not expose internal workflow wording");
-assert.match(openLoopsPage, /We couldn’t check what needs attention just now/);
-assert.match(openLoopsPage, /Tell us what has changed/);
+assert.match(openLoopsSource, /We couldn’t check what needs attention just now/);
+assert.match(openLoopsSource, /Tell us what has changed/);
 
 const progressiveTurnCopy = read("../src/lib/progressive-understanding/turn-copy.ts");
 const burdenMessages = read("../src/lib/caregiver-load-engine/burden-messages.ts");
