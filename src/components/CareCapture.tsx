@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { postJSON, getPersonId, getCaregiverId } from '../api/client'
 import { useOptimisticMutation } from '../lib/optimistic'
-import { caregiverSafeAssistantText, caregiverSafeErrorMessage, caregiverSafeGeneratedText, caregiverStatusLabel } from '../lib/caregiver-language'
+import { caregiverSafeErrorMessage, caregiverSafeGeneratedText, caregiverStatusLabel } from '../lib/caregiver-language'
 
 interface CareCaptureProps {
   personId?: string
