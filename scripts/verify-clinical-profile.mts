@@ -317,5 +317,6 @@ console.log("\n=== Clinical Profile: all checks passed ===\n");
 
 assert(/is_baseline:\s*isBaseline/.test(dementiaCareProfile), "known individual care details must be explicitly marked as the person's starting point");
 assert(/replace_baseline:\s*true/.test(dementiaCareProfile), "updating an individual baseline must request versioned replacement");
+assert(/patchJSON\([\s\S]*assertion_status:\s*"accepted"/.test(dementiaCareProfile), "a baseline is established only after the caregiver-reviewed assertion transition");
 assert(/Earlier reports remain in the care history/.test(dementiaCareProfile), "baseline replacement must preserve earlier reports");
 console.log("✓ individual care profile writes explicit, versioned baseline markers without discarding earlier reports");
