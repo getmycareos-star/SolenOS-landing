@@ -1406,7 +1406,7 @@ assert.equal(caregiverSafeApiErrorMessage(422), "Please check the information an
 assert.equal(caregiverSafeApiErrorMessage(503), "This service is temporarily unavailable. Please try again shortly.");
 assert.equal(caregiverSafeApiErrorMessage(500, { detail: "Traceback: PostgreSQL relation care_events missing" }), "We couldn't complete that request right now. Please try again.");
 assert.equal(caregiverSafeApiErrorMessage(422, { user_message: "Please enter a valid date." }), "Please enter a valid date.");
-assert.equal(caregiverSafeApiErrorMessage(422, { caregiver_message: "SQLAlchemy validation failed" }), "We couldn't complete that request right now. Please try again.");
+assert.equal(caregiverSafeApiErrorMessage(422, { caregiver_message: "SQLAlchemy validation failed" }), "SolenOS couldn’t complete that step. Check your connection and try again. If you were saving information, check whether it appears before trying again.");
 
 const deleteDeviceBranch = appShell.slice(appShell.indexOf('case "delete":'), appShell.indexOf('case "add_to_home":'));
 assert.match(deleteDeviceBranch, /console\.error\("SolenOS device cleanup failed", cause\)/,
