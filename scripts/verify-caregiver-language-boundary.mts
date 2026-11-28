@@ -1333,7 +1333,7 @@ assert.match(situationProxy, /The care service is not available right now\. No u
 assert.doesNotMatch(situationProxy, /error instanceof Error \? error\.message/, "proxy configuration exceptions must not be returned to caregivers");
 
 
-assert.match(workspaceLayout, /caregiverSafeAssistantText\(active\.title\)/, "the shared care-context title must not expose internal generated wording");
+assert.match(workspaceLayout, /caregiverSafeGeneratedText\(active\.title\)/, "the shared care-context title must not expose internal generated wording");
 assert.match(workspaceLayout, /caregiverStatusLabel\(active\.status\)/, "the shared care-context status must use caregiver-readable wording");
 
 assert.match(dementiaObservation, /setLoadFailed\(true\)/, "a failed observation refresh must be tracked separately from save errors");
