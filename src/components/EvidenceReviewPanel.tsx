@@ -430,11 +430,6 @@ export default function EvidenceReviewPanel(props?: { personId?: string; evidenc
   const [freshnessPolicySaving, setFreshnessPolicySaving] = useState(false)
   const [freshnessPolicyError, setFreshnessPolicyError] = useState('')
   const [freshnessPolicyNotice, setFreshnessPolicyNotice] = useState('')
-  const [freshnessDomain, setFreshnessDomain] = useState('')
-  const [freshnessMaxAgeDays, setFreshnessMaxAgeDays] = useState('')
-  const [freshnessHistoricalAfterDays, setFreshnessHistoricalAfterDays] = useState('')
-  const [freshnessPolicyRationale, setFreshnessPolicyRationale] = useState('')
-  const [freshnessPolicyCreating, setFreshnessPolicyCreating] = useState(false)
   const [freshnessAssessments, setFreshnessAssessments] = useState<FreshnessAssessment[]>([])
   const [freshnessHistoryLoading, setFreshnessHistoryLoading] = useState(false)
   const [freshnessHistoryError, setFreshnessHistoryError] = useState('')
@@ -460,29 +455,6 @@ export default function EvidenceReviewPanel(props?: { personId?: string; evidenc
   }, [personId, freshnessPolicyId])
 
   useEffect(() => { void loadFreshnessPolicies() }, [loadFreshnessPolicies])
-
-  const createFreshnessPolicy = useCallback(async () => {
-    const domainKey = freshnessDomain.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')
-    const maxAge = freshnessMaxAgeDays.trim() === '' ? null : Number(freshnessMaxAgeDays)
-    const historicalAfter = freshnessHistoricalAfterDays.trim() === '' ? null : Number(freshnessHistoricalAfterDays)
-    if (!/^[a-z][a-z0-9_]{1,79}$/.test(domainKey)) { setFreshnessPolicyError('Enter the kind of information this schedule applies to.'); return }
-    if ((maxAge !== null && (!Number.isInteger(maxAge) || maxAge < 0)) || (historicalAfter !== null && (!Number.isInteger(historicalAfter) || historicalAfter < 0)) || (maxAge === null && historicalAfter === null)) {
-      setFreshnessPolicyError('Enter at least one whole-number day limit. Leave the other limit blank if it does not apply.'); return
-    }
-    if (!freshnessPolicyRationale.trim()) { setFreshnessPolicyError('Explain where you chose this schedule, such as an agreed care plan or caregiver decision.'); return }
-    setFreshnessPolicyCreating(true); setFreshnessPolicyError(''); setFreshnessPolicyNotice('')
-    try {
-      const saved = await postJSON('/care-continuity/evidence-freshness/policies', {
-        domain_key: domainKey, policy_version: `caregiver-${Date.now()}`,
-        max_age_days: maxAge, historical_after_days: historicalAfter, rationale: freshnessPolicyRationale.trim(),
-      }) as FreshnessPolicy
-      if (!saved || saved.person_id !== personId || typeof saved.id !== 'string') throw new Error('The saved review schedule could not be confirmed for this Care Record.')
-      setFreshnessPolicies(current => [...current, saved]); setFreshnessPolicyId(saved.id)
-      setFreshnessDomain(''); setFreshnessMaxAgeDays(''); setFreshnessHistoricalAfterDays(''); setFreshnessPolicyRationale('')
-      setFreshnessPolicyNotice('Your review schedule was saved. SolenOS will use only the limits you entered.')
-    } catch { setFreshnessPolicyError('We couldn’t save this review schedule. Nothing was changed. Check the details and try again.') }
-    finally { setFreshnessPolicyCreating(false) }
-  }, [freshnessDomain, freshnessMaxAgeDays, freshnessHistoricalAfterDays, freshnessPolicyRationale, personId])
 
   const assessSelectedFreshness = useCallback(async () => {
     if (!selectedId || !freshnessPolicyId) {
@@ -896,24 +868,9 @@ export default function EvidenceReviewPanel(props?: { personId?: string; evidenc
           </select>
         </label>
         <button type="button" style={{ ...button, marginTop: 8 }} onClick={() => void assessSelectedFreshness()} disabled={!selected || !freshnessPolicyId || freshnessPolicySaving}>{freshnessPolicySaving ? 'Checking…' : 'Check whether this is still current'}</button>
-      </> : <p style={{ fontSize: "calc(14px * var(--solenos-text-scale, 1))" }}>There is no review schedule saved for this Care Record yet. Create one below using a time limit you have chosen from your care plan or your own review decision. SolenOS will not guess how long information stays current.</p>}
-      <details open={freshnessPolicies.length === 0} style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 10, marginTop: 10 }}>
-        <summary style={{ cursor: 'pointer', fontSize: "calc(14px * var(--solenos-text-scale, 1))", fontWeight: 600 }}>Add a review schedule</summary>
-        <p style={{ fontSize: "calc(13px * var(--solenos-text-scale, 1))", color: 'var(--text-secondary)' }}>Set a schedule for one kind of information. These limits are your chosen review reminders, not medical guidance.</p>
-        <label style={{ display: 'block', fontSize: "calc(13px * var(--solenos-text-scale, 1))", marginTop: 8 }}>What kind of information is this for?
-          <input style={field} value={freshnessDomain} onChange={event => setFreshnessDomain(event.target.value)} placeholder="Medication history, appointments, allergies…" maxLength={80} />
-        </label>
-        <label style={{ display: 'block', fontSize: "calc(13px * var(--solenos-text-scale, 1))", marginTop: 8 }}>Review after this many days (optional)
-          <input style={field} type="number" min="0" step="1" value={freshnessMaxAgeDays} onChange={event => setFreshnessMaxAgeDays(event.target.value)} placeholder="For example, 30" />
-        </label>
-        <label style={{ display: 'block', fontSize: "calc(13px * var(--solenos-text-scale, 1))", marginTop: 8 }}>Treat as historical after this many days (optional)
-          <input style={field} type="number" min="0" step="1" value={freshnessHistoricalAfterDays} onChange={event => setFreshnessHistoricalAfterDays(event.target.value)} placeholder="For example, 90" />
-        </label>
-        <label style={{ display: 'block', fontSize: "calc(13px * var(--solenos-text-scale, 1))", marginTop: 8 }}>Why did you choose this schedule?
-          <textarea style={{ ...field, minHeight: 60 }} value={freshnessPolicyRationale} onChange={event => setFreshnessPolicyRationale(event.target.value)} placeholder="For example, this timing is written in the care plan." />
-        </label>
-        <button type="button" style={{ ...button, marginTop: 8 }} onClick={() => void createFreshnessPolicy()} disabled={!personId || freshnessPolicyCreating || freshnessPolicyLoading}>{freshnessPolicyCreating ? 'Saving schedule…' : 'Save review schedule'}</button>
-      </details>
+      </> : <p style={{ fontSize: "calc(14px * var(--solenos-text-scale, 1))" }}>There is no review schedule saved for this Care Record yet. SolenOS will not guess when information expires or treat it as out of date.</p>}
+      <p style={{ fontSize: "calc(13px * var(--solenos-text-scale, 1))", color: "var(--text-secondary)" }}>Review schedules are managed through approved care-record settings. You can use an existing schedule here, but this screen cannot create or change one.</p>
+
       {freshnessPolicyNotice && <p role="status" style={{ fontSize: "calc(14px * var(--solenos-text-scale, 1))" }}>{freshnessPolicyNotice}</p>}
       <h4 style={{ fontSize: "calc(14px * var(--solenos-text-scale, 1))", marginBottom: 4 }}>Earlier reviews</h4>
       {freshnessHistoryLoading && <p role="status" style={{ fontSize: "calc(14px * var(--solenos-text-scale, 1))" }}>Loading earlier reviews…</p>}
