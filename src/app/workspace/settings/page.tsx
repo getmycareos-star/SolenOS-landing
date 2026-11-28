@@ -21,7 +21,7 @@ import { SUPPORT_EMAIL } from "@/lib/early-access-trust";
 import { ACCOUNT_SIGNED_IN_NOTICE_STORAGE, createAccount, deleteJSON, ensureAnonymousSession, getAnonymousAccessToken, getJSON, markAnonymousSessionRevokedLocally, patchJSON, postJSON, putJSON, revokeAnonymousSession, signInToAccount } from "@/api/client";
 import { PolicySettingsPanel } from "@/components/mvp-workspace/PolicySettingsPanel";
 import { HelpImproveSolenos } from "@/components/mvp-workspace/HelpImproveSolenos";
-import { IdentityDeviceRecoveryPanel } from "@/components/mvp-workspace/IdentityDeviceRecoveryPanel";
+import { IDENTITY_RECOVERY_SECTION_OPEN_STORAGE_KEY, IdentityDeviceRecoveryPanel } from "@/components/mvp-workspace/IdentityDeviceRecoveryPanel";
 import { CaregiverAccessPanel } from "@/components/mvp-workspace/CaregiverAccessPanel";
 import { clearDurableWriteQueue } from "@/lib/offline-sync/durable-write-queue";
 
@@ -970,6 +970,17 @@ export default function WorkspaceSettingsPage() {
   const { hydrated, entryReady } = useWorkspace();
   const [caregiverAccessOpen, setCaregiverAccessOpen] = useState(false);
   const [accountSectionOpen, setAccountSectionOpen] = useState(false);
+  const [securitySectionOpen, setSecuritySectionOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      setSecuritySectionOpen(
+        window.sessionStorage.getItem(IDENTITY_RECOVERY_SECTION_OPEN_STORAGE_KEY) === "1",
+      );
+    } catch {
+      // The section's open state is only UI continuity; recovery itself is server-authoritative.
+    }
+  }, []);
 
   useEffect(() => {
     const openLinkedSection = () => {
@@ -1028,7 +1039,21 @@ export default function WorkspaceSettingsPage() {
           <summary className="settings-section-summary"><span className="settings-section-number">05</span><span className="settings-section-summary-copy"><strong>Caregiver access</strong><small>People who can access this care record</small></span><span className="settings-section-chevron" aria-hidden="true">⌄</span></summary>
           <div className="settings-section-content"><CaregiverAccessPanel enabled={caregiverAccessOpen} /></div>
         </details>
-        <details className="settings-section-wrap settings-section-disclosure" id="settings-security">
+        <details
+          className="settings-section-wrap settings-section-disclosure"
+          id="settings-security"
+          open={securitySectionOpen}
+          onToggle={(event) => {
+            const open = event.currentTarget.open;
+            setSecuritySectionOpen(open);
+            try {
+              if (open) window.sessionStorage.setItem(IDENTITY_RECOVERY_SECTION_OPEN_STORAGE_KEY, "1");
+              else window.sessionStorage.removeItem(IDENTITY_RECOVERY_SECTION_OPEN_STORAGE_KEY);
+            } catch {
+              // The security panel remains usable without persisted disclosure state.
+            }
+          }}
+        >
           <summary className="settings-section-summary"><span className="settings-section-number">06</span><span className="settings-section-summary-copy"><strong>Devices and recovery</strong><small>Connected devices and help getting back in</small></span><span className="settings-section-chevron" aria-hidden="true">⌄</span></summary>
           <div className="settings-section-content"><IdentityDeviceRecoveryPanel /></div>
         </details>
