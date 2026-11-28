@@ -1652,7 +1652,16 @@ await record("01c workspace links, browser back, More menu and account form vali
     token: localStorage.getItem("solenos_anonymous_access_token"),
     personId: localStorage.getItem("solenos_backend_person_id"),
     caregiverId: localStorage.getItem("solenos_backend_caregiver_id"),
+    expiresAt: localStorage.getItem("solenos_anonymous_session_expires_at"),
   }));
+  assert.ok(recoveredIdentity.token, "account recovery must leave a current anonymous-session token");
+  assert.ok(recoveredIdentity.expiresAt, "account recovery must preserve the current session expiry");
+  // Recovery rotates the bearer. Keep the Node-side fixture in sync with the
+  // browser's newly issued credential before subsequent API and browser tests.
+  identity.token = recoveredIdentity.token;
+  identity.headers.authorization = `Bearer ${recoveredIdentity.token}`;
+  session.access_token = recoveredIdentity.token;
+  session.expires_at = recoveredIdentity.expiresAt;
   assert.equal(recoveredIdentity.personId, shareSession.person.id,
     "recovery must restore the original Care Record rather than create a new one");
   assert.equal(recoveredIdentity.caregiverId, shareSession.caregiver.id,
