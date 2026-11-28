@@ -1108,7 +1108,7 @@ assert.match(conflictReview, /What did you find\?/);
 assert.match(conflictReview, /Notes or documents you checked/);
 assert.doesNotMatch(openLoopsSource, /SolenOS could not check what needs attention|Record action|CARE FOLLOW-UPS/i,
   "Follow-ups must not expose internal workflow wording");
-assert.match(openLoopsSource, /We couldn’t check what needs attention just now/);
+assert.match(openLoopsSource, /We can’t tell what still needs attention until your Care Record loads/);
 assert.match(openLoopsSource, /Tell us what has changed/);
 
 const progressiveTurnCopy = read("../src/lib/progressive-understanding/turn-copy.ts");
