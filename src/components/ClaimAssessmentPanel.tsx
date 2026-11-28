@@ -438,7 +438,7 @@ export default function ClaimAssessmentPanel() {
         <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 8 }}>Why are these details related?
           <textarea style={{ ...field, minHeight: 60 }} value={dependencyRationale} onChange={(event) => setDependencyRationale(event.target.value)} />
         </label>
-        <button type="button" style={button} onClick={() => void submitDependency()} disabled={dependencySaving || dependencyLoading}>
+        <button type="button" style={button} onClick={() => void submitDependency()} disabled={dependencySaving || dependencyLoading || !claims.some((claim) => claim.id !== selectedClaimId)}>
           {dependencySaving ? "Saving connection…" : "Connect these details"}
         </button>
       </fieldset>
@@ -506,7 +506,7 @@ export default function ClaimAssessmentPanel() {
       <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginTop: 9 }}>Why are you reviewing this information?
         <textarea style={{ ...field, minHeight: 75 }} value={rationale} onChange={(event) => setRationale(event.target.value)} placeholder="Explain what information you checked and what is still unclear." />
       </label>
-      <button type="button" style={{ ...button, marginTop: 9 }} onClick={() => void submit()} disabled={saving || historyLoading || evidence.length === 0}>{saving ? "Saving…" : "Save review"}</button>
+      <button type="button" style={{ ...button, marginTop: 9 }} onClick={() => void submit()} disabled={saving || historyLoading || evidence.length === 0 || (status === "superseded" && !claims.some((claim) => claim.id !== selectedClaimId))}>{saving ? "Saving…" : "Save review"}</button>
       {notice && <p role="status" style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>{notice}</p>}
       <section aria-label="Check for new information" style={{ border: "1px solid var(--border)", borderRadius: 8, padding: 10, marginTop: 12 }}>
         <h4 style={{ fontSize: "calc(13px * var(--solenos-text-scale, 1))", marginTop: 0, marginBottom: 5 }}>Check whether anything new changes this review</h4>
