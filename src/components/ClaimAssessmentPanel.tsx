@@ -422,13 +422,13 @@ export default function ClaimAssessmentPanel() {
             {" · "}{simpleReviewStatus(edge.dependency_type)} · {caregiverSourceText(edge.rationale) || "No further explanation is available."}
           </li>)}
         </ul>}
-        <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 8 }}>Another care detail
+        {claims.some((claim) => claim.id !== selectedClaimId) ? <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 8 }}>Another care detail
           <select style={field} value={dependencyTargetId} onChange={(event) => setDependencyTargetId(event.target.value)}>
             <option value="">Select a different care detail</option>
             {claims.filter((claim) => claim.id !== selectedClaimId).map((claim) =>
               <option key={claim.id} value={claim.id}>{simpleReviewStatus(claim.field)}: {claim.asserted_value.slice(0, 100)}</option>)}
           </select>
-        </label>
+        </label> : <p role="status" style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>There is no other saved care detail to connect yet. <a href="/workspace">Add an update</a>, then refresh this review to connect the details.</p>}
         <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 8 }}>How they are related
           <select style={field} value={dependencyType} onChange={(event) => setDependencyType(event.target.value)}>
             {["derived_from", "requires", "supports", "qualifies", "supersedes"].map((value) =>
@@ -447,15 +447,19 @@ export default function ClaimAssessmentPanel() {
           {statuses.map((value) => <option key={value} value={value}>{simpleReviewStatus(value)}</option>)}
         </select>
       </label>
-      {status === "superseded" && <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 9 }}>Replaced by
+      {status === "superseded" && (claims.some((claim) => claim.id !== selectedClaimId) ? <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 9 }}>Replaced by
         <select style={field} value={supersededByClaimId} onChange={(event) => setSupersededByClaimId(event.target.value)}>
           <option value="">Choose the care detail that replaces this one</option>
           {claims.filter((claim) => claim.id !== selectedClaimId).map((claim) =>
             <option key={claim.id} value={claim.id}>{simpleReviewStatus(claim.field)}: {claim.asserted_value.slice(0, 120)}</option>
           )}
         </select>
-      </label>}
-      <div style={{ display: "grid", gap: 10 }}>
+      </label> : <p role="alert" style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>This care detail cannot be marked as replaced until another care detail has been saved. <a href="/workspace">Add an update</a> first.</p>)}
+      {evidence.length === 0 ? <div role="status" style={{ border: "1px solid var(--border)", borderRadius: 8, padding: 10, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
+        <p>No saved notes or documents are available to support this review. Add the source first; SolenOS will not create evidence on your behalf.</p>
+        <a href="/workspace/documents">Open Documents to add a note or document</a>
+        <button type="button" style={{ ...button, marginLeft: 8 }} onClick={() => void loadRecords()} disabled={loading || saving}>Refresh saved items</button>
+      </div> : <div style={{ display: "grid", gap: 10 }}>
         {links.map((link, index) => <fieldset key={index} style={{ border: "1px solid var(--border)", borderRadius: 8, padding: 10, minWidth: 0 }}>
           <legend style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Note or document {index + 1}</legend>
           <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 8 }}>Choose a note or document
@@ -497,12 +501,12 @@ export default function ClaimAssessmentPanel() {
           </label>
           {links.length > 1 && <button type="button" style={{ ...button, marginTop: 8 }} onClick={() => setLinks((current) => current.filter((_, i) => i !== index))}>Remove note or document</button>}
         </fieldset>)}
-      </div>
-      <button type="button" style={{ ...button, marginTop: 9 }} onClick={() => setLinks((current) => [...current, emptyLink()])} disabled={links.length >= 10}>Add another note or document</button>
+      </div>}
+      {evidence.length > 0 && <button type="button" style={{ ...button, marginTop: 9 }} onClick={() => setLinks((current) => [...current, emptyLink()])} disabled={links.length >= 10}>Add another note or document</button>}
       <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginTop: 9 }}>Why are you reviewing this information?
         <textarea style={{ ...field, minHeight: 75 }} value={rationale} onChange={(event) => setRationale(event.target.value)} placeholder="Explain what information you checked and what is still unclear." />
       </label>
-      <button type="button" style={{ ...button, marginTop: 9 }} onClick={() => void submit()} disabled={saving || historyLoading}>{saving ? "Saving…" : "Save review"}</button>
+      <button type="button" style={{ ...button, marginTop: 9 }} onClick={() => void submit()} disabled={saving || historyLoading || evidence.length === 0}>{saving ? "Saving…" : "Save review"}</button>
       {notice && <p role="status" style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>{notice}</p>}
       <section aria-label="Check for new information" style={{ border: "1px solid var(--border)", borderRadius: 8, padding: 10, marginTop: 12 }}>
         <h4 style={{ fontSize: "calc(13px * var(--solenos-text-scale, 1))", marginTop: 0, marginBottom: 5 }}>Check whether anything new changes this review</h4>
