@@ -48,6 +48,13 @@ assert.equal(caregiverSafeGeneratedText("The doctor ordered a diagnostic test.")
 assert.equal(caregiverSafeAssistantText("A tooth extraction is planned next week."), "A tooth extraction is planned next week.");
 assert.equal(caregiverSafeGeneratedText("The diagnostic pipeline failed."), null);
 assert.equal(caregiverSafeGeneratedText("The confidence scores are 0.82."), null);
+assert.equal(caregiverSafeGeneratedText("The Delta Engine found two conflicting observations."), null);
+assert.equal(caregiverSafeGeneratedText("The open loops still need reconciliation."), null);
+assert.equal(caregiverSafeGeneratedText("This longitudinal assessment has low confidence."), null);
+assert.equal(caregiverSafeGeneratedText("The evidence lineage is incomplete."), null);
+assert.equal(caregiverSafeGeneratedText("The freshness assessment is overdue."), null);
+assert.equal(caregiverSafeGeneratedText("The change intelligence detected a new pattern."), null);
+assert.equal(caregiverSafeGeneratedText("This is a living care record."), null);
 assert.equal(caregiverSafeGeneratedText("FastAPI returned a payload containing person_id."), null);
 assert.equal(caregiverSafeGeneratedText("Document processing_failed."), null);
 assert.equal(caregiverSafeGeneratedText("The AI Companion can answer questions about care."), null);
