@@ -1647,7 +1647,10 @@ await record("01c workspace links, browser back, More menu and account form vali
   await page.locator("#identity-recovery-code").fill(initialRecoveryCode);
   await page.locator("#identity-recovery-password").fill(recoveredPassword);
   await securitySection.getByRole("button", { name: "Restore account access", exact: true }).click();
-  assert.equal(await securitySection.evaluate((element) => element.open), true, "the recovery section must remain open after identity changes");
+  assert.equal(await page.locator("#settings-panel").getAttribute("aria-label"), "Access",
+    "the Access category must remain selected while account recovery changes the identity");
+  assert.equal(await securitySection.isVisible(), true,
+    "the recovery controls must remain visible after identity changes");
   await securitySection.getByText("Your account is ready. You are signed in on this device.", { exact: true }).waitFor({ timeout: 20_000 });
   const replacementRecoveryCode = (await securitySection.locator("code").first().textContent())?.trim() || "";
   assert.ok(replacementRecoveryCode.length >= 32, "fresh-browser recovery must issue a replacement one-time recovery code");
@@ -1671,6 +1674,9 @@ await record("01c workspace links, browser back, More menu and account form vali
     "recovery must restore the original caregiver identity");
 
   await page.reload({ waitUntil: "domcontentloaded" });
+  await page.getByRole("heading", { name: "Settings", exact: true }).waitFor({ timeout: 15_000 });
+  await page.getByRole("tab", { name: /Access/ }).click();
+  await page.locator("#settings-account").waitFor({ state: "visible", timeout: 15_000 });
   const secondAccountLogin = await request("/api/v1/accounts/login", {
     method: "POST",
     body: { email: accountEmail, password: recoveredPassword },
