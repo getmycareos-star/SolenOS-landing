@@ -1848,6 +1848,12 @@ await record("01d secondary routes and reminder actions persist through reload",
   await verifyMobile(page);
 
   const form = page.locator("form.care-reminder-form");
+  await form.locator(`select option[value="${identity.caregiverId}"]`).waitFor({ timeout: 15_000 });
+  await page.waitForFunction(
+    (caregiverId) => document.querySelector("form.care-reminder-form select")?.value === caregiverId,
+    identity.caregiverId,
+    { timeout: 15_000 },
+  );
   const titleInput = form.getByLabel("What needs following up?");
   const dueInput = form.getByLabel("Due date and time");
   const noteInput = form.getByLabel("Context (optional)");
