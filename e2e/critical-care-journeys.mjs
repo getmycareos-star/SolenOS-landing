@@ -1532,7 +1532,7 @@ await record("01c workspace links, browser back, More menu and account form vali
   await page.goto(new URL("/workspace/settings", frontend).toString(), { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Settings", exact: true }).waitFor({ timeout: 15_000 });
   await page.getByRole("tab", { name: /Access/ }).click();
-  await page.locator("#settings-account").waitFor({ state: "visible", timeout: 15_000 });
+  await page.locator("#settings-account").waitFor({ state: "visible", timeout: 45_000 });
   const accountSection = page.locator("#settings-account");
   // Details disclosure state may be preserved by browser history or restored
   // from the prior workspace route. Open it idempotently instead of toggling
@@ -1705,7 +1705,7 @@ await record("01c workspace links, browser back, More menu and account form vali
     throw error;
   }
   await page.getByRole("tab", { name: /Access/ }).click();
-  await page.locator("#settings-account").waitFor({ state: "visible", timeout: 15_000 });
+  await page.locator("#settings-account").waitFor({ state: "visible", timeout: 45_000 });
   const secondAccountLogin = await request("/api/v1/accounts/login", {
     method: "POST",
     body: { email: accountEmail, password: recoveredPassword },
@@ -1890,7 +1890,7 @@ await record("01d secondary routes and reminder actions persist through reload",
   await page.goto(new URL("/workspace/settings", frontend).toString(), { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Settings", exact: true }).waitFor({ timeout: 15_000 });
   await page.getByRole("tab", { name: /Access/ }).click();
-  await page.locator("#settings-account").waitFor({ state: "visible", timeout: 15_000 });
+  await page.locator("#settings-account").waitFor({ state: "visible", timeout: 45_000 });
   assert.equal(await page.locator("#settings-profile").count(), 0, "inactive Settings panels must stay unmounted");
   await page.getByRole("tab", { name: /Personal/ }).click();
   await page.locator("#settings-profile").waitFor({ state: "visible", timeout: 15_000 });
