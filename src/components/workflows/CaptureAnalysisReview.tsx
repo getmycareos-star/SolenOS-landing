@@ -141,7 +141,7 @@ export default function CaptureAnalysisReview({
         if (decision === "correct") setEditingIndex(null);
         setFeedback(writeFailed
           ? "Your review was saved and confirmed after reconnecting."
-          : writeMessage || (decision === "accept"
+          : caregiverSafeGeneratedText(writeMessage) || (decision === "accept"
             ? "The reviewed detail was added to the care record."
             : decision === "correct"
               ? "Correction saved. It still needs approval before it becomes part of the care record."
