@@ -818,6 +818,9 @@ assert.match(careCapture, /caregiverSafeGeneratedText\(candidate\.subject\)/, "C
 assert.match(careCapture, /caregiverSafeGeneratedText\(candidate\.observation\)/, "CareCapture generated observations must use caregiver language");
 assert.match(captureAnalysisReview, /caregiverSafeGeneratedText\(candidate\.subject\)/, "saved Daily Care review subjects must use caregiver language");
 assert.match(captureAnalysisReview, /caregiverSafeGeneratedText\(candidate\.observation\)/, "saved Daily Care review observations must use caregiver language");
+assert.match(captureAnalysisReview, /caregiverSafeGeneratedText\(writeMessage\)/,
+  "saved Daily Care review receipts must not display raw backend-generated messages");
+
 assert.match(captureAnalysisReview, /decision === "accept" && values\.needsRewrite/, "saved Daily Care reviews must block unsafe suggestions");
 assert.match(captureAnalysisReview, /disabled=\{busyIndex !== null \|\| values\.needsRewrite\}/, "saved Daily Care review acceptance must be disabled for unsafe suggestions");
 assert.match(evidenceReview, /caregiverSafeGeneratedText\(item\.rationale\)/, "evidence review explanations must use caregiver language");
