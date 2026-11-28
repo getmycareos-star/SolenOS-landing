@@ -221,13 +221,13 @@
   border-color: var(--theme-panel-border) !important;
 }
 :root[data-solenos-theme="dark"] .settings-section-wrap :is(
-  h1,h2,h3,h4,h5,p,span,strong,small,label,li,dt,dd,a,button
+  h1,h2,h3,h4,h5,p,span,strong,small,label,li,dt,dd,a,button:not(.solenos-btn--primary)
 ),
 :root[data-solenos-theme="dark"] .mobile-settings-card :is(
-  h1,h2,h3,h4,h5,p,span,strong,small,label,li,dt,dd,a,button
+  h1,h2,h3,h4,h5,p,span,strong,small,label,li,dt,dd,a,button:not(.solenos-btn--primary)
 ),
 :root[data-solenos-theme="dark"] .mobile-settings-account-controls :is(
-  h1,h2,h3,h4,h5,p,span,strong,small,label,li,dt,dd,a,button
+  h1,h2,h3,h4,h5,p,span,strong,small,label,li,dt,dd,a,button:not(.solenos-btn--primary)
 ) {
   color: var(--theme-panel-fg) !important;
 }
