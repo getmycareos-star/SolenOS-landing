@@ -787,6 +787,9 @@ assert.match(careCapture, /Suggested care details/);
 assert.match(feedbackPrompt, /caregiverSafeErrorMessage/);
 assert.doesNotMatch(feedbackPrompt, /error\.message/);
 assert.match(dailyCapture, /caregiverSafeErrorMessage/);
+assert.match(dailyCapture, /caregiverSafeGeneratedText\(result\.message\)/,
+  "backend-generated Daily Care review receipts must pass through the strict caregiver-language boundary");
+
 assert.match(appShell, /caregiverSafeErrorMessage/);
 assert.doesNotMatch(appShell, /window\.alert\(error\.message/);
 assert.match(photoCapture, /SolenOS couldn't confirm the upload/);
