@@ -11,6 +11,7 @@ import {
   entryMethodToInputType,
 } from "@/lib/input-entry-contract";
 import { sanitizeCaregiverErrorMessage } from "@/lib/mvp-input-architecture";
+import { caregiverSafeErrorMessage, caregiverSafeGeneratedText } from "@/lib/caregiver-language";
 import { UPLOAD_PRIVACY_NOTICE } from "@/lib/early-access-trust";
 import Link from "next/link";
 import { extractAttachedDocument, retryAttachedDocument } from "./capture/extract-attached";
@@ -61,7 +62,7 @@ export function AddSituationPanel({
 
   const hasReadyDocs = documents.some((d) => (d.status === "ready" && (d.extractedText.trim() || d.evidenceId)) || (d.status === "saved" && d.evidenceId));
   const canSubmit = (value.trim().length > 0 || hasReadyDocs) && !loading && !extracting;
-  const displayError = error ? sanitizeCaregiverErrorMessage(error) : null;
+  const displayError = error ? (caregiverSafeGeneratedText(sanitizeCaregiverErrorMessage(error)) || caregiverSafeErrorMessage()) : null;
   const busy = loading || extracting;
 
   const ingestFiles = useCallback(
@@ -300,11 +301,11 @@ export function AddSituationPanel({
               {doc.name}
               {doc.status === "pending" && " · Reading…"}
               {doc.status === "failed" &&
-                ` · ${sanitizeCaregiverErrorMessage(doc.errorNote ?? "Could not read this document.")}`}
+                ` · ${caregiverSafeGeneratedText(sanitizeCaregiverErrorMessage(doc.errorNote ?? "Could not read this document.")) || caregiverSafeErrorMessage()}`}
               {doc.status === "ready" && " · Attached"}
               {doc.status === "saved" && doc.entryMethod === "snap" && " · Photo saved — not read yet"}
               {doc.status === "saved" && doc.entryMethod !== "snap" && (doc.errorNote ? " · Original saved — waiting for SolenOS to read it" : " · Saved — SolenOS is reading it in the background")}
-              {doc.status === "saved" && doc.errorNote && <span role="alert"> · {sanitizeCaregiverErrorMessage(doc.errorNote)}</span>}
+              {doc.status === "saved" && doc.errorNote && <span role="alert"> · {caregiverSafeGeneratedText(sanitizeCaregiverErrorMessage(doc.errorNote)) || caregiverSafeErrorMessage()}</span>}
               {(doc.status === "failed" || (doc.status === "saved" && !!doc.errorNote)) && (
                 <button
                   type="button"
