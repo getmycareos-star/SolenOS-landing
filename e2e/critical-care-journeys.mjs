@@ -175,7 +175,7 @@ async function createBrowserPage(
       // aborts an in-flight request during navigation/context teardown. In that
       // case route.fulfill cannot complete, even if request.failure() has not
       // been populated yet. There is no response left to deliver to the browser.
-      const responseDisposedDuringAbort = /Fetch response has been disposed/.test(message);
+      const responseDisposedDuringAbort = /response (?:has been )?disposed/i.test(message);
       if (
         page.isClosed() ||
         context.pages().length === 0 ||
