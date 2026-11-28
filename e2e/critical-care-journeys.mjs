@@ -1832,7 +1832,7 @@ await record("01d secondary routes and reminder actions persist through reload",
       { timeout: 15_000 },
     );
   }
-  await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor({ timeout: 15_000 });
+  await page.locator("#solenos-notifications-title").waitFor({ state: "visible", timeout: 15_000 });
   await verifyMobile(page);
 
   await page.goto(new URL("/workspace/reminders", frontend).toString(), { waitUntil: "domcontentloaded" });
