@@ -1850,6 +1850,13 @@ await record("01d secondary routes and reminder actions persist through reload",
     );
   }
   await page.locator("#solenos-notifications-title").waitFor({ state: "visible", timeout: 15_000 });
+  await page.goto(new URL("/workspace/settings", frontend).toString(), { waitUntil: "domcontentloaded" });
+  await page.getByRole("heading", { name: "Settings", exact: true }).waitFor({ timeout: 15_000 });
+  await page.getByRole("tab", { name: /Access/ }).click();
+  await page.locator("#settings-account").waitFor({ state: "visible", timeout: 15_000 });
+  assert.equal(await page.locator("#settings-profile").count(), 0, "inactive Settings panels must stay unmounted");
+  await page.getByRole("tab", { name: /Personal/ }).click();
+  await page.locator("#settings-profile").waitFor({ state: "visible", timeout: 15_000 });
   await verifyMobile(page);
 
   await page.goto(new URL("/workspace/reminders", frontend).toString(), { waitUntil: "domcontentloaded" });
@@ -1948,6 +1955,55 @@ await record("01d secondary routes and reminder actions persist through reload",
   await page.locator(".care-reminder-item").filter({ hasText: secondTitle }).waitFor({ timeout: 15_000 });
   await page.getByRole("link", { name: "Back to Care Record", exact: true }).click();
   await page.waitForURL("**/workspace", { timeout: 15_000 });
+  await context.close();
+});
+
+await record("01e notification preferences, refresh and read receipt work in the browser", async () => {
+  const { context, page, pageErrors } = await createBrowserPage(session, "/workspace/notifications", { width: 390, height: 844 });
+  await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor({ timeout: 15_000 });
+  const remindersToggle = page.locator(".mobile-toggle input[type='checkbox']").nth(1);
+  await remindersToggle.waitFor({ state: "visible", timeout: 15_000 });
+  if (!(await remindersToggle.isChecked())) await remindersToggle.check();
+  let persisted = await request("/api/v1/notifications/preferences", { token: identity.token });
+  assert.equal(persisted.status, 200, JSON.stringify(persisted.payload));
+  assert.equal(persisted.payload.reminders_enabled, true, "enabling care reminders must persist");
+
+  const title = unique("Browser notification — due reminder");
+  const createdReminder = await request("/api/v1/reminders", { token: identity.token, method: "POST", body: {
+    person_id: identity.personId, title, note: "Verify the in-app notification workflow.",
+    due_at: new Date(Date.now() - 60_000).toISOString(), assigned_to_caregiver_id: identity.caregiverId,
+  } });
+  assert.equal(createdReminder.status, 201, JSON.stringify(createdReminder.payload));
+  let matchingNotification = null;
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    const feed = await request("/api/v1/notifications?limit=100&offset=0", { token: identity.token });
+    assert.equal(feed.status, 200, JSON.stringify(feed.payload));
+    matchingNotification = feed.payload.items?.find((item) => item.title === title) ?? null;
+    if (matchingNotification) break;
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  assert.ok(matchingNotification, "a due reminder must create a persisted in-app notification");
+
+  await remindersToggle.uncheck();
+  persisted = await request("/api/v1/notifications/preferences", { token: identity.token });
+  assert.equal(persisted.status, 200, JSON.stringify(persisted.payload));
+  assert.equal(persisted.payload.reminders_enabled, false, "disabling care reminders must persist");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor({ timeout: 15_000 });
+  const reloadedToggle = page.locator(".mobile-toggle input[type='checkbox']").nth(1);
+  assert.equal(await reloadedToggle.isChecked(), false, "the saved reminder preference must be restored after reload");
+  await reloadedToggle.check();
+  await page.getByRole("button", { name: "Refresh notifications", exact: true }).click();
+  const notificationCard = page.locator(".settings-notification-inbox article").filter({ hasText: title });
+  await notificationCard.waitFor({ timeout: 15_000 });
+  await notificationCard.getByRole("button", { name: "Mark read", exact: true }).click();
+  await notificationCard.getByText("Read", { exact: true }).waitFor({ timeout: 10_000 });
+  const afterRead = await request("/api/v1/notifications?limit=100&offset=0", { token: identity.token });
+  assert.equal(afterRead.status, 200, JSON.stringify(afterRead.payload));
+  assert.equal(afterRead.payload.items?.find((item) => item.id === matchingNotification.id)?.is_read, true,
+    "Mark read must persist a read receipt in the backend");
+  assert.deepEqual(pageErrors, [], "notification controls must not throw browser errors");
+  await verifyMobile(page);
   await context.close();
 });
 
