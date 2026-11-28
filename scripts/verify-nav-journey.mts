@@ -53,7 +53,7 @@ assert.match(appShell, /CARE_INFORMATION_NAVIGATION\.some/, "Care information st
 assert.match(appShell, /solenos-chat-nav-subnav[\s\S]*?aria-label="Care information sections"/, "Care information exposes its child destinations in the sidebar");
 assert.match(appShell, /solenos-mobile-bottom-nav[\s\S]*?href="\/workspace\/companion"/, "mobile bottom navigation includes the Ask destination");
 assert.match(appShell, /href="\/workspace\/daily-care"[^>]*className="solenos-mobile-add-update"/, "Add an update is a separate mobile action");
-assert.match(appShell, /solenos-notification-shortcut[\s\S]*?href="\/workspace\/notifications"/, "Notifications is directly reachable from the workspace header");
+assert.match(appShell, /href="\/workspace\/notifications"[^>]*className=\{`solenos-notification-shortcut/, "Notifications is directly reachable from the workspace header");
 assert.match(navigationRegistry, /CARE_INFORMATION_NAVIGATION[\s\S]*?href: "\/workspace\/documents"[\s\S]*?label: "Documents"/, "Documents is nested under Care information");
 
 
