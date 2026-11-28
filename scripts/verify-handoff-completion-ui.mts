@@ -16,3 +16,10 @@ assert.match(component, /aria-label="What did you complete\?"/,
 assert.match(component, /Acceptance does not mean the work is finished/,
   "the UI must distinguish acceptance from completion");
 console.log("Caregiver handoff completion UI contract verified.");
+
+assert.match(component, /item\.status === "completed" && item\.from_caregiver_id === caregiverId/,
+  "the original caregiver must retrieve completed transfer outcomes");
+assert.match(component, /Updates on responsibilities you handed over/,
+  "the sender must see the receiving caregiver's completion outcome in the handover inbox");
+assert.match(component, /item\.completion_evidence/,
+  "the sender's view must include the recipient's recorded completion note");

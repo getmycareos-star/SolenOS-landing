@@ -13,6 +13,9 @@ type ResponsibilityTransfer = {
   to_caregiver_id: string | null;
   reason?: string | null;
   status: string;
+  completed_at?: string | null;
+  completed_by_caregiver_id?: string | null;
+  completion_evidence?: string | null;
 };
 type PrimaryTransfer = {
   id: string;
@@ -32,6 +35,7 @@ type AcceptedHandoff = {
 
 export function CaregiverHandoverInbox() {
   const [responsibilityTransfers, setResponsibilityTransfers] = useState<ResponsibilityTransfer[]>([]);
+  const [completedTransfers, setCompletedTransfers] = useState<ResponsibilityTransfer[]>([]);
   const [primaryTransfers, setPrimaryTransfers] = useState<PrimaryTransfer[]>([]);
   const [acceptedHandoffs, setAcceptedHandoffs] = useState<AcceptedHandoff[]>([]);
   const [completionEvidenceById, setCompletionEvidenceById] = useState<Record<string, string>>({});
@@ -58,6 +62,7 @@ export function CaregiverHandoverInbox() {
       const scopeKey = personId + ":" + caregiverId;
       if (loadedScopeRef.current && loadedScopeRef.current !== scopeKey) {
         setResponsibilityTransfers([]);
+        setCompletedTransfers([]);
         setPrimaryTransfers([]);
         setAcceptedHandoffs([]);
         setCompletionEvidenceById({});
@@ -74,6 +79,7 @@ export function CaregiverHandoverInbox() {
       const failed: Array<"responsibility" | "primary" | "accepted"> = [];
       if (responsibilities.status === "fulfilled" && Array.isArray(responsibilities.value)) {
         setResponsibilityTransfers(responsibilities.value.filter(item => item.status === "pending" && item.to_caregiver_id === caregiverId));
+        setCompletedTransfers(responsibilities.value.filter(item => item.status === "completed" && item.from_caregiver_id === caregiverId));
       } else {
         failed.push("responsibility");
       }
@@ -94,6 +100,7 @@ export function CaregiverHandoverInbox() {
     } catch {
       if (isCurrentRequest()) {
         setResponsibilityTransfers([]);
+        setCompletedTransfers([]);
         setPrimaryTransfers([]);
         setAcceptedHandoffs([]);
         setCompletionEvidenceById({});
@@ -160,7 +167,7 @@ export function CaregiverHandoverInbox() {
     }
   };
 
-  if (responsibilityTransfers.length === 0 && primaryTransfers.length === 0 && acceptedHandoffs.length === 0 && !error && !loading && !notice) return null;
+  if (responsibilityTransfers.length === 0 && completedTransfers.length === 0 && primaryTransfers.length === 0 && acceptedHandoffs.length === 0 && !error && !loading && !notice) return null;
 
   return (
     <section aria-labelledby="caregiver-handover-heading" className="mobile-settings-card" style={{ marginBottom: 16 }}>
@@ -193,6 +200,18 @@ export function CaregiverHandoverInbox() {
           </div>
         </div>
       ))}
+      {completedTransfers.length > 0 && (
+        <div style={{ borderTop: "1px solid var(--border)", paddingTop: 12, marginTop: 14 }}>
+          <h3 style={{ margin: "0 0 8px", fontSize: "calc(14px * var(--solenos-text-scale, 1))" }}>Updates on responsibilities you handed over</h3>
+          {completedTransfers.slice(0, 10).map(item => (
+            <div key={item.id} style={{ padding: "8px 0", borderBottom: "1px solid var(--border)" }}>
+              <strong>{caregiverSourceText(item.responsibility_type) || "Care responsibility"} — completed</strong>
+              {item.completion_evidence && <p className="mobile-settings-hint">{caregiverSourceText(item.completion_evidence)}</p>}
+              {item.completed_at && <p className="mobile-settings-hint">Recorded {new Date(item.completed_at).toLocaleString()}</p>}
+            </div>
+          ))}
+        </div>
+      )}
       {acceptedHandoffs.map(item => (
         <div key={item.id} style={{ borderTop: "1px solid var(--border)", paddingTop: 12, marginTop: 10 }}>
           <strong>{caregiverSourceText(item.responsibility_type) || "Care responsibility"}</strong>
