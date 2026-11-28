@@ -22,14 +22,24 @@ type PrimaryTransfer = {
   reason?: string | null;
   status: string;
 };
+type AcceptedHandoff = {
+  id: string;
+  responsibility_type: string;
+  context?: string | null;
+  acceptance_status: string;
+  is_completed: boolean;
+};
 
 export function CaregiverHandoverInbox() {
   const [responsibilityTransfers, setResponsibilityTransfers] = useState<ResponsibilityTransfer[]>([]);
   const [primaryTransfers, setPrimaryTransfers] = useState<PrimaryTransfer[]>([]);
+  const [acceptedHandoffs, setAcceptedHandoffs] = useState<AcceptedHandoff[]>([]);
+  const [completionEvidenceById, setCompletionEvidenceById] = useState<Record<string, string>>({});
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [failedTransferSources, setFailedTransferSources] = useState<Array<"responsibility" | "primary">>([]);
+  const [failedTransferSources, setFailedTransferSources] = useState<Array<"responsibility" | "primary" | "accepted">>([]);
   const loadSequenceRef = useRef(0);
   const loadedScopeRef = useRef<string | null>(null);
 
@@ -38,7 +48,7 @@ export function CaregiverHandoverInbox() {
     const isCurrentRequest = () => loadSequenceRef.current === requestSequence;
     setLoading(true);
     setError("");
-    setFailedTransferSources(["responsibility", "primary"]);
+    setFailedTransferSources(["responsibility", "primary", "accepted"]);
     try {
       const session = await ensureAnonymousSession();
       if (!isCurrentRequest()) return;
@@ -49,16 +59,19 @@ export function CaregiverHandoverInbox() {
       if (loadedScopeRef.current && loadedScopeRef.current !== scopeKey) {
         setResponsibilityTransfers([]);
         setPrimaryTransfers([]);
+        setAcceptedHandoffs([]);
+        setCompletionEvidenceById({});
       }
       loadedScopeRef.current = scopeKey;
-      const [responsibilities, primary] = await Promise.allSettled([
+      const [responsibilities, primary, accepted] = await Promise.allSettled([
         getJSON("/caregiver-access/responsibility-transfers") as Promise<ResponsibilityTransfer[]>,
         getJSON("/caregiver-access/primary-transfers") as Promise<PrimaryTransfer[]>,
+        getJSON(`/caregiver-handoffs/${encodeURIComponent(personId)}?status=accepted`) as Promise<AcceptedHandoff[]>,
       ]);
       if (!isCurrentRequest()) return;
       // A failed request must not clear requests already loaded from the other
       // source or from an earlier successful refresh.
-      const failed: Array<"responsibility" | "primary"> = [];
+      const failed: Array<"responsibility" | "primary" | "accepted"> = [];
       if (responsibilities.status === "fulfilled" && Array.isArray(responsibilities.value)) {
         setResponsibilityTransfers(responsibilities.value.filter(item => item.status === "pending" && item.to_caregiver_id === caregiverId));
       } else {
@@ -69,6 +82,11 @@ export function CaregiverHandoverInbox() {
       } else {
         failed.push("primary");
       }
+      if (accepted.status === "fulfilled" && Array.isArray(accepted.value)) {
+        setAcceptedHandoffs(accepted.value.filter(item => item.acceptance_status === "accepted" && !item.is_completed));
+      } else {
+        failed.push("accepted");
+      }
       setFailedTransferSources(failed);
       if (failed.length > 0) {
         setError("We couldn't check all pending care handovers. Please try again.");
@@ -77,8 +95,10 @@ export function CaregiverHandoverInbox() {
       if (isCurrentRequest()) {
         setResponsibilityTransfers([]);
         setPrimaryTransfers([]);
+        setAcceptedHandoffs([]);
+        setCompletionEvidenceById({});
         loadedScopeRef.current = null;
-        setFailedTransferSources(["responsibility", "primary"]);
+        setFailedTransferSources(["responsibility", "primary", "accepted"]);
         setError("We couldn't check for pending care handovers. Please try again.");
       }
     } finally {
@@ -116,7 +136,31 @@ export function CaregiverHandoverInbox() {
     }
   };
 
-  if (responsibilityTransfers.length === 0 && primaryTransfers.length === 0 && !error && !loading) return null;
+  const completeAcceptedHandoff = async (id: string) => {
+    const completionEvidence = (completionEvidenceById[id] ?? "").trim();
+    if (!completionEvidence) {
+      setError("Add a short note describing what you completed before closing this responsibility.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await postJSON(`/caregiver-handoffs/${encodeURIComponent(id)}/complete`, {
+        completion_evidence: completionEvidence,
+      });
+      setAcceptedHandoffs(current => current.filter(item => item.id !== id));
+      setCompletionEvidenceById(current => ({ ...current, [id]: "" }));
+      setNotice("Your completion note was saved.");
+      void load();
+    } catch {
+      setError("We couldn't confirm that the completion was saved. Refresh the list before trying again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (responsibilityTransfers.length === 0 && primaryTransfers.length === 0 && acceptedHandoffs.length === 0 && !error && !loading && !notice) return null;
 
   return (
     <section aria-labelledby="caregiver-handover-heading" className="mobile-settings-card" style={{ marginBottom: 16 }}>
@@ -126,7 +170,9 @@ export function CaregiverHandoverInbox() {
       </div>
       {loading && <p className="mobile-settings-hint">Checking for care handovers…</p>}
       {(responsibilityTransfers.length > 0 || primaryTransfers.length > 0) && <p className="mobile-settings-hint">Please review these requests. Your care responsibilities will not change unless you accept.</p>}
-      {failedTransferSources.length > 0 && (responsibilityTransfers.length > 0 || primaryTransfers.length > 0) && <p className="mobile-settings-hint" role="status">Some requests shown here could not be refreshed and may be out of date. Refresh before responding to those requests.</p>}
+      {acceptedHandoffs.length > 0 && <p className="mobile-settings-hint">You have accepted these responsibilities. Acceptance does not mean the work is finished.</p>}
+      {failedTransferSources.length > 0 && (responsibilityTransfers.length > 0 || primaryTransfers.length > 0 || acceptedHandoffs.length > 0) && <p className="mobile-settings-hint" role="status">Some care handover details could not be refreshed. Refresh before responding or recording completion.</p>}
+      {notice && <p className="mobile-settings-hint" role="status">{notice}</p>}
       {primaryTransfers.map(item => (
         <div key={item.id} style={{ borderTop: "1px solid var(--border)", paddingTop: 12, marginTop: 10 }}>
           <strong>{caregiverSourceText(item.from_caregiver_name) || "A caregiver"} has asked you to become the main caregiver.</strong>
@@ -144,6 +190,35 @@ export function CaregiverHandoverInbox() {
           <div className="mobile-settings-buttons">
             <Button type="button" variant="primary" disabled={busy || failedTransferSources.includes("responsibility")} onClick={() => void respond("responsibility", item.id, "accept")}><Check size={15} aria-hidden /> Accept</Button>
             <Button type="button" variant="secondary" disabled={busy || failedTransferSources.includes("responsibility")} onClick={() => void respond("responsibility", item.id, "reject")}>Decline</Button>
+          </div>
+        </div>
+      ))}
+      {acceptedHandoffs.map(item => (
+        <div key={item.id} style={{ borderTop: "1px solid var(--border)", paddingTop: 12, marginTop: 10 }}>
+          <strong>{caregiverSourceText(item.responsibility_type) || "Care responsibility"}</strong>
+          {item.context && <p className="mobile-settings-hint">{caregiverSourceText(item.context) || "No additional context was recorded."}</p>}
+          <p className="mobile-settings-hint">You accepted this responsibility. When it is finished, record what you did so the family can see the outcome.</p>
+          <label htmlFor={`handoff-completion-${item.id}`} className="mobile-settings-hint">What did you complete?</label>
+          <textarea
+            id={`handoff-completion-${item.id}`}
+            aria-label="What did you complete?"
+            value={completionEvidenceById[item.id] ?? ""}
+            onChange={event => setCompletionEvidenceById(current => ({ ...current, [item.id]: event.target.value }))}
+            maxLength={2000}
+            rows={3}
+            disabled={busy || failedTransferSources.includes("accepted")}
+            placeholder="Describe the work you completed."
+            style={{ width: "100%", marginTop: 6, padding: 10, border: "1px solid var(--border)", borderRadius: 8, font: "inherit" }}
+          />
+          <div className="mobile-settings-buttons">
+            <Button
+              type="button"
+              variant="primary"
+              disabled={busy || loading || failedTransferSources.includes("accepted") || !(completionEvidenceById[item.id] ?? "").trim()}
+              onClick={() => void completeAcceptedHandoff(item.id)}
+            >
+              Record completion
+            </Button>
           </div>
         </div>
       ))}
