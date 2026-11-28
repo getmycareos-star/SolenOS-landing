@@ -177,6 +177,7 @@ export function IdentityDeviceRecoveryPanel() {
       setNewPassword("");
       show("You're back in your account.", "success");
     } catch (e) {
+      try { window.sessionStorage.removeItem(RECOVERY_SUCCESS_STORAGE_KEY); } catch {}
       setError("We couldn't recover this account. Check your details and try again.");
     } finally {
       setRecoveryBusy(false);
