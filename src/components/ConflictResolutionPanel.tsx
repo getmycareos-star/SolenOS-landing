@@ -69,6 +69,11 @@ export default function ConflictResolutionPanel({ personId }: { personId?: strin
 
   const selected = conflicts.find((item) => item.id === selectedId);
 
+  useEffect(() => {
+    const availableEvidenceIds = new Set(evidence.map((item) => item.id));
+    setEvidenceIds((selected?.evidence_ids ?? []).filter((id) => availableEvidenceIds.has(id)));
+  }, [selectedId, selected?.evidence_ids, evidence]);
+
   const loadRecords = useCallback(async () => {
     setLoading(true);
     setError("");
