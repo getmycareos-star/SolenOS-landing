@@ -1968,6 +1968,15 @@ await record("01e notification preferences, refresh and read receipt work in the
   assert.equal(persisted.status, 200, JSON.stringify(persisted.payload));
   const initialPreferences = persisted.payload;
   if (await quietHoursToggle.isEnabled()) {
+    await page.getByLabel("Starts").fill("21:00");
+    await page.getByLabel("Ends").fill("08:00");
+    await page.getByLabel("Quiet-hours time zone").fill("UTC");
+    await page.getByRole("button", { name: "Save quiet-hours settings", exact: true }).click();
+    persisted = await request("/api/v1/notifications/preferences", { token: identity.token });
+    assert.equal(persisted.status, 200, JSON.stringify(persisted.payload));
+    assert.equal(persisted.payload.quiet_hours_start, "21:00");
+    assert.equal(persisted.payload.quiet_hours_end, "08:00");
+    assert.equal(persisted.payload.timezone_name, "UTC");
     await quietHoursToggle.setChecked(!initialPreferences.quiet_hours_enabled);
     persisted = await request("/api/v1/notifications/preferences", { token: identity.token });
     assert.equal(persisted.status, 200, JSON.stringify(persisted.payload));
