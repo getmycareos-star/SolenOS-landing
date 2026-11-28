@@ -304,7 +304,7 @@ await record("00a first-use orientation, optional recipient details and action-s
     .waitFor({ state: "visible", timeout: 20_000 });
   await verifyMobile(page);
   await page.goto(new URL("/workspace/companion", frontend).toString(), { waitUntil: "domcontentloaded" });
-  await page.getByRole("heading", { name: "Ask SolenOS", exact: true })
+  await page.getByRole("heading", { name: "Care Assistant", exact: true })
     .waitFor({ state: "visible", timeout: 20_000 });
   await verifyMobile(page);
   assert.deepEqual(pageErrors, [], `first-use orientation and direct workspace destinations must not throw browser errors: ${JSON.stringify(pageErrors)}`);
