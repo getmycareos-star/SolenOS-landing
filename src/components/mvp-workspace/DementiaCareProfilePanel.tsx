@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ensureAnonymousSession, getJSON, postJSON } from "@/api/client";
+import { ensureAnonymousSession, getJSON, patchJSON, postJSON } from "@/api/client";
 
 type ProfileStatus = "known" | "unknown" | "not_applicable" | "uncertain" | "needs_clarification";
 type ProfileField = {
@@ -193,7 +193,25 @@ export default function DementiaCareProfilePanel({ personId }: { personId: strin
       .sort((left, right) => Date.parse(right.recorded_at) - Date.parse(left.recorded_at))[0];
     const isBaseline = status === "known" || status === "not_applicable";
     if (existing?.asserted_value === assertedValue && existing.epistemic_state === epistemicState && existing.review_after_days === selectedReviewDays && Boolean(existing.is_baseline) === isBaseline) {
-      setNotice("No change to save for " + field.label + ".");
+      if (["accepted", "caregiver_reviewed"].includes(existing.assertion_status)) {
+        setNotice("No change to save for " + field.label + ".");
+        return;
+      }
+      setSavingField(field.key);
+      try {
+        await patchJSON(`/care-continuity/assertions/${encodeURIComponent(existing.id)}/status`, {
+          assertion_status: "accepted",
+          review_after_days: selectedReviewDays,
+        });
+        window.dispatchEvent(new Event("careRecordUpdated"));
+        setNotice("Reviewed and saved: " + field.label + ".");
+        await load();
+      } catch {
+        setNotice("Your report is saved, but this detail is not yet confirmed as part of the care starting point. Try again after checking the record.");
+        await load();
+      } finally {
+        setSavingField(null);
+      }
       return;
     }
     setSavingField(field.key);
@@ -205,7 +223,7 @@ export default function DementiaCareProfilePanel({ personId }: { personId: strin
       if (session.person?.id !== personId) {
         throw new Error("The selected care record does not match the secure session.");
       }
-      await postJSON("/care-continuity/assertions", {
+      const saved = await postJSON("/care-continuity/assertions", {
         subject_type: "person",
         subject_id: personId,
         field: `dementia_profile.${field.key}`,
@@ -219,7 +237,23 @@ export default function DementiaCareProfilePanel({ personId }: { personId: strin
         replace_baseline: true,
       });
       window.dispatchEvent(new Event("careRecordUpdated"));
-      setNotice(`Saved: ${field.label}.`);
+      const savedId = saved && typeof saved === "object" ? (saved as { id?: unknown }).id : undefined;
+      if (typeof savedId !== "string") {
+        setNotice("Your report was saved, but it could not be confirmed as part of the care starting point. Please review it again.");
+        await load();
+        return;
+      }
+      try {
+        await patchJSON(`/care-continuity/assertions/${encodeURIComponent(savedId)}/status`, {
+          assertion_status: "accepted",
+          review_after_days: selectedReviewDays,
+        });
+        setNotice(isBaseline
+          ? `Reviewed and saved as part of the care starting point: ${field.label}.`
+          : `Reviewed and saved: ${field.label}.`);
+      } catch {
+        setNotice("Your report was saved, but this update is not yet confirmed. The earlier starting point remains in place until you review this update.");
+      }
       await load();
     } catch {
       setError("This information was not confirmed as saved. Please check the record before trying again.");
