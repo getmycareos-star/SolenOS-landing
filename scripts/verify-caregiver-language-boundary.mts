@@ -1024,8 +1024,10 @@ assert.match(lcr, /caregiverSafeGeneratedText\(change\.explanation\)/,
 assert.match(lcr, /caregiverLabel\(change\.previous_state\).*caregiverLabel\(change\.current_state\)/,
   "change history must translate internal state codes before display");
 assert.match(lcr, /What shows this was done/);
-assert.doesNotMatch(lcr, /Care priorities could not be reviewed|Not enough information to review priorities|No priority has been assumed|Based on .*saved item\(s\)/,
+assert.doesNotMatch(lcr, /Care priorities could not be reviewed|Not enough information to review priorities|Based on .*saved item\(s\)/,
   "the Care Record must not expose internal priority or evidence-count wording");
+assert.match(lcr, /No priority has been assumed yet/,
+  "the Care Record must make clear when no next-step priority has been assumed");
 
 assert.doesNotMatch(livingCareRecordPanel, /Observation layer|Caregiver observations|Caregiver load note/,
   "accessible Care Record labels must not expose internal layer names");
