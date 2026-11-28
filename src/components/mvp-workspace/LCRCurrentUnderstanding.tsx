@@ -235,6 +235,27 @@ type SituationAssessment = {
     }>;
     count: number;
     has_more: boolean;
+    pending_review_items?: Array<{
+      id: string;
+      source: string;
+      title: string;
+      status: string;
+      epistemic_status: string;
+      attribute?: string | null;
+      value_text?: string | null;
+      source_passage?: string | null;
+      source_observation_id?: string | null;
+      source_event_id?: string | null;
+      observed_at?: string | null;
+      observer_label?: string | null;
+      negated?: boolean | null;
+      hedge_marker?: string | null;
+      ambiguity_note?: string | null;
+      evidence_ids: string[];
+      description?: string | null;
+    }>;
+    pending_review_count?: number;
+    pending_review_has_more?: boolean;
     source_of_truth: string;
     relationship_policy: string;
   };
@@ -1595,6 +1616,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
     item.source === "open_loop_records"
   );
   const baselineItems = assessment?.baseline_assessment?.items ?? [];
+  const pendingBaselineReviewItems = assessment?.baseline_assessment?.pending_review_items ?? [];
   const activeWatchPatterns = patterns.filter((pattern) =>
     pattern.is_active && !pattern.superseded_by_pattern_id
   );
@@ -2161,9 +2183,9 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
 
       {viewMode === "complete" && (
         <>
-      <details className="lcr-history-details" onToggle={(event) => setDementiaProfileOpen(event.currentTarget.open)}>
+      <details className="lcr-history-details" open={dementiaProfileOpen} onToggle={(event) => setDementiaProfileOpen(event.currentTarget.open)}>
         <summary>Dementia care profile and observations</summary>
-        {dementiaProfileOpen ? <DementiaCareProfilePanel key={personId} personId={personId} /> : null}
+        {dementiaProfileOpen ? <DementiaCareProfilePanel key={personId} personId={personId} pendingBaselineCandidates={pendingBaselineReviewItems} /> : null}
         {dementiaProfileOpen ? <DementiaObservationPanel key={personId} personId={personId} /> : null}
       </details>
 
@@ -2512,10 +2534,17 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
               <p>These are changes or things that are still unclear in the saved care history. They are not automatically tasks. You can see items that need follow-up on the Needs attention page.</p>
               <Link href="/workspace/open-loops" className="lcr-text-action">See needs attention <span aria-hidden="true">→</span></Link>
               {(changesError || patternsError) && <RecordState kind="error" title="Some care changes could not be loaded" description="This view may be incomplete. Your saved information remains visible." onAction={() => void load(true)} />}
-              {watchChanges.length === 0 && watchUncertainties.length === 0 && watchPriorityCandidates.length === 0 && watchMissingInformation.length === 0 && watchOpenLoops.length === 0 && activeWatchPatterns.length === 0 && baselineItems.length === 0 ? (
+              {watchChanges.length === 0 && watchUncertainties.length === 0 && watchPriorityCandidates.length === 0 && watchMissingInformation.length === 0 && watchOpenLoops.length === 0 && activeWatchPatterns.length === 0 && baselineItems.length === 0 && pendingBaselineReviewItems.length === 0 ? (
                 (changesError || patternsError) ? null : <RecordState kind="period-empty" title="No recent changes recorded" description="Recorded changes will appear here as information is added." />
               ) : (
                 <ul className="lcr-current-facts">
+                  {pendingBaselineReviewItems.length > 0 && (
+                    <li className="lcr-current-fact">
+                      <strong>{pendingBaselineReviewItems.length} saved detail{pendingBaselineReviewItems.length === 1 ? "" : "s"} waiting for review</strong>
+                      <p>These details are saved, but they are not being used as the person’s usual pattern yet.</p>
+                      <button type="button" className="lcr-text-action" onClick={() => setDementiaProfileOpen(true)}>Review saved details <span aria-hidden="true">→</span></button>
+                    </li>
+                  )}
                   {baselineItems.map((item) => (
                     <li key={"baseline:" + item.source + ":" + item.id} className="lcr-current-fact">
                       <strong>Usual or starting point · {caregiverSafeGeneratedText(item.title) || "Care detail"}</strong>

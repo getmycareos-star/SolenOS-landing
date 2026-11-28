@@ -19,6 +19,26 @@ type Assertion = {
   recorded_at: string;
   review_after_days?: number | null;
   is_baseline?: boolean;
+  source_context?: { source_observation_id?: string | null } | null;
+};
+
+type PendingBaselineCandidate = {
+  id: string;
+  source_observation_id?: string | null;
+  attribute?: string | null;
+  value_text?: string | null;
+  source_passage?: string | null;
+  title?: string | null;
+  description?: string | null;
+  source?: string;
+  evidence_ids?: string[];
+  source_event_id?: string | null;
+  observed_at?: string | null;
+  observer_label?: string | null;
+  epistemic_status?: string | null;
+  negated?: boolean | null;
+  hedge_marker?: string | null;
+  ambiguity_note?: string | null;
 };
 
 const FIELDS: ProfileField[] = [
@@ -89,7 +109,13 @@ function valueFromAssertion(value: string): string {
   return value;
 }
 
-export default function DementiaCareProfilePanel({ personId }: { personId: string }) {
+export default function DementiaCareProfilePanel({
+  personId,
+  pendingBaselineCandidates = [],
+}: {
+  personId: string;
+  pendingBaselineCandidates?: PendingBaselineCandidate[];
+}) {
   const [assertions, setAssertions] = useState<Assertion[]>([]);
   const [statuses, setStatuses] = useState<Record<string, ProfileStatus | "">>({});
   const [values, setValues] = useState<Record<string, string>>({});
@@ -98,6 +124,7 @@ export default function DementiaCareProfilePanel({ personId }: { personId: strin
   const [savingField, setSavingField] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [selectedBaselineCandidates, setSelectedBaselineCandidates] = useState<Record<string, PendingBaselineCandidate>>({});
 
   const loadSequenceRef = useRef(0);
 
@@ -164,6 +191,35 @@ export default function DementiaCareProfilePanel({ personId }: { personId: strin
     return counts;
   }, [assertions]);
 
+  function selectBaselineCandidate(candidate: PendingBaselineCandidate, field: ProfileField) {
+    const value = (candidate.value_text ?? "").trim();
+    if (!value) return;
+    setStatuses((current) => ({ ...current, [field.key]: "known" }));
+    setValues((current) => ({ ...current, [field.key]: value }));
+    setSelectedBaselineCandidates((current) => ({ ...current, [field.key]: candidate }));
+    setNotice("Review the suggested value for " + field.label + ". Save it only if it accurately describes what is usual for this person.");
+    setError("");
+  }
+
+  function profileFieldForCandidate(candidate: PendingBaselineCandidate): ProfileField | undefined {
+    const attribute = (candidate.attribute ?? "").trim().replace(/^dementia_profile\./, "");
+    return FIELDS.find((field) => field.key === attribute);
+  }
+
+  function candidateCanBecomeBaseline(candidate: PendingBaselineCandidate): boolean {
+    const sourceId = candidate.source_observation_id || candidate.id;
+    const evidenceIds = candidate.evidence_ids ?? [];
+    return Boolean(
+      sourceId &&
+      evidenceIds.length > 0 &&
+      candidate.value_text?.trim() &&
+      ["observed", "reported"].includes((candidate.epistemic_status ?? "").toLowerCase()) &&
+      candidate.negated !== true &&
+      !candidate.hedge_marker &&
+      !candidate.ambiguity_note
+    );
+  }
+
   async function saveField(field: ProfileField) {
     const selectedStatus = statuses[field.key] ?? "";
     if (!selectedStatus) {
@@ -188,11 +244,14 @@ export default function DementiaCareProfilePanel({ personId }: { personId: strin
       status === "uncertain" || status === "unknown" || status === "needs_clarification"
         ? "uncertain"
         : "reported";
+    const selectedCandidate = selectedBaselineCandidates[field.key];
+    const selectedObservationId = selectedCandidate?.source_observation_id || selectedCandidate?.id;
     const existing = assertions
       .filter((row) => row.field === "dementia_profile." + field.key && !["superseded", "retracted", "rejected", "withdrawn"].includes(row.assertion_status))
       .sort((left, right) => Date.parse(right.recorded_at) - Date.parse(left.recorded_at))[0];
+    const existingObservationId = existing?.source_context?.source_observation_id;
     const isBaseline = status === "known" || status === "not_applicable";
-    if (existing?.asserted_value === assertedValue && existing.epistemic_state === epistemicState && existing.review_after_days === selectedReviewDays && Boolean(existing.is_baseline) === isBaseline) {
+    if (existing?.asserted_value === assertedValue && existing.epistemic_state === epistemicState && existing.review_after_days === selectedReviewDays && Boolean(existing.is_baseline) === isBaseline && (!selectedObservationId || existingObservationId === selectedObservationId)) {
       if (["accepted", "caregiver_reviewed"].includes(existing.assertion_status)) {
         setNotice("No change to save for " + field.label + ".");
         return;
@@ -215,9 +274,8 @@ export default function DementiaCareProfilePanel({ personId }: { personId: strin
       return;
     }
     setSavingField(field.key);
-    const sourceText = status === "known"
-      ? value
-      : "Caregiver marked this information as " + STATUS_TEXT[status].toLowerCase() + ".";
+    const sourceText = selectedCandidate?.source_passage?.trim()
+      || (status === "known" ? value : "Caregiver marked this information as " + STATUS_TEXT[status].toLowerCase() + ".");
     try {
       const session = await ensureAnonymousSession();
       if (session.person?.id !== personId) {
@@ -230,8 +288,12 @@ export default function DementiaCareProfilePanel({ personId }: { personId: strin
         assertion_kind: "current_state",
         epistemic_state: epistemicState,
         asserted_value: assertedValue,
-        source_label: "Caregiver-provided care profile",
+        source_label: selectedCandidate ? "Caregiver-reviewed saved care detail" : "Caregiver-provided care profile",
         source_text: sourceText,
+        source_observation_id: selectedObservationId,
+        source_event_id: selectedCandidate?.source_event_id ?? undefined,
+        evidence_ids: selectedCandidate?.evidence_ids ?? [],
+        observed_at: selectedCandidate?.observed_at ?? undefined,
         review_after_days: selectedReviewDays,
         is_baseline: isBaseline,
         replace_baseline: true,
@@ -247,6 +309,11 @@ export default function DementiaCareProfilePanel({ personId }: { personId: strin
         await patchJSON(`/care-continuity/assertions/${encodeURIComponent(savedId)}/status`, {
           assertion_status: "accepted",
           review_after_days: selectedReviewDays,
+        });
+        setSelectedBaselineCandidates((current) => {
+          const next = { ...current };
+          delete next[field.key];
+          return next;
         });
         setNotice(isBaseline
           ? `Reviewed and saved as part of the care starting point: ${field.label}.`
@@ -268,6 +335,38 @@ export default function DementiaCareProfilePanel({ personId }: { personId: strin
     <section aria-label="About the person and their care" className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
       <div className="mb-3">
         <h3 className="text-base font-semibold text-[var(--text)]">About the person and their care</h3>
+        {pendingBaselineCandidates.length > 0 ? (
+          <section className="mt-3 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3" aria-labelledby="baseline-review-heading">
+            <h4 id="baseline-review-heading" className="text-sm font-semibold text-[var(--text)]">Saved details waiting for your review</h4>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">These details came from saved notes or documents. They are not treated as the person’s usual pattern unless you review and save them.</p>
+            <ul className="mt-3 space-y-3">
+              {pendingBaselineCandidates.map((candidate) => {
+                const field = profileFieldForCandidate(candidate);
+                const canUse = Boolean(field && candidateCanBecomeBaseline(candidate));
+                const sourceText = candidate.source_passage || candidate.description || candidate.title || "A saved care detail is waiting for review.";
+                return (
+                  <li key={candidate.id} className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-3">
+                    <p className="text-sm text-[var(--text)]">{sourceText}</p>
+                    <p className="mt-1 text-xs text-[var(--text-muted)]">
+                      {candidate.observer_label ? "Reported by " + candidate.observer_label + " · " : ""}
+                      {candidate.observed_at ? "When it happened: " + new Date(candidate.observed_at).toLocaleDateString("en-US", { dateStyle: "medium" }) + " · " : ""}
+                      {candidate.evidence_ids?.length ? candidate.evidence_ids.length + " saved source" + (candidate.evidence_ids.length === 1 ? "" : "s") : "Source link not available"}
+                    </p>
+                    {canUse && field ? (
+                      <button type="button" className="mt-2 text-sm font-medium text-[var(--accent)] underline underline-offset-2" onClick={() => selectBaselineCandidate(candidate, field)}>
+                        Use this information for {field.label}
+                      </button>
+                    ) : (
+                      <p className="mt-2 text-xs text-[var(--text-muted)]">
+                        {field ? "This detail needs clarification before it can be used as a starting point." : "This detail does not match a care-profile field automatically, so it will not be added as a starting point."}
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
         <p className="mt-1 text-sm text-[var(--muted)]">
           Add what is known. You can leave information unknown or come back to it later.
           Known details can become this person’s starting point after you review them. They remain caregiver-reported, not medically verified. Earlier reports remain in the care history.
