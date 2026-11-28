@@ -1246,7 +1246,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
                   {!isUser && <div className="companion-avatar" aria-hidden="true"><Sparkles size={16} /></div>}
                   <div className="companion-message-body">
                     <div className="companion-message-meta"><strong>{isUser ? 'You' : 'SolenOS'}</strong><time dateTime={msg.timestamp.toISOString()}>{formatConversationTimestamp(msg.timestamp)}</time></div>
-                    <div className="companion-bubble"><p>{msg.text}</p></div>
+                    <div className="companion-bubble"><p>{isUser ? caregiverSourceText(msg.text) : caregiverSafeGeneratedText(msg.text) || "I can’t safely display that response. Please ask again."}</p></div>
                     {isUser && msg.source_message_id && <div className="companion-care-report-action">
                       {confirmingCareReportId === msg.source_message_id ? <div className="companion-care-report-confirm" role="group" aria-label="Confirm this care report">
                         <p>Only continue if this describes something that happened or something you were told — not a question, possibility or guess.</p>
