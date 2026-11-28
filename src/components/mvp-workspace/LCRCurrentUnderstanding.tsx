@@ -1915,7 +1915,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
           {assessmentError ? (
             <RecordState kind="error" title="We couldn’t check what needs attention" description="We couldn’t check what may need attention. Please try again." onAction={() => void refreshWholeRecord()} />
           ) : assessmentLoading ? (
-            <RecordState kind="loading" title="Checking what may need attention" description="Reviewing the saved care information. No priority has been assumed yet." />
+            <RecordState kind="loading" title="Checking what may need attention" description="We’re checking the saved care information before showing what may need attention." />
           ) : !assessment ? (
             <RecordState kind="incomplete" title="Care priorities haven’t been reviewed yet" description="Review the saved care information to see what may need attention." onAction={() => void refreshWholeRecord()} />
           ) : hasConfirmedEmptyRecord ? (
