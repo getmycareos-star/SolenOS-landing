@@ -1462,3 +1462,7 @@ assert.doesNotMatch(shareTargetRoute, /error: data\.detail/,
   "raw upstream share errors must never be returned to the caregiver");
 assert.match(shareTargetRoute, /We couldn’t save the shared content/,
   "share-intake failures must use plain caregiver language");
+assert.match(shareTargetRoute, /We couldn’t connect to SolenOS/,
+  "share-target connection failures must use caregiver language");
+assert.doesNotMatch(shareTargetRoute, /care backend|upstream|HTTP \\$\\{/i,
+  "share-target responses must not expose internal service or transport terminology");
