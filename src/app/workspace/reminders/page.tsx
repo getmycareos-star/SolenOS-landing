@@ -76,6 +76,7 @@ export default function CareRemindersPage() {
   const [personId, setPersonId] = useState("");
   const [reminders, setReminders] = useState<CareReminder[]>([]);
   const [assignableMembers, setAssignableMembers] = useState<CaregiverMember[]>([]);
+  const [assignableMembersLoadState, setAssignableMembersLoadState] = useState<"loading" | "available" | "unavailable">("loading");
   const [assignedTo, setAssignedTo] = useState("");
   const [snoozeSupported, setSnoozeSupported] = useState(false);
   const [title, setTitle] = useState("");
@@ -116,16 +117,22 @@ export default function CareRemindersPage() {
     personIdRef.current = sessionPersonId;
     caregiverIdRef.current = sessionCaregiverId;
     setPersonId(id);
-    const [data, members] = await Promise.all([
-      getJSON(`/reminders/${encodeURIComponent(id)}`),
-      getJSON("/caregiver-access/assignable-members").catch(() => []),
+    setAssignableMembersLoadState("loading");
+    const membersPromise = getJSON("/caregiver-access/assignable-members")
+      .then((value) => ({ ok: true as const, value }))
+      .catch(() => ({ ok: false as const, value: null }));
+    const [data, membersResult] = await Promise.all([
+      getJSON("/reminders/" + encodeURIComponent(id)),
+      membersPromise,
     ]);
     if (!isCurrentRequest() || id !== getPersonId() || sessionCaregiverId !== getCaregiverId()) return;
     if (!Array.isArray(data)) throw new Error("The reminders response was not a list.");
     const items = data as CareReminder[];
     setReminders(items);
-    const memberRows = Array.isArray(members) ? members as CaregiverMember[] : [];
+    const membersAvailable = membersResult.ok && Array.isArray(membersResult.value);
+    const memberRows = membersAvailable ? membersResult.value as CaregiverMember[] : [];
     setAssignableMembers(memberRows);
+    setAssignableMembersLoadState(membersAvailable ? "available" : "unavailable");
     const eligibleRows = memberRows.filter((member) => member.can_complete_assigned_reminders);
     setAssignedTo((current) => eligibleRows.some((member) => member.caregiver_id === current) ? current : (eligibleRows[0]?.caregiver_id || ""));
     hasLoadedRef.current = true;
@@ -159,6 +166,7 @@ export default function CareRemindersPage() {
       setPersonId("");
       setReminders([]);
       setAssignableMembers([]);
+      setAssignableMembersLoadState("loading");
       setAssignedTo("");
       setSnoozeSupported(false);
       setTitle("");
@@ -386,7 +394,7 @@ export default function CareRemindersPage() {
         <label>
           <span>Who is responsible?</span>
           <select value={assignedTo} onChange={(event) => setAssignedTo(event.target.value)} disabled={reminderAssignableMembers.length === 0}>
-            {reminderAssignableMembers.length === 0 ? <option value="">No caregiver is currently eligible</option> : null}
+            {reminderAssignableMembers.length === 0 ? <option value="">{assignableMembersLoadState === "loading" ? "Checking caregiver access…" : assignableMembersLoadState === "unavailable" ? "Caregiver access unavailable" : "No caregiver is currently eligible"}</option> : null}
             {reminderAssignableMembers.map((member) => (
               <option key={member.caregiver_id} value={member.caregiver_id}>{caregiverSourceText(member.name) || "Caregiver"}</option>
             ))}
@@ -402,8 +410,8 @@ export default function CareRemindersPage() {
             placeholder="What should be checked or clarified?"
           />
         </label>
-        {reminderAssignableMembers.length === 0 ? <p role="status">No active caregiver currently has permission to take responsibility for reminders. Update caregiver access before creating one.</p> : null}
-        <Button type="submit" variant="primary" disabled={saving || !title.trim() || !dueAt || reminderAssignableMembers.length === 0}>
+        {assignableMembersLoadState === "unavailable" ? <p role="alert">We couldn’t check which caregivers can take responsibility. Check your connection and try again before creating a reminder.</p> : assignableMembersLoadState === "available" && reminderAssignableMembers.length === 0 ? <p role="status">No active caregiver currently has permission to take responsibility for reminders. Update caregiver access before creating one.</p> : null}
+        <Button type="submit" variant="primary" disabled={saving || !title.trim() || !dueAt || assignableMembersLoadState !== "available" || reminderAssignableMembers.length === 0}>
           {saving ? "Saving…" : "Save reminder"}
         </Button>
       </form>
