@@ -24,7 +24,7 @@ includes(orientation, 'Their name <span>(optional)</span>', "Recipient name must
 includes(orientation, 'Your relationship <span>(optional)</span>', "Caregiver relationship must remain optional");
 includes(orientation, "Add a care update", "First use must expose Daily Care");
 includes(orientation, "Upload a document", "First use must expose Documents");
-includes(orientation, "Ask SolenOS a question", "First use must expose Companion");
+includes(orientation, "Ask the Care Assistant a question", "First use must expose the Care Assistant");
 includes(orientation, "AI suggestions are not confirmed medical facts", "AI limits must be explained");
 includes(orientation, "Continue to Today", "Caregiver must be able to continue without contributing");
 for (const route of ["/workspace/daily-care", "/workspace/documents", "/workspace/companion"]) {
