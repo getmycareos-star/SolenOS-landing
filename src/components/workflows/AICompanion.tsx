@@ -148,6 +148,28 @@ interface CareUpdateReviewHistoryItem {
   created_at?: string | null
 }
 
+type DementiaKnowledgeSource = {
+  publisher: string;
+  title: string;
+  url: string;
+  source_revision_id?: string;
+  content_sha256?: string;
+  source_locator?: string | null;
+};
+type DementiaKnowledgeItem = {
+  item_id: string;
+  title: string;
+  domain: string;
+  evidence_class: string;
+  reviewed_at?: string;
+  review_due_on?: string;
+  sources: DementiaKnowledgeSource[];
+};
+type DementiaKnowledgeProvenance = {
+  status: string;
+  items: DementiaKnowledgeItem[];
+};
+
 interface Message {
   id?: string
   role: 'user' | 'assistant'
@@ -166,6 +188,7 @@ interface Message {
   freshness_source_status?: string
   source_record_refs?: Array<{ record_type: string; record_id: string }>
   claim_provenance?: ClaimProvenance
+  dementia_knowledge?: DementiaKnowledgeProvenance
   lcr_context_coverage?: LcrContextCoverage
   ai_generated?: boolean
   response_mode?: string
@@ -219,6 +242,39 @@ function formatConversationTimestamp(timestamp: Date): string {
   })
 }
 
+function mapDementiaKnowledge(value: any): DementiaKnowledgeProvenance | undefined {
+  if (!value || typeof value !== "object" || !Array.isArray(value.items)) return undefined;
+  const items: DementiaKnowledgeItem[] = value.items.slice(0, 3).flatMap((item: any) => {
+    if (!item || typeof item !== "object" || typeof item.item_id !== "string") return [];
+    const sources: DementiaKnowledgeSource[] = Array.isArray(item.sources)
+      ? item.sources.slice(0, 5).flatMap((source: any) => (
+        source && typeof source.publisher === "string" &&
+        typeof source.title === "string" &&
+        typeof source.url === "string" && source.url.startsWith("https://")
+          ? [{
+              publisher: source.publisher,
+              title: source.title,
+              url: source.url,
+              source_revision_id: typeof source.source_revision_id === "string" ? source.source_revision_id : undefined,
+              content_sha256: typeof source.content_sha256 === "string" ? source.content_sha256 : undefined,
+              source_locator: typeof source.source_locator === "string" ? source.source_locator : null,
+            }]
+          : []
+      ))
+      : [];
+    return sources.length ? [{
+      item_id: item.item_id,
+      title: typeof item.title === "string" ? item.title : "Dementia caregiver education",
+      domain: typeof item.domain === "string" ? item.domain : "general",
+      evidence_class: typeof item.evidence_class === "string" ? item.evidence_class : "caregiver_education",
+      reviewed_at: typeof item.reviewed_at === "string" ? item.reviewed_at : undefined,
+      review_due_on: typeof item.review_due_on === "string" ? item.review_due_on : undefined,
+      sources,
+    }] : [];
+  });
+  return { status: typeof value.status === "string" ? value.status : "not_recorded", items };
+}
+
 function mapStoredConversationMessage(message: any): Message {
   return {
     id: message.id,
@@ -232,6 +288,7 @@ function mapStoredConversationMessage(message: any): Message {
     source_freshness_assessment_ids: message.source_freshness_assessment_ids || [],
     freshness_source_status: message.freshness_source_status, lcr_context_coverage: message.lcr_context_coverage,
     source_record_refs: message.source_record_refs || [], claim_provenance: message.claim_provenance,
+    dementia_knowledge: mapDementiaKnowledge(message.dementia_knowledge),
     ai_generated: message.ai_generated, response_mode: message.response_mode,
     timestamp: message.created_at ? new Date(message.created_at) : new Date(),
   }
@@ -852,6 +909,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
         freshness_source_status: response.freshness_source_status,
         source_record_refs: response.source_record_refs,
         claim_provenance: response.claim_provenance,
+        dementia_knowledge: mapDementiaKnowledge(response.dementia_knowledge),
         lcr_context_coverage: response.lcr_context_coverage,
         ai_generated: response.ai_generated,
         response_mode: response.response_mode,
@@ -1297,6 +1355,18 @@ export default function Companion({ home = false, initialPrompt = null }: { home
                     </section>}
                     {!isUser && msg.freshness_source_status === 'unavailable_schema' && <p className="companion-provenance" role="status">We couldn’t check how recent these care details are. Their current status is unknown.</p>}
                     {!isUser && msg.freshness_source_status === 'no_assessments_returned' && <p className="companion-provenance" role="status">We couldn’t find a review of how recent these care details are. This does not mean they are current.</p>}
+                    {!isUser && msg.ai_generated && (msg.dementia_knowledge?.items.length ?? 0) > 0 && <section className="companion-provenance" aria-label="Dementia caregiver education sources">
+                      <strong>General caregiver education used</strong>
+                      <p>This is general education, not a statement about this person's condition or a clinical assessment. Your Care Record remains the source for their individual history.</p>
+                      {msg.dementia_knowledge?.items.map(item => <div key={item.item_id}>
+                        <strong>{caregiverSafeGeneratedText(item.title) || "Dementia caregiver education"}</strong>
+                        {item.sources.map((source, sourceIndex) => <p key={source.url + ":" + sourceIndex}>
+                          {caregiverSafeAssistantText(source.publisher) || "Source"}: <a href={source.url} target="_blank" rel="noreferrer">{caregiverSafeAssistantText(source.title) || "Read source"}</a>
+                          {source.source_locator ? " — " + caregiverSafeAssistantText(source.source_locator) : ""}
+                        </p>)}
+                        {item.review_due_on && <small>Content review due: {item.review_due_on}</small>}
+                      </div>)}
+                    </section>}
                   </div>
                 </article>
               })}
