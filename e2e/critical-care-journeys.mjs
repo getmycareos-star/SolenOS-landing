@@ -2037,6 +2037,26 @@ await record("01e notification preferences, refresh and read receipt work in the
   await context.close();
 });
 
+await record("01f caregiver-created freshness review schedules persist to the Care Record", async () => {
+  const { context, page, pageErrors } = await createBrowserPage(session, "/workspace/care-continuity", { width: 390, height: 844 });
+  await page.getByText("Check whether information is still up to date", { exact: true }).click();
+  await page.getByLabel("What kind of information is this for?").fill("Medication history");
+  await page.getByLabel("Review after this many days (optional)").fill("30");
+  await page.getByLabel("Why did you choose this schedule?").fill("The caregiver chose a monthly review as part of the family's care routine.");
+  await page.getByRole("button", { name: "Save review schedule", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "Your review schedule was saved." }).waitFor({ timeout: 15_000 });
+  const policies = await request("/api/v1/care-continuity/evidence-freshness/policies", { token: identity.token });
+  assert.equal(policies.status, 200, JSON.stringify(policies.payload));
+  const savedPolicy = policies.payload.items?.find((item) =>
+    item.domain_key === "medication_history" && item.max_age_days === 30 &&
+    item.rationale === "The caregiver chose a monthly review as part of the family's care routine."
+  );
+  assert.ok(savedPolicy, "the caregiver-defined review schedule must be persisted with its explicit boundary and rationale");
+  assert.deepEqual(pageErrors, [], "creating a freshness review schedule must not throw browser errors");
+  await verifyMobile(page);
+  await context.close();
+});
+
 // 2. Daily Capture: write, idempotent replay, invalid payload, expired bearer, then retrieve.
 let dailyCaptureEventId;
 await record("02 Daily Capture", async () => {
