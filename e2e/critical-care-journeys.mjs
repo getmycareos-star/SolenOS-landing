@@ -5358,7 +5358,8 @@ await record("Care disagreement with no saved evidence explains the missing choi
   assert.equal(createdConflict.status, 200, JSON.stringify(createdConflict.payload));
   const evidence = await request("/api/v1/care-continuity/evidence?limit=100", { token: emptyChoiceIdentity.token });
   assert.equal(evidence.status, 200, JSON.stringify(evidence.payload));
-  assert.equal(evidence.payload.items?.length ?? 0, 0, "the isolated care record has no saved notes or documents");
+  assert.ok(Array.isArray(evidence.payload), JSON.stringify(evidence.payload));
+  assert.equal(evidence.payload.length, 0, "the isolated care record has no saved notes or documents");
 
   const { context, page, pageErrors } = await createBrowserPage(emptyChoiceSession, "/workspace/care-continuity", { width: 390, height: 844 });
   await page.getByText("Sources of care information", { exact: true }).click();
