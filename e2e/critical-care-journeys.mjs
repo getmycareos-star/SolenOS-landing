@@ -2046,7 +2046,20 @@ await record("01e notification preferences, refresh and read receipt work in the
   assert.equal(afterRead.status, 200, JSON.stringify(afterRead.payload));
   assert.equal(afterRead.payload.items?.find((item) => item.id === matchingNotification.id)?.is_read, true,
     "Mark read must persist a read receipt in the backend");
-  assert.deepEqual(pageErrors, [], "notification controls must not throw browser errors");
+
+  // Verify the Settings entry point, then the persistent workspace-header shortcut.
+  await page.goto(new URL("/workspace/settings", frontend).toString(), { waitUntil: "domcontentloaded" });
+  await page.getByRole("heading", { name: "Settings", exact: true }).waitFor({ timeout: 15_000 });
+  await page.getByRole("tab", { name: /^Notifications/ }).click();
+  await page.getByRole("link", { name: "Open notifications", exact: true }).click();
+  await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor({ timeout: 15_000 });
+  await page.goto(new URL("/workspace", frontend).toString(), { waitUntil: "domcontentloaded" });
+  const headerNotifications = page.locator(".solenos-notification-shortcut");
+  await headerNotifications.waitFor({ state: "visible", timeout: 15_000 });
+  await headerNotifications.click();
+  await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor({ timeout: 15_000 });
+  await page.waitForURL("**/workspace/notifications", { timeout: 15_000 });
+  assert.deepEqual(pageErrors, [], "notification controls and all navigation entry points must not throw browser errors");
   await verifyMobile(page);
   await context.close();
 });
