@@ -860,17 +860,9 @@ export default function Companion({ home = false, initialPrompt = null }: { home
         timestamp: new Date(),
       }
       setMessages(prev => [...prev.map(message => message === userMsg ? { ...message, id: response.source_message_id || message.id, source_message_id: response.source_message_id || null } : message), assistantMsg])
-      // Candidate extraction runs after the conversation pair is committed.
-      // Poll only for this exact source message so an older proposal cannot
-      // make a new turn look reviewed, and stop if the caregiver changes scope.
-      void (async () => {
-        for (let attempt = 0; attempt < 12; attempt += 1) {
-          if (!isCurrentScopeRequest()) return
-          const proposals = await loadPendingCareUpdates()
-          if (proposals.some(item => item.source_message_id === response.source_message_id)) return
-          if (attempt < 11) await new Promise(resolve => setTimeout(resolve, 2000))
-        }
-      })()
+      // Conversation turns remain conversation-only. Pending care reports are
+      // loaded on entry and refreshed after the caregiver explicitly saves a
+      // message for review; ordinary chat must not poll for nonexistent proposals.
 
 
     } catch (error) {
