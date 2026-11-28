@@ -45,7 +45,7 @@ export default function CareCapture({ personId: pid, onCapture }: CareCapturePro
     onSuccess: async (data, variables) => {
       // The backend currently returns a saved situation, not community matches.
       // Do not call the nonexistent /community/experience endpoint or invent matches.
-      setSavedMessage(caregiverSafeAssistantText(data?.message) || 'Care update saved.')
+      setSavedMessage(caregiverSafeGeneratedText(data?.message) || 'Care update saved.')
       setQwenAnalysis({
         status: typeof data?.qwen_extraction_status === 'string' ? data.qwen_extraction_status : 'not_reported',
         candidates: data?.qwen_candidates ?? null,
