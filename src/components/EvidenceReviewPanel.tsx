@@ -206,6 +206,15 @@ const reviewStatusLabel = (value: string) => ({
   not_available: 'Not available',
   not_returned: 'Not available',
 }[value] ?? 'Not available')
+const freshnessPolicyLabel = (policy: FreshnessPolicy) => {
+  const domain = policy.domain_key.replace(/_/g, " ").replace(/^\\w/, (letter) => letter.toUpperCase());
+  const limits = [
+    policy.max_age_days == null ? null : `Review after ${policy.max_age_days} days`,
+    policy.historical_after_days == null ? null : `Treat as historical after ${policy.historical_after_days} days`,
+  ].filter(Boolean).join(" · ");
+  return `${domain} · ${limits || "No review limit set"}`;
+};
+
 type HistoricalSnapshotItem = {
   key: string;
   title: string;
@@ -882,7 +891,7 @@ export default function EvidenceReviewPanel(props?: { personId?: string; evidenc
         <label style={{ display: 'block', fontSize: "calc(14px * var(--solenos-text-scale, 1))", marginTop: 10 }}>How often should this information be checked?
           <select style={field} value={freshnessPolicyId} onChange={event => setFreshnessPolicyId(event.target.value)}>
             <option value="">Choose a saved review schedule</option>
-            {freshnessPolicies.map(policy => <option key={policy.id} value={policy.id}>{reviewStatusLabel(policy.domain_key)} · {policy.max_age_days == null ? 'No time limit set' : 'Review after ' + policy.max_age_days + ' days'}</option>)}
+            {freshnessPolicies.map(policy => <option key={policy.id} value={policy.id}>{freshnessPolicyLabel(policy)}</option>)}
           </select>
         </label>
         <button type="button" style={{ ...button, marginTop: 8 }} onClick={() => void assessSelectedFreshness()} disabled={!selected || !freshnessPolicyId || freshnessPolicySaving}>{freshnessPolicySaving ? 'Checking…' : 'Check whether this is still current'}</button>
