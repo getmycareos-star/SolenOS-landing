@@ -66,7 +66,7 @@ on:
         description: "Run the browser journeys against a real Qwen/Ollama runtime"
         required: false
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read
@@ -74,13 +74,13 @@ permissions:
 concurrency:
   # Keep each commit's real-backend acceptance run queued independently. A later
   # main push must not replace a pending release-validation run before it starts.
-  group: critical-care-journeys-${{ github.ref }}-${{ github.sha }}-${{ inputs.require_live_qwen && 'live-qwen' || 'no-model' }}
+  group: critical-care-journeys-${{ github.ref }}-${{ github.sha }}-${{ (inputs.require_live_qwen || (github.event_name == 'push' && contains(github.event.head_commit.modified, '.github/workflows/critical-care-journeys-e2e.yml'))) && 'live-qwen' || 'no-model' }}
   cancel-in-progress: false
 
 jobs:
   critical-care-journeys:
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ inputs.require_live_qwen && 90 || 50 }}
+    timeout-minutes: ${{ (inputs.require_live_qwen || (github.event_name == 'push' && contains(github.event.head_commit.modified, '.github/workflows/critical-care-journeys-e2e.yml'))) && 90 || 50 }}
     services:
       postgres:
         image: postgres:18
@@ -158,7 +158,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
 
       - name: Start isolated Ollama and download Qwen
-        if: inputs.require_live_qwen
+        if: inputs.require_live_qwen || (github.event_name == 'push' && contains(github.event.head_commit.modified, '.github/workflows/critical-care-journeys-e2e.yml'))
         run: |
           docker run -d --name solenos-live-ollama -p 11434:11434 ollama/ollama:latest
           for attempt in $(seq 1 60); do
@@ -230,7 +230,7 @@ jobs:
         run: node e2e/critical-care-journeys.mjs
 
       - name: Verify document-to-LCR continuity with live Qwen
-        if: inputs.require_live_qwen
+        if: inputs.require_live_qwen || (github.event_name == 'push' && contains(github.event.head_commit.modified, '.github/workflows/critical-care-journeys-e2e.yml'))
         env:
           FRONTEND_URL: http://127.0.0.1:3000
           BACKEND_URL: http://127.0.0.1:8000
@@ -274,5 +274,5 @@ jobs:
           docker logs solenos-live-ollama || true
 
       - name: Stop isolated Ollama runtime
-        if: always() && inputs.require_live_qwen
+        if: always() && (inputs.require_live_qwen || (github.event_name == 'push' && contains(github.event.head_commit.modified, '.github/workflows/critical-care-journeys-e2e.yml')))
         run: docker rm -f solenos-live-ollama || true
