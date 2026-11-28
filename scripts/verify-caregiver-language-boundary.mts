@@ -183,6 +183,14 @@ assert.equal(
 assert.match(caregiverSafeErrorMessage(), /check your connection/i);
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+const consentGateSource = read("../src/components/mvp-workspace/ConsentGatePanel.tsx");
+assert.doesNotMatch(consentGateSource, /data\.detail\s*\?\?|data\.error\s*\?\?/ , "consent UI must not forward raw API error details into exceptions");
+const orientationSource = read("../src/lib/greeting-orientation/orientation.ts");
+assert.doesNotMatch(orientationSource, /data\.detail/, "orientation errors must not forward backend detail into caregiver error handling");
+const cognitiveWorkspaceSource = read("../src/components/mvp-workspace/CognitiveWorkspace.tsx");
+assert.doesNotMatch(cognitiveWorkspaceSource, /data\.detail/, "LCR orientation failures must not forward raw backend detail");
+const earlyAccessConsentSource = read("../src/components/public/EarlyAccessConsentForm.tsx");
+assert.doesNotMatch(earlyAccessConsentSource, /status\.detail|saved\.detail/, "early-access consent must not forward raw backend errors");
 const caregiverUiLanguageScanner = read("./verify-caregiver-ui-language-all.mts");
 const dailyCare = read("../src/app/workspace/daily-care/page.tsx");
 const careTimeline = read("../src/app/workspace/timeline/page.tsx");
