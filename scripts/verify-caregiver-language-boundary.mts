@@ -1450,6 +1450,13 @@ assert.match(structuredDailyCapture, /caregiverStatusLabel\(med\.status\)/,
   "unknown medication statuses must use the shared caregiver label boundary");
 assert.doesNotMatch(structuredDailyCapture, /med\.status\.replace\(/,
   "unknown medication status codes must never be displayed as raw labels");
+assert.match(cognitiveWorkspace, /caregiverSafeGeneratedText\(sanitized\) \|\| caregiverSafeErrorMessage\(\)/,
+  "situation errors must pass the shared generated-copy boundary after legacy sanitization");
+const addSituationPanel = read("../src/components/mvp-workspace/AddSituationPanel.tsx");
+assert.match(addSituationPanel, /caregiverSafeGeneratedText\(sanitizeCaregiverErrorMessage\(error\)\) \|\| caregiverSafeErrorMessage\(\)/,
+  "entry-panel errors must not display unvalidated sanitizer output");
+assert.match(addSituationPanel, /caregiverSafeGeneratedText\(sanitizeCaregiverErrorMessage\(doc\.errorNote/,
+  "attached-document errors must be validated again at their display boundary");
 const offlineQueueSource = read("../src/lib/offline-sync/durable-write-queue.ts");
 const attachedDocumentCapture = read("../src/components/mvp-workspace/capture/extract-attached.ts");
 assert.equal((attachedDocumentCapture.match(/caregiverSafeGeneratedText\(sanitizeCaregiverErrorMessage\(/g) || []).length, 2,
