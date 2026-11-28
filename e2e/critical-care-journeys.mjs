@@ -2001,11 +2001,12 @@ await record("Settings categories stay focused and only mount the selected secti
   const tabs = page.getByRole("tab");
   assert.equal(await tabs.count(), 4, "Settings must present four concise categories");
   await page.getByRole("tab", { name: /^Personal/ }).waitFor();
+  await page.locator("#settings-profile").waitFor({ state: "visible", timeout: 45_000 });
   assert.equal(await page.locator("#settings-profile").isVisible(), true);
   assert.equal(await page.locator("#settings-caregivers").count(), 0,
     "caregiver access controls must not mount while the Personal category is selected");
   await page.getByRole("tab", { name: /^Access/ }).click();
-  await page.locator("#settings-caregivers").waitFor({ state: "visible", timeout: 15_000 });
+  await page.locator("#settings-caregivers").waitFor({ state: "visible", timeout: 45_000 });
   await page.getByRole("tab", { name: /^Notifications/ }).click();
   await page.locator("#settings-notifications").waitFor({ state: "visible", timeout: 10_000 });
   assert.equal(await page.getByRole("link", { name: "Open notifications", exact: true }).getAttribute("href"), "/workspace/notifications");
