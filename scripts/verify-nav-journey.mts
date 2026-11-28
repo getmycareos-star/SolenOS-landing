@@ -141,7 +141,9 @@ assert.match(breadcrumbs, /label: "Today"/, "workspace breadcrumbs use Today rat
 
 assert.match(breadcrumbs, /aria-label="Breadcrumb"/);
 assert.match(breadcrumbs, /aria-current="page"/);
-assert.match(breadcrumbs, /href="\/workspace"/);
+assert.match(breadcrumbs, /href: "\/workspace", label: "Today"/);
+assert.match(breadcrumbs, /<Link href=\{item\.href\}>\{item\.label\}<\/Link>/,
+  "breadcrumb links must use the resolved route from the shared navigation registry");
 assert.match(workspaceStyles, /:focus-visible/);
 assert.match(workspaceExperienceStyles, /\.solenos-skip-link:focus/);
 assert.match(workspaceExperienceStyles, /\.solenos-chat-main:focus-visible/);
