@@ -1499,3 +1499,11 @@ assert.match(shareTargetRoute, /We couldn’t connect to SolenOS/,
 const shareTargetErrorCopy = [...shareTargetRoute.matchAll(/error:\s*"([^"]+)"/g)].map((match) => match[1]).join(" ");
 assert.doesNotMatch(shareTargetErrorCopy, /care backend|upstream|HTTP\s*\d{3}/i,
   "share-target error copy must not expose internal service or transport terminology");
+
+const remindersWorkspace = read("../src/app/workspace/reminders/page.tsx");
+assert.match(remindersWorkspace, /assignableMembersLoadState === "unavailable"/,
+  "reminder access lookup failures must be explained as a failed check, not as proof that no caregiver is eligible");
+assert.match(remindersWorkspace, /We couldn’t check which caregivers can take responsibility/,
+  "reminder access lookup failures must use clear caregiver-facing language");
+assert.match(remindersWorkspace, /assignableMembersLoadState !== "available"/,
+  "reminders must not be submitted until caregiver assignment eligibility has been checked");
