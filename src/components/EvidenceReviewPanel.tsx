@@ -902,7 +902,7 @@ export default function EvidenceReviewPanel(props?: { personId?: string; evidenc
         <label style={{ display: 'block', fontSize: "calc(13px * var(--solenos-text-scale, 1))", marginTop: 8 }}>Why did you choose this schedule?
           <textarea style={{ ...field, minHeight: 60 }} value={freshnessPolicyRationale} onChange={event => setFreshnessPolicyRationale(event.target.value)} placeholder="For example, this timing is written in the care plan." />
         </label>
-        <button type="button" style={{ ...button, marginTop: 8 }} onClick={() => void createFreshnessPolicy()} disabled={freshnessPolicyCreating || freshnessPolicyLoading}>{freshnessPolicyCreating ? 'Saving schedule…' : 'Save review schedule'}</button>
+        <button type="button" style={{ ...button, marginTop: 8 }} onClick={() => void createFreshnessPolicy()} disabled={!personId || freshnessPolicyCreating || freshnessPolicyLoading}>{freshnessPolicyCreating ? 'Saving schedule…' : 'Save review schedule'}</button>
       </details>
       {freshnessPolicyNotice && <p role="status" style={{ fontSize: "calc(14px * var(--solenos-text-scale, 1))" }}>{freshnessPolicyNotice}</p>}
       <h4 style={{ fontSize: "calc(14px * var(--solenos-text-scale, 1))", marginBottom: 4 }}>Earlier reviews</h4>
