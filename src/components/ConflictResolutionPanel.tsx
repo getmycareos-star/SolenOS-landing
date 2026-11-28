@@ -135,8 +135,12 @@ export default function ConflictResolutionPanel({ personId }: { personId?: strin
       setError("Choose the reports that differ and explain what you found.");
       return;
     }
-    if (status === "partially_resolved" && (!scope.trim() || !unresolvedRemainder.trim() || evidenceIds.length === 0)) {
-      setError("If you have only checked part of the information, say which part, what is still unclear, and add the notes or documents that support it.");
+    if ((status === "resolved" || status === "partially_resolved") && evidenceIds.length === 0) {
+      setError("Add at least one saved note or document from this Care Record before marking the disagreement as resolved.");
+      return;
+    }
+    if (status === "partially_resolved" && (!scope.trim() || !unresolvedRemainder.trim())) {
+      setError("If you have only checked part of the information, say which part and what is still unclear.");
       return;
     }
     if (evidenceIds.some((id) => !evidence.some((row) => row.id === id && row.person_id === scopedPersonId))) {
@@ -206,17 +210,17 @@ export default function ConflictResolutionPanel({ personId }: { personId?: strin
         <textarea style={{ ...field, minHeight: 60 }} value={unresolvedRemainder} onChange={(event) => setUnresolvedRemainder(event.target.value)} />
       </label>
       {evidence.length > 0 ? (
-        <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 9 }}>Notes or documents you checked (needed when you have only checked part)
+        <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 9 }}>Notes or documents you checked (required to mark this as resolved)
           <select multiple style={{ ...field, minHeight: 100 }} value={evidenceIds} onChange={(event) => setEvidenceIds(Array.from(event.target.selectedOptions, (option) => option.value))}>
             {evidence.map((item) => <option key={item.id} value={item.id}>Saved note or document · {caregiverSourceText(item.source_text.slice(0, 80)) || "Original wording is not available"}</option>)}
           </select>
         </label>
       ) : <div role="status" style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 9 }}>
-        <p>No notes or documents are saved yet. Add one if it supports what you found.</p>
+        <p>No notes or documents are saved yet. Add one before marking this disagreement as resolved. SolenOS will not create supporting evidence on your behalf.</p>
         <a href="/workspace/documents">Open Documents to add a note or document</a>
         <button type="button" style={{ ...button, marginLeft: 8 }} onClick={() => void loadRecords()} disabled={loading || saving}>Refresh saved items</button>
       </div>}
-      <button type="button" style={button} onClick={() => void submitResolution()} disabled={saving || loading || (status === "partially_resolved" && evidence.length === 0)}>
+      <button type="button" style={button} onClick={() => void submitResolution()} disabled={saving || loading || ((status === "resolved" || status === "partially_resolved") && evidenceIds.length === 0)}>
         {saving ? "Saving resolution…" : "Save review"}
       </button>
       {notice && <p role="status" style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>{notice}</p>}
