@@ -65,7 +65,7 @@ assert(documents.includes("listError && documents.length === 0 ? null"), "a fail
 assert(documents.includes("listError && <RecordState kind=\"error\""), "document read failures must have a distinct retryable state");
 assert(documents.includes("loadDocuments(documents.length > 0)"), "retrying a document refresh must preserve already visible documents");
 assert(documents.includes('kind={documents.length === 0 ? "first-empty" : "no-results"}'), "document empty and filtered-result states must remain distinct");
-assert(documents.includes("uploadInputRef.current?.click()"), "the empty document action must open the existing upload workflow");
+assert(documents.includes("onAction={documents.length === 0 ? () => openDocumentFilePicker(uploadInputRef.current) : () => setQuery(\"\"") && documents.includes("const openDocumentFilePicker = (input: HTMLInputElement | null) =>") && documents.includes("input?.click()"), "the empty document action must open the existing upload workflow through its scoped file-picker path");
 assert(documents.includes("() => setQuery(\"\")"), "the no-results action must clear the search");
 console.log("PASS: document retrieval failures cannot masquerade as an empty library; empty and search states have working actions.");
 
