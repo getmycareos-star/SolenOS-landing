@@ -1515,6 +1515,9 @@ await record("01c workspace links, browser back, More menu and account form vali
   await verifyMobile(page);
 
   await page.goto(new URL("/workspace/settings", frontend).toString(), { waitUntil: "domcontentloaded" });
+  await page.getByRole("heading", { name: "Settings", exact: true }).waitFor({ timeout: 15_000 });
+  await page.getByRole("tab", { name: /Access/ }).click();
+  await page.locator("#settings-account").waitFor({ state: "visible", timeout: 15_000 });
   const accountSection = page.locator("#settings-account");
   // Details disclosure state may be preserved by browser history or restored
   // from the prior workspace route. Open it idempotently instead of toggling
