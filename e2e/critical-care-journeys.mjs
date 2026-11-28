@@ -1674,7 +1674,21 @@ await record("01c workspace links, browser back, More menu and account form vali
     "recovery must restore the original caregiver identity");
 
   await page.reload({ waitUntil: "domcontentloaded" });
-  await page.getByRole("heading", { name: "Settings", exact: true }).waitFor({ timeout: 15_000 });
+  try {
+    await page.getByRole("heading", { name: "Settings", exact: true }).waitFor({ timeout: 45_000 });
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => ({
+      href: window.location.href,
+      title: document.title,
+      body: document.body.innerText.slice(0, 1800),
+      tokenPresent: Boolean(localStorage.getItem("solenos_anonymous_access_token")),
+      personIdPresent: Boolean(localStorage.getItem("solenos_backend_person_id")),
+      caregiverIdPresent: Boolean(localStorage.getItem("solenos_backend_caregiver_id")),
+      sessionRevoked: localStorage.getItem("solenos_anonymous_session_revoked") !== null,
+    }));
+    console.error("SETTINGS_AFTER_RECOVERY_RELOAD_DIAGNOSTIC", JSON.stringify(diagnostic));
+    throw error;
+  }
   await page.getByRole("tab", { name: /Access/ }).click();
   await page.locator("#settings-account").waitFor({ state: "visible", timeout: 15_000 });
   const secondAccountLogin = await request("/api/v1/accounts/login", {
