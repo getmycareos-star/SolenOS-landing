@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getCaregiverId, getPersonId } from "@/api/client";
+import { caregiverSafeErrorMessage } from "@/lib/caregiver-language";
 import { SnapCameraCapture } from "@/components/mvp-workspace/capture/SnapCameraCapture";
 import { extractAttachedDocument } from "@/components/mvp-workspace/capture/extract-attached";
 import {
@@ -196,7 +197,7 @@ export default function DailyCarePhotoCapture() {
         return;
       }
 
-      setError(result.errorNote || "SolenOS could not confirm that this photo was received. Keep the photo selected and retry; the same request key will be reused.");
+      setError(caregiverSafeErrorMessage({ user_message: result.errorNote || "SolenOS could not confirm that this photo was received. Keep the photo selected and retry; the same request key will be reused." }));
     } catch (cause) {
       const queued = await hasDurableWrite(queueId).catch(() => false);
       if (queued) {
@@ -206,7 +207,7 @@ export default function DailyCarePhotoCapture() {
         if (summary) setPendingCount(summary.pending);
         setError("This photo is saved on this device. It has not reached SolenOS or been added to your care record yet. It will be sent when your connection returns. Keep this browser data until it is sent.");
       } else {
-        setError("SolenOS couldn't confirm the upload. Keep the photo selected and try again.");
+        setError(caregiverSafeErrorMessage({ user_message: "SolenOS couldn't confirm the upload. Keep the photo selected and try again." }));
       }
     } finally {
       setUploadStage("idle");
