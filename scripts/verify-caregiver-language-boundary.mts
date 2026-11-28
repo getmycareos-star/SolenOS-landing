@@ -435,7 +435,12 @@ assert.match(appointment, /Questions to ask the healthcare professional/);
 assert.doesNotMatch(detailedAppointment, /clinician findings|Consultation opening summary|clinical follow-up remains open|Closure status|stated rationale/);
 assert.doesNotMatch(policySettings, /Living Care Record|Companion conversations|eligible feedback|Direct identifiers|processing path|retention and handling rules|opt-in preference|opt-out preference/);
 assert.match(policySettings, /Your choice is saved/);
-assert.doesNotMatch(identityRecovery, /device registration|registered devices|one-time recovery code|revokes every existing session/);
+// Check caregiver-visible source only: internal implementation comments are
+// useful to maintainers and must not be mistaken for rendered interface copy.
+const identityRecoveryUi = identityRecovery
+  .replace(/\\/\\*[\\s\\S]*?\\*\\//g, "")
+  .replace(/(^|[^:])\\/\\/.*$/gm, "$1");
+assert.doesNotMatch(identityRecoveryUi, /device registration|registered devices|one-time recovery code|revokes every existing session/);
 assert.doesNotMatch(caregiverAccess, /responsibility_type\.replaceAll|transfer responsibility|primary caregiver transfer declined|No change should be assumed|invitation_token}</);
 assert.match(caregiverAccess, /Copy invitation link/);
 assert.doesNotMatch(caregiverAccess, /Living Care Record|care circle|Care coverage|care coverage gap|care context/i,
