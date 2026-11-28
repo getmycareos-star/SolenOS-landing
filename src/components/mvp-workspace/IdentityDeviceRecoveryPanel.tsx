@@ -169,7 +169,7 @@ export function IdentityDeviceRecoveryPanel() {
         // If storage is unavailable, the still-mounted panel can render local state below.
       }
       // Keep the recovery section open if the identity change remounts Settings.
-      // Otherwise the one-time recovery code and success notice would be hidden.
+      // Otherwise the recovery result and success notice would be hidden.
       try {
         window.sessionStorage.setItem(IDENTITY_RECOVERY_SECTION_OPEN_STORAGE_KEY, "1");
       } catch {
