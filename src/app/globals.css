@@ -6012,6 +6012,7 @@ html[data-solenos-theme="dark"] .solenos-shell [role="button"][style*="var(--tru
   background-color: #b9d5b5 !important;
   border-color: #8eae8a !important;
   color: #17251c !important;
+  -webkit-text-fill-color: #17251c !important;
 }
 
 html[data-solenos-theme="dark"] .solenos-sidebar-toggle {
