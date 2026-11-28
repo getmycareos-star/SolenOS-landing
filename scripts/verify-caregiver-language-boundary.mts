@@ -437,10 +437,7 @@ assert.doesNotMatch(policySettings, /Living Care Record|Companion conversations|
 assert.match(policySettings, /Your choice is saved/);
 // Check caregiver-visible source only: internal implementation comments are
 // useful to maintainers and must not be mistaken for rendered interface copy.
-const identityRecoveryUi = identityRecovery
-  .split("\n")
-  .filter((line) => !line.trimStart().startsWith("//"))
-  .join("\n");
+const identityRecoveryUi = identityRecovery.replace(/\\/\\/.*$/gm, "");
 assert.doesNotMatch(identityRecoveryUi, /device registration|registered devices|one-time recovery code|revokes every existing session/);
 assert.doesNotMatch(caregiverAccess, /responsibility_type\.replaceAll|transfer responsibility|primary caregiver transfer declined|No change should be assumed|invitation_token}</);
 assert.match(caregiverAccess, /Copy invitation link/);
