@@ -2050,28 +2050,25 @@ await record("01e notification preferences, refresh and read receipt work in the
   await context.close();
 });
 
-await record("01f caregiver-created freshness review schedules persist to the Care Record", async () => {
+await record("01f missing freshness schedules explain the managed-policy boundary and recovery path", async () => {
   const { context, page, pageErrors } = await createBrowserPage(session, "/workspace/care-continuity", { width: 390, height: 844 });
   await page.getByRole("heading", { name: "Notes and documents behind care information" }).waitFor({ timeout: 20_000 });
-  await page.getByText("Check whether information is still up to date", { exact: true }).click();
-  await page.getByLabel("What kind of information is this for?").fill("Medication history");
-  await page.getByLabel("Review after this many days (optional)").fill("30");
-  await page.getByLabel("Why did you choose this schedule?").fill("The caregiver chose a monthly review as part of the family's care routine.");
-  await page.getByRole("button", { name: "Save review schedule", exact: true }).click();
-  await page.getByRole("status").filter({ hasText: "Your review schedule was saved." }).waitFor({ timeout: 15_000 });
   const policies = await request("/api/v1/care-continuity/evidence-freshness/policies", { token: identity.token });
   assert.equal(policies.status, 200, JSON.stringify(policies.payload));
-  const savedPolicy = policies.payload.items?.find((item) =>
-    item.domain_key === "medication_history" && item.max_age_days === 30 &&
-    item.rationale === "The caregiver chose a monthly review as part of the family's care routine."
-  );
-  assert.ok(savedPolicy, "the caregiver-defined review schedule must be persisted with its explicit boundary and rationale");
-  assert.deepEqual(pageErrors, [], "creating a freshness review schedule must not throw browser errors");
+  assert.equal(policies.payload.items?.length ?? 0, 0, "the isolated caregiver record begins without a configured freshness policy");
+  await page.getByText("Check whether information is still up to date", { exact: true }).click();
+  await page.getByText("SolenOS manages these schedules, so you can’t create or change one here.", { exact: false }).waitFor({ timeout: 10_000 });
+  assert.equal(await page.getByRole("button", { name: "Save review schedule", exact: true }).count(), 0,
+    "caregivers must not author internal freshness policies from Care Continuity");
+  assert.equal(await page.getByRole("link", { name: "Open Documents", exact: true }).getAttribute("href"), "/workspace/documents");
+  assert.equal(await page.getByRole("link", { name: "Get help", exact: true }).getAttribute("href"), "/workspace/settings#settings-help");
+  await page.getByRole("button", { name: "Check again", exact: true }).click();
+  assert.deepEqual(pageErrors, [], "the managed freshness empty state and retry must not throw browser errors");
   await verifyMobile(page);
   await context.close();
 });
 
-// 2. Daily Capture: write, idempotent replay, invalid payload, expired bearer, then retrieve.
+// 2. Daily Capture: write, idempotent replay, invalid payload, expired bearer, then retrieve.// 2. Daily Capture: write, idempotent replay, invalid payload, expired bearer, then retrieve.
 let dailyCaptureEventId;
 await record("02 Daily Capture", async () => {
   const key = unique("daily-capture");
