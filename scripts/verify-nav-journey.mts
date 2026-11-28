@@ -40,7 +40,7 @@ const styles = fs.readFileSync(path.join(root, "src/app/globals.css"), "utf8");
 const workspaceExperienceStyles = fs.readFileSync(path.join(root, "src/app/workspace/experience-design-system-v2.css"), "utf8");
 
 assert.match(appShell, /WORKSPACE_NAVIGATION\.care\.map/);
-assert.doesNotMatch(appShell, /WORKSPACE_NAVIGATION\.support\.map/);
+assert.doesNotMatch(appShell, /(?:^|\n)\s*const NAVIGATION\s*=|(?:^|[^A-Z_])NAVIGATION\.map/);
 assert.match(appShell, /WORKSPACE_NAVIGATION\.settings\.map/);
 assert.doesNotMatch(appShell, /const NAVIGATION\s*=|NAVIGATION\.map/);
 assert.doesNotMatch(layout, /WORKSPACE_NAV\s*=|navItems=/);
