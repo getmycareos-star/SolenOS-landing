@@ -655,6 +655,7 @@ const timeline = read("../src/app/workspace/timeline/page.tsx");
 const informationStatus = read("../src/components/trust/InformationStatus.tsx");
 const statusCareDelta = read("../src/components/CareDeltaPanel.tsx");
 const careOverviewPage = read("../src/app/workspace/care-continuity/page.tsx");
+const currentUnderstanding = read("../src/components/mvp-workspace/LCRCurrentUnderstanding.tsx");
 const sourceReview = read("../src/components/EvidenceReviewPanel.tsx");
 assert.match(sourceReview, /caregiverSourceText\(item\.source_passage\)/, "evidence review must preserve the exact source passage");
 const conflictReview = read("../src/components/ConflictResolutionPanel.tsx");
@@ -1337,7 +1338,6 @@ assert.match(dementiaObservation, /const loadSequenceRef = useRef\(0\)[\s\S]*?if
   "late observation reads must not overwrite the active care record after a scope change");
 assert.match(dementiaProfile, /const loadSequenceRef = useRef\(0\)[\s\S]*?if \(!isCurrentRequest\(\)\) return[\s\S]*?return \(\) => \{ loadSequenceRef\.current \+= 1; \};/,
   "late profile reads must not overwrite the active care record after a scope change");
-const currentUnderstanding = read("../src/components/mvp-workspace/LCRCurrentUnderstanding.tsx");
 assert.match(currentUnderstanding, /DementiaCareProfilePanel key=\{personId\}/,
   "the dementia profile must remount when the active person changes");
 assert.match(currentUnderstanding, /DementiaObservationPanel key=\{personId\}/,
