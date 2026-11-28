@@ -93,8 +93,8 @@ export function ConsentGatePanel({ caregiverId, onConsentAccepted, onStatusChang
         }),
       });
 
-      const data = (await safeJson(res)) as ConsentStatus & { ok?: boolean; error?: string; detail?: string };
-      if (!res.ok) throw new Error(data.detail ?? data.error ?? "Your privacy acknowledgement could not be saved. Please try again.");
+      const data = (await safeJson(res)) as ConsentStatus & { ok?: boolean; error?: string };
+      if (!res.ok) throw new Error(caregiverSafeErrorMessage());
       if (data.verified !== true || data.required !== false) {
         throw new Error("SolenOS has not confirmed the required acknowledgement yet. Please try again.");
       }
