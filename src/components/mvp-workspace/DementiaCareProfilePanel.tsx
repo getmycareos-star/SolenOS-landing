@@ -207,7 +207,7 @@ export default function DementiaCareProfilePanel({
   }
 
   function candidateCanBecomeBaseline(candidate: PendingBaselineCandidate): boolean {
-    const sourceId = candidate.source_observation_id || candidate.id;
+    const sourceId = candidate.source_observation_id || (candidate.source === "evidence_observations" ? candidate.id : null);
     const evidenceIds = candidate.evidence_ids ?? [];
     return Boolean(
       sourceId &&
@@ -274,8 +274,9 @@ export default function DementiaCareProfilePanel({
       return;
     }
     setSavingField(field.key);
-    const sourceText = selectedCandidate?.source_passage?.trim()
-      || (status === "known" ? value : "Caregiver marked this information as " + STATUS_TEXT[status].toLowerCase() + ".");
+    const sourceText = selectedCandidate
+      ? selectedCandidate.source_passage?.trim() || undefined
+      : status === "known" ? value : "Caregiver marked this information as " + STATUS_TEXT[status].toLowerCase() + ".";
     try {
       const session = await ensureAnonymousSession();
       if (session.person?.id !== personId) {
