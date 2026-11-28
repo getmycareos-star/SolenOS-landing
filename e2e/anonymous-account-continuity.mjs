@@ -61,16 +61,11 @@ async function connectRealBackend(page, { loseFirstAccountResponse = false } = {
 async function openSettingsSection(page, sectionId, headingName) {
   const section = page.locator(`#${sectionId}`);
   await section.waitFor({ state: "visible", timeout: 20_000 });
-  const isOpen = await section.evaluate((element) =>
-    element instanceof HTMLDetailsElement && element.open
-  );
-  if (!isOpen) await section.locator(":scope > summary").click();
-  await section.evaluate((element) => {
-    if (!(element instanceof HTMLDetailsElement) || !element.open) {
-      throw new Error(`Settings section ${sectionId} must be open before checking its contents`);
-    }
-  });
-  await section.getByRole("heading", { name: headingName, exact: true }).waitFor({ timeout: 20_000 });
+  const category = sectionId === "settings-profile" || sectionId === "settings-caregiver-preferences" ? "Personal" : sectionId === "settings-privacy" || sectionId === "settings-help" ? "Privacy" : "Access";
+  const tab = page.getByRole("tab", { name: new RegExp(`^${category}`) });
+  if (await tab.getAttribute("aria-selected") !== "true") await tab.click();
+  await section.waitFor({ state: "visible", timeout: 45_000 });
+  await section.getByRole("heading", { name: headingName, exact: true }).waitFor({ timeout: 45_000 });
 }
 
 try {
