@@ -18,6 +18,7 @@ type Assertion = {
   source_text?: string | null;
   recorded_at: string;
   review_after_days?: number | null;
+  is_baseline?: boolean;
 };
 
 const FIELDS: ProfileField[] = [
@@ -121,7 +122,7 @@ export default function DementiaCareProfilePanel({ personId }: { personId: strin
       );
       const latestByField = new Map<string, Assertion>();
       for (const row of profileRows) {
-        if (["superseded", "retracted", "rejected"].includes(row.assertion_status)) continue;
+        if (["superseded", "retracted", "rejected", "withdrawn"].includes(row.assertion_status)) continue;
         const key = row.field.slice("dementia_profile.".length);
         const previous = latestByField.get(key);
         if (!previous || Date.parse(row.recorded_at) > Date.parse(previous.recorded_at)) {
@@ -188,9 +189,10 @@ export default function DementiaCareProfilePanel({ personId }: { personId: strin
         ? "uncertain"
         : "reported";
     const existing = assertions
-      .filter((row) => row.field === "dementia_profile." + field.key && !["superseded", "retracted", "rejected"].includes(row.assertion_status))
+      .filter((row) => row.field === "dementia_profile." + field.key && !["superseded", "retracted", "rejected", "withdrawn"].includes(row.assertion_status))
       .sort((left, right) => Date.parse(right.recorded_at) - Date.parse(left.recorded_at))[0];
-    if (existing?.asserted_value === assertedValue && existing.epistemic_state === epistemicState && existing.review_after_days === selectedReviewDays) {
+    const isBaseline = status === "known" || status === "not_applicable";
+    if (existing?.asserted_value === assertedValue && existing.epistemic_state === epistemicState && existing.review_after_days === selectedReviewDays && Boolean(existing.is_baseline) === isBaseline) {
       setNotice("No change to save for " + field.label + ".");
       return;
     }
@@ -213,6 +215,8 @@ export default function DementiaCareProfilePanel({ personId }: { personId: strin
         source_label: "Caregiver-provided care profile",
         source_text: sourceText,
         review_after_days: selectedReviewDays,
+        is_baseline: isBaseline,
+        replace_baseline: true,
       });
       window.dispatchEvent(new Event("careRecordUpdated"));
       setNotice(`Saved: ${field.label}.`);
@@ -232,7 +236,7 @@ export default function DementiaCareProfilePanel({ personId }: { personId: strin
         <h3 className="text-base font-semibold text-[var(--text)]">About the person and their care</h3>
         <p className="mt-1 text-sm text-[var(--muted)]">
           Add what is known. You can leave information unknown or come back to it later.
-          Earlier reports remain in the care history.
+          Known details can become this person’s starting point for future comparisons. Earlier reports remain in the care history.
         </p>
       </div>
       {loading ? <p role="status" className="text-sm text-[var(--muted)]">Loading saved information…</p> : null}
@@ -245,7 +249,7 @@ export default function DementiaCareProfilePanel({ personId }: { personId: strin
             {FIELDS.filter((field) => field.section === section).map((field) => {
               const status = statuses[field.key] ?? "";
               const fieldRows = assertions.filter((row) => row.field === "dementia_profile." + field.key);
-              const activeFieldRows = fieldRows.filter((row) => !["superseded", "retracted", "rejected"].includes(row.assertion_status));
+              const activeFieldRows = fieldRows.filter((row) => !["superseded", "retracted", "rejected", "withdrawn"].includes(row.assertion_status));
               const historyCount = historyCounts.get(field.key) ?? 0;
               const hasDifferentReports = new Set(activeFieldRows.map((row) => row.asserted_value.trim().toLowerCase())).size > 1;
               return (

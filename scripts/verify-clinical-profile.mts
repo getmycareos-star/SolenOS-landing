@@ -9,6 +9,7 @@
 
 
 import fs from "node:fs";
+const dementiaCareProfile = fs.readFileSync("src/components/mvp-workspace/DementiaCareProfilePanel.tsx", "utf8");
 
 import path from "node:path";
 
@@ -313,3 +314,8 @@ console.log("✓ docs + architecture-map aligned");
 console.log("\n=== Clinical Profile: all checks passed ===\n");
 
 
+
+assert(/is_baseline:\s*isBaseline/.test(dementiaCareProfile), "known individual care details must be explicitly marked as the person's starting point");
+assert(/replace_baseline:\s*true/.test(dementiaCareProfile), "updating an individual baseline must request versioned replacement");
+assert(/Earlier reports remain in the care history/.test(dementiaCareProfile), "baseline replacement must preserve earlier reports");
+console.log("✓ individual care profile writes explicit, versioned baseline markers without discarding earlier reports");
