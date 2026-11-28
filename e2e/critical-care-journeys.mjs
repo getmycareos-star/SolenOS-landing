@@ -1967,6 +1967,27 @@ await record("01d secondary routes and reminder actions persist through reload",
   await context.close();
 });
 
+await record("Settings categories stay focused and only mount the selected section", async () => {
+  const { context, page, pageErrors } = await createBrowserPage(session, "/workspace/settings", { width: 390, height: 844 });
+  await page.getByRole("heading", { name: "Settings", exact: true }).waitFor({ timeout: 15_000 });
+  const tabs = page.getByRole("tab");
+  assert.equal(await tabs.count(), 4, "Settings must present four concise categories");
+  await page.getByRole("tab", { name: /^Personal/ }).waitFor();
+  assert.equal(await page.locator("#settings-profile").isVisible(), true);
+  assert.equal(await page.locator("#settings-caregivers").count(), 0,
+    "caregiver access controls must not mount while the Personal category is selected");
+  await page.getByRole("tab", { name: /^Access/ }).click();
+  await page.locator("#settings-caregivers").waitFor({ state: "visible", timeout: 15_000 });
+  await page.getByRole("tab", { name: /^Notifications/ }).click();
+  await page.locator("#settings-notifications").waitFor({ state: "visible", timeout: 10_000 });
+  assert.equal(await page.getByRole("link", { name: "Open notifications", exact: true }).getAttribute("href"), "/workspace/notifications");
+  await page.getByRole("tab", { name: /^Privacy/ }).click();
+  await page.locator("#settings-privacy").waitFor({ state: "visible", timeout: 10_000 });
+  assert.deepEqual(pageErrors, [], "switching Settings categories must not throw browser errors");
+  await verifyMobile(page);
+  await context.close();
+});
+
 await record("01e notification preferences, refresh and read receipt work in the browser", async () => {
   const { context, page, pageErrors } = await createBrowserPage(session, "/workspace/notifications", { width: 390, height: 844 });
   await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor({ timeout: 15_000 });
