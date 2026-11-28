@@ -147,16 +147,17 @@ const careOverviewStyles = experienceStyles.slice(
   experienceStyles.indexOf("/* Care Record overview presentation"),
 );
 assert.match(careOverviewStyles, /background: var\(--sn-surface-soft\)/, "Care Overview action panel must follow the active surface theme");
-assert.match(careOverviewStyles, /\.solenos-care-primary-action \{ background: var\(--sn-sage\); border-color: var\(--sn-sage\); color: #17251c; \}/, "primary Care Overview action must retain sage-and-ink contrast in both themes");
-assert.match(careOverviewStyles, /\.solenos-care-secondary-action \{ background: var\(--sn-surface\); color: var\(--sn-forest\); \}/, "secondary Care Overview action must use the active surface and text tokens");
+assert.match(careOverviewStyles, /\.solenos-chat-app \.solenos-care-primary-action \{ background: var\(--sn-sage\); border-color: var\(--sn-sage\); color: #17251c; \}/, "primary Care Overview action must retain sage-and-ink contrast in both themes");
+assert.match(careOverviewStyles, /\.solenos-chat-app \.solenos-care-secondary-action \{ background: var\(--sn-surface\); color: var\(--sn-forest\); \}/, "secondary Care Overview action must use the active surface and text tokens");
 const v2Styles = fs.readFileSync(path.join(root, "src/app/workspace/experience-design-system-v2.css"), "utf8");
 const workspaceLayout = fs.readFileSync(path.join(root, "src/app/workspace/layout.tsx"), "utf8");
 const appShell = fs.readFileSync(path.join(root, "src/components/app-shell/AppShell.tsx"), "utf8");
 const navigationRegistry = fs.readFileSync(path.join(root, "src/lib/workspace-navigation.ts"), "utf8");
 const settingsPageSource = fs.readFileSync(path.join(root, "src/app/workspace/settings/page.tsx"), "utf8");
 const caregiverAccessSource = fs.readFileSync(path.join(root, "src/components/mvp-workspace/CaregiverAccessPanel.tsx"), "utf8");
-assert.ok(settingsPageSource.includes("onToggle={(event) => setCaregiverAccessOpen(event.currentTarget.open)}"));
-assert.ok(settingsPageSource.includes("<CaregiverAccessPanel enabled={caregiverAccessOpen} />"));
+assert.ok(settingsPageSource.includes('role="tablist"') && settingsPageSource.includes('role="tabpanel"'), "Settings must use its simplified category navigation");
+assert.ok(settingsPageSource.includes('activeCategory === "access"') && settingsPageSource.includes("<CaregiverAccessPanel enabled />"), "caregiver access only mounts when the Access category is selected");
+assert.ok(settingsPageSource.includes('categoryForSection') && settingsPageSource.includes('"settings-caregivers": "access"'), "legacy caregiver-access links select the Access category");
 assert.match(caregiverAccessSource, /if \(!enabled\) return;[\s\S]*?window\.addEventListener\("personIdChanged", refreshForSessionChange\);[\s\S]*?void load\(\)/, "caregiver access reloads only while open and refreshes when the active person changes");
 assert.match(caregiverAccessSource, /getJSON\(\s*"\/caregiver-responsibilities\/history\//, "caregiver responsibility history must be retrieved from the authenticated backend");
 assert.match(caregiverAccessSource, /getJSON\("\/caregiver-activities\//, "caregiver activity history must be retrieved from the authenticated backend");
