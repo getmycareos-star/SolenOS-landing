@@ -2369,7 +2369,11 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                                   </label>
                                 ) : (
                                   <p role={assignableCaregiversError ? "alert" : "status"}>
-                                    {assignableCaregiversError || "No other caregiver is available to assign this step to. You will remain responsible unless another caregiver is added."}
+                                    {assignableCaregiversError ? (
+                                      <>{assignableCaregiversError} <a href="/workspace/settings#settings-caregivers">Manage caregiver access</a></>
+                                    ) : (
+                                      <>No other caregiver is available to assign this step to. You will remain responsible unless another caregiver is added. <a href="/workspace/settings#settings-caregivers">Add a caregiver</a></>
+                                    )}
                                   </p>
                                 )}
                                 <p>Due date: {item.due_at ? `The source record contains ${formatWhen(item.due_at)}; no reminder will be created unless you explicitly choose one below.` : "No supported due date is recorded."}</p>
