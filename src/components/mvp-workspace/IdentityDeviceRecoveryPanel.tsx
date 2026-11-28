@@ -20,6 +20,7 @@ type Device = {
 
 const INSTALLATION_KEY = "solenos_device_installation_key_v1";
 const RECOVERY_SUCCESS_STORAGE_KEY = "solenos_identity_recovery_success_v1";
+export const IDENTITY_RECOVERY_SECTION_OPEN_STORAGE_KEY = "solenos_identity_recovery_section_open_v1";
 const RECOVERY_SUCCESS_MESSAGE = "Your account is ready. You are signed in on this device.";
 
 function getInstallationKey(): string {
@@ -166,6 +167,13 @@ export function IdentityDeviceRecoveryPanel() {
         }));
       } catch {
         // If storage is unavailable, the still-mounted panel can render local state below.
+      }
+      // Keep the recovery section open if the identity change remounts Settings.
+      // Otherwise the one-time recovery code and success notice would be hidden.
+      try {
+        window.sessionStorage.setItem(IDENTITY_RECOVERY_SECTION_OPEN_STORAGE_KEY, "1");
+      } catch {
+        // Recovery remains successful even when browser session storage is unavailable.
       }
       // The recovery endpoint revokes every old session. Sign in immediately
       // with the new password to establish a fresh bearer on this device.
