@@ -10,6 +10,7 @@ type ResponsibilityTransfer = {
   id: string;
   responsibility_type: string;
   from_caregiver_name: string;
+  from_caregiver_id: string | null;
   to_caregiver_id: string | null;
   reason?: string | null;
   status: string;
