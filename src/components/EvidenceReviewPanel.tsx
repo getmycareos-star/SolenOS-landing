@@ -207,7 +207,8 @@ const reviewStatusLabel = (value: string) => ({
   not_returned: 'Not available',
 }[value] ?? 'Not available')
 const freshnessPolicyLabel = (policy: FreshnessPolicy) => {
-  const domain = policy.domain_key.replace(/_/g, " ").replace(/^\\w/, (letter) => letter.toUpperCase());
+  const rawDomain = policy.domain_key.replace(/_/g, " ");
+  const domain = rawDomain.charAt(0).toUpperCase() + rawDomain.slice(1);
   const limits = [
     policy.max_age_days == null ? null : `Review after ${policy.max_age_days} days`,
     policy.historical_after_days == null ? null : `Treat as historical after ${policy.historical_after_days} days`,
