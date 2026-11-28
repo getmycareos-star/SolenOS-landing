@@ -13,15 +13,15 @@ async function createPersistentShare(
 ): Promise<{ id: string } | { error: string; status: number }> {
   try {
     const target = new URL("/api/v1/share-intake", getBackendOrigin());
-    const upstream = await fetch(target, {
+    const response = await fetch(target, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(payload),
       cache: "no-store",
     });
-    const data = (await upstream.json().catch(() => ({}))) as ShareCreateResponse;
-    if (!upstream.ok || !data.id) {
-      const status = upstream.ok ? 502 : upstream.status;
+    const data = (await response.json().catch(() => ({}))) as ShareCreateResponse;
+    if (!response.ok || !data.id) {
+      const status = response.ok ? 502 : response.status;
       const error = status === 401 || status === 403
         ? "We couldn’t confirm access to your Care Record. Open SolenOS and try sharing again."
         : status === 413
