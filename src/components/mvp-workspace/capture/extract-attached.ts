@@ -2,6 +2,7 @@ import { ensureAnonymousSession, getJSON, postFormData, postJSON } from "@/api/c
 import type { AttachedDocument } from "@/lib/mvp-workspace";
 import type { InputEntryMethod } from "@/lib/input-entry-contract";
 import { sanitizeCaregiverErrorMessage } from "@/lib/mvp-input-architecture";
+import { caregiverSafeErrorMessage, caregiverSafeGeneratedText } from "@/lib/caregiver-language";
 import {
   deliverDurableWrite,
   enqueueDurableWrite,
@@ -142,11 +143,11 @@ export async function extractAttachedDocument(
     return {
       ...base,
       status: "failed",
-      errorNote: sanitizeCaregiverErrorMessage(
+      errorNote: caregiverSafeGeneratedText(sanitizeCaregiverErrorMessage(
         error instanceof Error
           ? error.message
           : "The original document could not be saved. Retry the upload.",
-      ),
+      )) || caregiverSafeErrorMessage(),
     };
   }
 
@@ -222,11 +223,11 @@ export async function retryAttachedDocument(
     return {
       ...document,
       status: "saved",
-      errorNote: sanitizeCaregiverErrorMessage(
+      errorNote: caregiverSafeGeneratedText(sanitizeCaregiverErrorMessage(
         error instanceof Error
           ? error.message
           : "The original is saved, but background processing could not restart.",
-      ),
+      )) || caregiverSafeErrorMessage(),
     };
   }
 }
