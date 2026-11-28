@@ -987,7 +987,7 @@ export default function WorkspaceSettingsPage() {
     window.addEventListener("hashchange", openLinkedSection);
     return () => window.removeEventListener("hashchange", openLinkedSection);
   }, []);
-  if (!hydrated || !entryReady) return <div className="mobile-screen"><div className="mobile-loading"><div className="mobile-loading-spinner" aria-hidden="true" /><span className="mobile-loading-text">Loading settings…</span></div></div>;
+  if (!hydrated) return <div className="mobile-screen"><div className="mobile-loading"><div className="mobile-loading-spinner" aria-hidden="true" /><span className="mobile-loading-text">Loading settings…</span></div></div>;
   const categories = [
     { id: "personal" as const, label: "Personal", description: "Care recipient and caregiver details" },
     { id: "notifications" as const, label: "Notifications", description: "Care updates and reminder settings" },
@@ -1003,11 +1003,17 @@ export default function WorkspaceSettingsPage() {
             <span style={{ display: "block", fontWeight: 650 }}>{category.label}</span><span style={{ display: "block", marginTop: "0.2rem", color: "var(--text-secondary)", fontSize: "0.78rem", lineHeight: 1.35 }}>{category.description}</span>
           </button>)}
         </nav>
-        <div id="settings-panel" role="tabpanel" aria-label={categories.find((item) => item.id === activeCategory)?.label}>
+        <div id="settings-panel" role="tabpanel" aria-busy={!entryReady} aria-label={categories.find((item) => item.id === activeCategory)?.label}>
+          {!entryReady ? (
+            <section className="mobile-settings-card" role="status">
+              <p className="mobile-settings-hint">Getting your care information ready. You can choose a Settings category while this loads.</p>
+            </section>
+          ) : <>
           {activeCategory === "personal" && <div style={{ display: "grid", gap: "0.85rem" }}><div id="settings-profile"><ProfileCard /></div><div id="settings-caregiver-preferences"><CaregiverPreferencesCard /></div></div>}
           {activeCategory === "notifications" && <section className="mobile-settings-card" id="settings-notifications"><h2 className="mobile-settings-card-title">Notifications</h2><p className="mobile-settings-hint">Manage care reminders, quiet hours and updates from your care record.</p><Link href="/workspace/notifications" className="settings-section-summary-action">Open notifications</Link></section>}
           {activeCategory === "access" && <div style={{ display: "grid", gap: "0.85rem" }}><div id="settings-account"><AccountCard onSignedOut={() => setActiveCategory("access")} /></div><div id="settings-caregivers"><CaregiverAccessPanel enabled /></div><div id="settings-security"><IdentityDeviceRecoveryPanel /></div></div>}
           {activeCategory === "privacy" && <div style={{ display: "grid", gap: "0.85rem" }}><div id="settings-privacy"><PrivacyCard /></div><div id="settings-help"><LegalCard /><ProductCard /></div></div>}
+          </>}
         </div>
       </div>
     </div>
