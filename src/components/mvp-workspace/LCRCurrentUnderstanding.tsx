@@ -865,6 +865,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
   const caregiverIdRef = useRef("");
   const [currentCaregiverId, setCurrentCaregiverId] = useState("");
   const [assignableCaregivers, setAssignableCaregivers] = useState<AssignableCaregiver[]>([]);
+  const [assignableCaregiversError, setAssignableCaregiversError] = useState<string | null>(null);
   const [responsibleCaregiverId, setResponsibleCaregiverId] = useState("");
   const [registeredActions, setRegisteredActions] = useState<RegisteredAction[]>([]);
   const [registeredActionsError, setRegisteredActionsError] = useState<string | null>(null);
@@ -1190,9 +1191,11 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                 throw new Error("Assignable caregiver response was invalid.");
               }
               setAssignableCaregivers(members as AssignableCaregiver[]);
+              setAssignableCaregiversError(null);
             } catch {
               if (!isCurrentRequest()) return;
               setAssignableCaregivers([]);
+              setAssignableCaregiversError("We couldn’t load the caregiver list. You remain responsible for this step. Refresh the page to try again before assigning it to someone else.");
               setResponsibleCaregiverId(session.caregiver.id);
             }
           })(),
@@ -2352,18 +2355,23 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                                 <p>Why this may help: {(item.priority_reasons ?? []).map(caregiverSafeGeneratedText).filter(Boolean).join("; ") || caregiverSafeAssistantText(item.description) || "A follow-up request is saved in the care record."}</p>
                                 <p>Related notes and documents: {item.evidence_ids.length}</p>
                                 <p>What we know: {caregiverLabel(item.epistemic_status)}. This does not tell us how urgent the situation is.</p>
-                                <label>
-                                  Responsible caregiver
-                                  <select
-                                    value={responsibleCaregiverId || currentCaregiverId}
-                                    onChange={(event) => setResponsibleCaregiverId(event.target.value)}
-                                    disabled={assignableCaregivers.length === 0}
-                                  >
-                                    {assignableCaregivers.map((member) => (
-                                      <option key={member.caregiver_id} value={member.caregiver_id}>{member.name}</option>
-                                    ))}
-                                  </select>
-                                </label>
+                                {assignableCaregivers.length > 0 ? (
+                                  <label>
+                                    Responsible caregiver
+                                    <select
+                                      value={responsibleCaregiverId || currentCaregiverId}
+                                      onChange={(event) => setResponsibleCaregiverId(event.target.value)}
+                                    >
+                                      {assignableCaregivers.map((member) => (
+                                        <option key={member.caregiver_id} value={member.caregiver_id}>{member.name}</option>
+                                      ))}
+                                    </select>
+                                  </label>
+                                ) : (
+                                  <p role={assignableCaregiversError ? "alert" : "status"}>
+                                    {assignableCaregiversError || "No other caregiver is available to assign this step to. You will remain responsible unless another caregiver is added."}
+                                  </p>
+                                )}
                                 <p>Due date: {item.due_at ? `The source record contains ${formatWhen(item.due_at)}; no reminder will be created unless you explicitly choose one below.` : "No supported due date is recorded."}</p>
                                 <p>Timing context: recorded priority {caregiverLabel(item.priority)} · recorded consequence of delay {caregiverLabel(item.consequence_of_delay)} · date source {caregiverLabel(item.deadline_source)}. No deadline is invented.</p>
                                 <p>This item is not marked as optional or time-sensitive. Review the saved details before deciding when to act.</p>
