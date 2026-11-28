@@ -1696,7 +1696,6 @@ await record("01c workspace links, browser back, More menu and account form vali
     body: { email: accountEmail, password: recoveredPassword },
   });
   assert.equal(secondAccountLogin.status, 200, JSON.stringify(secondAccountLogin.payload));
-  await accountSection.locator("summary").click();
   await accountSection.getByRole("button", { name: "Delete account", exact: true }).waitFor({ timeout: 20_000 });
   await accountSection.getByRole("button", { name: "Delete account", exact: true }).click();
   const deleteAccountForm = accountSection.locator("form");
