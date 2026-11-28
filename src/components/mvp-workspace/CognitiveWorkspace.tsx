@@ -19,7 +19,7 @@ import {
   type WorkspaceSituationResponse,
 } from "@/lib/situation-entry/backend-response";
 import { sanitizeCaregiverErrorMessage } from "@/lib/mvp-input-architecture";
-import { caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText } from "@/lib/caregiver-language";
+import { caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText, caregiverSafeErrorMessage } from "@/lib/caregiver-language";
 import {
   CARE_RECIPIENT_ID_STORAGE,
   DURABLE_CARE_KEY_STORAGE,
@@ -164,7 +164,12 @@ export function CognitiveWorkspace({ onSituationComplete, onPauseActive, startIn
   const [offlineSyncNotice, setOfflineSyncNotice] = useState<string | null>(null);
   const [lcrOrientationReply, setLcrOrientationReply] = useState<string | null>(null);
   const setCaregiverError = useCallback((message: string | null) => {
-    setError(message == null ? null : sanitizeCaregiverErrorMessage(message));
+    if (message == null) {
+      setError(null);
+      return;
+    }
+    const sanitized = sanitizeCaregiverErrorMessage(message);
+    setError(caregiverSafeGeneratedText(sanitized) || caregiverSafeErrorMessage());
   }, []);
   const [prefs] = useState<AccessibilityPrefs>(DEFAULT_ACCESSIBILITY);
   const [transitionKey, setTransitionKey] = useState(0);
