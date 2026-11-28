@@ -2068,6 +2068,10 @@ await record("01e notification preferences, refresh and read receipt work in the
   assert.equal(afterRead.payload.items?.find((item) => item.id === matchingNotification.id)?.is_read, true,
     "Mark read must persist a read receipt in the backend");
 
+  await page.getByRole("link", { name: "Manage care reminders", exact: true }).click();
+  await page.getByRole("heading", { name: "Reminders", exact: true }).waitFor({ timeout: 15_000 });
+  await page.waitForURL("**/workspace/reminders", { timeout: 15_000 });
+
   // Verify the Settings entry point, then the persistent workspace-header shortcut.
   await page.goto(new URL("/workspace/settings", frontend).toString(), { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Settings", exact: true }).waitFor({ timeout: 15_000 });
