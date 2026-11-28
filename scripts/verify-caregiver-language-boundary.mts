@@ -1451,6 +1451,11 @@ assert.match(structuredDailyCapture, /caregiverStatusLabel\(med\.status\)/,
 assert.doesNotMatch(structuredDailyCapture, /med\.status\.replace\(/,
   "unknown medication status codes must never be displayed as raw labels");
 const offlineQueueSource = read("../src/lib/offline-sync/durable-write-queue.ts");
+const attachedDocumentCapture = read("../src/components/mvp-workspace/capture/extract-attached.ts");
+assert.equal((attachedDocumentCapture.match(/caregiverSafeGeneratedText\(sanitizeCaregiverErrorMessage\(/g) || []).length, 2,
+  "both document upload and background-processing errors must pass the shared generated-copy boundary");
+assert.match(attachedDocumentCapture, /\|\| caregiverSafeErrorMessage\(\)/,
+  "unsafe document operation errors must use the shared safe fallback");
 assert.match(offlineQueueSource, /This update needs to be checked before it can be sent/);
 assert.match(photoCapture, /SolenOS couldn't confirm the upload/);
 assert.doesNotMatch(photoCapture, /cause instanceof Error\s*\?\s*cause\.message/,
