@@ -1644,6 +1644,7 @@ await record("01c workspace links, browser back, More menu and account form vali
   await page.locator("#identity-recovery-code").fill(initialRecoveryCode);
   await page.locator("#identity-recovery-password").fill(recoveredPassword);
   await securitySection.getByRole("button", { name: "Restore account access", exact: true }).click();
+  assert.equal(await securitySection.evaluate((element) => element.open), true, "the recovery section must remain open after identity changes");
   await securitySection.getByText("Your account is ready. You are signed in on this device.", { exact: true }).waitFor({ timeout: 20_000 });
   const replacementRecoveryCode = (await securitySection.locator("code").first().textContent())?.trim() || "";
   assert.ok(replacementRecoveryCode.length >= 32, "fresh-browser recovery must issue a replacement one-time recovery code");
