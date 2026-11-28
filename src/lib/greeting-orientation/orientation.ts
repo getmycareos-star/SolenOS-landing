@@ -14,6 +14,7 @@
  */
 
 import type { CareRealityState } from "../care-reality-state/types";
+import { caregiverSafeErrorMessage } from "@/lib/caregiver-language";
 import type { CareRealityMemoryObject } from "../care-reality-intelligence/care-reality-memory";
 import type {
   GreetingOrientationContext,
@@ -68,9 +69,9 @@ export async function buildGreetingOrientation(
     },
     body: JSON.stringify({ raw_input: input }),
   });
-  const data = (await safeJson(response)) as { reply?: string; detail?: string };
+  const data = (await safeJson(response)) as { reply?: string };
   if (!response.ok || typeof data.reply !== "string" || !data.reply.trim()) {
-    throw new Error(data.detail || "LCR response generation is unavailable. Nothing was saved.");
+    throw new Error(caregiverSafeErrorMessage());
   }
 
   const orientation_kind: GreetingOrientationOutput["orientation_kind"] =
