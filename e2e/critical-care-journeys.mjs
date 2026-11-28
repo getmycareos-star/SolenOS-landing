@@ -1813,6 +1813,14 @@ await record("01c workspace links, browser back, More menu and account form vali
 });
 
 await record("01d secondary routes and reminder actions persist through reload", async () => {
+  const assignableMembers = await request("/api/v1/caregiver-access/assignable-members", { token: identity.token });
+  assert.equal(assignableMembers.status, 200, JSON.stringify(assignableMembers.payload));
+  assert.ok(
+    assignableMembers.payload.some((member) =>
+      member.caregiver_id === identity.caregiverId && member.can_complete_assigned_reminders === true
+    ),
+    "the primary caregiver must remain eligible to own a reminder when no second caregiver is assigned",
+  );
   const { context, page } = await createBrowserPage(
     session,
     "/workspace/reminders",
