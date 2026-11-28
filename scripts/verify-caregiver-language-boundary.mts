@@ -1462,6 +1462,6 @@ assert.match(shareTargetRoute, /We couldn’t save the shared content/,
   "share-intake failures must use plain caregiver language");
 assert.match(shareTargetRoute, /We couldn’t connect to SolenOS/,
   "share-target connection failures must use caregiver language");
-const shareTargetErrorCopy = [...shareTargetRoute.matchAll(/error:\\s*"([^"]+)"/g)].map((match) => match[1]).join(" ");
-assert.doesNotMatch(shareTargetErrorCopy, /care backend|upstream|HTTP\\s*\\d{3}/i,
+const shareTargetErrorCopy = [...shareTargetRoute.matchAll(/error:\s*"([^"]+)"/g)].map((match) => match[1]).join(" ");
+assert.doesNotMatch(shareTargetErrorCopy, /care backend|upstream|HTTP\s*\d{3}/i,
   "share-target error copy must not expose internal service or transport terminology");
