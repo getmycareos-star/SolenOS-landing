@@ -356,6 +356,13 @@ function AccountCard({ onSignedOut }: { onSignedOut: () => void }) {
     }
   }, []);
 
+  useEffect(() => {
+    if (message !== "Signed in. Your existing Care Record is available.") return;
+    // If AccountCard stayed mounted, consume the durable notice after its local
+    // success message rendered. A remounted card consumes it in the effect above.
+    try { window.sessionStorage.removeItem(ACCOUNT_SIGNED_IN_NOTICE_STORAGE); } catch {}
+  }, [message]);
+
   const refreshAccount = useCallback(async () => {
     // Do not create a new anonymous care record merely to inspect account status.
     // A returning caregiver without a local token must be able to sign in first.
@@ -402,7 +409,6 @@ function AccountCard({ onSignedOut }: { onSignedOut: () => void }) {
         setAccount(result.account);
         try {
           window.sessionStorage.removeItem(ACCOUNT_SIGNED_OUT_NOTICE_STORAGE);
-          window.sessionStorage.removeItem(ACCOUNT_SIGNED_IN_NOTICE_STORAGE);
         } catch {}
         setSignedOut(false);
         setMessage("Signed in. Your existing Care Record is available.");
