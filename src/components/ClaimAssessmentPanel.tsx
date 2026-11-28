@@ -428,7 +428,8 @@ export default function ClaimAssessmentPanel() {
             {claims.filter((claim) => claim.id !== selectedClaimId).map((claim) =>
               <option key={claim.id} value={claim.id}>{simpleReviewStatus(claim.field)}: {claim.asserted_value.slice(0, 100)}</option>)}
           </select>
-        </label> : <p role="status" style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>There is no other saved care detail to connect yet. <a href="/workspace">Add an update</a>, then refresh this review to connect the details.</p>}
+        </label> : <p role="status" style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>There is no other saved care detail to connect yet. <a href="/workspace">Add an update</a> first.
+            <button type="button" style={{ ...button, marginLeft: 8 }} onClick={() => void loadRecords()} disabled={loading || saving}>Refresh saved care details</button></p>}
         <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 8 }}>How they are related
           <select style={field} value={dependencyType} onChange={(event) => setDependencyType(event.target.value)}>
             {["derived_from", "requires", "supports", "qualifies", "supersedes"].map((value) =>
