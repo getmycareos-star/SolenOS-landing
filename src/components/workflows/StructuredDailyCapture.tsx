@@ -892,7 +892,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
           setReviewFeedback('Your choice was saved, but SolenOS could not refresh your Care Record. Reopen it to check that the detail appears.');
         }
       } else {
-        setReviewFeedback(result.message || (
+        setReviewFeedback(caregiverSafeGeneratedText(result.message) || (
           decision === 'correct'
             ? 'Your correction was saved and is waiting for approval. It has not been added to your Care Record.'
             : 'You chose not to add this suggestion.'
