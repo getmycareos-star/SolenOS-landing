@@ -3971,7 +3971,7 @@ await record("12b invited caregiver sees the shared care record in a separate br
   }, "/workspace/settings");
   const settingsPage = settingsBrowser.page;
   await settingsPage.getByRole("tab", { name: /^Access/ }).click();
-  await settingsPage.locator("#settings-caregivers summary").click();
+  await settingsPage.locator("#settings-caregivers").waitFor({ state: "visible", timeout: 45_000 });
   await settingsPage.getByRole("heading", { name: "Your care responsibilities" }).waitFor({ timeout: 20_000 });
   await settingsPage.getByLabel("Add a care responsibility").fill("Appointment follow-up");
   await settingsPage.getByLabel("Care responsibility details (optional)").fill("Confirm the next clinic appointment.");
@@ -4013,7 +4013,7 @@ await record("12b invited caregiver sees the shared care record in a separate br
   const primarySettingsPage = primarySettingsBrowser.page;
   primarySettingsPage.on("dialog", (dialog) => dialog.accept());
   await primarySettingsPage.getByRole("tab", { name: /^Access/ }).click();
-  await primarySettingsPage.locator("#settings-caregivers summary").click();
+  await primarySettingsPage.locator("#settings-caregivers").waitFor({ state: "visible", timeout: 45_000 });
   await primarySettingsPage.getByRole("heading", { name: "People with access" }).waitFor({ timeout: 20_000 });
   await primarySettingsPage.getByRole("button", { name: "Pause access", exact: true }).click();
   await primarySettingsPage.getByText(/access is paused/i).waitFor({ timeout: 20_000 });
@@ -4226,7 +4226,7 @@ await record("12b invited caregiver sees the shared care record in a separate br
 
   await settingsPage.reload();
   await settingsPage.getByRole("tab", { name: /^Access/ }).click();
-  await settingsPage.locator("#settings-caregivers summary").click();
+  await settingsPage.locator("#settings-caregivers").waitFor({ state: "visible", timeout: 45_000 });
   await settingsPage.getByText("Different caregiver accounts", { exact: true }).waitFor({ timeout: 20_000 });
   await settingsPage.getByLabel("Perspective review explanation").fill(
     "The caregivers describe different accounts. Keep both reports separately attributed; do not choose either as an established care fact.",
