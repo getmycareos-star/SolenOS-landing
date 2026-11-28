@@ -1961,6 +1961,8 @@ await record("01d secondary routes and reminder actions persist through reload",
 await record("01e notification preferences, refresh and read receipt work in the browser", async () => {
   const { context, page, pageErrors } = await createBrowserPage(session, "/workspace/notifications", { width: 390, height: 844 });
   await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor({ timeout: 15_000 });
+  await page.getByText("Loading your notification settings…", { exact: true }).waitFor({ state: "hidden", timeout: 15_000 });
+  await page.getByText("Loading notifications…", { exact: true }).waitFor({ state: "hidden", timeout: 15_000 });
   const quietHoursToggle = page.locator(".mobile-toggle input[type='checkbox']").nth(0);
   const remindersToggle = page.locator(".mobile-toggle input[type='checkbox']").nth(1);
   await remindersToggle.waitFor({ state: "visible", timeout: 15_000 });
@@ -2020,9 +2022,11 @@ await record("01e notification preferences, refresh and read receipt work in the
   assert.equal(persisted.payload.reminders_enabled, false, "disabling care reminders must persist");
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor({ timeout: 15_000 });
+  await page.getByText("Loading your notification settings…", { exact: true }).waitFor({ state: "hidden", timeout: 15_000 });
   const reloadedToggle = page.locator(".mobile-toggle input[type='checkbox']").nth(1);
   assert.equal(await reloadedToggle.isChecked(), false, "the saved reminder preference must be restored after reload");
   await reloadedToggle.check();
+  await page.getByText("Loading notifications…", { exact: true }).waitFor({ state: "hidden", timeout: 15_000 });
   await page.getByRole("button", { name: "Refresh notifications", exact: true }).click();
   const notificationCard = page.locator(".settings-notification-inbox article").filter({ hasText: title });
   await notificationCard.waitFor({ timeout: 15_000 });
