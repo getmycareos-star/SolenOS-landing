@@ -868,7 +868,15 @@ export default function EvidenceReviewPanel(props?: { personId?: string; evidenc
           </select>
         </label>
         <button type="button" style={{ ...button, marginTop: 8 }} onClick={() => void assessSelectedFreshness()} disabled={!selected || !freshnessPolicyId || freshnessPolicySaving}>{freshnessPolicySaving ? 'Checking…' : 'Check whether this is still current'}</button>
-      </> : <p style={{ fontSize: "calc(14px * var(--solenos-text-scale, 1))" }}>There is no review schedule saved for this Care Record yet. SolenOS will not guess when information expires or treat it as out of date.</p>}
+      </> : freshnessPolicyLoading || freshnessPolicyError ? null : (
+        <div role="status" style={{ fontSize: "calc(14px * var(--solenos-text-scale, 1))" }}>
+          <p>No review schedule is available for this kind of information yet. SolenOS manages these schedules, so you can’t create or change one here. You can still check the date on the original note or document, or get help.</p>
+          <a href="/workspace/documents">Open Documents</a>
+          <span aria-hidden="true"> · </span>
+          <a href="/workspace/settings#settings-help">Get help</a>
+          <button type="button" style={{ ...button, marginLeft: 8 }} onClick={() => void loadFreshnessPolicies()} disabled={freshnessPolicyLoading}>Check again</button>
+        </div>
+      )}
       <p style={{ fontSize: "calc(13px * var(--solenos-text-scale, 1))", color: "var(--text-secondary)" }}>Review schedules are managed through approved care-record settings. You can use an existing schedule here, but this screen cannot create or change one.</p>
 
       {freshnessPolicyNotice && <p role="status" style={{ fontSize: "calc(14px * var(--solenos-text-scale, 1))" }}>{freshnessPolicyNotice}</p>}
