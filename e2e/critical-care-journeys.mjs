@@ -740,20 +740,28 @@ await record("01a dementia profile review window and observation persistence are
       source_label: "Caregiver-provided care profile",
       source_text: profileValue,
       review_after_days: 90,
+      is_baseline: true,
+      replace_baseline: true,
       person_id: identity.personId,
     },
   });
   assert.equal(profileWrite.status, 201, JSON.stringify(profileWrite.payload));
   assert.equal(profileWrite.payload.person_id, identity.personId);
   assert.equal(profileWrite.payload.review_after_days, 90);
+  const profileAccepted = await request(
+    `/api/v1/care-continuity/assertions/${profileWrite.payload.id}/status`,
+    { token: identity.token, method: "PATCH", body: { assertion_status: "accepted", review_after_days: 90 } },
+  );
+  assert.equal(profileAccepted.status, 200, JSON.stringify(profileAccepted.payload));
 
   const profileRead = await request(`/api/v1/care-continuity/assertions/${identity.personId}?limit=100`, {
     token: identity.token,
   });
   assert.equal(profileRead.status, 200, JSON.stringify(profileRead.payload));
-  assert.ok(profileRead.payload.some((row) =>
-    row.field === profileField && row.asserted_value === profileValue && row.review_after_days === 90
-  ), "the caregiver-selected review window and profile value must persist");
+  const acceptedProfile = profileRead.payload.find((row) => row.id === profileWrite.payload.id);
+  assert.ok(acceptedProfile, "the caregiver-selected review window and profile value must persist");
+  assert.equal(acceptedProfile.assertion_status, "accepted");
+  assert.equal(acceptedProfile.is_baseline, true, "a caregiver-reviewed profile detail must become the individual starting point");
   assert.ok(!profileRead.payload.some((row) => row.asserted_value === conflictingProfileValue),
     "a conflicting client identity must not create a care assertion");
 
@@ -855,6 +863,13 @@ await record("01a dementia profile review window and observation persistence are
   await page.getByLabel("Diagnosis, if a healthcare professional has shared one review interval").selectOption("90");
   await page.getByRole("button", { name: "Save" }).first().click();
   await page.getByText("Reviewed and saved: Diagnosis, if a healthcare professional has shared one.", { exact: true }).waitFor({ timeout: 20_000 });
+  const profileAfterUpdate = await request(`/api/v1/care-continuity/assertions/${identity.personId}?limit=100`, { token: identity.token });
+  assert.equal(profileAfterUpdate.status, 200);
+  const supersededProfile = profileAfterUpdate.payload.find((row) => row.id === profileWrite.payload.id);
+  const latestProfile = profileAfterUpdate.payload.find((row) => row.field === profileField && row.id !== profileWrite.payload.id);
+  assert.equal(supersededProfile?.assertion_status, "superseded", "the earlier starting point must remain in history as superseded");
+  assert.equal(latestProfile?.assertion_status, "accepted");
+  assert.equal(latestProfile?.is_baseline, false, "an unknown update must not create a replacement baseline");
   const identityEventsDuringSamePersonSave = await page.evaluate(
     () => window.__personIdChangeEventsAfterStableLoad ?? 0,
   );
