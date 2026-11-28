@@ -2016,7 +2016,8 @@ await record("01e notification preferences, refresh and read receipt work in the
   } });
   assert.equal(createdReminder.status, 201, JSON.stringify(createdReminder.payload));
   let matchingNotification = null;
-  for (let attempt = 0; attempt < 30; attempt += 1) {
+  // The durable reminder worker polls every 30 seconds; allow two full cycles plus request latency.
+  for (let attempt = 0; attempt < 65; attempt += 1) {
     const feed = await request("/api/v1/notifications?limit=100&offset=0", { token: identity.token });
     assert.equal(feed.status, 200, JSON.stringify(feed.payload));
     matchingNotification = feed.payload.items?.find((item) => item.title === title) ?? null;
