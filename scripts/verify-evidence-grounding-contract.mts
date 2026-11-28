@@ -259,3 +259,11 @@ assert(companionPanel.includes("deterministic_product_identity"), "Companion mus
 assert(companionPanel.includes("This answer is about SolenOS, not the person's Care Record."), "product identity answers must be explained without suggesting a care-record lookup");
 assert(companionPanel.includes("msg.response_mode !== 'deterministic_product_identity'"), "product identity answers must not display a claim that care records were checked");
 console.log("PASS: Companion identity responses are clearly separated from care-record evidence in the caregiver UI.");
+
+
+assert(companionPanel.includes("mapDementiaKnowledge(response.dementia_knowledge)"), "Companion must consume persisted dementia education provenance from the backend");
+assert(companionPanel.includes("dementia_knowledge: mapDementiaKnowledge(message.dementia_knowledge)"), "restored Companion history must retain dementia education provenance");
+assert(companionPanel.includes("General caregiver education used"), "Companion must distinguish general dementia education from the person's care evidence");
+assert(companionPanel.includes("Your Care Record remains the source for their individual history"), "general dementia education must not displace the individual LCR");
+assert(companionPanel.includes("source.url.startsWith(\"https://\")"), "Companion must only render secure external source links");
+console.log("PASS: Companion retains and displays governed dementia education citations separately from individual care evidence.");
