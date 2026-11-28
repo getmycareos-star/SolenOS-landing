@@ -199,20 +199,20 @@ export default function ConflictResolutionPanel({ personId }: { personId?: strin
       <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 9 }}>Why are you changing this?
         <textarea style={{ ...field, minHeight: 72 }} value={rationale} onChange={(event) => setRationale(event.target.value)} />
       </label>
-      <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 9 }}>Which part have you checked? (if you have only checked part)
+      <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 9 }}>What have you checked?
         <textarea style={{ ...field, minHeight: 60 }} value={scope} onChange={(event) => setScope(event.target.value)} />
       </label>
       <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 9 }}>What still needs checking?
         <textarea style={{ ...field, minHeight: 60 }} value={unresolvedRemainder} onChange={(event) => setUnresolvedRemainder(event.target.value)} />
       </label>
       {evidence.length > 0 ? (
-        <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 9 }}>Notes or documents you checked (optional unless you are reviewing only part)
+        <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 9 }}>Notes or documents you checked (needed when you have only checked part)
           <select multiple style={{ ...field, minHeight: 100 }} value={evidenceIds} onChange={(event) => setEvidenceIds(Array.from(event.target.selectedOptions, (option) => option.value))}>
             {evidence.map((item) => <option key={item.id} value={item.id}>Saved note or document · {caregiverSourceText(item.source_text.slice(0, 80)) || "Original wording is not available"}</option>)}
           </select>
         </label>
       ) : <div role="status" style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 9 }}>
-        <p>No notes or documents are saved yet. You can still record what you found, but a partial review needs supporting information.</p>
+        <p>No notes or documents are saved yet. Add one if it supports what you found.</p>
         <a href="/workspace/documents">Open Documents to add a note or document</a>
         <button type="button" style={{ ...button, marginLeft: 8 }} onClick={() => void loadRecords()} disabled={loading || saving}>Refresh saved items</button>
       </div>}
