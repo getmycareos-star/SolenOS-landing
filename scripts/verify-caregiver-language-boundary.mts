@@ -1480,7 +1480,6 @@ assert.match(addSituationPanel, /caregiverSafeGeneratedText\(sanitizeCaregiverEr
   "attached-document errors must be validated again at their display boundary");
 const offlineQueueSource = read("../src/lib/offline-sync/durable-write-queue.ts");
 const attachedDocumentCapture = read("../src/components/mvp-workspace/capture/extract-attached.ts");
-const notificationsCenter = read("../src/components/mvp-workspace/NotificationsCenter.tsx");
 assert.match(notificationsCenter, /item\.category === "reminder_due" \? \(caregiverSourceText\(item\.title\)/,
   "original caregiver reminder titles must bypass generated-copy filtering");
 assert.match(notificationsCenter, /item\.category === "reminder_due" \? \(caregiverSourceText\(item\.body\)/,
