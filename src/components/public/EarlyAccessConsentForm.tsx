@@ -47,11 +47,9 @@ export function EarlyAccessConsentForm({
       const status = (await safeJson(statusRes)) as {
         required?: boolean;
         terms_version?: string;
-        detail?: string;
-        error?: string;
       };
       if (!statusRes.ok) {
-        throw new Error(status.detail ?? status.error ?? "Could not verify your privacy acknowledgement.");
+        throw new Error(caregiverSafeErrorMessage());
       }
 
       if (status.required !== false) {
@@ -75,11 +73,9 @@ export function EarlyAccessConsentForm({
         const saved = (await safeJson(consentRes)) as {
           verified?: boolean;
           required?: boolean;
-          detail?: string;
-          error?: string;
         };
         if (!consentRes.ok || saved.verified !== true || saved.required !== false) {
-          throw new Error(saved.detail ?? saved.error ?? "SolenOS could not confirm that your acknowledgement was saved. Please try again.");
+          throw new Error(caregiverSafeErrorMessage());
         }
       }
 
