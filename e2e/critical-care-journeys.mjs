@@ -858,11 +858,13 @@ await record("01a dementia profile review window and observation persistence are
       window.__personIdChangeEventsAfterStableLoad += 1;
     });
   });
-  await page.getByText("Background and care", { exact: true }).click();
-  await page.getByLabel("Diagnosis, if a healthcare professional has shared one status").selectOption("unknown");
-  await page.getByLabel("Diagnosis, if a healthcare professional has shared one review interval").selectOption("90");
-  await page.getByRole("button", { name: "Save" }).first().click();
-  await page.getByText("Reviewed and saved: Diagnosis, if a healthcare professional has shared one.", { exact: true }).waitFor({ timeout: 20_000 });
+  await page.getByText("Safety and supervision", { exact: true }).click();
+  const wanderingStatus = page.getByLabel("Wandering or getting lost status");
+  await wanderingStatus.selectOption("unknown");
+  await page.getByLabel("Wandering or getting lost review interval").selectOption("90");
+  const wanderingField = wanderingStatus.locator("xpath=ancestor::div[contains(@class,'grid') and contains(@class,'gap-2')][1]");
+  await wanderingField.getByRole("button", { name: "Save" }).click();
+  await page.getByText("Reviewed and saved: Wandering or getting lost.", { exact: true }).waitFor({ timeout: 20_000 });
   const profileAfterUpdate = await request(`/api/v1/care-continuity/assertions/${identity.personId}?limit=100`, { token: identity.token });
   assert.equal(profileAfterUpdate.status, 200);
   const supersededProfile = profileAfterUpdate.payload.find((row) => row.id === profileWrite.payload.id);
