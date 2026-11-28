@@ -5341,6 +5341,41 @@ await record("17 saved Care History review actions preserve caregiver choice on 
   await context.close();
 });
 
+await record("Care disagreement with no saved evidence explains the missing choice and blocks partial resolution", async () => {
+  const emptyChoiceSession = await newSession("Empty evidence choice");
+  const emptyChoiceIdentity = auth(emptyChoiceSession);
+  const createdConflict = await request("/api/v1/uncertainty/contradictions", {
+    token: emptyChoiceIdentity.token,
+    method: "POST",
+    body: {
+      person_id: emptyChoiceIdentity.personId,
+      subject_type: "care_record",
+      subject_id: unique("empty-evidence-care-detail"),
+      field: "care detail",
+      description: "Two saved reports need to be compared.",
+    },
+  });
+  assert.equal(createdConflict.status, 200, JSON.stringify(createdConflict.payload));
+  const evidence = await request("/api/v1/care-continuity/evidence?limit=100", { token: emptyChoiceIdentity.token });
+  assert.equal(evidence.status, 200, JSON.stringify(evidence.payload));
+  assert.equal(evidence.payload.items?.length ?? 0, 0, "the isolated care record has no saved notes or documents");
+
+  const { context, page, pageErrors } = await createBrowserPage(emptyChoiceSession, "/workspace/care-continuity", { width: 390, height: 844 });
+  await page.getByText("Sources of care information", { exact: true }).click();
+  await page.locator("#lcr-conflict-review summary").click();
+  await page.getByRole("heading", { name: "When information differs", exact: true }).waitFor({ timeout: 15_000 });
+  await page.getByText("No notes or documents are saved yet. Add one if it supports what you found.", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("link", { name: "Open Documents to add a note or document", exact: true }).getAttribute("href"), "/workspace/documents");
+  await page.getByRole("button", { name: "Refresh saved items", exact: true }).click();
+  await page.getByText("No notes or documents are saved yet. Add one if it supports what you found.", { exact: true }).waitFor();
+  await page.getByLabel("What did you find?").selectOption("partially_resolved");
+  assert.equal(await page.getByRole("button", { name: "Save review", exact: true }).isDisabled(), true,
+    "a partial resolution cannot be saved without supporting evidence");
+  assert.deepEqual(pageErrors, [], "an empty evidence list and its recovery action must not throw browser errors");
+  await verifyMobile(page);
+  await context.close();
+});
+
 const responsiveViewports = [
   { name: "small phone", width: 320, height: 568 },
   { name: "compact phone", width: 360, height: 640 },
