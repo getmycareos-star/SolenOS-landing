@@ -1961,10 +1961,31 @@ await record("01d secondary routes and reminder actions persist through reload",
 await record("01e notification preferences, refresh and read receipt work in the browser", async () => {
   const { context, page, pageErrors } = await createBrowserPage(session, "/workspace/notifications", { width: 390, height: 844 });
   await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor({ timeout: 15_000 });
+  const quietHoursToggle = page.locator(".mobile-toggle input[type='checkbox']").nth(0);
   const remindersToggle = page.locator(".mobile-toggle input[type='checkbox']").nth(1);
   await remindersToggle.waitFor({ state: "visible", timeout: 15_000 });
-  if (!(await remindersToggle.isChecked())) await remindersToggle.check();
   let persisted = await request("/api/v1/notifications/preferences", { token: identity.token });
+  assert.equal(persisted.status, 200, JSON.stringify(persisted.payload));
+  const initialPreferences = persisted.payload;
+  if (await quietHoursToggle.isEnabled()) {
+    await quietHoursToggle.setChecked(!initialPreferences.quiet_hours_enabled);
+    persisted = await request("/api/v1/notifications/preferences", { token: identity.token });
+    assert.equal(persisted.status, 200, JSON.stringify(persisted.payload));
+    assert.equal(persisted.payload.quiet_hours_enabled, !initialPreferences.quiet_hours_enabled,
+      "quiet-hours toggle must persist its selected state");
+    await quietHoursToggle.setChecked(initialPreferences.quiet_hours_enabled);
+    await page.getByRole("button", { name: "Save quiet-hours settings", exact: true }).click();
+    persisted = await request("/api/v1/notifications/preferences", { token: identity.token });
+    assert.equal(persisted.status, 200, JSON.stringify(persisted.payload));
+    assert.equal(persisted.payload.quiet_hours_enabled, initialPreferences.quiet_hours_enabled,
+      "saving quiet-hours settings must preserve the selected state");
+  } else {
+    await page.getByText(/Quiet-hours times aren't available from the server right now/).waitFor({ timeout: 10_000 });
+    assert.equal(await quietHoursToggle.isDisabled(), true,
+      "quiet-hours controls must remain disabled when the server has not supplied a valid schedule");
+  }
+  if (!(await remindersToggle.isChecked())) await remindersToggle.check();
+  persisted = await request("/api/v1/notifications/preferences", { token: identity.token });
   assert.equal(persisted.status, 200, JSON.stringify(persisted.payload));
   assert.equal(persisted.payload.reminders_enabled, true, "enabling care reminders must persist");
 
