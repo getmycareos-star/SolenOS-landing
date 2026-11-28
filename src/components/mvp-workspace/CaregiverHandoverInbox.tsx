@@ -179,7 +179,7 @@ export function CaregiverHandoverInbox() {
       {loading && <p className="mobile-settings-hint">Checking for care handovers…</p>}
       {(responsibilityTransfers.length > 0 || primaryTransfers.length > 0) && <p className="mobile-settings-hint">Please review these requests. Your care responsibilities will not change unless you accept.</p>}
       {acceptedHandoffs.length > 0 && <p className="mobile-settings-hint">You have accepted these responsibilities. Acceptance does not mean the work is finished.</p>}
-      {failedTransferSources.length > 0 && (responsibilityTransfers.length > 0 || primaryTransfers.length > 0 || acceptedHandoffs.length > 0) && <p className="mobile-settings-hint" role="status">Some care handover details could not be refreshed. Refresh before responding or recording completion.</p>}
+      {failedTransferSources.length > 0 && (responsibilityTransfers.length > 0 || primaryTransfers.length > 0 || acceptedHandoffs.length > 0) && <p className="mobile-settings-hint" role="status">Some requests shown here could not be refreshed and may be out of date. Refresh before responding or recording completion.</p>}
       {notice && <p className="mobile-settings-hint" role="status">{notice}</p>}
       {primaryTransfers.map(item => (
         <div key={item.id} style={{ borderTop: "1px solid var(--border)", paddingTop: 12, marginTop: 10 }}>
