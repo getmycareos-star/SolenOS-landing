@@ -229,6 +229,9 @@ assert.match(companion, /caregiverSafeAssistantText\(observation\.value\)/,
   "structured observation values must not be rendered as raw serialized data");
 assert.match(companion, /caregiverSafeAssistantText\(source\.reported_by\)/, "Companion source attribution must reject raw structured values");
 assert.match(companion, /caregiverSafeAssistantText\(observation\.reported_by\)/, "Companion observation attribution must reject raw structured values");
+assert.match(companion, /isUser \? caregiverSourceText\(msg\.text\) : caregiverSafeGeneratedText\(msg\.text\)/,
+  "Companion must preserve caregiver-authored messages while applying the strict generated-text boundary to every assistant reply");
+
 const documentReview = read("../src/components/DocumentIntelligenceReview.tsx");
 const documentsPage = read("../src/app/workspace/documents/page.tsx");
 const settings = read("../src/app/workspace/settings/page.tsx");
