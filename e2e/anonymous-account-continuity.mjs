@@ -60,14 +60,12 @@ async function connectRealBackend(page, { loseFirstAccountResponse = false } = {
 
 async function openSettingsSection(page, sectionId, headingName) {
   const section = page.locator(`#${sectionId}`);
-  await section.waitFor({ state: "visible", timeout: 20_000 });
   const category = sectionId === "settings-profile" || sectionId === "settings-caregiver-preferences" ? "Personal" : sectionId === "settings-privacy" || sectionId === "settings-help" ? "Privacy" : "Access";
   const tab = page.getByRole("tab", { name: new RegExp(`^${category}`) });
   if (await tab.getAttribute("aria-selected") !== "true") await tab.click();
   await section.waitFor({ state: "visible", timeout: 45_000 });
   await section.getByRole("heading", { name: headingName, exact: true }).waitFor({ timeout: 45_000 });
 }
-
 try {
   // Browser context A: start anonymously and create a real backend evidence row.
   const contextA = await browser.newContext();
