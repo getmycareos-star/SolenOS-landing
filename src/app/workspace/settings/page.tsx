@@ -21,7 +21,7 @@ import { SUPPORT_EMAIL } from "@/lib/early-access-trust";
 import { ACCOUNT_SIGNED_IN_NOTICE_STORAGE, createAccount, deleteJSON, ensureAnonymousSession, getAnonymousAccessToken, getJSON, markAnonymousSessionRevokedLocally, patchJSON, postJSON, putJSON, revokeAnonymousSession, signInToAccount } from "@/api/client";
 import { PolicySettingsPanel } from "@/components/mvp-workspace/PolicySettingsPanel";
 import { HelpImproveSolenos } from "@/components/mvp-workspace/HelpImproveSolenos";
-import { IDENTITY_RECOVERY_SECTION_OPEN_STORAGE_KEY, IdentityDeviceRecoveryPanel } from "@/components/mvp-workspace/IdentityDeviceRecoveryPanel";
+import { IdentityDeviceRecoveryPanel } from "@/components/mvp-workspace/IdentityDeviceRecoveryPanel";
 import { CaregiverAccessPanel } from "@/components/mvp-workspace/CaregiverAccessPanel";
 import { clearDurableWriteQueue } from "@/lib/offline-sync/durable-write-queue";
 
@@ -968,103 +968,47 @@ function ProductCard() {
 
 export default function WorkspaceSettingsPage() {
   const { hydrated, entryReady } = useWorkspace();
-  const [caregiverAccessOpen, setCaregiverAccessOpen] = useState(false);
-  const [accountSectionOpen, setAccountSectionOpen] = useState(false);
-  const [securitySectionOpen, setSecuritySectionOpen] = useState(false);
-
+  const [activeCategory, setActiveCategory] = useState<"personal" | "notifications" | "access" | "privacy">("personal");
   useEffect(() => {
-    try {
-      setSecuritySectionOpen(
-        window.sessionStorage.getItem(IDENTITY_RECOVERY_SECTION_OPEN_STORAGE_KEY) === "1",
-      );
-    } catch {
-      // The section's open state is only UI continuity; recovery itself is server-authoritative.
-    }
-  }, []);
-
-  useEffect(() => {
+    const categoryForSection: Record<string, typeof activeCategory> = {
+      "settings-profile": "personal", "settings-caregiver-preferences": "personal",
+      "settings-notifications": "notifications", "settings-account": "access",
+      "settings-caregivers": "access", "settings-security": "access",
+      "settings-privacy": "privacy", "settings-help": "privacy",
+    };
     const openLinkedSection = () => {
       const sectionId = window.location.hash.slice(1);
-      const section = sectionId ? document.getElementById(sectionId) : null;
-      if (section instanceof HTMLDetailsElement) {
-        if (section.id === "settings-account") setAccountSectionOpen(true);
-        else if (section.id === "settings-caregivers") setCaregiverAccessOpen(true);
-        else section.open = true;
-      }
+      const category = categoryForSection[sectionId];
+      if (!category) return;
+      setActiveCategory(category);
+      window.requestAnimationFrame(() => document.getElementById(sectionId)?.scrollIntoView({ block: "start" }));
     };
     openLinkedSection();
     window.addEventListener("hashchange", openLinkedSection);
     return () => window.removeEventListener("hashchange", openLinkedSection);
   }, []);
-
-  if (!hydrated || !entryReady) {
-    return (
-      <div className="mobile-screen">
-        <div className="mobile-loading">
-          <div className="mobile-loading-spinner" aria-hidden="true" />
-          <span className="mobile-loading-text">Loading settings…</span>
-        </div>
-      </div>
-    );
-  }
-
+  if (!hydrated || !entryReady) return <div className="mobile-screen"><div className="mobile-loading"><div className="mobile-loading-spinner" aria-hidden="true" /><span className="mobile-loading-text">Loading settings…</span></div></div>;
+  const categories = [
+    { id: "personal" as const, label: "Personal", description: "Care recipient and caregiver details" },
+    { id: "notifications" as const, label: "Notifications", description: "Care updates and reminder settings" },
+    { id: "access" as const, label: "Access", description: "Sign-in, caregivers and devices" },
+    { id: "privacy" as const, label: "Privacy & help", description: "Your data, support and product information" },
+  ];
   return (
     <div className="mobile-screen">
-      <div className="mobile-page-head settings-page-heading">
-        <span className="settings-eyebrow">YOUR CARE SPACE</span>
-        <h1>Settings</h1>
-        <p>Keep your care space personal, protected, and working the way you need.</p>
-      </div>
-      <div className="mobile-settings settings-page-grid settings-accordion">
-        <details className="settings-section-wrap settings-section-disclosure" id="settings-profile">
-          <summary className="settings-section-summary"><span className="settings-section-number">01</span><span className="settings-section-summary-copy"><strong>Profile</strong><small>Personal details for your care space</small></span><span className="settings-section-chevron" aria-hidden="true">⌄</span></summary>
-          <div className="settings-section-content"><ProfileCard /></div>
-        </details>
-        <details className="settings-section-wrap settings-section-disclosure" id="settings-caregiver-preferences">
-          <summary className="settings-section-summary"><span className="settings-section-number">02</span><span className="settings-section-summary-copy"><strong>Your preferences</strong><small>Name, time zone and display choices</small></span><span className="settings-section-chevron" aria-hidden="true">⌄</span></summary>
-          <div className="settings-section-content"><CaregiverPreferencesCard /></div>
-        </details>
-        <section className="settings-section-wrap settings-section-disclosure" aria-labelledby="settings-notifications-heading">
-          <div className="settings-section-summary">
-            <span className="settings-section-number">03</span>
-            <span className="settings-section-summary-copy"><strong id="settings-notifications-heading">Notifications</strong><small>Read care updates and manage reminder preferences</small></span>
-            <Link href="/workspace/notifications" className="settings-section-summary-action">Open notifications</Link>
-          </div>
-        </section>
-        <details className="settings-section-wrap settings-section-disclosure" id="settings-account" open={accountSectionOpen} onToggle={(event) => setAccountSectionOpen(event.currentTarget.open)}>
-          <summary className="settings-section-summary"><span className="settings-section-number">04</span><span className="settings-section-summary-copy"><strong>Account and sign-in</strong><small>Email, password and account access</small></span><span className="settings-section-chevron" aria-hidden="true">⌄</span></summary>
-          <div className="settings-section-content"><AccountCard onSignedOut={() => setAccountSectionOpen(true)} /></div>
-        </details>
-        <details className="settings-section-wrap settings-section-disclosure" id="settings-caregivers" onToggle={(event) => setCaregiverAccessOpen(event.currentTarget.open)}>
-          <summary className="settings-section-summary"><span className="settings-section-number">05</span><span className="settings-section-summary-copy"><strong>Caregiver access</strong><small>People who can access this care record</small></span><span className="settings-section-chevron" aria-hidden="true">⌄</span></summary>
-          <div className="settings-section-content"><CaregiverAccessPanel enabled={caregiverAccessOpen} /></div>
-        </details>
-        <details
-          className="settings-section-wrap settings-section-disclosure"
-          id="settings-security"
-          open={securitySectionOpen}
-          onToggle={(event) => {
-            const open = event.currentTarget.open;
-            setSecuritySectionOpen(open);
-            try {
-              if (open) window.sessionStorage.setItem(IDENTITY_RECOVERY_SECTION_OPEN_STORAGE_KEY, "1");
-              else window.sessionStorage.removeItem(IDENTITY_RECOVERY_SECTION_OPEN_STORAGE_KEY);
-            } catch {
-              // The security panel remains usable without persisted disclosure state.
-            }
-          }}
-        >
-          <summary className="settings-section-summary"><span className="settings-section-number">06</span><span className="settings-section-summary-copy"><strong>Devices and recovery</strong><small>Connected devices and help getting back in</small></span><span className="settings-section-chevron" aria-hidden="true">⌄</span></summary>
-          <div className="settings-section-content"><IdentityDeviceRecoveryPanel /></div>
-        </details>
-        <details className="settings-section-wrap settings-section-disclosure" id="settings-privacy">
-          <summary className="settings-section-summary"><span className="settings-section-number">07</span><span className="settings-section-summary-copy"><strong>Privacy and data</strong><small>Privacy choices and saved information</small></span><span className="settings-section-chevron" aria-hidden="true">⌄</span></summary>
-          <div className="settings-section-content"><PrivacyCard /></div>
-        </details>
-        <details className="settings-section-wrap settings-section-disclosure" id="settings-help">
-          <summary className="settings-section-summary"><span className="settings-section-number">08</span><span className="settings-section-summary-copy"><strong>Help and information</strong><small>Support, policies and product information</small></span><span className="settings-section-chevron" aria-hidden="true">⌄</span></summary>
-          <div className="settings-section-content"><LegalCard /><ProductCard /></div>
-        </details>
+      <div className="mobile-page-head settings-page-heading"><span className="settings-eyebrow">YOUR CARE SPACE</span><h1>Settings</h1><p>Choose what you want to manage. Your care information stays in your Care Record.</p></div>
+      <div className="mobile-settings settings-page-grid" style={{ display: "grid", gap: "0.85rem" }}>
+        <nav aria-label="Settings categories" role="tablist" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "0.5rem" }}>
+          {categories.map((category) => <button key={category.id} type="button" role="tab" aria-selected={activeCategory === category.id} aria-controls="settings-panel" onClick={() => setActiveCategory(category.id)} style={{ textAlign: "left", padding: "0.8rem 0.9rem", borderRadius: "0.75rem", border: activeCategory === category.id ? "2px solid var(--accent, #7d8b75)" : "1px solid var(--border)", background: activeCategory === category.id ? "var(--surface)" : "transparent", color: "var(--text)", cursor: "pointer", minWidth: 0 }}>
+            <span style={{ display: "block", fontWeight: 650 }}>{category.label}</span><span style={{ display: "block", marginTop: "0.2rem", color: "var(--text-secondary)", fontSize: "0.78rem", lineHeight: 1.35 }}>{category.description}</span>
+          </button>)}
+        </nav>
+        <div id="settings-panel" role="tabpanel" aria-label={categories.find((item) => item.id === activeCategory)?.label}>
+          {activeCategory === "personal" && <div style={{ display: "grid", gap: "0.85rem" }}><div id="settings-profile"><ProfileCard /></div><div id="settings-caregiver-preferences"><CaregiverPreferencesCard /></div></div>}
+          {activeCategory === "notifications" && <section className="mobile-settings-card" id="settings-notifications"><h2 className="mobile-settings-card-title">Notifications</h2><p className="mobile-settings-hint">Manage care reminders, quiet hours and updates from your care record.</p><Link href="/workspace/notifications" className="settings-section-summary-action">Open notifications</Link></section>}
+          {activeCategory === "access" && <div style={{ display: "grid", gap: "0.85rem" }}><div id="settings-account"><AccountCard onSignedOut={() => setActiveCategory("access")} /></div><div id="settings-caregivers"><CaregiverAccessPanel enabled /></div><div id="settings-security"><IdentityDeviceRecoveryPanel /></div></div>}
+          {activeCategory === "privacy" && <div style={{ display: "grid", gap: "0.85rem" }}><div id="settings-privacy"><PrivacyCard /></div><div id="settings-help"><LegalCard /><ProductCard /></div></div>}
+        </div>
       </div>
     </div>
   );
