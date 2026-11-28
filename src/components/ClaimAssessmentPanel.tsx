@@ -393,7 +393,10 @@ export default function ClaimAssessmentPanel() {
     </p>
     {loading && <p role="status">Loading saved care details and related notes…</p>}
     {error && <p role="alert" style={{ color: "var(--error)", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>{error} <button type="button" style={button} onClick={() => void loadRecords()} disabled={loading}>Try again</button></p>}
-    {!loading && !error && claims.length === 0 && <p>There are no care details to review yet.</p>}
+    {!loading && !error && claims.length === 0 && <div role="status" style={{ border: "1px solid var(--border)", borderRadius: 8, padding: 10, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
+      <p>There are no saved care details to review yet. Add a care update first; it will appear here when it is saved to your Care Record.</p>
+      <a href="/workspace">Add a care update</a>
+    </div>}
     {!loading && !error && claims.length > 0 && <>
       <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 9 }}>Care detail
         <select style={field} value={selectedClaimId} onChange={(event) => setSelectedClaimId(event.target.value)}>
