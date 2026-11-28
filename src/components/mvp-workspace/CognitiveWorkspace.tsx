@@ -467,12 +467,11 @@ export function CognitiveWorkspace({ onSituationComplete, onPauseActive, startIn
     });
     const data = (await safeJson(response)) as {
       reply?: string;
-      detail?: string;
       care_record_unchanged?: boolean;
       companion_history_unchanged?: boolean;
     };
     if (!response.ok || typeof data.reply !== "string" || !data.reply.trim()) {
-      throw new Error(data.detail || "We couldn’t confirm whether your message was saved. Check the conversation before trying again.");
+      throw new Error("We couldn’t confirm whether your message was saved. Check the conversation before trying again.");
     }
     const safeReply = caregiverSafeGeneratedText(data.reply.trim());
     if (!safeReply) {
