@@ -72,6 +72,7 @@ for (const status of [
 }
 assert(claimPanel.includes("/assessments"), "claim assessment UI must persist and retrieve assessment history");
 assert(claimPanel.includes("Exact words from the note or document"), "claim assessment UI must require a source passage workflow");
+assert(claimPanel.includes("There are no saved care details to review yet. Add a care update first; it will appear here when it is saved to your Care Record.") && claimPanel.includes('href="/workspace">Add a care update</a>'), "empty claim review must explain the prerequisite and link to the real capture flow");
 assert(claimPanel.includes("superseded_by_claim_id"), "superseded claims must record a specific replacement claim");
 assert(claimPanel.includes("This does not mean there are no past reviews"), "failed history reads must not be presented as empty history");
 console.log("PASS: LCR claim assessment UI exposes explicit statuses, exact passages, and persisted history.");
