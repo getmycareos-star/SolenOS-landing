@@ -930,6 +930,15 @@ await record("01a dementia profile review window and observation persistence are
   assert.equal(supersededProfile?.assertion_status, "superseded", "the earlier starting point must remain in history as superseded");
   assert.equal(latestProfile?.assertion_status, "accepted");
   assert.equal(latestProfile?.is_baseline, false, "an unknown update must not create a replacement baseline");
+
+  await page.getByText("Personal care and preferences", { exact: true }).click();
+  const hydrationStatus = page.getByLabel("Usual fluid intake and help with drinking status");
+  await hydrationStatus.waitFor({ state: "visible", timeout: 10_000 });
+  assert.equal(await hydrationStatus.locator('option[value="conflicting"]').isDisabled(), true,
+    "conflicting information must remain visible but cannot be promoted directly into the baseline");
+  assert.equal(await hydrationStatus.locator('option[value="missing"]').isDisabled(), true,
+    "missing information is a derived record state, not a caregiver-created fact");
+
   const identityEventsDuringSamePersonSave = await page.evaluate(
     () => window.__personIdChangeEventsAfterStableLoad ?? 0,
   );
