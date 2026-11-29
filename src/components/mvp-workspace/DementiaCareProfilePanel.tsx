@@ -151,14 +151,27 @@ export default function DementiaCareProfilePanel({
       if (!session.person?.id || session.person.id !== personId) {
         throw new Error("The selected care record does not match the secure session.");
       }
-      const rows = await getJSON(
-        `/care-continuity/assertions/${encodeURIComponent(personId)}?limit=100`,
-      );
-      if (!isCurrentRequest()) return;
-      if (!Array.isArray(rows)) throw new Error("The saved care profile could not be read.");
-      const profileRows = (rows as Assertion[]).filter(
-        (row) => typeof row.field === "string" && row.field.startsWith("dementia_profile."),
-      );
+      const profileRows: Assertion[] = [];
+      let cursor: { recordedAt: string; id: string } | null = null;
+      while (true) {
+        const params = new URLSearchParams({ limit: "200", field_prefix: "dementia_profile." });
+        if (cursor) {
+          params.set("before_recorded_at", cursor.recordedAt);
+          params.set("before_id", cursor.id);
+        }
+        const page = await getJSON(
+          `/care-continuity/assertions/${encodeURIComponent(personId)}?${params.toString()}`,
+        );
+        if (!isCurrentRequest()) return;
+        if (!Array.isArray(page)) throw new Error("The saved care profile could not be read.");
+        profileRows.push(...(page as Assertion[]));
+        if (page.length < 200) break;
+        const last = page[page.length - 1] as Assertion;
+        if (typeof last.recorded_at !== "string" || typeof last.id !== "string") {
+          throw new Error("The saved care profile history could not be read safely.");
+        }
+        cursor = { recordedAt: last.recorded_at, id: last.id };
+      }
       const latestByField = new Map<string, Assertion>();
       for (const row of profileRows) {
         if (["superseded", "retracted", "rejected", "withdrawn"].includes(row.assertion_status)) continue;
