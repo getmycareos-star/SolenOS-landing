@@ -2120,11 +2120,19 @@ await record("01e notification preferences, refresh and read receipt work in the
     }
     throw new Error(`Notification preference ${key} did not persist as ${expectedValue}`);
   };
+  const waitForToggleEnabled = async (accessibleName) => {
+    await page.waitForFunction((name) => {
+      const control = document.querySelector(`input[type="checkbox"][aria-label="${name}"]`);
+      return control instanceof HTMLInputElement && !control.disabled;
+    }, accessibleName, { timeout: 10_000 });
+  };
   if (await quietHoursToggle.isEnabled()) {
     await page.getByLabel("Starts").fill("21:00");
     await page.getByLabel("Ends").fill("08:00");
     await page.getByLabel("Quiet-hours time zone").fill("UTC");
     await page.getByRole("button", { name: "Save quiet-hours settings", exact: true }).click();
+    await page.getByText("Notification settings saved.", { exact: true }).waitFor({ timeout: 10_000 });
+    await waitForToggleEnabled("Quiet hours");
     persisted = await request("/api/v1/notifications/preferences", { token: identity.token });
     assert.equal(persisted.status, 200, JSON.stringify(persisted.payload));
     assert.equal(persisted.payload.quiet_hours_start, "21:00");
@@ -2140,6 +2148,7 @@ await record("01e notification preferences, refresh and read receipt work in the
     if (initialPreferences.quiet_hours_enabled) await quietHoursToggle.uncheck();
     else await quietHoursToggle.check();
     persisted = await waitForPreference("quiet_hours_enabled", !initialPreferences.quiet_hours_enabled);
+    await waitForToggleEnabled("Quiet hours");
     assert.equal(persisted.payload.quiet_hours_enabled, !initialPreferences.quiet_hours_enabled,
       "quiet-hours toggle must persist its selected state");
     await page.waitForFunction(() => {
@@ -2149,6 +2158,8 @@ await record("01e notification preferences, refresh and read receipt work in the
     if (initialPreferences.quiet_hours_enabled) await quietHoursToggle.check();
     else await quietHoursToggle.uncheck();
     await page.getByRole("button", { name: "Save quiet-hours settings", exact: true }).click();
+    await page.getByText("Notification settings saved.", { exact: true }).waitFor({ timeout: 10_000 });
+    await waitForToggleEnabled("Quiet hours");
     persisted = await waitForPreference("quiet_hours_enabled", initialPreferences.quiet_hours_enabled);
     assert.equal(persisted.payload.quiet_hours_enabled, initialPreferences.quiet_hours_enabled,
       "saving quiet-hours settings must preserve the selected state");
@@ -2159,6 +2170,7 @@ await record("01e notification preferences, refresh and read receipt work in the
   }
   if (!(await remindersToggle.isChecked())) await remindersToggle.check();
   persisted = await waitForPreference("reminders_enabled", true);
+  await waitForToggleEnabled("Care reminders");
   assert.equal(persisted.payload.reminders_enabled, true, "enabling care reminders must persist");
 
   const title = unique("Browser notification — due reminder");
@@ -2180,6 +2192,7 @@ await record("01e notification preferences, refresh and read receipt work in the
 
   if (await remindersToggle.isChecked()) await remindersToggle.uncheck();
   persisted = await waitForPreference("reminders_enabled", false);
+  await waitForToggleEnabled("Care reminders");
   assert.equal(persisted.payload.reminders_enabled, false, "disabling care reminders must persist");
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.locator("#solenos-notifications-title").waitFor({ timeout: 15_000 });
@@ -2188,6 +2201,7 @@ await record("01e notification preferences, refresh and read receipt work in the
   assert.equal(await reloadedToggle.isChecked(), false, "the saved reminder preference must be restored after reload");
   await reloadedToggle.check();
   persisted = await waitForPreference("reminders_enabled", true);
+  await waitForToggleEnabled("Care reminders");
   assert.equal(persisted.payload.reminders_enabled, true, "re-enabling care reminders after reload must persist");
   assert.equal(await reloadedToggle.isChecked(), true, "the accessible reminder checkbox must update after reload");
   await page.getByText("Loading notifications…", { exact: true }).waitFor({ state: "hidden", timeout: 15_000 });
