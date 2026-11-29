@@ -1903,7 +1903,9 @@ await record("01d secondary routes and reminder actions persist through reload",
   await verifyMobile(page);
 
   const form = page.locator("form.care-reminder-form");
-  await form.locator(`select option[value="${identity.caregiverId}"]`).waitFor({ timeout: 15_000 });
+  await form.locator("select").waitFor({ state: "visible", timeout: 15_000 });
+  assert.equal(await form.locator("select").inputValue(), identity.caregiverId,
+    "the authenticated caregiver must be selected as the default reminder owner");
   await page.waitForFunction(
     (caregiverId) => document.querySelector("form.care-reminder-form select")?.value === caregiverId,
     identity.caregiverId,
