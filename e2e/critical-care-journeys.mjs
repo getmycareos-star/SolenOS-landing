@@ -2417,7 +2417,11 @@ await record("03b mobile document file picker, upload progress and camera scanne
   await unreadableSourcePage.setContent('<!doctype html><html><body style="margin:0;width:800px;height:1000px;background:#fff"></body></html>');
   const unreadablePng = await unreadableSourcePage.screenshot({ type: "png", fullPage: true });
   await unreadableSourcePage.close();
-  await mobilePage.locator('input[capture="environment"]').setInputFiles({
+  const [snapFileChooser] = await Promise.all([
+    mobilePage.waitForEvent("filechooser"),
+    mobilePage.getByRole("button", { name: "Snap a photo", exact: true }).click(),
+  ]);
+  await snapFileChooser.setFiles({
     name: "snap-camera-capture.png",
     mimeType: "image/png",
     buffer: unreadablePng,
