@@ -2130,11 +2130,22 @@ await record("01e notification preferences, refresh and read receipt work in the
     assert.equal(persisted.payload.quiet_hours_start, "21:00");
     assert.equal(persisted.payload.quiet_hours_end, "08:00");
     assert.equal(persisted.payload.timezone_name, "UTC");
+    // Saving the schedule temporarily disables both controls while the
+    // preference request is in flight. Wait for the UI to re-enable the
+    // native checkbox before exercising its persisted state transition.
+    await page.waitForFunction(() => {
+      const control = document.querySelectorAll(".mobile-toggle input[type='checkbox']")[0];
+      return control instanceof HTMLInputElement && !control.disabled;
+    }, null, { timeout: 10_000 });
     if (initialPreferences.quiet_hours_enabled) await quietHoursToggle.uncheck();
     else await quietHoursToggle.check();
     persisted = await waitForPreference("quiet_hours_enabled", !initialPreferences.quiet_hours_enabled);
     assert.equal(persisted.payload.quiet_hours_enabled, !initialPreferences.quiet_hours_enabled,
       "quiet-hours toggle must persist its selected state");
+    await page.waitForFunction(() => {
+      const control = document.querySelectorAll(".mobile-toggle input[type='checkbox']")[0];
+      return control instanceof HTMLInputElement && !control.disabled;
+    }, null, { timeout: 10_000 });
     if (initialPreferences.quiet_hours_enabled) await quietHoursToggle.check();
     else await quietHoursToggle.uncheck();
     await page.getByRole("button", { name: "Save quiet-hours settings", exact: true }).click();
