@@ -36,6 +36,30 @@ const context = await browser.newContext({
   isMobile: true,
   hasTouch: true,
 });
+await context.addInitScript(() => {
+  // Native browser metrics only; no third-party analytics code is loaded.
+  // INP is a diagnostic proxy: p98 of max Event Timing duration per interaction.
+  window.__solenosPerformanceVitals = { lcp: null, interactions: new Map() };
+  if (typeof PerformanceObserver === "undefined") return;
+  try {
+    const observer = new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        window.__solenosPerformanceVitals.lcp = entry.startTime;
+      }
+    });
+    observer.observe({ type: "largest-contentful-paint", buffered: true });
+  } catch {}
+  try {
+    const observer = new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        if (!entry.interactionId) continue;
+        const current = window.__solenosPerformanceVitals.interactions.get(entry.interactionId) ?? 0;
+        window.__solenosPerformanceVitals.interactions.set(entry.interactionId, Math.max(current, entry.duration));
+      }
+    });
+    observer.observe({ type: "event", buffered: true, durationThreshold: 16 });
+  } catch {}
+});
 await context.addInitScript((identity) => {
   localStorage.setItem("solenos_anonymous_access_token", identity.token);
   localStorage.setItem("solenos_backend_person_id", identity.personId);
@@ -104,12 +128,21 @@ try {
       null,
       { timeout: 30_000 },
     );
+    await page.evaluate(() => new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    }));
     return page.evaluate(() => {
       const entries = performance.getEntriesByName("solenos.workspace.first-care-ready", "measure");
       const navigation = performance.getEntriesByType("navigation")[0];
+      const vitals = window.__solenosPerformanceVitals ?? { lcp: null, interactions: new Map() };
+      const durations = [...vitals.interactions.values()].sort((a, b) => a - b);
+      const index = durations.length ? Math.min(durations.length - 1, Math.ceil(durations.length * 0.98) - 1) : -1;
       return {
         component_load_ms: entries[entries.length - 1]?.duration ?? null,
         navigation_to_first_care_ms: navigation ? performance.now() - navigation.startTime : null,
+        lcp_ms: vitals.lcp,
+        inp_proxy_ms: index >= 0 ? durations[index] : null,
+        inp_interaction_count: durations.length,
       };
     });
   };
@@ -177,6 +210,12 @@ try {
   assert.ok(mobileMenuOpenMs >= 0, "mobile menu interaction must be measured");
   assert.ok(navigationToDocumentsMs !== null && navigationToDocumentsMs >= 0, "navigation-to-route mount must be measured");
 
+  const returningInteractionMetrics = await page.evaluate(() => {
+    const durations = [...(window.__solenosPerformanceVitals?.interactions.values() ?? [])].sort((a, b) => a - b);
+    const index = durations.length ? Math.min(durations.length - 1, Math.ceil(durations.length * 0.98) - 1) : -1;
+    return { inp_proxy_ms: index >= 0 ? durations[index] : null, inp_interaction_count: durations.length };
+  });
+
   const nonSessionWrites = apiRequests.filter((item) =>
     item.method !== "GET" &&
     !item.path.endsWith("/sessions/anonymous") &&
@@ -200,6 +239,11 @@ try {
     cold_navigation_to_first_care_ms: Math.round(coldMetrics.navigation_to_first_care_ms),
     returning_component_load_ms: Math.round(returningMetrics.component_load_ms),
     returning_navigation_to_first_care_ms: Math.round(returningMetrics.navigation_to_first_care_ms),
+    cold_lcp_ms: coldMetrics.lcp_ms === null ? null : Math.round(coldMetrics.lcp_ms),
+    returning_lcp_ms: returningMetrics.lcp_ms === null ? null : Math.round(returningMetrics.lcp_ms),
+    returning_inp_proxy_ms: returningInteractionMetrics.inp_proxy_ms === null ? null : Math.round(returningInteractionMetrics.inp_proxy_ms),
+    returning_inp_interaction_count: returningInteractionMetrics.inp_interaction_count,
+    inp_measurement_note: "p98 of max Event Timing duration per interaction; diagnostic proxy, not field INP",
     current_care_api_request_ms: currentCareDurations,
     mobile_menu_open_ms: mobileMenuOpenMs,
     navigation_to_documents_route_ms: Math.round(navigationToDocumentsMs),

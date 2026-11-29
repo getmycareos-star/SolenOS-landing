@@ -58,3 +58,9 @@ assert.equal(
 console.log("PASS: projection-first, read-only LCR hydration");
 console.log("PASS: advanced panels and appointment workflow are code-split");
 console.log("PASS: intent-based route loading and local readiness timing");
+
+
+const performanceE2E = fs.readFileSync("e2e/workspace-first-screen-performance.mjs", "utf8");
+assert.match(performanceE2E, /largest-contentful-paint/, "real-browser performance run must capture LCP");
+assert.match(performanceE2E, /interactionId/, "real-browser performance run must capture interaction timing");
+assert.match(performanceE2E, /inp_proxy_ms/, "interaction timing must be labeled as a diagnostic proxy");
