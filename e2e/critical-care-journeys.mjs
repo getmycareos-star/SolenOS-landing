@@ -218,6 +218,25 @@ async function record(name, work) {
 await record("00 concurrent caregiver dashboard reads remain available", async () => {
   const session = await newSession("concurrent dashboard reads");
   const personId = session.person.id;
+  // These dashboard endpoints are consent-gated by design. Establish the
+  // required person-specific consent before measuring concurrent read load;
+  // otherwise the test measures authorization denials rather than pool health.
+  const consent = await request("/api/v1/consent", {
+    method: "POST",
+    token: session.access_token,
+    body: {
+      person_id: personId,
+      caregiver_id: session.caregiver.id,
+      medical_disclaimer_acknowledged: true,
+      privacy_model_acknowledged: true,
+      multi_caregiver_acknowledged: true,
+      no_advertising_acknowledged: true,
+      data_improvement_consent: false,
+      accepted_terms_version: "2026-10",
+    },
+  });
+  assert.equal(consent.status, 200, JSON.stringify(consent.payload));
+  assert.equal(consent.payload.verified, true);
   const paths = [
     "/api/v1/care-profile",
     "/api/v1/notifications/unread-count",
