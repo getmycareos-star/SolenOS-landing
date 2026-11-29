@@ -66,10 +66,21 @@ async function openSettingsSection(page, sectionId, headingName) {
     localStorage.getItem("solenos_backend_person_id") &&
     localStorage.getItem("solenos_backend_caregiver_id")
   ), { timeout: 45_000 });
-  const tab = page.locator(`#settings-tab-${category}`);
+  const tabId = `settings-tab-${category}`;
+  const tab = page.locator(`#${tabId}`);
   await tab.waitFor({ state: "visible", timeout: 45_000 });
   if (await tab.getAttribute("aria-selected") !== "true") {
-    await tab.click({ timeout: 45_000 });
+    // Settings can replace its tab node during asynchronous session hydration.
+    // Dispatch the native click against the currently connected node in one
+    // browser task instead of waiting for Playwright's animation-stability
+    // heuristic, which can time out while React swaps an equivalent tab node.
+    const clicked = await page.evaluate((id) => {
+      const element = document.getElementById(id);
+      if (!(element instanceof HTMLButtonElement) || !element.isConnected || element.disabled) return false;
+      element.click();
+      return true;
+    }, tabId);
+    assert.equal(clicked, true, `settings tab ${tabId} must remain connected and enabled when selected`);
   }
   await section.waitFor({ state: "visible", timeout: 45_000 });
   await section.getByRole("heading", { name: headingName, exact: true }).waitFor({ timeout: 45_000 });
