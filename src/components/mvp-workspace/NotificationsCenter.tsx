@@ -109,7 +109,10 @@ export function NotificationsCenter() {
     const scopeSequence = scopeSequenceRef.current;
     // Focus and visibility events can fire together on page entry. Coalesce
     // those triggers so one visible inbox never opens several DB reads at once.
-    if (inboxActiveScopeRef.current === scopeSequence) return;
+    if (inboxActiveScopeRef.current === scopeSequence) {
+      if (!options?.silent) setInboxLoading(true);
+      return;
+    }
     inboxActiveScopeRef.current = scopeSequence;
     const requestSequence = ++inboxRequestSequenceRef.current;
     const isCurrentRequest = () =>
