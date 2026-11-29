@@ -66,6 +66,15 @@ async function openSettingsSection(page, sectionId, headingName) {
     localStorage.getItem("solenos_backend_person_id") &&
     localStorage.getItem("solenos_backend_caregiver_id")
   ), { timeout: 45_000 });
+
+  // A new browser is intentionally redirected to /start before it receives
+  // its first server-issued anonymous session. Once onboarding has established
+  // that identity, revisit Settings instead of waiting on a tab that cannot
+  // exist on the first-use route.
+  if (!new URL(page.url()).pathname.startsWith("/workspace/settings")) {
+    await page.goto(new URL("/workspace/settings", frontend).toString(), { waitUntil: "domcontentloaded" });
+  }
+  await page.locator('[role="tablist"]').waitFor({ state: "visible", timeout: 45_000 });
   const tabId = `settings-tab-${category}`;
   const tab = page.locator(`#${tabId}`);
   await tab.waitFor({ state: "visible", timeout: 45_000 });
