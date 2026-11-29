@@ -2106,11 +2106,8 @@ await record("01e notification preferences, refresh and read receipt work in the
   await page.getByText("Loading notifications…", { exact: true }).waitFor({ state: "hidden", timeout: 15_000 });
   const quietHoursToggle = page.locator(".mobile-toggle input[type='checkbox']").nth(0);
   const remindersToggle = page.locator(".mobile-toggle input[type='checkbox']").nth(1);
-  const quietHoursTrack = page.locator(".mobile-toggle-track").nth(0);
-  const remindersTrack = page.locator(".mobile-toggle-track").nth(1);
-  // Native inputs are intentionally visually hidden; exercise their visible
-  // switch tracks instead of waiting for the hidden checkbox to become visible.
-  await remindersTrack.waitFor({ state: "visible", timeout: 15_000 });
+  // The native checkbox fills the visual switch hit area while remaining transparent.
+  await remindersToggle.waitFor({ state: "visible", timeout: 15_000 });
   let persisted = await request("/api/v1/notifications/preferences", { token: identity.token });
   assert.equal(persisted.status, 200, JSON.stringify(persisted.payload));
   const initialPreferences = persisted.payload;
@@ -2133,15 +2130,13 @@ await record("01e notification preferences, refresh and read receipt work in the
     assert.equal(persisted.payload.quiet_hours_start, "21:00");
     assert.equal(persisted.payload.quiet_hours_end, "08:00");
     assert.equal(persisted.payload.timezone_name, "UTC");
-    if (await quietHoursToggle.isChecked() === initialPreferences.quiet_hours_enabled) {
-      await quietHoursTrack.click();
-    }
+    if (initialPreferences.quiet_hours_enabled) await quietHoursToggle.uncheck();
+    else await quietHoursToggle.check();
     persisted = await waitForPreference("quiet_hours_enabled", !initialPreferences.quiet_hours_enabled);
     assert.equal(persisted.payload.quiet_hours_enabled, !initialPreferences.quiet_hours_enabled,
       "quiet-hours toggle must persist its selected state");
-    if (await quietHoursToggle.isChecked() !== initialPreferences.quiet_hours_enabled) {
-      await quietHoursTrack.click();
-    }
+    if (initialPreferences.quiet_hours_enabled) await quietHoursToggle.check();
+    else await quietHoursToggle.uncheck();
     await page.getByRole("button", { name: "Save quiet-hours settings", exact: true }).click();
     persisted = await waitForPreference("quiet_hours_enabled", initialPreferences.quiet_hours_enabled);
     assert.equal(persisted.payload.quiet_hours_enabled, initialPreferences.quiet_hours_enabled,
@@ -2151,7 +2146,7 @@ await record("01e notification preferences, refresh and read receipt work in the
     assert.equal(await quietHoursToggle.isDisabled(), true,
       "quiet-hours controls must remain disabled when the server has not supplied a valid schedule");
   }
-  if (!(await remindersToggle.isChecked())) await remindersTrack.click();
+  if (!(await remindersToggle.isChecked())) await remindersToggle.check();
   persisted = await waitForPreference("reminders_enabled", true);
   assert.equal(persisted.payload.reminders_enabled, true, "enabling care reminders must persist");
 
@@ -2172,7 +2167,7 @@ await record("01e notification preferences, refresh and read receipt work in the
   }
   assert.ok(matchingNotification, "a due reminder must create a persisted in-app notification");
 
-  if (await remindersToggle.isChecked()) await remindersTrack.click();
+  if (await remindersToggle.isChecked()) await remindersToggle.uncheck();
   persisted = await waitForPreference("reminders_enabled", false);
   assert.equal(persisted.payload.reminders_enabled, false, "disabling care reminders must persist");
   await page.reload({ waitUntil: "domcontentloaded" });
@@ -2180,8 +2175,8 @@ await record("01e notification preferences, refresh and read receipt work in the
   await page.getByText("Loading your notification settings…", { exact: true }).waitFor({ state: "hidden", timeout: 15_000 });
   const reloadedToggle = page.locator(".mobile-toggle input[type='checkbox']").nth(1);
   assert.equal(await reloadedToggle.isChecked(), false, "the saved reminder preference must be restored after reload");
-  await page.locator(".mobile-toggle-track").nth(1).click();
-  assert.equal(await reloadedToggle.isChecked(), true, "the visible reminder switch must update the native preference control");
+  await reloadedToggle.check();
+  assert.equal(await reloadedToggle.isChecked(), true, "the accessible reminder checkbox must update after reload");
   await page.getByText("Loading notifications…", { exact: true }).waitFor({ state: "hidden", timeout: 15_000 });
   await page.getByRole("button", { name: "Refresh notifications", exact: true }).click();
   const notificationCard = page.locator(".settings-notification-inbox article").filter({ hasText: title });
