@@ -212,6 +212,36 @@ async function record(name, work) {
   process.stdout.write(`PASS ${name}\n`);
 }
 
+// Exercise concurrent real PostgreSQL-backed reads at the same time a caregiver
+// dashboard can fan out to its independent panels. This catches connection-pool
+// exhaustion that single-route smoke tests cannot reveal.
+await record("00 concurrent caregiver dashboard reads remain available", async () => {
+  const session = await newSession("concurrent dashboard reads");
+  const personId = session.person.id;
+  const paths = [
+    "/api/v1/care-profile",
+    "/api/v1/notifications/unread-count",
+    "/api/v1/open-loops",
+    "/api/v1/handoffs/inbox",
+    "/api/v1/handoffs/outbox",
+    "/api/v1/handoffs/directory/recipients",
+    "/api/v1/caregiver-access/responsibility-transfers",
+    "/api/v1/caregiver-access/primary-transfers",
+    "/api/v1/caregiver-communications",
+    `/api/v1/caregiver-activities/${encodeURIComponent(personId)}?limit=30`,
+    `/api/v1/multi-caregiver-summary/${encodeURIComponent(personId)}?person_id=${encodeURIComponent(personId)}`,
+  ];
+  const responses = await Promise.all(
+    Array.from({ length: 16 }, (_, index) =>
+      request(paths[index % paths.length], { token: session.access_token }),
+    ),
+  );
+  const failures = responses
+    .map((response, index) => ({ path: paths[index % paths.length], status: response.status }))
+    .filter((response) => response.status !== 200);
+  assert.deepEqual(failures, [], "concurrent caregiver reads must not exhaust PostgreSQL connections");
+});
+
 // 0a. First-time entry stays direct; action-specific consent still protects feedback writes.
 const firstUseSessionResponse = await request("/api/v1/sessions/anonymous", {
   method: "POST",
