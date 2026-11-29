@@ -2244,6 +2244,8 @@ await record("01e notification preferences, refresh and read receipt work in the
 
 await record("01f missing freshness schedules explain the managed-policy boundary and recovery path", async () => {
   const { context, page, pageErrors } = await createBrowserPage(session, "/workspace/care-continuity", { width: 390, height: 844 });
+  await page.getByText("Sources of care information", { exact: true }).click();
+  await page.getByText("Original notes and documents", { exact: true }).click();
   await page.getByRole("heading", { name: "Notes and documents behind care information" }).waitFor({ timeout: 20_000 });
   const policies = await request("/api/v1/care-continuity/evidence-freshness/policies", { token: identity.token });
   assert.equal(policies.status, 200, JSON.stringify(policies.payload));
