@@ -967,7 +967,7 @@ function ProductCard() {
 }
 
 export default function WorkspaceSettingsPage() {
-  const { hydrated, entryReady } = useWorkspace();
+  const { entryReady } = useWorkspace();
   const [activeCategory, setActiveCategory] = useState<"personal" | "notifications" | "access" | "privacy">("personal");
   useEffect(() => {
     const categoryForSection: Record<string, typeof activeCategory> = {
@@ -987,7 +987,6 @@ export default function WorkspaceSettingsPage() {
     window.addEventListener("hashchange", openLinkedSection);
     return () => window.removeEventListener("hashchange", openLinkedSection);
   }, []);
-  if (!hydrated) return <div className="mobile-screen"><div className="mobile-loading"><div className="mobile-loading-spinner" aria-hidden="true" /><span className="mobile-loading-text">Loading settings…</span></div></div>;
   const categories = [
     { id: "personal" as const, label: "Personal", description: "Care recipient and caregiver details" },
     { id: "notifications" as const, label: "Notifications", description: "Care updates and reminder settings" },
