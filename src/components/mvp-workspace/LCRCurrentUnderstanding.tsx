@@ -886,6 +886,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
   const caregiverIdRef = useRef("");
   const [currentCaregiverId, setCurrentCaregiverId] = useState("");
   const [assignableCaregivers, setAssignableCaregivers] = useState<AssignableCaregiver[]>([]);
+  const [assignableCaregiversLoading, setAssignableCaregiversLoading] = useState(true);
   const [assignableCaregiversError, setAssignableCaregiversError] = useState<string | null>(null);
   const [responsibleCaregiverId, setResponsibleCaregiverId] = useState("");
   const [registeredActions, setRegisteredActions] = useState<RegisteredAction[]>([]);
@@ -1205,6 +1206,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
         })(),
         ...(viewMode === "complete" ? [
           (async () => {
+            setAssignableCaregiversLoading(true);
             try {
               const members = await getJSON("/caregiver-access/assignable-members");
               if (!isCurrentRequest()) return;
@@ -1218,6 +1220,8 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
               setAssignableCaregivers([]);
               setAssignableCaregiversError("We couldn’t load the caregiver list. You remain responsible for this step. Refresh the page to try again before assigning it to someone else.");
               setResponsibleCaregiverId(session.caregiver.id);
+            } finally {
+              if (isCurrentRequest()) setAssignableCaregiversLoading(false);
             }
           })(),
         ] : []),
@@ -1296,6 +1300,8 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
         setPersonId("");
         setCurrentCaregiverId("");
         setAssignableCaregivers([]);
+        setAssignableCaregiversLoading(false);
+        setAssignableCaregiversError(null);
         setResponsibleCaregiverId("");
         setRegisteredActions([]);
         setRegisteredActionsError(accessMessage);
@@ -2377,7 +2383,9 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                                 <p>Why this may help: {(item.priority_reasons ?? []).map(caregiverSafeGeneratedText).filter(Boolean).join("; ") || caregiverSafeAssistantText(item.description) || "A follow-up request is saved in the care record."}</p>
                                 <p>Related notes and documents: {item.evidence_ids.length}</p>
                                 <p>What we know: {caregiverLabel(item.epistemic_status)}. This does not tell us how urgent the situation is.</p>
-                                {assignableCaregivers.length > 0 ? (
+                                {assignableCaregiversLoading ? (
+                                  <p role="status">Checking which caregivers can take this step…</p>
+                                ) : assignableCaregivers.length > 0 ? (
                                   <label>
                                     Responsible caregiver
                                     <select
