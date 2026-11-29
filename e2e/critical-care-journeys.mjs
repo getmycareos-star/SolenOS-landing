@@ -2092,7 +2092,7 @@ await record("Settings categories stay focused and only mount the selected secti
 
 await record("01e notification preferences, refresh and read receipt work in the browser", async () => {
   const { context, page, pageErrors } = await createBrowserPage(session, "/workspace/notifications", { width: 390, height: 844 });
-  await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor({ timeout: 15_000 });
+  await page.locator("#solenos-notifications-title").waitFor({ timeout: 15_000 });
   await page.getByText("Loading your notification settings…", { exact: true }).waitFor({ state: "hidden", timeout: 15_000 });
   await page.getByText("Loading notifications…", { exact: true }).waitFor({ state: "hidden", timeout: 15_000 });
   const quietHoursToggle = page.locator(".mobile-toggle input[type='checkbox']").nth(0);
@@ -2154,7 +2154,7 @@ await record("01e notification preferences, refresh and read receipt work in the
   assert.equal(persisted.status, 200, JSON.stringify(persisted.payload));
   assert.equal(persisted.payload.reminders_enabled, false, "disabling care reminders must persist");
   await page.reload({ waitUntil: "domcontentloaded" });
-  await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor({ timeout: 15_000 });
+  await page.locator("#solenos-notifications-title").waitFor({ timeout: 15_000 });
   await page.getByText("Loading your notification settings…", { exact: true }).waitFor({ state: "hidden", timeout: 15_000 });
   const reloadedToggle = page.locator(".mobile-toggle input[type='checkbox']").nth(1);
   assert.equal(await reloadedToggle.isChecked(), false, "the saved reminder preference must be restored after reload");
@@ -2179,12 +2179,12 @@ await record("01e notification preferences, refresh and read receipt work in the
   await page.getByRole("heading", { name: "Settings", exact: true }).waitFor({ timeout: 15_000 });
   await page.getByRole("tab", { name: /^Notifications/ }).click();
   await page.getByRole("link", { name: "Open notifications", exact: true }).click();
-  await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor({ timeout: 15_000 });
+  await page.locator("#solenos-notifications-title").waitFor({ timeout: 15_000 });
   await page.goto(new URL("/workspace", frontend).toString(), { waitUntil: "domcontentloaded" });
   const headerNotifications = page.locator(".solenos-notification-shortcut");
   await headerNotifications.waitFor({ state: "visible", timeout: 15_000 });
   await headerNotifications.click();
-  await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor({ timeout: 15_000 });
+  await page.locator("#solenos-notifications-title").waitFor({ timeout: 15_000 });
   await page.waitForURL("**/workspace/notifications", { timeout: 15_000 });
   assert.deepEqual(pageErrors, [], "notification controls and all navigation entry points must not throw browser errors");
   await verifyMobile(page);
