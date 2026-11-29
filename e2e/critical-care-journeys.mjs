@@ -1533,7 +1533,16 @@ await record("01c workspace links, browser back, More menu and account form vali
 
   await page.goto(new URL("/workspace/settings", frontend).toString(), { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Settings", exact: true }).waitFor({ timeout: 15_000 });
-  await page.getByRole("tab", { name: /Access/ }).click();
+  const personalTab = page.getByRole("tab", { name: /Personal/ });
+  await personalTab.focus();
+  await personalTab.press("ArrowRight");
+  const notificationsTab = page.getByRole("tab", { name: /Notifications/ });
+  assert.equal(await notificationsTab.getAttribute("aria-selected"), "true",
+    "ArrowRight must move Settings focus and selection to Notifications");
+  await notificationsTab.press("ArrowRight");
+  const accessTab = page.getByRole("tab", { name: /Access/ });
+  assert.equal(await accessTab.getAttribute("aria-selected"), "true",
+    "ArrowRight must move Settings focus and selection to Access");
   await page.locator("#settings-account").waitFor({ state: "visible", timeout: 45_000 });
   const accountSection = page.locator("#settings-account");
   // Details disclosure state may be preserved by browser history or restored
