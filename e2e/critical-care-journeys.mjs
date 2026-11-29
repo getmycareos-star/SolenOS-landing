@@ -2371,6 +2371,8 @@ await record("03b mobile document file picker, upload progress and camera scanne
     { permissions: ["camera"] },
   );
   const mobilePage = mobileDocuments.page;
+  await mobilePage.getByRole("heading", { name: "Saved documents and photos", exact: true }).waitFor({ timeout: 20_000 });
+  await mobilePage.getByText("Loading saved documents", { exact: true }).waitFor({ state: "hidden", timeout: 20_000 });
   const mobileFilename = `synthetic-mobile-document-${randomUUID()}.txt`;
   const [mobileFileChooser] = await Promise.all([
     mobilePage.waitForEvent("filechooser"),
@@ -2381,6 +2383,7 @@ await record("03b mobile document file picker, upload progress and camera scanne
     mimeType: "text/plain",
     buffer: Buffer.from("Synthetic mobile upload. Original source must remain unchanged.", "utf8"),
   });
+  await mobilePage.getByText(/1 file is ready to save/).waitFor({ timeout: 20_000 });
   await mobilePage.getByRole("heading", { name: "Save your files", exact: true }).waitFor();
   await mobilePage.getByRole("button", { name: "Save files", exact: true }).click();
   await mobilePage.getByText(/SolenOS saved 1 original file/).waitFor({ timeout: 30_000 });
