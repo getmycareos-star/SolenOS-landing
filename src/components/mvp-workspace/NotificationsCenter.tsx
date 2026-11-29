@@ -324,7 +324,7 @@ export function NotificationsCenter() {
           <span className="mobile-settings-hint">This time zone controls quiet hours only. Your Companion time zone is set separately under Caregiver preferences.</span>
           <Button variant="secondary" disabled={loading || saving || !scheduleSupported || quietStart === quietEnd || !timezoneName.trim()} onClick={() => void persist("quiet_hours_enabled", quietHours)}>Save quiet-hours settings</Button>
         </span>
-        <span className="mobile-toggle"><input type="checkbox" checked={quietHours} disabled={loading || saving || Boolean(error) || !scheduleSupported} onChange={(event) => void persist("quiet_hours_enabled", event.target.checked)} /><span className="mobile-toggle-track" /></span>
+        <label className="mobile-toggle" aria-label="Quiet hours"><input type="checkbox" aria-label="Quiet hours" checked={quietHours} disabled={loading || saving || Boolean(error) || !scheduleSupported} onChange={(event) => void persist("quiet_hours_enabled", event.target.checked)} /><span className="mobile-toggle-track" /></label>
       </div>
       <label className="mobile-settings-row">
         <span><span className="mobile-settings-label">Care reminders</span><span className="mobile-settings-hint">When enabled, due reminders appear in your in-app notifications. SolenOS does not send email, text, or browser alerts.</span></span>
