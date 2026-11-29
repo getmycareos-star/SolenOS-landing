@@ -11,7 +11,6 @@ export const metadata: Metadata = {
 };
 
 const start = "/workspace?enter=1";
-const caregiverFilmUrl = process.env.NEXT_PUBLIC_CAREGIVER_FILM_URL?.trim();
 
 const careSteps = [
   {
@@ -97,35 +96,6 @@ export default function LandingPage() {
             <div className="el-photo-caption">Care is made of moments.</div>
           </div>
         </section>
-
-        {caregiverFilmUrl ? (
-          <section className="el-film" aria-labelledby="el-film-title">
-            <div className="el-film-heading">
-              <p className="el-kicker">BEHIND EVERY CAREGIVER</p>
-              <h2 id="el-film-title">You shouldn’t have to remember everything alone.</h2>
-              <p>Care is shared across ordinary moments, important conversations and details that matter later. The story should be easier to carry together.</p>
-            </div>
-            <figure className="el-film-player">
-              <video controls playsInline preload="none" poster="https://images.unsplash.com/photo-1576765608866-5b51046452b5?auto=format&fit=crop&w=1600&q=85" aria-label="A short film about the realities of family caregiving and keeping care information connected">
-                <source src={caregiverFilmUrl} type="video/mp4" />
-                <track kind="captions" src="/captions/caregiver-film.en.vtt" srcLang="en" label="English captions" default />
-                Your browser does not support HTML video. You can still read the film transcript below.
-              </video>
-              <figcaption>A SolenOS film about the people behind the care journey.</figcaption>
-            </figure>
-            <details className="el-film-transcript">
-              <summary>Read the film transcript</summary>
-              <div>
-                <p>You remember the little things.</p>
-                <p>The conversations. The appointments. The changes. The moments that matter.</p>
-                <p>But when you’re caring for someone you love, there is so much to remember.</p>
-                <p>And when someone else needs to step in, the story shouldn’t have to start all over again.</p>
-                <p>SolenOS helps families keep the care journey together.</p>
-                <p>So you can spend less time trying to remember everything, and more time being there for the person you love.</p>
-              </div>
-            </details>
-          </section>
-        ) : null}
 
         <section className="el-burden">
           <div className="el-burden-copy">
