@@ -215,6 +215,7 @@ assert.ok(notificationCenter.includes('addEventListener("personIdChanged", reset
 assert.ok(needsAttention.includes("/open-loops") && !needsAttention.includes('postJSON("/notifications"') && !needsAttention.includes('patchJSON("/notifications"'), "Needs attention owns unresolved care matter state independently of the notification inbox");
 
 assert.ok(settings.includes('role="tablist"') && settings.includes('role="tabpanel"'), "Settings groups its destinations into four clear categories");
+assert.ok(settings.includes("ArrowRight") && settings.includes("ArrowLeft") && settings.includes("settings-tab-") && settings.includes("aria-labelledby"), "Settings tabs support keyboard navigation and label their active panel");
 assert.ok(settings.includes('activeCategory === "personal"') && settings.includes('activeCategory === "access"') && settings.includes('activeCategory === "privacy"'), "Settings mounts only the selected category");
 assert.ok(settings.includes('categoryForSection') && settings.includes('"settings-caregiver-preferences": "personal"') && settings.includes('"settings-security": "access"'), "legacy Settings deep links select the correct category");
 assert.ok(settings.includes('label: "Personal"') && settings.includes('label: "Notifications"') && settings.includes('label: "Access"') && settings.includes('label: "Privacy & help"'), "Settings exposes four concise caregiver categories");
