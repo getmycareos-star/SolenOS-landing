@@ -2176,6 +2176,8 @@ await record("01e notification preferences, refresh and read receipt work in the
   const reloadedToggle = page.locator(".mobile-toggle input[type='checkbox']").nth(1);
   assert.equal(await reloadedToggle.isChecked(), false, "the saved reminder preference must be restored after reload");
   await reloadedToggle.check();
+  persisted = await waitForPreference("reminders_enabled", true);
+  assert.equal(persisted.payload.reminders_enabled, true, "re-enabling care reminders after reload must persist");
   assert.equal(await reloadedToggle.isChecked(), true, "the accessible reminder checkbox must update after reload");
   await page.getByText("Loading notifications…", { exact: true }).waitFor({ state: "hidden", timeout: 15_000 });
   await page.getByRole("button", { name: "Refresh notifications", exact: true }).click();
