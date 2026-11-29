@@ -1128,6 +1128,10 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
       sessionConfirmed = true;
       const scopedPersonId = session.person.id;
       if (personIdRef.current && (personIdRef.current !== scopedPersonId || caregiverIdRef.current !== session.caregiver.id)) {
+        setAssignableCaregivers([]);
+        setAssignableCaregiversLoading(true);
+        setAssignableCaregiversError(null);
+        setResponsibleCaregiverId(session.caregiver.id);
         setProjection(null);
         setRegisteredActions([]);
         setChanges([]);
