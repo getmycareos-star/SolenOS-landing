@@ -542,7 +542,7 @@ assert.match(companion, /history shown here may be incomplete/);
 
 assert.match(companion, /message\.role === 'assistant' \? caregiverSafeGeneratedText\(message\.text\)/,
   "restored assistant messages must be revalidated before display, even when they were saved previously");
-assert.match(companion, /role: message\.role,\\s*text: message\.role === 'assistant'/,
+assert.match(companion, /role: message\.role,\s*text: message\.role === 'assistant'/,
   "stored user and assistant messages must retain distinct source-versus-generated language treatment");
 assert.match(companion, /caregiverSafeGeneratedText\(response\.reply\)/);
 assert.match(companion, /caregiverSafeGeneratedText\(msg\.safety_note\)/, "dynamic Companion safety notes must use caregiver language");
