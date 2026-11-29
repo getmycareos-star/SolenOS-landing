@@ -60,9 +60,17 @@ async function connectRealBackend(page, { loseFirstAccountResponse = false } = {
 
 async function openSettingsSection(page, sectionId, headingName) {
   const section = page.locator(`#${sectionId}`);
-  const category = sectionId === "settings-profile" || sectionId === "settings-caregiver-preferences" ? "Personal" : sectionId === "settings-privacy" || sectionId === "settings-help" ? "Privacy" : "Access";
-  const tab = page.getByRole("tab", { name: new RegExp(`^${category}`) });
-  if (await tab.getAttribute("aria-selected") !== "true") await tab.click();
+  const category = sectionId === "settings-profile" || sectionId === "settings-caregiver-preferences" ? "personal" : sectionId === "settings-privacy" || sectionId === "settings-help" ? "privacy" : "access";
+  await page.waitForFunction(() => Boolean(
+    localStorage.getItem("solenos_anonymous_access_token") &&
+    localStorage.getItem("solenos_backend_person_id") &&
+    localStorage.getItem("solenos_backend_caregiver_id")
+  ), { timeout: 45_000 });
+  const tab = page.locator(`#settings-tab-${category}`);
+  await tab.waitFor({ state: "visible", timeout: 45_000 });
+  if (await tab.getAttribute("aria-selected") !== "true") {
+    await tab.click({ timeout: 45_000 });
+  }
   await section.waitFor({ state: "visible", timeout: 45_000 });
   await section.getByRole("heading", { name: headingName, exact: true }).waitFor({ timeout: 45_000 });
 }
