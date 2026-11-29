@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ensureAnonymousSession, getJSON, patchJSON, postJSON } from "@/api/client";
 
-type ProfileStatus = "known" | "unknown" | "not_applicable" | "uncertain" | "needs_clarification";
+type ProfileStatus = "known" | "unknown" | "not_applicable" | "uncertain" | "needs_clarification" | "conflicting" | "missing";
 type ProfileField = {
   key: string;
   label: string;
@@ -49,6 +49,7 @@ const FIELDS: ProfileField[] = [
   { section: "Daily abilities and routines", key: "recorded_stage", label: "Dementia stage, if a healthcare professional has shared it" },
   { section: "Daily abilities and routines", key: "memory_orientation", label: "Memory and knowing where you are" },
   { section: "Daily abilities and routines", key: "communication_abilities", label: "Communication and understanding" },
+  { section: "Daily abilities and routines", key: "attention_problem_solving", label: "Attention, planning and problem-solving" },
   { section: "Daily abilities and routines", key: "recognition", label: "Recognition of familiar people and places" },
   { section: "Daily abilities and routines", key: "daily_living", label: "Everyday activities and independence" },
   { section: "Daily abilities and routines", key: "mobility_coordination", label: "Moving around and balance" },
@@ -70,6 +71,7 @@ const FIELDS: ProfileField[] = [
   { section: "Behavior and emotional well-being", key: "sundowning_observations", label: "Late-day or evening changes" },
   { section: "Behavior and emotional well-being", key: "mood_changes", label: "Mood and emotional changes" },
   { section: "Personal care and preferences", key: "food_eating", label: "Food, appetite and eating preferences" },
+  { section: "Personal care and preferences", key: "hydration", label: "Usual fluid intake and help with drinking" },
   { section: "Personal care and preferences", key: "personal_care", label: "Personal care and hygiene routines" },
   { section: "Personal care and preferences", key: "activities_interests", label: "Activities and interests" },
   { section: "Personal care and preferences", key: "familiar_routines", label: "Familiar routines" },
@@ -78,12 +80,14 @@ const FIELDS: ProfileField[] = [
   { section: "Personal care and preferences", key: "environment_preferences", label: "Preferred surroundings" },
 ];
 
-const STATUS_OPTIONS: Array<{ value: ProfileStatus; label: string }> = [
+const STATUS_OPTIONS: Array<{ value: ProfileStatus; label: string; disabled?: boolean }> = [
   { value: "known", label: "Known" },
   { value: "unknown", label: "Unknown" },
   { value: "not_applicable", label: "Not applicable" },
   { value: "uncertain", label: "Uncertain" },
   { value: "needs_clarification", label: "Needs clarification" },
+  { value: "conflicting", label: "Conflicting information", disabled: true },
+  { value: "missing", label: "Missing information", disabled: true },
 ];
 
 const STATUS_TEXT: Record<ProfileStatus, string> = {
@@ -92,6 +96,8 @@ const STATUS_TEXT: Record<ProfileStatus, string> = {
   not_applicable: "Not applicable",
   uncertain: "Uncertain",
   needs_clarification: "Needs clarification",
+  conflicting: "Conflicting information",
+  missing: "Missing information",
 };
 
 function statusFromAssertion(value: string, epistemicState: string): ProfileStatus {
@@ -99,13 +105,16 @@ function statusFromAssertion(value: string, epistemicState: string): ProfileStat
   if (normalized === "unknown") return "unknown";
   if (normalized === "not applicable") return "not_applicable";
   if (normalized === "needs clarification") return "needs_clarification";
+  if (epistemicState === "conflicting") return "conflicting";
+  if (epistemicState === "missing") return "missing";
   if (epistemicState === "uncertain") return "uncertain";
   return "known";
 }
 
-function valueFromAssertion(value: string): string {
+function valueFromAssertion(value: string, epistemicState: string): string {
   const normalized = value.trim().toLowerCase();
-  if (["unknown", "not applicable", "needs clarification"].includes(normalized)) return "";
+  if (["unknown", "not applicable", "needs clarification", "missing"].includes(normalized)) return "";
+  if (epistemicState === "conflicting" && ["conflicting", "conflicting information"].includes(normalized)) return "";
   return value;
 }
 
@@ -161,7 +170,7 @@ export default function DementiaCareProfilePanel({
       const nextReviewDays: Record<string, number | ""> = {};
       for (const [key, row] of latestByField) {
         nextStatuses[key] = statusFromAssertion(row.asserted_value, row.epistemic_state);
-        nextValues[key] = valueFromAssertion(row.asserted_value);
+        nextValues[key] = valueFromAssertion(row.asserted_value, row.epistemic_state);
         nextReviewDays[key] = typeof row.review_after_days === "number" ? row.review_after_days : "";
       }
       setAssertions(profileRows);
@@ -227,6 +236,10 @@ export default function DementiaCareProfilePanel({
       return;
     }
     const status: ProfileStatus = selectedStatus;
+    if (status === "conflicting" || status === "missing") {
+      setError("This information needs review in the Care Record before it can be used as a starting point. The original reports remain saved.");
+      return;
+    }
     const selectedReviewDays = reviewDays[field.key] ?? "";
     if (selectedReviewDays === "" || !Number.isInteger(selectedReviewDays) || selectedReviewDays < 1 || selectedReviewDays > 3650) {
       setError(`Choose when to review “${field.label}” again before saving.`);
@@ -399,7 +412,7 @@ export default function DementiaCareProfilePanel({
                     className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
                   >
                     <option value="">Not recorded</option>
-                    {STATUS_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                    {STATUS_OPTIONS.map((option) => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}
                   </select>
                   <label htmlFor={`dementia-profile-review-${field.key}`} className="text-xs font-medium text-[var(--muted)]">Review this information again after</label>
                   <select
@@ -433,7 +446,7 @@ export default function DementiaCareProfilePanel({
                         : <span />}
                     <button
                       type="button"
-                      disabled={savingField !== null || !status || reviewDays[field.key] === undefined || reviewDays[field.key] === ""}
+                      disabled={savingField !== null || !status || status === "conflicting" || status === "missing" || reviewDays[field.key] === undefined || reviewDays[field.key] === ""}
                       onClick={() => void saveField(field)}
                       className="rounded-lg border border-[var(--border)] px-3 py-2 text-sm font-medium text-[var(--text)] disabled:opacity-50"
                     >
