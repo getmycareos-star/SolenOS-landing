@@ -2697,16 +2697,42 @@ await record("Daily Care saves and retrieves original reports without relying on
       ), "Live Qwen Daily Care candidates must retain exact wording from a saved caregiver report");
     }
   } else {
-    // The no-model browser run must not pretend background inference completed.
-    for (const { jobId } of dailyCaptureJobs) {
-      const status = await request(`/api/v1/assistant/jobs/${jobId}`, { token: identity.token });
-      assert.equal(status.status, 200, JSON.stringify(status.payload));
-      assert.ok(["queued", "processing", "failed"].includes(status.payload.status),
-        `AI extraction must not be reported as complete without a live model: ${JSON.stringify(status.payload)}`);
-      assert.equal(status.payload.output_id, null,
-        "the no-model test must not invent a generated answer");
-      assert.equal(status.payload.written_to_lcr, false,
-        "AI output must never be written into the Care Record");
+    // No-model CI must complete deterministic source reconciliation without
+    // pretending that Qwen ran or that a model answer was approved.
+    for (const { jobId, sourceReport } of dailyCaptureJobs) {
+      const deadline = Date.now() + 90_000;
+      let completed = null;
+      while (Date.now() < deadline) {
+        const status = await request(`/api/v1/assistant/jobs/${jobId}`, { token: identity.token });
+        assert.equal(status.status, 200, JSON.stringify(status.payload));
+        assert.ok(!["failed", "cancelled"].includes(status.payload.status),
+          `Deterministic Daily Care reconciliation failed: ${JSON.stringify(status.payload)}`);
+        if (status.payload.status === "completed") {
+          completed = status.payload;
+          break;
+        }
+        await new Promise(resolve => setTimeout(resolve, 1_000));
+      }
+      assert.ok(completed, `Deterministic Daily Care reconciliation did not complete: ${jobId}`);
+      assert.equal(completed.output_id, null, "the no-model run must not invent a generated answer");
+      assert.equal(completed.review_required, false, "no model-generated candidate should be represented as reviewed");
+      assert.equal(completed.written_to_lcr, false, "model output must never be written into the Care Record");
+      const capture = completed.daily_capture || {};
+      assert.equal(capture.extraction_status, "not_applicable", JSON.stringify(completed));
+      assert.equal(capture.reconciliation_status, "completed", JSON.stringify(completed));
+      assert.equal(capture.projection_status, "verified", JSON.stringify(completed));
+      assert.ok(Number(capture.source_grounded_observations_projected || 0) >= 1, JSON.stringify(completed));
+      assert.ok(capture.analysis_id, JSON.stringify(completed));
+      const analysis = await request(`/api/v1/capture/analyses/${capture.analysis_id}`, { token: identity.token });
+      assert.equal(analysis.status, 200, JSON.stringify(analysis.payload));
+      assert.equal(analysis.payload.execution_status.extraction, "not_applicable", JSON.stringify(analysis.payload));
+      assert.equal(analysis.payload.execution_status.review, "not_required", JSON.stringify(analysis.payload));
+      assert.equal(analysis.payload.written_to_lcr, false, JSON.stringify(analysis.payload));
+      const candidates = analysis.payload.candidates?.observations || [];
+      assert.ok(candidates.some(candidate =>
+        typeof candidate.source_quote === "string" &&
+        sourceReport.includes(candidate.source_quote)
+      ), "deterministic observations must preserve exact wording from the saved caregiver report");
     }
   }
 
