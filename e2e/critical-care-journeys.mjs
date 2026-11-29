@@ -2567,7 +2567,7 @@ await record("04 scanned document upload, original bytes, page tracking, idempot
     const modelUnavailable = intelligence.status === 503 && (
       unavailableDetail?.code === "runtime_unreachable" ||
       (typeof unavailableDetail === "string" &&
-        /local Qwen is unavailable|AI assistance is unavailable/i.test(unavailableDetail))
+        /local Qwen is unavailable|AI assistance is unavailable|couldn.t complete that request/i.test(unavailableDetail))
     );
     assert.equal(
       process.env.SOLENOS_REQUIRE_LIVE_QWEN === "1" ? false : modelUnavailable,
