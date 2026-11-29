@@ -158,6 +158,7 @@ type DementiaKnowledgeSource = {
 };
 type DementiaKnowledgeItem = {
   item_id: string;
+  version?: number;
   title: string;
   domain: string;
   evidence_class: string;
@@ -264,6 +265,7 @@ function mapDementiaKnowledge(value: any): DementiaKnowledgeProvenance | undefin
       : [];
     return sources.length ? [{
       item_id: item.item_id,
+      version: Number.isInteger(item.version) && item.version > 0 ? item.version : undefined,
       title: typeof item.title === "string" ? item.title : "Dementia caregiver education",
       domain: typeof item.domain === "string" ? item.domain : "general",
       evidence_class: typeof item.evidence_class === "string" ? item.evidence_class : "caregiver_education",
@@ -1364,6 +1366,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
                           {caregiverSafeAssistantText(source.publisher) || "Source"}: <a href={source.url} target="_blank" rel="noreferrer">{caregiverSafeAssistantText(source.title) || "Read source"}</a>
                           {source.source_locator ? " — " + caregiverSafeAssistantText(source.source_locator) : ""}
                         </p>)}
+                        {item.reviewed_at && Number.isFinite(Date.parse(item.reviewed_at)) && <small>Reviewed: {new Date(item.reviewed_at).toLocaleDateString()}</small>}
                         {item.review_due_on && <small>Content review due: {item.review_due_on}</small>}
                       </div>)}
                     </section>}
