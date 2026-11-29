@@ -2372,7 +2372,11 @@ await record("03b mobile document file picker, upload progress and camera scanne
   );
   const mobilePage = mobileDocuments.page;
   const mobileFilename = `synthetic-mobile-document-${randomUUID()}.txt`;
-  await mobilePage.locator('input[type="file"]').first().setInputFiles({
+  const [mobileFileChooser] = await Promise.all([
+    mobilePage.waitForEvent("filechooser"),
+    mobilePage.getByRole("button", { name: "Upload files", exact: true }).click(),
+  ]);
+  await mobileFileChooser.setFiles({
     name: mobileFilename,
     mimeType: "text/plain",
     buffer: Buffer.from("Synthetic mobile upload. Original source must remain unchanged.", "utf8"),
