@@ -5488,6 +5488,9 @@ await record("Claim review with a saved care detail but no source evidence expla
   await page.getByText("Sources of care information", { exact: true }).click();
   await page.getByText("Check a care detail against the original information", { exact: true }).click();
   await page.getByRole("heading", { name: "Check the information behind a care detail", exact: true }).waitFor({ timeout: 15_000 });
+  await page.getByText("There is no other saved care detail to connect yet.", { exact: false }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Connect these details", exact: true }).isDisabled(), true,
+    "a relationship cannot be created when the record contains only one care detail");
   await page.getByText("No saved notes or documents are available to support this review. Add the source first; SolenOS will not create evidence on your behalf.", { exact: true }).waitFor();
   assert.equal(await page.getByRole("link", { name: "Open Documents to add a note or document", exact: true }).getAttribute("href"), "/workspace/documents");
   await page.getByRole("button", { name: "Refresh saved items", exact: true }).click();
