@@ -999,11 +999,33 @@ export default function WorkspaceSettingsPage() {
       <div className="mobile-page-head settings-page-heading"><span className="settings-eyebrow">YOUR CARE SPACE</span><h1>Settings</h1><p>Choose what you want to manage. Your care information stays in your Care Record.</p></div>
       <div className="mobile-settings settings-page-grid" style={{ display: "grid", gap: "0.85rem" }}>
         <nav aria-label="Settings categories" role="tablist" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "0.5rem" }}>
-          {categories.map((category) => <button key={category.id} type="button" role="tab" aria-selected={activeCategory === category.id} aria-controls="settings-panel" onClick={() => setActiveCategory(category.id)} style={{ textAlign: "left", padding: "0.8rem 0.9rem", borderRadius: "0.75rem", border: activeCategory === category.id ? "2px solid var(--accent, #7d8b75)" : "1px solid var(--border)", background: activeCategory === category.id ? "var(--surface)" : "transparent", color: "var(--text)", cursor: "pointer", minWidth: 0 }}>
+          {categories.map((category, index) => <button
+            key={category.id}
+            id={`settings-tab-${category.id}`}
+            type="button"
+            role="tab"
+            aria-selected={activeCategory === category.id}
+            aria-controls="settings-panel"
+            tabIndex={activeCategory === category.id ? 0 : -1}
+            onClick={() => setActiveCategory(category.id)}
+            onKeyDown={(event) => {
+              let nextIndex = index;
+              if (event.key === "ArrowRight" || event.key === "ArrowDown") nextIndex = (index + 1) % categories.length;
+              else if (event.key === "ArrowLeft" || event.key === "ArrowUp") nextIndex = (index - 1 + categories.length) % categories.length;
+              else if (event.key === "Home") nextIndex = 0;
+              else if (event.key === "End") nextIndex = categories.length - 1;
+              else return;
+              event.preventDefault();
+              const nextCategory = categories[nextIndex];
+              setActiveCategory(nextCategory.id);
+              document.getElementById(`settings-tab-${nextCategory.id}`)?.focus();
+            }}
+            style={{ textAlign: "left", padding: "0.8rem 0.9rem", borderRadius: "0.75rem", border: activeCategory === category.id ? "2px solid var(--accent, #7d8b75)" : "1px solid var(--border)", background: activeCategory === category.id ? "var(--surface)" : "transparent", color: "var(--text)", cursor: "pointer", minWidth: 0 }}
+          >
             <span style={{ display: "block", fontWeight: 650 }}>{category.label}</span><span style={{ display: "block", marginTop: "0.2rem", color: "var(--text-secondary)", fontSize: "0.78rem", lineHeight: 1.35 }}>{category.description}</span>
           </button>)}
         </nav>
-        <div id="settings-panel" role="tabpanel" aria-busy={!entryReady} aria-label={categories.find((item) => item.id === activeCategory)?.label}>
+        <div id="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${activeCategory}`} aria-busy={!entryReady} aria-label={categories.find((item) => item.id === activeCategory)?.label}>
           {!entryReady ? (
             <section className="mobile-settings-card" role="status">
               <p className="mobile-settings-hint">Getting your care information ready. You can choose a Settings category while this loads.</p>
