@@ -126,7 +126,7 @@ jobs:
       - name: Verify document intake, review and incomplete-page safeguards
         run: npm run verify:document-scan-processing && npm run verify:document-review-history && npm run verify:document-session-sync && npm run verify:companion-home
       - name: Validate critical caregiver E2E test syntax
-        run: node --check e2e/critical-care-journeys.mjs && node --check e2e/document-continuity-live-qwen.mjs
+        run: node --check e2e/critical-care-journeys.mjs && node --check e2e/document-continuity-live-qwen.mjs && node --check e2e/workspace-first-screen-performance.mjs
       - name: Install pinned Playwright runner and Chromium
         shell: bash
         run: |
@@ -189,6 +189,8 @@ jobs:
             cat /tmp/solenos-frontend-e2e.log
             exit 1
           fi
+      - name: Measure caregiver first-screen performance on PostgreSQL-backed FastAPI
+        run: FRONTEND_URL=http://127.0.0.1:3000 BACKEND_URL=http://127.0.0.1:8000 node e2e/workspace-first-screen-performance.mjs
       - name: Run critical caregiver browser journeys against PostgreSQL-backed FastAPI
         run: FRONTEND_URL=http://127.0.0.1:3000 BACKEND_URL=http://127.0.0.1:8000 node e2e/critical-care-journeys.mjs
       - name: Run continuity and production-safety checks
