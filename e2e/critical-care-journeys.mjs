@@ -2114,6 +2114,15 @@ await record("01e notification preferences, refresh and read receipt work in the
   let persisted = await request("/api/v1/notifications/preferences", { token: identity.token });
   assert.equal(persisted.status, 200, JSON.stringify(persisted.payload));
   const initialPreferences = persisted.payload;
+  const waitForPreference = async (key, expectedValue) => {
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const latest = await request("/api/v1/notifications/preferences", { token: identity.token });
+      assert.equal(latest.status, 200, JSON.stringify(latest.payload));
+      if (latest.payload[key] === expectedValue) return latest;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    throw new Error(`Notification preference ${key} did not persist as ${expectedValue}`);
+  };
   if (await quietHoursToggle.isEnabled()) {
     await page.getByLabel("Starts").fill("21:00");
     await page.getByLabel("Ends").fill("08:00");
@@ -2127,16 +2136,14 @@ await record("01e notification preferences, refresh and read receipt work in the
     if (await quietHoursToggle.isChecked() === initialPreferences.quiet_hours_enabled) {
       await quietHoursTrack.click();
     }
-    persisted = await request("/api/v1/notifications/preferences", { token: identity.token });
-    assert.equal(persisted.status, 200, JSON.stringify(persisted.payload));
+    persisted = await waitForPreference("quiet_hours_enabled", !initialPreferences.quiet_hours_enabled);
     assert.equal(persisted.payload.quiet_hours_enabled, !initialPreferences.quiet_hours_enabled,
       "quiet-hours toggle must persist its selected state");
     if (await quietHoursToggle.isChecked() !== initialPreferences.quiet_hours_enabled) {
       await quietHoursTrack.click();
     }
     await page.getByRole("button", { name: "Save quiet-hours settings", exact: true }).click();
-    persisted = await request("/api/v1/notifications/preferences", { token: identity.token });
-    assert.equal(persisted.status, 200, JSON.stringify(persisted.payload));
+    persisted = await waitForPreference("quiet_hours_enabled", initialPreferences.quiet_hours_enabled);
     assert.equal(persisted.payload.quiet_hours_enabled, initialPreferences.quiet_hours_enabled,
       "saving quiet-hours settings must preserve the selected state");
   } else {
@@ -2145,8 +2152,7 @@ await record("01e notification preferences, refresh and read receipt work in the
       "quiet-hours controls must remain disabled when the server has not supplied a valid schedule");
   }
   if (!(await remindersToggle.isChecked())) await remindersTrack.click();
-  persisted = await request("/api/v1/notifications/preferences", { token: identity.token });
-  assert.equal(persisted.status, 200, JSON.stringify(persisted.payload));
+  persisted = await waitForPreference("reminders_enabled", true);
   assert.equal(persisted.payload.reminders_enabled, true, "enabling care reminders must persist");
 
   const title = unique("Browser notification — due reminder");
@@ -2167,8 +2173,7 @@ await record("01e notification preferences, refresh and read receipt work in the
   assert.ok(matchingNotification, "a due reminder must create a persisted in-app notification");
 
   if (await remindersToggle.isChecked()) await remindersTrack.click();
-  persisted = await request("/api/v1/notifications/preferences", { token: identity.token });
-  assert.equal(persisted.status, 200, JSON.stringify(persisted.payload));
+  persisted = await waitForPreference("reminders_enabled", false);
   assert.equal(persisted.payload.reminders_enabled, false, "disabling care reminders must persist");
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.locator("#solenos-notifications-title").waitFor({ timeout: 15_000 });
