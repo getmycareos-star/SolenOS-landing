@@ -5460,6 +5460,45 @@ await record("Care disagreement with no saved evidence explains the missing choi
   await context.close();
 });
 
+await record("Claim review with a saved care detail but no source evidence explains the empty choice", async () => {
+  const emptyEvidenceSession = await newSession("Claim review without evidence");
+  const emptyEvidenceIdentity = auth(emptyEvidenceSession);
+  const reportedValue = `Caregiver report ${randomUUID()}`;
+  const claim = await request("/api/v1/care-continuity/assertions", {
+    token: emptyEvidenceIdentity.token,
+    method: "POST",
+    body: {
+      subject_type: "person",
+      subject_id: emptyEvidenceIdentity.personId,
+      field: "caregiver_reported_routine",
+      assertion_kind: "current_state",
+      epistemic_state: "reported",
+      asserted_value: reportedValue,
+      source_label: "Caregiver report",
+      source_text: reportedValue,
+      person_id: emptyEvidenceIdentity.personId,
+    },
+  });
+  assert.equal(claim.status, 201, JSON.stringify(claim.payload));
+  const evidence = await request("/api/v1/care-continuity/evidence?limit=100", { token: emptyEvidenceIdentity.token });
+  assert.equal(evidence.status, 200, JSON.stringify(evidence.payload));
+  assert.equal(evidence.payload.length, 0, "the isolated record has a care detail but no supporting notes or documents");
+
+  const { context, page, pageErrors } = await createBrowserPage(emptyEvidenceSession, "/workspace/care-continuity", { width: 390, height: 844 });
+  await page.getByText("Sources of care information", { exact: true }).click();
+  await page.getByText("Check a care detail against the original information", { exact: true }).click();
+  await page.getByRole("heading", { name: "Check the information behind a care detail", exact: true }).waitFor({ timeout: 15_000 });
+  await page.getByText("No saved notes or documents are available to support this review. Add the source first; SolenOS will not create evidence on your behalf.", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("link", { name: "Open Documents to add a note or document", exact: true }).getAttribute("href"), "/workspace/documents");
+  await page.getByRole("button", { name: "Refresh saved items", exact: true }).click();
+  await page.getByText("No saved notes or documents are available to support this review. Add the source first; SolenOS will not create evidence on your behalf.", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Save review", exact: true }).isDisabled(), true,
+    "a claim assessment cannot be submitted without source evidence");
+  await verifyMobile(page);
+  assert.deepEqual(pageErrors, [], "the claim-review empty state and recovery action must not throw browser errors");
+  await context.close();
+});
+
 const responsiveViewports = [
   { name: "small phone", width: 320, height: 568 },
   { name: "compact phone", width: 360, height: 640 },
