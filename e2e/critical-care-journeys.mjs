@@ -2180,7 +2180,8 @@ await record("01e notification preferences, refresh and read receipt work in the
   await page.getByText("Loading your notification settings…", { exact: true }).waitFor({ state: "hidden", timeout: 15_000 });
   const reloadedToggle = page.locator(".mobile-toggle input[type='checkbox']").nth(1);
   assert.equal(await reloadedToggle.isChecked(), false, "the saved reminder preference must be restored after reload");
-  await reloadedToggle.check();
+  await page.locator(".mobile-toggle-track").nth(1).click();
+  assert.equal(await reloadedToggle.isChecked(), true, "the visible reminder switch must update the native preference control");
   await page.getByText("Loading notifications…", { exact: true }).waitFor({ state: "hidden", timeout: 15_000 });
   await page.getByRole("button", { name: "Refresh notifications", exact: true }).click();
   const notificationCard = page.locator(".settings-notification-inbox article").filter({ hasText: title });
