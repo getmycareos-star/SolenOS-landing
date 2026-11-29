@@ -7,6 +7,7 @@ const landingStartLink = fs.readFileSync("src/components/public/LandingStartLink
 const shell = fs.readFileSync("src/components/app-shell/AppShell.tsx", "utf8");
 const companion = fs.readFileSync("src/components/workflows/AICompanion.tsx", "utf8");
 const appointmentsPage = fs.readFileSync("src/app/workspace/appointments/page.tsx", "utf8");
+const documentsPage = fs.readFileSync("src/app/workspace/documents/page.tsx", "utf8");
 const appointment = fs.readFileSync("src/components/workflows/AppointmentWorkspace.tsx", "utf8");
 
 const loadStart = workspace.indexOf("const load = useCallback(async (manual = false) => {");
@@ -48,6 +49,11 @@ assert.match(shell, /solenos\.workspace\.navigation-to-route-mounted/, "navigati
 assert.match(page, /<LCRCurrentUnderstanding showNextStep viewMode="today" \/>/, "the canonical Home route must render the current-day Care Record view");
 assert.match(landingStartLink, /solenos\.journey\.landing-cta/, "landing CTA timing must be recorded from a client component");
 assert.doesNotMatch(workspace, /sample|demo|placeholder|fake care/i, "performance changes must not introduce fabricated care data");
+assert.equal(
+  (documentsPage.match(/disabled=\{uploading \|\| loading\}/g) || []).length,
+  3,
+  "document upload, snap and scan actions must wait until the authenticated document scope has finished loading",
+);
 
 console.log("PASS: projection-first, read-only LCR hydration");
 console.log("PASS: advanced panels and appointment workflow are code-split");
