@@ -2061,8 +2061,10 @@ await record("01d secondary routes and reminder actions persist through reload",
   await page.getByRole("heading", { name: "Reminders", exact: true }).waitFor({ timeout: 15_000 });
   await page.getByLabel("Show").selectOption("cancelled");
   await page.locator(".care-reminder-item").filter({ hasText: secondTitle }).waitFor({ timeout: 15_000 });
-  await page.getByRole("link", { name: "Back to Care information", exact: true }).click();
-  await page.waitForURL("**/workspace", { timeout: 15_000 });
+  const backToCareInformation = page.getByRole("link", { name: "Back to Care information", exact: true });
+  assert.equal(await backToCareInformation.getAttribute("href"), "/workspace/care-continuity");
+  await backToCareInformation.click();
+  await page.waitForURL("**/workspace/care-continuity", { timeout: 15_000 });
   await context.close();
 });
 
