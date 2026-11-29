@@ -72,6 +72,7 @@ export function NotificationsCenter() {
   const [pushStatus, setPushStatus] = useState("");
   const scopeSequenceRef = useRef(0);
   const inboxRequestSequenceRef = useRef(0);
+  const inboxActiveScopeRef = useRef<number | null>(null);
   const preferencesRequestSequenceRef = useRef(0);
 
   useEffect(() => {
@@ -105,8 +106,12 @@ export function NotificationsCenter() {
   }, []);
 
   const loadInbox = useCallback(async (options?: { silent?: boolean }) => {
-    const requestSequence = ++inboxRequestSequenceRef.current;
     const scopeSequence = scopeSequenceRef.current;
+    // Focus and visibility events can fire together on page entry. Coalesce
+    // those triggers so one visible inbox never opens several DB reads at once.
+    if (inboxActiveScopeRef.current === scopeSequence) return;
+    inboxActiveScopeRef.current = scopeSequence;
+    const requestSequence = ++inboxRequestSequenceRef.current;
     const isCurrentRequest = () =>
       requestSequence === inboxRequestSequenceRef.current
       && scopeSequence === scopeSequenceRef.current;
@@ -132,7 +137,10 @@ export function NotificationsCenter() {
     } catch {
       if (isCurrentRequest()) setInboxError("We couldn't load notifications. Check your connection and try again.");
     } finally {
-      if (isCurrentRequest()) setInboxLoading(false);
+      if (isCurrentRequest()) {
+        setInboxLoading(false);
+        if (inboxActiveScopeRef.current === scopeSequence) inboxActiveScopeRef.current = null;
+      }
     }
   }, []);
 
