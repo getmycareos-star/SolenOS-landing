@@ -372,12 +372,17 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
   const loadSequenceRef = useRef(0);
   const [sourceFreshness, setSourceFreshness] = useState<{ status: string; stale_source_count?: number; unknown_source_count?: number } | null>(null);
   const [reviewConfirmed, setReviewConfirmed] = useState(false);
+  const [incompleteSourcesAcknowledged, setIncompleteSourcesAcknowledged] = useState(false);
   const [reviewedSourceRefs, setReviewedSourceRefs] = useState<string[]>([]);
   const [activeInbox, setActiveInbox] = useState<InboxItem | null>(null);
   const [activeSnapshot, setActiveSnapshot] = useState<Snapshot | null>(null);
   const [incomingReviewConfirmed, setIncomingReviewConfirmed] = useState(false);
   const shareRequestId = useRef<string | null>(null);
   const shareExpiry = useRef<string | null>(null);
+
+  useEffect(() => {
+    setIncompleteSourcesAcknowledged(false);
+  }, [draft?.draft_id]);
 
   const eligibleRecipients = useMemo(() => directory.filter(item => item.can_receive_handoff), [directory]);
   const ineligibleRecipients = useMemo(() => directory.filter(item => !item.can_receive_handoff), [directory]);
@@ -649,6 +654,10 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
       setError("SolenOS cannot yet confirm that a recipient is a healthcare professional, so professional sharing is not available.");
       return;
     }
+    if (draft.retrieval_complete === false && !incompleteSourcesAcknowledged) {
+      setError("Review the missing or incomplete care information and acknowledge it before sharing.");
+      return;
+    }
     if (!["generated", "source_only_fallback"].includes(draft.generation_status ?? "") || draft.validation_status !== "exact_quote_reference_validation_passed") {
       setError("This summary is not ready to share yet.");
       return;
@@ -680,6 +689,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
         expires_at: expiresAt,
         reviewed_source_refs: expectedSourceRefs.filter(ref => reviewedSourceRefs.includes(ref)),
         semantic_review_acknowledged: true,
+        incomplete_sources_acknowledged: incompleteSourcesAcknowledged,
       }) as {
         care_continuity_execution?: { stages?: Record<string, string> } | null;
       };
@@ -1063,11 +1073,20 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
             <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", margin: "4px 0" }}><b>Link expires:</b> {expiryDays === "1" ? "In 24 hours" : "In " + expiryDays + " days"} after sharing</p>
             <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#667267", margin: "8px 0 0" }}>Only the people you choose can open this summary. Sharing does not change your Care Record. If you stop sharing later, they may still have information they already saw or saved.</p>
           </section>
+          {draft.retrieval_complete === false && <div role="group" aria-label="Acknowledge missing care information" style={{ border: "1px solid #d8c9a5", borderRadius: 9, padding: 10, margin: "12px 0", background: "#fbf8ef" }}>
+            <strong style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Some care information could not be fully checked</strong>
+            {draft.limitations?.filter(item => ["unavailable", "failed", "partial"].includes(item.status)).map((item, index) => <p key={item.source + index} style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "5px 0" }}>{item.source === "allergies" ? "Allergy information is not available from a connected source. This does not mean there are no allergies." : readableSection(item.source) + ": " + readableStatus(item.status)}</p>)}
+            {draft.partial_sources?.map(item => <p key={item.source} style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "5px 0" }}>{readableSection(item.source)} may contain more saved details than this summary includes.</p>)}
+            <label style={{ display: "flex", alignItems: "flex-start", gap: 8, marginTop: 8, lineHeight: 1.5, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
+              <input type="checkbox" checked={incompleteSourcesAcknowledged} disabled={busy} onChange={event => setIncompleteSourcesAcknowledged(event.target.checked)} />
+              <span>I have reviewed these limitations. I understand this summary may be incomplete, and missing information must not be treated as a negative finding.</span>
+            </label>
+          </div>}
           <label style={{ display: "flex", alignItems: "flex-start", gap: 9, margin: "12px 0", lineHeight: 1.5, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
             <input type="checkbox" checked={reviewConfirmed} disabled={busy} onChange={event => setReviewConfirmed(event.target.checked)} />
             <span>I checked each detail against the saved note or document, including its date and what is still unclear. I understand that SolenOS does not independently verify every summary statement.</span>
           </label>
-          <button type="button" style={button} disabled={busy || loading || consentRequired || directoryError || !["generated", "source_only_fallback"].includes(draft.generation_status ?? "") || draft.validation_status !== "exact_quote_reference_validation_passed" || sourceFreshness?.status !== "current" || !reviewConfirmed || editedSections.length === 0 || [...new Set(editedSections.map(item => item.source_ref))].some(ref => !reviewedSourceRefs.includes(ref)) || selectedRecipients.length === 0 || selectedScope.length === 0 || !summaryText.trim()} onClick={() => void shareReviewedFamilyHandoff()}>
+          <button type="button" style={button} disabled={busy || loading || consentRequired || directoryError || !["generated", "source_only_fallback"].includes(draft.generation_status ?? "") || draft.validation_status !== "exact_quote_reference_validation_passed" || sourceFreshness?.status !== "current" || (draft.retrieval_complete === false && !incompleteSourcesAcknowledged) || !reviewConfirmed || editedSections.length === 0 || [...new Set(editedSections.map(item => item.source_ref))].some(ref => !reviewedSourceRefs.includes(ref)) || selectedRecipients.length === 0 || selectedScope.length === 0 || !summaryText.trim()} onClick={() => void shareReviewedFamilyHandoff()}>
             <Share2 size={15} style={{ verticalAlign: "middle", marginRight: 6 }} />{busy ? "Sharing…" : "Share with selected caregivers"}
           </button>
         </section>
