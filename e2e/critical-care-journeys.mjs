@@ -2609,7 +2609,11 @@ await record("04 scanned document upload, original bytes, page tracking, idempot
   const possibleVersion = await request("/api/v1/upload", { token: identity.token, method: "POST", form: possibleVersionForm });
   assert.equal(possibleVersion.status, 201, JSON.stringify(possibleVersion.payload));
   assert.equal(possibleVersion.payload.duplicate_detected, false);
-  assert.equal(possibleVersion.payload.possible_version_of_evidence_id, documentId);
+  assert.equal(
+    possibleVersion.payload.possible_version_of_evidence_id,
+    documentId,
+    "a retained duplicate copy must not replace the canonical original as the version predecessor",
+  );
 
   const documentsLibrary = await createBrowserPage(session, "/workspace/documents", { width: 390, height: 844 });
   await documentsLibrary.page.getByText(/This is the same file as/).waitFor({ timeout: 20_000 });
