@@ -2794,7 +2794,11 @@ await record("Daily Care saves and retrieves original reports without relying on
       assert.equal(capture.extraction_status, "not_applicable", JSON.stringify(completed));
       assert.equal(capture.reconciliation_status, "completed", JSON.stringify(completed));
       assert.equal(capture.projection_status, "verified", JSON.stringify(completed));
-      assert.ok(Number(capture.source_grounded_observations_projected || 0) >= 1, JSON.stringify(completed));
+      assert.equal(
+        Number(capture.source_grounded_observations_projected || 0),
+        0,
+        "no-model mode must not manufacture derived observations from a free-text report",
+      );
       assert.ok(capture.analysis_id, JSON.stringify(completed));
       const analysis = await request(`/api/v1/capture/analyses/${capture.analysis_id}`, { token: identity.token });
       assert.equal(analysis.status, 200, JSON.stringify(analysis.payload));
@@ -2802,10 +2806,7 @@ await record("Daily Care saves and retrieves original reports without relying on
       assert.equal(analysis.payload.execution_status.review, "not_required", JSON.stringify(analysis.payload));
       assert.equal(analysis.payload.written_to_lcr, false, JSON.stringify(analysis.payload));
       const candidates = analysis.payload.candidates?.observations || [];
-      assert.ok(candidates.some(candidate =>
-        typeof candidate.source_quote === "string" &&
-        sourceReport.includes(candidate.source_quote)
-      ), "deterministic observations must preserve exact wording from the saved caregiver report");
+      assert.equal(candidates.length, 0, "no-model mode must not invent model-derived candidate observations");
     }
   }
 
