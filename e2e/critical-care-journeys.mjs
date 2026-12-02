@@ -2408,6 +2408,34 @@ await record("03b mobile document file picker, upload progress and camera scanne
   }
   assert.ok(savedDocument?.id, "the mobile file-picker upload must be persisted by the real backend");
 
+  const unreadableSourcePage = await browser.newPage({ viewport: { width: 800, height: 1000 }, deviceScaleFactor: 1 });
+  await unreadableSourcePage.setContent('<!doctype html><html><body style="margin:0;width:800px;height:1000px;background:#fff"></body></html>');
+  const unreadablePng = await unreadableSourcePage.screenshot({ type: "png", fullPage: true });
+  await unreadableSourcePage.close();
+
+  // A deterministic one-page PDF fixture verifies the mobile PDF picker path.
+  const pdfStream = "BT /F1 18 Tf 72 720 Td (SolenOS PDF intake test) Tj ET";
+  const pdfObjects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    `<< /Length ${Buffer.byteLength(pdfStream, "binary")} >>\\nstream\\n${pdfStream}\\nendstream`,
+  ];
+  let pdfSource = "%PDF-1.4\\n";
+  const pdfOffsets = [];
+  for (let index = 0; index < pdfObjects.length; index += 1) {
+    pdfOffsets.push(Buffer.byteLength(pdfSource, "binary"));
+    pdfSource += `${index + 1} 0 obj\\n${pdfObjects[index]}\\nendobj\\n`;
+  }
+  const xrefOffset = Buffer.byteLength(pdfSource, "binary");
+  pdfSource += `xref\\n0 ${pdfObjects.length + 1}\\n0000000000 65535 f \\n`;
+  for (const offset of pdfOffsets) pdfSource += `${String(offset).padStart(10, "0")} 00000 n \\n`;
+  pdfSource += `trailer\\n<< /Size ${pdfObjects.length + 1} /Root 1 0 R >>\\nstartxref\\n${xrefOffset}\\n%%EOF\\n`;
+  const pdfBytes = Buffer.from(pdfSource, "binary");
+
+  // Granted-camera path: capture multiple pages, remove one, and replace it
+  // with a selected image before saving the originals.
   await mobilePage.getByRole("button", { name: "Scan pages", exact: true }).click();
   await mobilePage.waitForFunction(() => {
     const video = document.querySelector('video[aria-label="Live document camera preview"]');
@@ -2415,13 +2443,79 @@ await record("03b mobile document file picker, upload progress and camera scanne
   }, null, { timeout: 20_000 });
   await mobilePage.getByRole("button", { name: "Take photo", exact: true }).click();
   await mobilePage.getByText("1 page(s) captured", { exact: true }).waitFor({ timeout: 10_000 });
-  await mobilePage.getByRole("button", { name: "Review 1 page(s)", exact: true }).click();
+  await mobilePage.getByRole("button", { name: "Take photo", exact: true }).click();
+  await mobilePage.getByText("2 page(s) captured", { exact: true }).waitFor({ timeout: 10_000 });
+  await mobilePage.getByRole("button", { name: "Review 2 page(s)", exact: true }).click();
   await mobilePage.getByRole("heading", { name: "Save your files", exact: true }).waitFor();
-  await mobilePage.getByRole("button", { name: "Discard selected files", exact: true }).click();
-  const unreadableSourcePage = await browser.newPage({ viewport: { width: 800, height: 1000 }, deviceScaleFactor: 1 });
-  await unreadableSourcePage.setContent('<!doctype html><html><body style="margin:0;width:800px;height:1000px;background:#fff"></body></html>');
-  const unreadablePng = await unreadableSourcePage.screenshot({ type: "png", fullPage: true });
-  await unreadableSourcePage.close();
+  await mobilePage.getByText(/2 files are ready to save/).waitFor({ timeout: 10_000 });
+  const reviewCards = mobilePage.locator('[aria-label="Save original documents"] article');
+  const capturedPageNames = (await reviewCards.locator("strong").allTextContents()).map((name) => name.trim());
+  assert.equal(capturedPageNames.length, 2, "the scanner must retain both captured page files for review");
+  await reviewCards.first().getByRole("button", { name: "Remove", exact: true }).click();
+  await mobilePage.getByText(/1 file is ready to save/).waitFor({ timeout: 10_000 });
+
+  const [replacementChooser] = await Promise.all([
+    mobilePage.waitForEvent("filechooser"),
+    mobilePage.getByRole("button", { name: "Upload files", exact: true }).click(),
+  ]);
+  await replacementChooser.setFiles({
+    name: "replacement-scan-page.png",
+    mimeType: "image/png",
+    buffer: unreadablePng,
+  });
+  await mobilePage.getByText(/2 files are ready to save/).waitFor({ timeout: 10_000 });
+  await mobilePage.getByRole("button", { name: "Save files", exact: true }).click();
+  await mobilePage.getByText(/SolenOS saved 2 original files/).waitFor({ timeout: 30_000 });
+
+  const savedScanListing = await request(`/api/v1/evidence/${encodeURIComponent(identity.personId)}`, { token: identity.token });
+  assert.equal(savedScanListing.status, 200, JSON.stringify(savedScanListing.payload));
+  const scanFilenames = savedScanListing.payload.map((item) => {
+    let metadata = item.extra_metadata;
+    if (typeof metadata === "string") { try { metadata = JSON.parse(metadata); } catch { metadata = {}; } }
+    return metadata?.filename;
+  });
+  assert.ok(scanFilenames.includes(capturedPageNames[1]), "the retained scan page must be persisted");
+  assert.ok(scanFilenames.includes("replacement-scan-page.png"), "the replacement image must be persisted");
+  assert.ok(!scanFilenames.includes(capturedPageNames[0]), "the removed scan page must not be uploaded");
+
+  // PDF upload and persistence after a mobile-page refresh.
+  const pdfFilename = `synthetic-mobile-care-plan-${randomUUID()}.pdf`;
+  const [pdfFileChooser] = await Promise.all([
+    mobilePage.waitForEvent("filechooser"),
+    mobilePage.getByRole("button", { name: "Upload files", exact: true }).click(),
+  ]);
+  await pdfFileChooser.setFiles({ name: pdfFilename, mimeType: "application/pdf", buffer: pdfBytes });
+  await mobilePage.getByText(/1 file is ready to save/).waitFor({ timeout: 20_000 });
+  await mobilePage.getByRole("heading", { name: "Save your files", exact: true }).waitFor();
+  await mobilePage.getByRole("button", { name: "Save files", exact: true }).click();
+  await mobilePage.getByText(/SolenOS saved 1 original file/).waitFor({ timeout: 30_000 });
+  const pdfListing = await request(`/api/v1/evidence/${encodeURIComponent(identity.personId)}`, { token: identity.token });
+  assert.equal(pdfListing.status, 200, JSON.stringify(pdfListing.payload));
+  const savedPdf = pdfListing.payload.find((item) => {
+    let metadata = item.extra_metadata;
+    if (typeof metadata === "string") { try { metadata = JSON.parse(metadata); } catch { metadata = {}; } }
+    return metadata?.filename === pdfFilename;
+  });
+  assert.ok(savedPdf?.id, "the original PDF must be persisted by the real backend");
+  await mobilePage.reload();
+  await mobilePage.getByRole("heading", { name: "Saved documents and photos", exact: true }).waitFor({ timeout: 20_000 });
+  await mobilePage.getByText(pdfFilename, { exact: true }).waitFor({ timeout: 20_000 });
+
+  // Denied-camera path: the browser must show a recoverable permission error.
+  const deniedDocuments = await createBrowserPage(
+    session,
+    "/workspace/documents",
+    { width: 390, height: 844 },
+    { permissions: [] },
+  );
+  const deniedPage = deniedDocuments.page;
+  await deniedPage.getByRole("heading", { name: "Saved documents and photos", exact: true }).waitFor({ timeout: 20_000 });
+  await deniedPage.getByRole("button", { name: "Scan pages", exact: true }).click();
+  const deniedCameraAlert = deniedPage.getByRole("alert");
+  await deniedCameraAlert.waitFor({ timeout: 20_000 });
+  assert.match(await deniedCameraAlert.innerText(), /camera|permission|upload/i);
+  await deniedDocuments.context.close();
+
   // Exercise the dedicated rear-camera file input independently from the
   // live getUserMedia page scanner above. This is the path used by mobile
   // browsers that open the device camera from an input capture control.
