@@ -2413,6 +2413,11 @@ await record("03b mobile document file picker, upload progress and camera scanne
   const unreadablePng = await unreadableSourcePage.screenshot({ type: "png", fullPage: true });
   await unreadableSourcePage.close();
 
+  const replacementSourcePage = await browser.newPage({ viewport: { width: 800, height: 1000 }, deviceScaleFactor: 1 });
+  await replacementSourcePage.setContent('<!doctype html><html><body style="margin:0;padding:48px;width:800px;height:1000px;background:#fff;font-family:Arial,sans-serif;color:#111"><h1>Replacement scan page</h1><p>Caregiver record: follow-up instructions were reviewed.</p></body></html>');
+  const replacementPng = await replacementSourcePage.screenshot({ type: "png", fullPage: true });
+  await replacementSourcePage.close();
+
   // A deterministic one-page PDF fixture verifies the mobile PDF picker path.
   const pdfStream = "BT /F1 18 Tf 72 720 Td (SolenOS PDF intake test) Tj ET";
   const pdfObjects = [
@@ -2461,7 +2466,7 @@ await record("03b mobile document file picker, upload progress and camera scanne
   await replacementChooser.setFiles({
     name: "replacement-scan-page.png",
     mimeType: "image/png",
-    buffer: unreadablePng,
+    buffer: replacementPng,
   });
   await mobilePage.getByText(/2 files are ready to save/).waitFor({ timeout: 10_000 });
   await mobilePage.getByRole("button", { name: "Save files", exact: true }).click();
