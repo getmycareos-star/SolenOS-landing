@@ -2420,7 +2420,13 @@ await record("03b mobile document file picker, upload progress and camera scanne
   // Exercise the dedicated rear-camera file input independently from the
   // live getUserMedia page scanner above. This is the path used by mobile
   // browsers that open the device camera from an input capture control.
-  await mobilePage.locator('input[capture="environment"]').setInputFiles({
+  // Use the caregiver-facing action so the active care-record selection
+  // scope is established before the browser opens the native camera picker.
+  const [snapFileChooser] = await Promise.all([
+    mobilePage.waitForEvent("filechooser"),
+    mobilePage.getByRole("button", { name: "Snap a photo", exact: true }).click(),
+  ]);
+  await snapFileChooser.setFiles({
     name: "snap-camera-capture.png",
     mimeType: "image/png",
     buffer: unreadablePng,
