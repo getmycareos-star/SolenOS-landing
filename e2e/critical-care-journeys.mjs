@@ -2417,10 +2417,14 @@ await record("03b mobile document file picker, upload progress and camera scanne
   await unreadableSourcePage.setContent('<!doctype html><html><body style="margin:0;width:800px;height:1000px;background:#fff"></body></html>');
   const unreadablePng = await unreadableSourcePage.screenshot({ type: "png", fullPage: true });
   await unreadableSourcePage.close();
-  // Exercise the dedicated rear-camera file input independently from the
-  // live getUserMedia page scanner above. This is the path used by mobile
-  // browsers that open the device camera from an input capture control.
-  await mobilePage.locator('input[capture="environment"]').setInputFiles({
+  // Exercise the caregiver-facing action rather than bypassing it through
+  // the hidden input. This verifies that "Snap a photo" opens the browser's
+  // rear-camera file chooser and that a selected image enters the review flow.
+  const [snapFileChooser] = await Promise.all([
+    mobilePage.waitForEvent("filechooser"),
+    mobilePage.getByRole("button", { name: "Snap a photo", exact: true }).click(),
+  ]);
+  await snapFileChooser.setFiles({
     name: "snap-camera-capture.png",
     mimeType: "image/png",
     buffer: unreadablePng,
