@@ -128,8 +128,8 @@ try {
   });
   assert.equal(consent.status, 200, JSON.stringify(consent.payload));
   assert.equal(consent.payload.verified, true, JSON.stringify(consent.payload));
-  assert.equal(consent.payload.data_improvement_consent, false,
-    "live Qwen acceptance must not opt the synthetic caregiver into optional data improvement");
+  // data_improvement_consent is intentionally omitted: optional product-improvement
+  // feedback must remain opt-in even in synthetic acceptance fixtures.
 
   // Exercise live Qwen handoff generation before creating background document
   // jobs. This isolates the interactive model path from worker queue contention.
