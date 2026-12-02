@@ -32,7 +32,7 @@ Required sections:
 1. What matters most right now — concise current situation, immediate needs, and what the next caregiver must know.
 2. How the person is doing — today, changes from documented baseline, uncertainty.
 3. How to care for them — daily routine; communication and sensory preferences; comfort; known distress triggers and previously helpful responses.
-4. Health and medication information — documented concerns; verified medication list and schedule; allergies/reactions or explicitly unknown; appointments and clinician-provided instructions.
+4. Health and medication information — documented concerns; recorded medication information, its source, and review status; allergies/reactions or explicitly unknown; appointments and clinician-provided instructions.
 5. What needs to happen next — action, named owner, due time/date or follow-up condition, status, outcome.
 6. Safety and when to seek help — documented safety needs, care-plan watch-outs, authorized escalation instructions, verified contacts.
 7. Family coordination — primary and backup caregiver, availability, next check-in, practical support.
@@ -48,7 +48,7 @@ Required sections:
 1. Executive summary/current situation and reason for transfer.
 2. Relevant history and baseline, including source/date for diagnoses and documented change from baseline.
 3. Evidence and provenance register with source ID, author/reporter, timestamp, evidence status, conflict and correction history.
-4. Medication reconciliation: verified list, strength/dose/route/frequency when sourced, OTC products, allergies/reactions, authorised changes, discrepancies, resolution owner and status.
+4. Medication reconciliation: recorded list with source and verification status, strength/dose/route/frequency when sourced, OTC products, allergies/reactions, authorised changes, discrepancies, resolution owner and status.
 5. Clinical and functional information: measurements with units/context/time/source; symptoms/events; cognition/communication; mobility/ADLs; nutrition/hydration; sleep/mood/behaviour; equipment/environment.
 6. Active problems, risks, uncertainty and missing information, with evidence, response, owner and deadline.
 7. Authorised care plan, delivered care, recorded response, pending tests/consultations, unresolved decisions and existing escalation instructions.
@@ -78,7 +78,7 @@ The workspace collects visit purpose and logistics, three prioritized concerns, 
 
 Backend PR #203 is merged and adds audience-specific template coverage. The deployed endpoint version must still be verified on Railway before relying on that response shape. Backend PR #204 is merged and adds person-scoped care events, care transitions, appointments, and actions. Backend PR #205 is merged and adds separate event/record/due timestamps, preserves active baseline facts outside the event window, and labels superseded facts rather than presenting them as current. Action records are included only when their linked evidence belongs to the requesting caregiver; another caregiver's private evidence is excluded.
 
-Daily Care, document contents, medication/allergy adapters, routine/preferences, contacts, measurements, and verified professional identity are not to be shown as available until their person-scoped persistence/access paths are tested. An appointment is not a verified medication list. Community is not an authorised source.
+Daily Care, document contents, medication/allergy adapters, routine/preferences, contacts, measurements, and verified professional identity are not to be shown as available until their person-scoped persistence/access paths are tested. An appointment record is not evidence that medication information has been reconciled. Community is not an authorised source.
 
 The UI must show template sections even when they are unavailable, but label coverage explicitly. “Partial”, “no records returned”, “unavailable”, and “not assessed” are not interchangeable.
 
