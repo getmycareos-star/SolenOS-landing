@@ -13,6 +13,7 @@ import { RecordState } from "@/components/ui/RecordState";
 const CareContinuityIntegrityPanel = dynamic(() => import("@/components/CareContinuityIntegrityPanel"), { ssr: false, loading: () => <p role="status">Loading care information…</p> });
 const DementiaCareProfilePanel = dynamic(() => import("@/components/mvp-workspace/DementiaCareProfilePanel"), { ssr: false, loading: () => <p role="status">Loading care profile…</p> });
 const DementiaObservationPanel = dynamic(() => import("@/components/mvp-workspace/DementiaObservationPanel"), { ssr: false, loading: () => <p role="status">Loading observations…</p> });
+const PersonVoicePanel = dynamic(() => import("@/components/mvp-workspace/PersonVoicePanel"), { ssr: false, loading: () => <p role="status">Loading Person’s Voice…</p> });
 const EvidenceReviewPanel = dynamic(() => import("@/components/EvidenceReviewPanel"), { ssr: false, loading: () => <RecordState kind="loading" title="Loading your care information" /> });
 const ClaimAssessmentPanel = dynamic(() => import("@/components/ClaimAssessmentPanel"), { ssr: false, loading: () => <RecordState kind="loading" title="Loading your care information" /> });
 const ConflictResolutionPanel = dynamic(() => import("@/components/ConflictResolutionPanel"), { ssr: false, loading: () => <p role="status">Loading conflict review…</p> });
@@ -2193,6 +2194,10 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
 
       {viewMode === "complete" && (
         <>
+      <details className="lcr-history-details">
+        <summary>Person's Voice</summary>
+        {personId ? <PersonVoicePanel key={personId} personId={personId} /> : <p role="status">Your care record is loading.</p>}
+      </details>
       <details className="lcr-history-details" open={dementiaProfileOpen} onToggle={(event) => setDementiaProfileOpen(event.currentTarget.open)}>
         <summary>Dementia care profile and observations</summary>
         {dementiaProfileOpen ? <DementiaCareProfilePanel key={personId} personId={personId} pendingBaselineCandidates={pendingBaselineReviewItems} /> : null}
