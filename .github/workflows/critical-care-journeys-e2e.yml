@@ -223,6 +223,7 @@ jobs:
           exit 1
 
       - name: Execute real-backend caregiver and situation journeys in Chromium
+        if: ${{ !inputs.require_live_qwen }}
         env:
           FRONTEND_URL: http://127.0.0.1:3000
           BACKEND_URL: http://127.0.0.1:8000
@@ -239,12 +240,14 @@ jobs:
         run: node e2e/document-continuity-live-qwen.mjs
 
       - name: Verify anonymous account claiming and fresh-browser recovery against PostgreSQL
+        if: ${{ !inputs.require_live_qwen }}
         env:
           FRONTEND_URL: http://127.0.0.1:3000
           BACKEND_URL: http://127.0.0.1:8000
         run: node e2e/anonymous-account-continuity.mjs
 
       - name: Verify in-app notification delivery, disabled browser push and restart persistence
+        if: ${{ !inputs.require_live_qwen }}
         env:
           FRONTEND_URL: http://127.0.0.1:3000
           BACKEND_URL: http://127.0.0.1:8000
