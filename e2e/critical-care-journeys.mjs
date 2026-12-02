@@ -2515,6 +2515,12 @@ await record("03b mobile document file picker, upload progress and camera scanne
   );
   const deniedPage = deniedDocuments.page;
   await deniedPage.getByRole("heading", { name: "Saved documents and photos", exact: true }).waitFor({ timeout: 20_000 });
+  const deniedCameraCdp = await deniedDocuments.context.newCDPSession(deniedPage);
+  await deniedCameraCdp.send("Browser.setPermission", {
+    permission: { name: "camera" },
+    setting: "denied",
+    origin: new URL(deniedPage.url()).origin,
+  });
   await deniedPage.getByRole("button", { name: "Scan pages", exact: true }).click();
   const deniedCameraAlert = deniedPage.getByRole("alert");
   await deniedCameraAlert.waitFor({ timeout: 20_000 });
