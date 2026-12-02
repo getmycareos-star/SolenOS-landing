@@ -113,6 +113,23 @@ async function pollDocument(session, evidenceId) {
 
 try {
   const session = await newSession();
+  const consent = await request("/api/v1/consent", {
+    token: session.access_token,
+    method: "POST",
+    body: {
+      person_id: session.person.id,
+      caregiver_id: session.caregiver.id,
+      medical_disclaimer_acknowledged: true,
+      privacy_model_acknowledged: true,
+      multi_caregiver_acknowledged: true,
+      no_advertising_acknowledged: true,
+      accepted_terms_version: "2026-10",
+    },
+  });
+  assert.equal(consent.status, 200, JSON.stringify(consent.payload));
+  assert.equal(consent.payload.verified, true, JSON.stringify(consent.payload));
+  assert.equal(consent.payload.data_improvement_consent, false,
+    "live Qwen acceptance must not opt the synthetic caregiver into optional data improvement");
 
   // Exercise live Qwen handoff generation before creating background document
   // jobs. This isolates the interactive model path from worker queue contention.
