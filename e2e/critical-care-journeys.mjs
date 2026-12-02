@@ -2420,18 +2420,18 @@ await record("03b mobile document file picker, upload progress and camera scanne
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
     "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-    `<< /Length ${Buffer.byteLength(pdfStream, "binary")} >>\\nstream\\n${pdfStream}\\nendstream`,
+    `<< /Length ${Buffer.byteLength(pdfStream, "binary")} >>\nstream\n${pdfStream}\nendstream`,
   ];
-  let pdfSource = "%PDF-1.4\\n";
+  let pdfSource = "%PDF-1.4\n";
   const pdfOffsets = [];
   for (let index = 0; index < pdfObjects.length; index += 1) {
     pdfOffsets.push(Buffer.byteLength(pdfSource, "binary"));
-    pdfSource += `${index + 1} 0 obj\\n${pdfObjects[index]}\\nendobj\\n`;
+    pdfSource += `${index + 1} 0 obj\n${pdfObjects[index]}\nendobj\n`;
   }
   const xrefOffset = Buffer.byteLength(pdfSource, "binary");
-  pdfSource += `xref\\n0 ${pdfObjects.length + 1}\\n0000000000 65535 f \\n`;
-  for (const offset of pdfOffsets) pdfSource += `${String(offset).padStart(10, "0")} 00000 n \\n`;
-  pdfSource += `trailer\\n<< /Size ${pdfObjects.length + 1} /Root 1 0 R >>\\nstartxref\\n${xrefOffset}\\n%%EOF\\n`;
+  pdfSource += `xref\n0 ${pdfObjects.length + 1}\n0000000000 65535 f \n`;
+  for (const offset of pdfOffsets) pdfSource += `${String(offset).padStart(10, "0")} 00000 n \n`;
+  pdfSource += `trailer\n<< /Size ${pdfObjects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
   const pdfBytes = Buffer.from(pdfSource, "binary");
 
   // Granted-camera path: capture multiple pages, remove one, and replace it
