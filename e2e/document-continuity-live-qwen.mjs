@@ -113,6 +113,64 @@ async function pollDocument(session, evidenceId) {
 
 try {
   const session = await newSession();
+
+  // Exercise live Qwen handoff generation before creating background document
+  // jobs. This isolates the interactive model path from worker queue contention.
+  const appointment = await request("/api/v1/appointments", {
+    token: session.access_token,
+    method: "POST",
+    body: {
+      person_id: session.person.id,
+      title: "Live Qwen continuity appointment",
+      scheduled_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      provider: "Primary care clinician",
+      healthcare_org: "Synthetic continuity clinic",
+      preparation_notes: "Review the caregiver's recorded follow-up.",
+      status: "scheduled",
+      created_by_caregiver_id: session.caregiver.id,
+    },
+  });
+  assert.ok([200, 201].includes(appointment.status), JSON.stringify(appointment.payload));
+  assert.ok(appointment.payload?.id, "live Qwen handoff test requires a persisted appointment");
+
+  const handoffStartedAt = Date.now();
+  const handoff = await request("/api/v1/handoff-drafts/prepare", {
+    token: session.access_token,
+    method: "POST",
+    body: {
+      purpose: "professional_appointment",
+      audience: "professional",
+      window_days: 30,
+      appointment_id: appointment.payload.id,
+    },
+  });
+  assert.equal(handoff.status, 200, JSON.stringify(handoff.payload));
+  assert.equal(handoff.payload.source_of_truth, "living_care_record", JSON.stringify(handoff.payload));
+  assert.equal(handoff.payload.appointment_id, appointment.payload.id, JSON.stringify(handoff.payload));
+  assert.ok(handoff.payload.source_snapshot_id && handoff.payload.source_snapshot_sha256, JSON.stringify(handoff.payload));
+  assert.equal(handoff.payload.source_freshness?.status, "current", JSON.stringify(handoff.payload));
+  assert.equal(handoff.payload.generation_status, "generated", JSON.stringify(handoff.payload));
+  assert.equal(handoff.payload.generation?.provider, "ollama", JSON.stringify(handoff.payload.generation));
+  assert.match(String(handoff.payload.generation?.model || ""), /qwen/i, JSON.stringify(handoff.payload.generation));
+  assert.equal(handoff.payload.validation_status, "exact_quote_reference_validation_passed", JSON.stringify(handoff.payload));
+  assert.equal(handoff.payload.read_only, true, JSON.stringify(handoff.payload));
+  assert.equal(handoff.payload.creates_handoff, false, JSON.stringify(handoff.payload));
+  assert.equal(handoff.payload.updates_lcr, false, JSON.stringify(handoff.payload));
+  assert.equal(handoff.payload.requires_caregiver_review, true, JSON.stringify(handoff.payload));
+  assert.equal(handoff.payload.source_statuses?.allergies?.status, "unavailable", JSON.stringify(handoff.payload));
+  assert.equal(handoff.payload.retrieval_complete, false, JSON.stringify(handoff.payload));
+  console.log("LIVE_QWEN_HANDOFF", JSON.stringify({
+    generation_status: handoff.payload.generation_status,
+    provider: handoff.payload.generation?.provider,
+    model: handoff.payload.generation?.model,
+    duration_ms: Date.now() - handoffStartedAt,
+    retrieval_complete: handoff.payload.retrieval_complete,
+    allergy_source_status: handoff.payload.source_statuses?.allergies?.status,
+    read_only: handoff.payload.read_only,
+    creates_handoff: handoff.payload.creates_handoff,
+    updates_lcr: handoff.payload.updates_lcr,
+  }));
+
   const { context, page } = await openDocuments(session);
 
   // Upload through the real Documents UI, not a direct API fixture.
