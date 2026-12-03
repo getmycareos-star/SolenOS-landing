@@ -17,6 +17,7 @@ const EvidenceReviewPanel = dynamic(() => import("@/components/EvidenceReviewPan
 const ClaimAssessmentPanel = dynamic(() => import("@/components/ClaimAssessmentPanel"), { ssr: false, loading: () => <RecordState kind="loading" title="Loading your care information" /> });
 const ConflictResolutionPanel = dynamic(() => import("@/components/ConflictResolutionPanel"), { ssr: false, loading: () => <p role="status">Loading conflict review…</p> });
 const ClarificationWorkflowPanel = dynamic(() => import("@/components/ClarificationWorkflowPanel"), { ssr: false, loading: () => <p role="status">Loading information that may need checking…</p> });
+const PersonVoicePanel = dynamic(() => import("@/components/mvp-workspace/PersonVoicePanel"), { ssr: false, loading: () => <p role="status">Loading Person’s Voice…</p> });
 
 let workspaceLoadSequence = 0;
 
@@ -2193,6 +2194,12 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
 
       {viewMode === "complete" && (
         <>
+      <details className="lcr-history-details">
+        <summary>Person’s Voice</summary>
+        <p className="lcr-footer-note">A written record of the person’s preferences, wishes, communication, choices, comfort and distress. This does not record audio.</p>
+        <PersonVoicePanel key={personId} personId={personId} />
+      </details>
+
       <details className="lcr-history-details" open={dementiaProfileOpen} onToggle={(event) => setDementiaProfileOpen(event.currentTarget.open)}>
         <summary>Dementia care profile and observations</summary>
         {dementiaProfileOpen ? <DementiaCareProfilePanel key={personId} personId={personId} pendingBaselineCandidates={pendingBaselineReviewItems} /> : null}
