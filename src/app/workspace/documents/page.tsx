@@ -181,6 +181,12 @@ export default function DocumentsPage() {
   const [recoveryPageNumbers, setRecoveryPageNumbers] = useState<number[]>([]);
   const [recoverySourceEvidenceId, setRecoverySourceEvidenceId] = useState<string | null>(null);
   const [reviewPages, setReviewPages] = useState<ReviewPage[]>([]);
+  const reviewPagesRef = useRef<ReviewPage[]>([]);
+  const updateReviewPages = (next: ReviewPage[] | ((current: ReviewPage[]) => ReviewPage[])) => {
+    const resolved = typeof next === "function" ? next(reviewPagesRef.current) : next;
+    reviewPagesRef.current = resolved;
+    setReviewPages(resolved);
+  };
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const documentLoadSequenceRef = useRef(0);
   const loadedDocumentScopeRef = useRef<{ personId: string; caregiverId: string } | null>(null);
@@ -252,7 +258,7 @@ export default function DocumentsPage() {
         setVersionPredecessorId("");
         setQuery("");
         setCapturedPages([]);
-        setReviewPages([]);
+        updateReviewPages([]);
         setIntakeMode(null);
         setUploadMessage(null);
         setUploadProgress(null);
@@ -296,7 +302,7 @@ export default function DocumentsPage() {
           setVersionPredecessorId("");
           setQuery("");
           setCapturedPages([]);
-          setReviewPages([]);
+          updateReviewPages([]);
           setIntakeMode(null);
           setUploadMessage(null);
           setUploadProgress(null);
@@ -340,7 +346,7 @@ export default function DocumentsPage() {
       setVersionPredecessorId("");
       setQuery("");
       setCapturedPages([]);
-      setReviewPages([]);
+      updateReviewPages([]);
       setIntakeMode(null);
       setUploadMessage(null);
       setUploadProgress(null);
@@ -488,8 +494,8 @@ export default function DocumentsPage() {
         ...(sourceEvidenceId ? { sourceEvidenceId } : {}),
       };
     });
-    setReviewPages((current) => [...current, ...pages]);
-    const readyFileCount = reviewPages.length + pages.length;
+    updateReviewPages((current) => [...current, ...pages]);
+    const readyFileCount = reviewPagesRef.current.length;
     setUploadMessage({
       kind: "success",
       text: `${readyFileCount} ${readyFileCount === 1 ? "file is" : "files are"} ready to save. SolenOS will read them and prepare details for you to check after upload.`,
@@ -628,10 +634,11 @@ export default function DocumentsPage() {
 
 
   const removeReviewPage = (index: number) => {
-    const removed = reviewPages[index];
+    const currentPages = reviewPagesRef.current;
+    const removed = currentPages[index];
     if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
-    const remaining = reviewPages.filter((_, pageIndex) => pageIndex !== index);
-    setReviewPages(remaining);
+    const remaining = currentPages.filter((_, pageIndex) => pageIndex !== index);
+    updateReviewPages(remaining);
     setUploadMessage(remaining.length > 0 ? {
       kind: "success",
       text: `${remaining.length} ${remaining.length === 1 ? "file is" : "files are"} ready to save. SolenOS will read them and prepare details for you to check after upload.`,
@@ -766,7 +773,7 @@ export default function DocumentsPage() {
       if (!isCurrentScope()) return;
       const completedPages = reviewPages.filter((page) => completedKeys.has(page.ingestionKey));
       completedPages.forEach((page) => { if (page.previewUrl) URL.revokeObjectURL(page.previewUrl); });
-      setReviewPages(remainingPages);
+      updateReviewPages(remainingPages);
       if (remainingPages.length === 0) { setIntakeMode(null); setRecoveryPageNumbers([]); setRecoverySourceEvidenceId(null); }
 
       if (saved > 0 || queuedLocally > 0) {
@@ -1088,7 +1095,7 @@ export default function DocumentsPage() {
                     const dy = (event.clientY - drag.startY) / drag.height * 100;
                     const left = Math.max(0, Math.min(80 - drag.crop.right, drag.crop.left + dx));
                     const top = Math.max(0, Math.min(80 - drag.crop.bottom, drag.crop.top + dy));
-                    setReviewPages((current) => current.map((item, i) => i === index ? { ...item, crop: { ...item.crop, left, top }, note: "Crop change will be saved with the original when you upload." } : item));
+                    updateReviewPages((current) => current.map((item, i) => i === index ? { ...item, crop: { ...item.crop, left, top }, note: "Crop change will be saved with the original when you upload." } : item));
                   }}
                   onPointerUp={() => { cropDrag.current = null; }}
                   onPointerCancel={() => { cropDrag.current = null; }}
@@ -1096,7 +1103,7 @@ export default function DocumentsPage() {
                     const step = event.shiftKey ? 5 : 1;
                     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
                     event.preventDefault();
-                    setReviewPages((current) => current.map((item, i) => {
+                    updateReviewPages((current) => current.map((item, i) => {
                       if (i !== index) return item;
                       const crop = { ...item.crop };
                       if (event.key === "ArrowLeft") crop.left = Math.max(0, crop.left - step);
@@ -1109,20 +1116,20 @@ export default function DocumentsPage() {
                   style={{ position: "absolute", left: `${page.crop.left}%`, top: `${page.crop.top}%`, width: `${100 - page.crop.left - page.crop.right}%`, height: `${100 - page.crop.top - page.crop.bottom}%`, border: "2px solid #fff", boxShadow: "0 0 0 1px #17251c", cursor: "move", touchAction: "none", boxSizing: "border-box", background: "transparent" }} />
               </div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <button type="button" onClick={() => setReviewPages((current) => current.map((item, i) => i === index ? { ...item, rotation: item.rotation - 0.5, note: "Rotation change will be saved with the original when you upload." } : item))} style={{ minHeight: 38, border: "1px solid var(--border)", borderRadius: 8, padding: "6px 10px", background: "var(--surface)", color: "var(--text)" }}>Straighten left 0.5°</button>
-                <button type="button" onClick={() => setReviewPages((current) => current.map((item, i) => i === index ? { ...item, rotation: item.rotation + 0.5, note: "Rotation change will be saved with the original when you upload." } : item))} style={{ minHeight: 38, border: "1px solid var(--border)", borderRadius: 8, padding: "6px 10px", background: "var(--surface)", color: "var(--text)" }}>Straighten right 0.5°</button>
-                <button type="button" onClick={() => setReviewPages((current) => current.map((item, i) => i === index ? { ...item, rotation: item.rotation - 90, note: "Rotation change will be saved with the original when you upload." } : item))} style={{ minHeight: 38, border: "1px solid var(--border)", borderRadius: 8, padding: "6px 10px", background: "var(--surface)", color: "var(--text)" }}>Rotate left 90°</button>
-                <button type="button" onClick={() => setReviewPages((current) => current.map((item, i) => i === index ? { ...item, rotation: item.rotation + 90, note: "Rotation change will be saved with the original when you upload." } : item))} style={{ minHeight: 38, border: "1px solid var(--border)", borderRadius: 8, padding: "6px 10px", background: "var(--surface)", color: "var(--text)" }}>Rotate right 90°</button>
+                <button type="button" onClick={() => updateReviewPages((current) => current.map((item, i) => i === index ? { ...item, rotation: item.rotation - 0.5, note: "Rotation change will be saved with the original when you upload." } : item))} style={{ minHeight: 38, border: "1px solid var(--border)", borderRadius: 8, padding: "6px 10px", background: "var(--surface)", color: "var(--text)" }}>Straighten left 0.5°</button>
+                <button type="button" onClick={() => updateReviewPages((current) => current.map((item, i) => i === index ? { ...item, rotation: item.rotation + 0.5, note: "Rotation change will be saved with the original when you upload." } : item))} style={{ minHeight: 38, border: "1px solid var(--border)", borderRadius: 8, padding: "6px 10px", background: "var(--surface)", color: "var(--text)" }}>Straighten right 0.5°</button>
+                <button type="button" onClick={() => updateReviewPages((current) => current.map((item, i) => i === index ? { ...item, rotation: item.rotation - 90, note: "Rotation change will be saved with the original when you upload." } : item))} style={{ minHeight: 38, border: "1px solid var(--border)", borderRadius: 8, padding: "6px 10px", background: "var(--surface)", color: "var(--text)" }}>Rotate left 90°</button>
+                <button type="button" onClick={() => updateReviewPages((current) => current.map((item, i) => i === index ? { ...item, rotation: item.rotation + 90, note: "Rotation change will be saved with the original when you upload." } : item))} style={{ minHeight: 38, border: "1px solid var(--border)", borderRadius: 8, padding: "6px 10px", background: "var(--surface)", color: "var(--text)" }}>Rotate right 90°</button>
               </div>
               <p style={{ margin: 0, fontSize: "calc(12px * var(--solenos-text-scale, 1))", color: "var(--text-secondary)" }}>Straightening: {page.rotation.toFixed(1)}°. Adjust how much to trim from each edge.</p>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(120px,1fr))", gap: 8 }}>
-                {(["top", "right", "bottom", "left"] as const).map((edge) => <label key={edge} style={{ display: "grid", gap: 4, fontSize: "calc(12px * var(--solenos-text-scale, 1))", textTransform: "capitalize" }}>{edge} crop (%)<input type="number" min={0} max={35} step={1} value={page.crop[edge]} onChange={(event) => { const value = Math.max(0, Math.min(35, Number(event.target.value) || 0)); setReviewPages((current) => current.map((item, i) => i === index ? { ...item, crop: { ...item.crop, [edge]: value }, note: "Crop change will be saved with the original when you upload." } : item)); }} style={{ width: "100%", boxSizing: "border-box", minHeight: 38, border: "1px solid var(--border)", borderRadius: 7, padding: 8, background: "var(--surface)", color: "var(--text)" }} /></label>)}
+                {(["top", "right", "bottom", "left"] as const).map((edge) => <label key={edge} style={{ display: "grid", gap: 4, fontSize: "calc(12px * var(--solenos-text-scale, 1))", textTransform: "capitalize" }}>{edge} crop (%)<input type="number" min={0} max={35} step={1} value={page.crop[edge]} onChange={(event) => { const value = Math.max(0, Math.min(35, Number(event.target.value) || 0)); updateReviewPages((current) => current.map((item, i) => i === index ? { ...item, crop: { ...item.crop, [edge]: value }, note: "Crop change will be saved with the original when you upload." } : item)); }} style={{ width: "100%", boxSizing: "border-box", minHeight: 38, border: "1px solid var(--border)", borderRadius: 7, padding: 8, background: "var(--surface)", color: "var(--text)" }} /></label>)}
               </div>
             </div>}
             {page.note && <p style={{ fontSize: "calc(13px * var(--solenos-text-scale, 1))", lineHeight: 1.5, color: "var(--text-secondary)" }}>{page.note}</p>}
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}><button type="button" onClick={() => removeReviewPage(index)} disabled={uploading} style={{ justifySelf: "start", minHeight: 38, border: "1px solid var(--border)", borderRadius: 8, padding: "6px 10px", background: "var(--surface)", color: "var(--text)" }}>Remove</button></div>
           </article>)}</div>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}><button type="button" onClick={() => void saveReviewedPages()} disabled={uploading || reviewPages.length === 0} style={{ minHeight: 44, display: "inline-flex", alignItems: "center", gap: 8, border: "1px solid var(--theme-action-border)", borderRadius: 9, background: "var(--theme-action-bg)", color: "var(--theme-action-fg)", fontWeight: 750, padding: "10px 13px" }}>{uploading ? <LoaderCircle size={17} className="animate-spin" /> : <ShieldCheck size={17} />}Save files</button><button type="button" onClick={() => setReviewPages([])} disabled={uploading} style={{ minHeight: 44, border: "1px solid var(--border)", borderRadius: 9, background: "var(--surface)", color: "var(--text)", padding: "10px 13px" }}>Discard selected files</button></div>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}><button type="button" onClick={() => void saveReviewedPages()} disabled={uploading || reviewPages.length === 0} style={{ minHeight: 44, display: "inline-flex", alignItems: "center", gap: 8, border: "1px solid var(--theme-action-border)", borderRadius: 9, background: "var(--theme-action-bg)", color: "var(--theme-action-fg)", fontWeight: 750, padding: "10px 13px" }}>{uploading ? <LoaderCircle size={17} className="animate-spin" /> : <ShieldCheck size={17} />}Save files</button><button type="button" onClick={() => updateReviewPages([])} disabled={uploading} style={{ minHeight: 44, border: "1px solid var(--border)", borderRadius: 9, background: "var(--surface)", color: "var(--text)", padding: "10px 13px" }}>Discard selected files</button></div>
         </section>}
         {uploading && <div style={{ margin: "12px 0 0" }}><LivingArchiveMark size="sm" label="Saving original files…" /><p role="status" style={{ margin: "6px 0 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))", overflowWrap: "anywhere" }}>{uploadProgress || "Saving your original files."} Keep this page open until the originals are saved. Reading and review happen separately after the upload is confirmed.</p></div>}
         {uploadMessage && <p role={uploadMessage.kind === "error" ? "alert" : "status"} style={{ margin: "12px 0 0", padding: 12, borderRadius: 9, border: "1px solid var(--border)", fontSize: "calc(14px * var(--solenos-text-scale, 1))", lineHeight: 1.5 }}>{uploadMessage.kind === "success" ? <CheckCircle2 size={17} style={{ display: "inline", verticalAlign: "text-bottom", marginRight: 6 }} /> : <AlertCircle size={17} style={{ display: "inline", verticalAlign: "text-bottom", marginRight: 6 }} />}{uploadMessage.text}</p>}
