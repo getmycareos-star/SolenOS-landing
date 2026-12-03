@@ -952,7 +952,8 @@ await record("01a dementia profile review window and observation persistence are
   const uiDescription = `UI dementia observation ${randomUUID()}`;
   await page.getByLabel("What happened?").fill(uiDescription);
   await page.getByLabel("Who saw or heard this?").selectOption("direct");
-  await page.getByLabel("When did it happen? (optional)").fill("2026-11-23T10:15");
+  const observationSection = page.locator('section[aria-label="Notes about memory and daily life"]');
+  await observationSection.getByLabel("When did it happen? (optional)").fill("2026-11-23T10:15");
   const uiWrite = page.waitForResponse((response) =>
     response.url().includes("/care-continuity/caregiver-observations") &&
     response.request().method() === "POST" && response.status() === 201,
@@ -961,7 +962,6 @@ await record("01a dementia profile review window and observation persistence are
   const uiWriteResponse = await uiWrite;
   const originalObservation = await uiWriteResponse.json();
   assert.ok(originalObservation.observed_at, "the browser-created observation must preserve its event time");
-  const observationSection = page.locator('section[aria-label="Notes about memory and daily life"]');
   const observationCard = observationSection.locator("li").filter({ hasText: uiDescription }).last();
   await observationCard.getByRole("button", { name: "Edit note", exact: true }).waitFor({
     state: "visible",
