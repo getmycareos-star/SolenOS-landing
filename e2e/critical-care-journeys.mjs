@@ -2669,9 +2669,10 @@ await record("03b mobile document file picker, upload progress and camera scanne
   assert.ok(savedPdf?.id, "the original PDF must be persisted by the real backend");
   await mobilePage.reload();
   await mobilePage.getByRole("heading", { name: "Saved documents and photos", exact: true }).waitFor({ timeout: 20_000 });
-  const savedPdfFilename = mobilePage.getByText(pdfFilename, { exact: true });
-  assert.ok(await savedPdfFilename.count() >= 1, "the saved PDF filename must be visible after refresh");
-  await savedPdfFilename.first().waitFor({ state: "visible", timeout: 20_000 });
+  const savedPdfFilename = mobilePage.getByText(pdfFilename, { exact: true }).first();
+  // The heading renders before the evidence request completes; wait for the
+  // persisted document row rather than asserting against an empty loading state.
+  await savedPdfFilename.waitFor({ state: "visible", timeout: 20_000 });
 
   // Denied-camera path: the browser must show a recoverable permission error.
   const deniedDocuments = await createBrowserPage(
