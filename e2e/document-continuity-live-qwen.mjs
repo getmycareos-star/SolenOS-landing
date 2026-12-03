@@ -190,8 +190,13 @@ try {
 
   const { context, page } = await openDocuments(session);
 
-  // Upload through the real Documents UI, not a direct API fixture.
-  await page.locator('input[type="file"]').first().setInputFiles({
+  // Open the caregiver-facing picker so its active-record selection guard
+  // is exercised exactly as it is in the real browser workflow.
+  const [documentChooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.getByRole("button", { name: "Upload files", exact: true }).click(),
+  ]);
+  await documentChooser.setFiles({
     name: filename,
     mimeType: "text/plain",
     buffer: Buffer.from(sourceText, "utf8"),
