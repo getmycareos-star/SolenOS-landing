@@ -202,7 +202,9 @@ requireText("src/app/workspace/documents/page.tsx", [
   "Snap a photo",
   "Scan pages",
   "navigator.mediaDevices.getUserMedia",
-  'capture_method: intakeMode === "scan" ? "scan" : intakeMode === "capture" ? "snap" : "upload",',
+  'capture_method: page.captureMethod,',
+  'if (page.captureMethod === "scan" && page.file.type.startsWith("image/")) {',
+  'captureMethod: "upload" | "snap" | "scan";',
   "for (const [key, value] of Object.entries(fields)) form.append(key, value)",
 ]);
 assert(documentPage.includes('getJSON("/evidence/"'), "Documents must load persisted evidence from the session-scoped backend.");
