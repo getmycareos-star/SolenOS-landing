@@ -953,7 +953,7 @@ await record("01a dementia profile review window and observation persistence are
   await page.getByLabel("What happened?").fill(uiDescription);
   await page.getByLabel("Who saw or heard this?").selectOption("direct");
   const observationSection = page.locator('section[aria-label="Notes about memory and daily life"]');
-  await observationSection.getByLabel("When did it happen? (optional)").fill("2026-11-23T10:15");
+  await observationSection.getByLabel("When did it happen? (optional)").first().fill("2026-11-23T10:15");
   const uiWrite = page.waitForResponse((response) =>
     response.url().includes("/care-continuity/caregiver-observations") &&
     response.request().method() === "POST" && response.status() === 201,
