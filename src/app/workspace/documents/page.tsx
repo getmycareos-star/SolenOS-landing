@@ -273,7 +273,23 @@ export default function DocumentsPage() {
       const result = await getJSON("/evidence/" + encodeURIComponent(personId));
       if (!Array.isArray(result)) throw new Error("The document list returned an unexpected response.");
       const next = (result as EvidenceRecord[])
-        .filter((item): item is EvidenceRecord & { type: string } => Boolean(item && typeof item.type === "string" && ["document", "care_photo", "medication_photo"].includes(item.type) && typeof item.id === "string" && item.id.length > 0))
+        .filter((item): item is EvidenceRecord & { type: string } => {
+          if (!item || typeof item.id !== "string" || item.id.length === 0) return false;
+          if (["document", "care_photo", "medication_photo"].includes(item.type || "")) return true;
+
+          // Older upload records can retain a legacy evidence type even though
+          // the API confirms that the original file binary and filename exist.
+          // Surface those real files in Documents rather than silently hiding
+          // a successfully persisted upload after refresh. A filename alone is
+          // not sufficient: require the server's binary-availability proof.
+          const metadata = metadataOf(item.extra_metadata);
+          const integrity = metadata.source_integrity && typeof metadata.source_integrity === "object"
+            ? metadata.source_integrity as Record<string, unknown>
+            : {};
+          return typeof metadata.filename === "string"
+            && metadata.filename.trim().length > 0
+            && integrity.original_binary_available === true;
+        })
         .map(toDocument)
         .sort((a, b) => (b.uploadedAt || "").localeCompare(a.uploadedAt || ""));
       if (isCurrentRequest()) setDocuments(next);
