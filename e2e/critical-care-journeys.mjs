@@ -1379,11 +1379,14 @@ await record("01c workspace links, browser back, More menu and account form vali
   }
   await familyDialog.getByRole("heading", { name: "Review and share with family", exact: true }).waitFor({ timeout: 10_000 });
   await familyDialog.getByText(/Allergy information could not be checked from a connected source/).waitFor({ timeout: 10_000 });
-  if (familyDraft.retrieval_complete === false) {
-    await familyDialog.getByRole("checkbox", {
-      name: /I have reviewed these limitations\. I understand this summary may be incomplete, and missing information must not be treated as a negative finding/,
-    }).waitFor({ timeout: 10_000 });
-  }
+  assert.equal(familyDraft.retrieval_complete, false,
+    "the family summary must disclose that its selected source scope is incomplete while allergy data is unavailable");
+  const incompleteSourceAcknowledgement = familyDialog.getByRole("checkbox", {
+    name: /I have reviewed these limitations\. I understand this summary may be incomplete, and missing information must not be treated as a negative finding/,
+  });
+  await incompleteSourceAcknowledgement.waitFor({ timeout: 10_000 });
+  assert.equal(await incompleteSourceAcknowledgement.isChecked(), false,
+    "the caregiver must actively acknowledge incomplete source coverage; it must never be pre-checked");
   const expectedFamilyFreshnessLabel = familyDraft.source_freshness.status === "current"
     ? /Last check: Up to date/i
     : familyDraft.source_freshness.status === "stale"
