@@ -860,7 +860,7 @@ await record("01aa Person's Voice persistence, provenance, correction, conflict 
   assert.equal(replacement?.asserted_value, correctedText);
   assert.equal(replacement?.assertion_status, "reported");
   assert.equal(stillConflicting?.assertion_status, "reported", "correction of one report must not erase a separate report");
-  assert.equal(superseded?.latest_revision?.revision_number, 1, "the superseded wording must have an append-only revision entry");
+  assert.equal(superseded?.latest_revision?.revision_number, 2, "the initial creation and subsequent superseding correction must both remain in the append-only revision history");
 
   const foreignSession = await newSession("person-voice cross-record correction isolation");
   const foreign = auth(foreignSession);
