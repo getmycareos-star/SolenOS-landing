@@ -67,6 +67,24 @@ interface ClaimSourceReference {
   }>
 }
 
+type Phase4SectionKey = "recorded_evidence" | "interpretation" | "uncertainty" | "suggested_follow_up"
+
+interface Phase4ResponseMetadata {
+  contract_version: string
+  question_intent: string
+  structure_status: "complete" | "partial" | "unstructured"
+  present_sections: Phase4SectionKey[]
+  missing_sections: Phase4SectionKey[]
+  sections: Record<Phase4SectionKey, string>
+}
+
+const PHASE4_SECTION_DISPLAY: Array<{ key: Phase4SectionKey; label: string }> = [
+  { key: "recorded_evidence", label: "What was recorded" },
+  { key: "interpretation", label: "What it might mean" },
+  { key: "uncertainty", label: "What remains unclear" },
+  { key: "suggested_follow_up", label: "What could be clarified" },
+]
+
 interface ClaimProvenance {
   coverage: string
   matching_limit?: string
@@ -189,6 +207,7 @@ interface Message {
   freshness_source_status?: string
   source_record_refs?: Array<{ record_type: string; record_id: string }>
   claim_provenance?: ClaimProvenance
+  phase4_response?: Phase4ResponseMetadata
   dementia_knowledge?: DementiaKnowledgeProvenance
   lcr_context_coverage?: LcrContextCoverage
   ai_generated?: boolean
@@ -277,6 +296,25 @@ function mapDementiaKnowledge(value: any): DementiaKnowledgeProvenance | undefin
   return { status: typeof value.status === "string" ? value.status : "not_recorded", items };
 }
 
+function mapPhase4Response(value: any): Phase4ResponseMetadata | undefined {
+  if (!value || typeof value !== "object" || value.contract_version !== "phase4-response-sections-v1") return undefined
+  const keys: Phase4SectionKey[] = ["recorded_evidence", "interpretation", "uncertainty", "suggested_follow_up"]
+  const sections = Object.fromEntries(keys.map(key => {
+    const raw = typeof value.sections?.[key] === "string" ? value.sections[key] : ""
+    return [key, raw ? (caregiverSafeGeneratedText(raw) ?? "") : ""]
+  })) as Record<Phase4SectionKey, string>
+  const present = keys.filter(key => Boolean(sections[key]))
+  const missing = keys.filter(key => !sections[key])
+  return {
+    contract_version: value.contract_version,
+    question_intent: typeof value.question_intent === "string" ? value.question_intent : "unknown",
+    structure_status: missing.length === 0 ? "complete" : present.length ? "partial" : "unstructured",
+    present_sections: present,
+    missing_sections: missing,
+    sections,
+  }
+}
+
 function mapStoredConversationMessage(message: any): Message {
   return {
     id: message.id,
@@ -290,6 +328,7 @@ function mapStoredConversationMessage(message: any): Message {
     source_freshness_assessment_ids: message.source_freshness_assessment_ids || [],
     freshness_source_status: message.freshness_source_status, lcr_context_coverage: message.lcr_context_coverage,
     source_record_refs: message.source_record_refs || [], claim_provenance: message.claim_provenance,
+    phase4_response: mapPhase4Response(message.phase4_response),
     dementia_knowledge: mapDementiaKnowledge(message.dementia_knowledge),
     ai_generated: message.ai_generated, response_mode: message.response_mode,
     timestamp: message.created_at ? new Date(message.created_at) : new Date(),
@@ -911,6 +950,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
         freshness_source_status: response.freshness_source_status,
         source_record_refs: response.source_record_refs,
         claim_provenance: response.claim_provenance,
+        phase4_response: mapPhase4Response(response.phase4_response),
         dementia_knowledge: mapDementiaKnowledge(response.dementia_knowledge),
         lcr_context_coverage: response.lcr_context_coverage,
         ai_generated: response.ai_generated,
@@ -1248,7 +1288,20 @@ export default function Companion({ home = false, initialPrompt = null }: { home
                   {!isUser && <div className="companion-avatar" aria-hidden="true"><Sparkles size={16} /></div>}
                   <div className="companion-message-body">
                     <div className="companion-message-meta"><strong>{isUser ? 'You' : 'SolenOS'}</strong><time dateTime={msg.timestamp.toISOString()}>{formatConversationTimestamp(msg.timestamp)}</time></div>
-                    <div className="companion-bubble"><p>{isUser ? caregiverSourceText(msg.text) : caregiverSafeGeneratedText(msg.text) || "I can’t safely display that response. Please ask again."}</p></div>
+                    <div className="companion-bubble">
+                      {!isUser && msg.phase4_response?.structure_status === "complete" ? (
+                        <div className="companion-phase4-response" aria-label="Care information summary">
+                          {PHASE4_SECTION_DISPLAY.map(section => (
+                            <section key={section.key}>
+                              <h4>{section.label}</h4>
+                              <p>{msg.phase4_response?.sections[section.key]}</p>
+                            </section>
+                          ))}
+                        </div>
+                      ) : (
+                        <p>{isUser ? caregiverSourceText(msg.text) : caregiverSafeGeneratedText(msg.text) || "I can’t safely display that response. Please ask again."}</p>
+                      )}
+                    </div>
                     {isUser && msg.source_message_id && <div className="companion-care-report-action">
                       {confirmingCareReportId === msg.source_message_id ? <div className="companion-care-report-confirm" role="group" aria-label="Confirm this care report">
                         <p>Only continue if this describes something that happened or something you were told — not a question, possibility or guess.</p>
@@ -1610,6 +1663,11 @@ export default function Companion({ home = false, initialPrompt = null }: { home
         .companion-message.is-user .companion-message-meta { justify-content:flex-end; } .companion-bubble { padding:13px 15px; border:1px solid #e1e9e0; border-radius:4px 16px 16px 16px; background:#f8faf7; color:#26392c; overflow-wrap:anywhere; }
         .companion-message.is-user .companion-bubble { border-color:#d3e4d1; border-radius:16px 4px 16px 16px; background:#eaf3e8; }
         .companion-bubble p { margin:0; font-size:14px; line-height:1.75; white-space:pre-wrap; overflow-wrap:anywhere; }
+        .companion-phase4-response { display:grid; gap:11px; }
+        .companion-phase4-response section { min-width:0; padding:0 0 10px; border-bottom:1px solid #e1e9e0; }
+        .companion-phase4-response section:last-child { padding-bottom:0; border-bottom:0; }
+        .companion-phase4-response h4 { margin:0 0 4px; color:#415446; font-size:12px; font-weight:800; }
+        .companion-phase4-response p { margin:0; color:#26392c; font-size:14px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
         .companion-provenance { display:flex; align-items:flex-start; gap:6px; max-width:600px; margin:7px 2px 0; color:#7b887e; font-size:10px; line-height:1.55; } .companion-provenance svg { flex:0 0 auto; margin-top:1px; color:#7c9a7c; } .companion-provenance-details { margin:5px 2px 0; max-width:600px; color:var(--text-secondary); font-size:11px; } .companion-provenance-details summary { cursor:pointer; } .companion-provenance-details ul { margin:5px 0 0; padding-left:18px; } .companion-provenance-details li { margin:4px 0; overflow-wrap:anywhere; } .companion-provenance-details code { font-size:10px; }
         .companion-typing { display:flex; align-items:center; gap:5px; width:max-content; padding:15px 17px; border:1px solid #e1e9e0; border-radius:4px 16px 16px 16px; background:#f8faf7; }
         .companion-typing i { display:block; width:6px; height:6px; border-radius:50%; background:#7f9a80; animation:companionPulse 1.1s ease-in-out infinite; } .companion-typing i:nth-child(2) { animation-delay:.15s; } .companion-typing i:nth-child(3) { animation-delay:.3s; }
