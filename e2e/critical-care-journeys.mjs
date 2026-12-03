@@ -677,7 +677,11 @@ await record("01 first caregiver session", async () => {
       throw error;
     }
   });
-  await page.goto(new URL("/workspace/daily-care", frontend).toString(), { waitUntil: "domcontentloaded" });
+  await page.goto(new URL("/start", frontend).toString(), { waitUntil: "domcontentloaded" });
+  await page.getByRole("link", { name: "Start Adding Care Information", exact: true }).click();
+  await page.getByRole("heading", { name: "Today", exact: true }).waitFor({ timeout: 25_000 });
+  await page.getByRole("link", { name: "Add an update", exact: true }).first().click();
+  await page.getByRole("heading", { name: "Add an update", exact: true }).waitFor({ timeout: 15_000 });
   await page.waitForFunction(() => Boolean(
     localStorage.getItem("solenos_anonymous_access_token") &&
     localStorage.getItem("solenos_backend_person_id") &&
