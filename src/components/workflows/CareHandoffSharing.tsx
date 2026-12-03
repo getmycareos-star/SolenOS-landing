@@ -634,13 +634,20 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
           : [],
       };
       await putJSON("/handoff-drafts/" + encodeURIComponent(draft.draft_id), { content });
-      const saved = await getJSON("/handoff-drafts/" + encodeURIComponent(draft.draft_id)) as {
-        revision_history?: Array<{ revision_number: number; change_type: string; created_at: string | null }>;
+      const saved = await getJSON("/handoff-drafts/" + encodeURIComponent(draft.draft_id)) as DraftPayload & {
+        revision_history?: DraftRevision[];
         source_freshness?: { status: string; stale_source_count?: number; unknown_source_count?: number };
       };
       setRevisionHistory(saved.revision_history ?? []);
       setSourceFreshness(saved.source_freshness ?? null);
+      setEditedSections(saved.generation?.sections ?? []);
+      setCaregiverNote(saved.caregiver_notes?.[0]?.text ?? "");
+      setIncompleteSourcesAcknowledgedFor(null);
       setReviewConfirmed(false);
+      // The saved server revision is the new review authority. Refresh the
+      // parent draft so revision-bound acknowledgements cannot remain valid
+      // against a stale prop after an edit.
+      onResumeDraft?.(saved);
       setNotice("Your changes were saved. They have not been approved or shared.");
       await load();
     } catch (saveError) {
