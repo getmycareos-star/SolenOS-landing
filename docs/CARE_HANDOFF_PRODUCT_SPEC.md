@@ -23,6 +23,8 @@ Status: implementation contract and gap register; not a claim of clinical valida
 8. Sending is not receipt. Record recipient receipt, clarification, acceptance/decline, and any unaccepted responsibility separately.
 9. Creating, reviewing, sharing, accepting, acknowledging, revoking, and completing an action are distinct audited events.
 10. LCR corrections are append-preserving; a handoff snapshot must retain the source version and not overwrite the source.
+11. Unresolved conflicts must remain visibly unresolved. Preserve the linked caregiver assertions separately with their own attribution; never merge them into one account or select a winner.
+12. If any source within the selected sharing scope is partial, unavailable, restricted, or failed, the shared snapshot must say it is incomplete. Require the caregiver to acknowledge the listed limitations before approval, and state that missing information is not a negative finding.
 
 ## Family handoff template
 
