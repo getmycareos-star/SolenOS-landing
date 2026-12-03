@@ -2544,7 +2544,7 @@ await record("03b mobile document file picker, upload progress and camera scanne
     origin: new URL(deniedPage.url()).origin,
   });
   await deniedPage.getByRole("button", { name: "Scan pages", exact: true }).click();
-  const deniedCameraAlert = deniedPage.getByRole("alert");
+  const deniedCameraAlert = deniedPage.getByRole("alert").filter({ hasText: /camera|permission/i }).first();
   await deniedCameraAlert.waitFor({ timeout: 20_000 });
   assert.match(await deniedCameraAlert.innerText(), /camera|permission|upload/i);
   await deniedDocuments.context.close();
