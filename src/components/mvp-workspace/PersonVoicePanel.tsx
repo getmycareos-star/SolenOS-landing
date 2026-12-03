@@ -127,7 +127,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
         <label className="block text-sm">Who supplied it? <span className="font-normal text-muted-foreground">(optional)</span>
           <input className="mt-1 w-full rounded-lg border p-2" value={contributor} onChange={(event) => setContributor(event.target.value)} maxLength={160} placeholder="Name or relationship" />
         </label>
-        <label className="block text-sm">When did it happen? <span className="font-normal text-muted-foreground">(optional)</span>
+        <label className="block text-sm">When was this expressed, observed or reported? <span className="font-normal text-muted-foreground">(optional)</span>
           <input className="mt-1 w-full rounded-lg border p-2" type="date" value={eventDate} onChange={(event) => setEventDate(event.target.value)} />
         </label>
       </div>
