@@ -2683,11 +2683,21 @@ await record("03b mobile document file picker, upload progress and camera scanne
   );
   const deniedPage = deniedDocuments.page;
   await deniedPage.getByRole("heading", { name: "Saved documents and photos", exact: true }).waitFor({ timeout: 20_000 });
-  const deniedCameraCdp = await deniedDocuments.context.newCDPSession(deniedPage);
-  await deniedCameraCdp.send("Browser.setPermission", {
-    permission: { name: "camera" },
-    setting: "denied",
-    origin: new URL(deniedPage.url()).origin,
+  // Simulate the browser's getUserMedia denial at the API boundary. CDP
+  // permission descriptors vary across Chromium versions and can silently
+  // leave the browser prompt in its default state, making this regression
+  // nondeterministic. The application still exercises its real denial handler.
+  await deniedPage.evaluate(() => {
+    if (!navigator.mediaDevices) {
+      Object.defineProperty(navigator, "mediaDevices", {
+        configurable: true,
+        value: {},
+      });
+    }
+    Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+      configurable: true,
+      value: () => Promise.reject(new DOMException("Permission denied", "NotAllowedError")),
+    });
   });
   await deniedPage.getByRole("button", { name: "Scan pages", exact: true }).click();
   const deniedCameraAlert = deniedPage.getByRole("alert").filter({ hasText: /camera|permission/i }).first();
