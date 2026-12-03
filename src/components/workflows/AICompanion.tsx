@@ -122,6 +122,7 @@ const SOURCE_REFERENCE_LABELS: Record<string, string> = {
   appointment_workspace_revision: 'Earlier appointment notes',
   caregiver_observations: 'What a caregiver noticed',
   caregiver_perspectives: 'Caregiver view',
+  significance_assessment: 'Review of possible care changes',
   conversation_messages: 'Earlier conversation message',
   companion_messages: 'Earlier conversation message',
 }
@@ -205,7 +206,7 @@ interface Message {
   source_lcr_context_ids?: string[]
   source_freshness_assessment_ids?: string[]
   freshness_source_status?: string
-  source_record_refs?: Array<{ record_type: string; record_id: string }>
+  source_record_refs?: Array<{ record_type: string; record_id: string; label?: string }>
   claim_provenance?: ClaimProvenance
   phase4_response?: Phase4ResponseMetadata
   dementia_knowledge?: DementiaKnowledgeProvenance
@@ -1326,7 +1327,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
                       <strong>What this answer is based on</strong>
                       {msg.source_record_refs?.map((reference, referenceIndex) => (
                         <div key={reference.record_type + ':' + reference.record_id + ':' + referenceIndex}>
-                          <strong>{SOURCE_REFERENCE_LABELS[reference.record_type] || 'Saved care information'}</strong>
+                          <strong>{reference.label || SOURCE_REFERENCE_LABELS[reference.record_type] || 'Saved care information'}</strong>
                           {reference.record_type === 'document_extractions' && <p>Text read from a document is only a suggestion. Review it in Documents before it is added to your care record.</p>}
                           {(reference.record_type === 'conversation_messages' || reference.record_type === 'companion_messages') && <p>Earlier conversation message — this is conversation history, not a care update.</p>}
                         </div>
