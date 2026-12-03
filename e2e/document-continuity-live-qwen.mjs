@@ -341,11 +341,12 @@ try {
   assert.ok((assertion.evidence_ids || []).includes(evidenceId),
     "the accepted assertion must retain the exact original document evidence ID");
 
-  const original = await request(`/api/v1/upload/${encodeURIComponent(evidenceId)}`, {
-    token: session.access_token,
+  const originalResponse = await fetch(new URL(`/api/v1/upload/${encodeURIComponent(evidenceId)}`, backend), {
+    headers: { authorization: `Bearer ${session.access_token}` },
   });
-  assert.equal(original.status, 200, "the original uploaded document must remain retrievable");
-  assert.equal(original.payload, sourceText, "the original document bytes must remain unchanged");
+  assert.equal(originalResponse.status, 200, "the original uploaded document must remain retrievable");
+  const originalBytes = Buffer.from(await originalResponse.arrayBuffer());
+  assert.deepEqual(originalBytes, pdfBytes, "the original PDF bytes must remain byte-for-byte unchanged");
 
   // A new browser context proves that the decision survives beyond the upload/review page state.
   await closeContext(context);
