@@ -86,7 +86,7 @@ type VersionComparison = {
   reason?: string;
 };
 type CropInsets = { top: number; right: number; bottom: number; left: number };
-type ReviewPage = { ingestionKey: string; captureTimestamp: string; file: File; note: string | null; rotation: number; crop: CropInsets; previewUrl: string | null; sourcePageNumber?: number; sourceEvidenceId?: string };
+type ReviewPage = { ingestionKey: string; captureTimestamp: string; file: File; note: string | null; rotation: number; crop: CropInsets; previewUrl: string | null; captureMethod: "upload" | "snap" | "scan"; sourcePageNumber?: number; sourceEvidenceId?: string };
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 function metadataOf(value: EvidenceRecord["extra_metadata"]): Record<string, unknown> {
@@ -471,7 +471,7 @@ export default function DocumentsPage() {
       && (!scope!.caregiverId || scope!.caregiverId === getCaregiverId());
   };
 
-  const handleFiles = async (fileList: FileList | File[] | null, sourcePageNumbers: number[] = [], sourceEvidenceId?: string | null) => {
+  const handleFiles = async (fileList: FileList | File[] | null, sourcePageNumbers: number[] = [], sourceEvidenceId?: string | null, captureMethod: ReviewPage["captureMethod"] = "upload") => {
     const files = Array.from(fileList || []);
     if (!files.length) return;
     setUploadMessage(null);
@@ -490,6 +490,7 @@ export default function DocumentsPage() {
         rotation: 0,
         crop: { top: 0, right: 0, bottom: 0, left: 0 },
         previewUrl: isScannedImage ? URL.createObjectURL(file) : file.type === "application/pdf" ? URL.createObjectURL(file) : null,
+        captureMethod,
         ...(Number.isInteger(sourcePageNumbers[index]) && sourcePageNumbers[index] > 0 ? { sourcePageNumber: sourcePageNumbers[index] } : {}),
         ...(sourceEvidenceId ? { sourceEvidenceId } : {}),
       };
@@ -629,7 +630,7 @@ export default function DocumentsPage() {
     setCameraOpen(false);
     setCapturedPages([]);
     setIntakeMode("scan");
-    void handleFiles(pages, recoveryPageNumbers, recoverySourceEvidenceId);
+    void handleFiles(pages, recoveryPageNumbers, recoverySourceEvidenceId, "scan");
   };
 
 
@@ -682,21 +683,21 @@ export default function DocumentsPage() {
         if (!isCurrentScope()) return;
         const page = reviewPages[pageIndex];
         setUploadProgress("Saving original " + (pageIndex + 1) + " of " + reviewPages.length + ": " + page.file.name);
-        if (intakeMode === "scan" && page.file.type.startsWith("image/")) scanPageNumber += 1;
+        if (page.captureMethod === "scan" && page.file.type.startsWith("image/")) scanPageNumber += 1;
 
         const fields: Record<string, string> = {
           ingestion_key: page.ingestionKey,
           person_id: personId,
           caregiver_id: caregiverId,
           evidence_type: "document",
-          capture_method: intakeMode === "scan" ? "scan" : intakeMode === "capture" ? "snap" : "upload",
+          capture_method: page.captureMethod,
           capture_timestamp: page.captureTimestamp,
           scan_review_status: "not_reviewed",
           scan_rotation_degrees: String(page.rotation),
           scan_crop_json: JSON.stringify(page.crop),
           scan_text_prepared: "false",
         };
-        if (intakeMode === "scan" && page.file.type.startsWith("image/")) {
+        if (page.captureMethod === "scan" && page.file.type.startsWith("image/")) {
           fields.capture_page_number = String(page.sourcePageNumber ?? scanPageNumber);
           if (page.sourceEvidenceId) fields.capture_source_evidence_id = page.sourceEvidenceId;
         }
@@ -1042,8 +1043,8 @@ export default function DocumentsPage() {
         <p>One reliable place for care letters, discharge papers, prescriptions, appointment notes and other important files.</p>
       </header>
       <section className="documents-upload-actions" aria-label="Add care files and photos">
-        <input ref={uploadInputRef} type="file" multiple accept="image/*,application/pdf,text/*,.doc,.docx,.rtf,.odt,.eml,.msg,.csv,.json,.xml,.yaml,.yml" className="documents-file-input" onChange={(event) => { const files = Array.from(event.currentTarget.files || []); event.currentTarget.value = ""; if (!consumeFileSelectionScope()) { setUploadMessage({ kind: "error", text: "The active care record changed while you were choosing a file. Choose the file again for the current person." }); return; } setIntakeMode("upload"); void handleFiles(files); }} />
-        <input ref={snapInputRef} type="file" accept="image/*" capture="environment" className="documents-file-input" onChange={(event) => { const files = Array.from(event.currentTarget.files || []); event.currentTarget.value = ""; if (!consumeFileSelectionScope()) { setUploadMessage({ kind: "error", text: "The active care record changed while you were taking a photo. Choose the photo again for the current person." }); return; } setRecoveryPageNumbers([]); setRecoverySourceEvidenceId(null); setIntakeMode("capture"); void handleFiles(files); }} />
+        <input ref={uploadInputRef} type="file" multiple accept="image/*,application/pdf,text/*,.doc,.docx,.rtf,.odt,.eml,.msg,.csv,.json,.xml,.yaml,.yml" className="documents-file-input" onChange={(event) => { const files = Array.from(event.currentTarget.files || []); event.currentTarget.value = ""; if (!consumeFileSelectionScope()) { setUploadMessage({ kind: "error", text: "The active care record changed while you were choosing a file. Choose the file again for the current person." }); return; } setIntakeMode("upload"); void handleFiles(files, [], null, "upload"); }} />
+        <input ref={snapInputRef} type="file" accept="image/*" capture="environment" className="documents-file-input" onChange={(event) => { const files = Array.from(event.currentTarget.files || []); event.currentTarget.value = ""; if (!consumeFileSelectionScope()) { setUploadMessage({ kind: "error", text: "The active care record changed while you were taking a photo. Choose the photo again for the current person." }); return; } setRecoveryPageNumbers([]); setRecoverySourceEvidenceId(null); setIntakeMode("capture"); void handleFiles(files, [], null, "snap"); }} />
         <button type="button" onClick={() => openDocumentFilePicker(uploadInputRef.current)} disabled={uploading || loading} className="documents-upload-action"><Upload size={17} />Upload files</button>
         <button type="button" onClick={() => openDocumentFilePicker(snapInputRef.current)} disabled={uploading || loading} className="documents-upload-action"><Camera size={17} />Snap a photo</button>
         <button type="button" onClick={() => { setCapturedPages([]); setRecoveryPageNumbers([]); setRecoverySourceEvidenceId(null); setCameraError(null); setCameraFacingMode("environment"); setCameraOpen(true); }} disabled={uploading || loading} className="documents-upload-action"><ScanLine size={17} />Scan pages</button>
