@@ -3367,6 +3367,10 @@ await record("Add an update stays usable without unrelated dashboard reads", asy
   ].includes(item.path)).length, 0,
     "Add an update must not depend on Today, history, Needs attention, Notifications or document-status reads");
 
+  // The saved update remains visible in its capture mode. Return to the
+  // explicit choice screen before starting a separate photo capture.
+  await resilient.page.getByRole("button", { name: "Back to choices", exact: true }).click();
+
   // Original photo bytes use the same encrypted, identity-scoped queue.
   const tinyPng = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p0cAAAAASUVORK5CYII=",
