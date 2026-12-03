@@ -3371,6 +3371,10 @@ await record("Add an update stays usable without unrelated dashboard reads", asy
   // explicit choice screen before starting a separate photo capture.
   await resilient.page.getByRole("button", { name: "Back to choices", exact: true }).click();
 
+  // The written-update form remains open after a successful save. Return to
+  // the capture choices before selecting the separate photo workflow.
+  await resilient.page.getByRole("button", { name: "Back to choices", exact: true }).click();
+
   // Original photo bytes use the same encrypted, identity-scoped queue.
   const tinyPng = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p0cAAAAASUVORK5CYII=",
