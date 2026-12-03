@@ -623,6 +623,17 @@ export default function DocumentsPage() {
   };
 
 
+  const removeReviewPage = (index: number) => {
+    const removed = reviewPages[index];
+    if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
+    const remaining = reviewPages.filter((_, pageIndex) => pageIndex !== index);
+    setReviewPages(remaining);
+    setUploadMessage(remaining.length > 0 ? {
+      kind: "success",
+      text: `${remaining.length} ${remaining.length === 1 ? "file is" : "files are"} ready to save. SolenOS will read them and prepare details for you to check after upload.`,
+    } : null);
+  };
+
   const saveReviewedPages = async () => {
     if (!reviewPages.length) {
       setUploadMessage({ kind: "error", text: "Choose a file or scan page before saving." });
@@ -1105,7 +1116,7 @@ export default function DocumentsPage() {
               </div>
             </div>}
             {page.note && <p style={{ fontSize: "calc(13px * var(--solenos-text-scale, 1))", lineHeight: 1.5, color: "var(--text-secondary)" }}>{page.note}</p>}
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}><button type="button" onClick={() => { if (page.previewUrl) URL.revokeObjectURL(page.previewUrl); setReviewPages((current) => current.filter((_, i) => i !== index)); }} disabled={uploading} style={{ justifySelf: "start", minHeight: 38, border: "1px solid var(--border)", borderRadius: 8, padding: "6px 10px", background: "var(--surface)", color: "var(--text)" }}>Remove</button></div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}><button type="button" onClick={() => removeReviewPage(index)} disabled={uploading} style={{ justifySelf: "start", minHeight: 38, border: "1px solid var(--border)", borderRadius: 8, padding: "6px 10px", background: "var(--surface)", color: "var(--text)" }}>Remove</button></div>
           </article>)}</div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}><button type="button" onClick={() => void saveReviewedPages()} disabled={uploading || reviewPages.length === 0} style={{ minHeight: 44, display: "inline-flex", alignItems: "center", gap: 8, border: "1px solid var(--theme-action-border)", borderRadius: 9, background: "var(--theme-action-bg)", color: "var(--theme-action-fg)", fontWeight: 750, padding: "10px 13px" }}>{uploading ? <LoaderCircle size={17} className="animate-spin" /> : <ShieldCheck size={17} />}Save files</button><button type="button" onClick={() => setReviewPages([])} disabled={uploading} style={{ minHeight: 44, border: "1px solid var(--border)", borderRadius: 9, background: "var(--surface)", color: "var(--text)", padding: "10px 13px" }}>Discard selected files</button></div>
         </section>}
