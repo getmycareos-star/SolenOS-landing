@@ -489,7 +489,11 @@ export default function DocumentsPage() {
       };
     });
     setReviewPages((current) => [...current, ...pages]);
-    setUploadMessage({ kind: "success", text: `${files.length} ${files.length === 1 ? "file is" : "files are"} ready to save. SolenOS will read them and prepare details for you to check after upload.` });
+    const readyFileCount = reviewPages.length + pages.length;
+    setUploadMessage({
+      kind: "success",
+      text: `${readyFileCount} ${readyFileCount === 1 ? "file is" : "files are"} ready to save. SolenOS will read them and prepare details for you to check after upload.`,
+    });
   };
 
   const loadVersionComparison = useCallback(async (evidenceId: string) => {
