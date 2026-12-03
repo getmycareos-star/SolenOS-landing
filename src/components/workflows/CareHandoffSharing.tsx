@@ -373,7 +373,15 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
   const [sourceFreshness, setSourceFreshness] = useState<{ status: string; stale_source_count?: number; unknown_source_count?: number } | null>(null);
   const [reviewConfirmed, setReviewConfirmed] = useState(false);
   const [incompleteSourcesAcknowledgedFor, setIncompleteSourcesAcknowledgedFor] = useState<string | null>(null);
-  const incompleteSourcesAcknowledged = Boolean(draft && incompleteSourcesAcknowledgedFor === draft.draft_id);
+  // Bind the acknowledgement to the exact saved draft revision. Editing an
+  // existing draft must require a fresh review of its current limitations.
+  const incompleteSourcesAcknowledgementKey = draft
+    ? `${draft.draft_id}:${draft.revision_number ?? 1}`
+    : null;
+  const incompleteSourcesAcknowledged = Boolean(
+    incompleteSourcesAcknowledgementKey
+    && incompleteSourcesAcknowledgedFor === incompleteSourcesAcknowledgementKey
+  );
   const [reviewedSourceRefs, setReviewedSourceRefs] = useState<string[]>([]);
   const [activeInbox, setActiveInbox] = useState<InboxItem | null>(null);
   const [activeSnapshot, setActiveSnapshot] = useState<Snapshot | null>(null);
@@ -1075,7 +1083,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
             {draft.limitations?.filter(item => ["unavailable", "failed", "partial"].includes(item.status)).map((item, index) => <p key={item.source + index} style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "5px 0" }}>{item.source === "allergies" ? "Allergy information is not available from a connected source. This does not mean there are no allergies." : readableSection(item.source) + ": " + readableStatus(item.status)}</p>)}
             {draft.partial_sources?.map(item => <p key={item.source} style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "5px 0" }}>{readableSection(item.source)} may contain more saved details than this summary includes.</p>)}
             <label style={{ display: "flex", alignItems: "flex-start", gap: 8, marginTop: 8, lineHeight: 1.5, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
-              <input type="checkbox" checked={incompleteSourcesAcknowledged} disabled={busy} onChange={event => setIncompleteSourcesAcknowledgedFor(event.target.checked ? draft.draft_id : null)} />
+              <input type="checkbox" checked={incompleteSourcesAcknowledged} disabled={busy} onChange={event => setIncompleteSourcesAcknowledgedFor(event.target.checked ? incompleteSourcesAcknowledgementKey : null)} />
               <span>I have reviewed these limitations. I understand this summary may be incomplete, and missing information must not be treated as a negative finding.</span>
             </label>
           </div>}
