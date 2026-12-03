@@ -1433,7 +1433,7 @@ await record("01c workspace links, browser back, More menu and account form vali
       "Test-only note to verify that a new saved revision requires a fresh limitations review."
     );
     await familyDialog.getByRole("button", { name: "Save draft changes", exact: true }).click();
-    await familyDialog.getByText("Your changes were saved. They have not been approved or shared.").waitFor({ timeout: 15_000 });
+    await page.getByRole("status").filter({ hasText: "Your changes were saved. They have not been approved or shared." }).waitFor({ timeout: 15_000 });
     await page.waitForFunction(() => {
       const checkbox = Array.from(document.querySelectorAll('[role="dialog"] input[type="checkbox"]'))
         .find(input => input.parentElement?.textContent?.includes("I have reviewed these limitations"));
