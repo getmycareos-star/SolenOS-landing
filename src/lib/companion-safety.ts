@@ -17,3 +17,17 @@ export function isEmergencyCompanionResponse(response: CompanionSafetySignal): b
     reply.startsWith('this may be an emergency.')
   )
 }
+
+
+/**
+ * Coverage copy is shown only when the response actually checked the record.
+ * Emergency fast-paths deliberately skip retrieval; they must not imply that
+ * saved notes or documents were inspected.
+ */
+export function shouldShowCompanionCoverage(responseMode?: string | null, coverageStatus?: string | null): boolean {
+  return (
+    responseMode !== 'deterministic_product_identity' &&
+    responseMode !== 'deterministic_emergency_safety' &&
+    coverageStatus !== 'not_retrieved_for_emergency'
+  )
+}
