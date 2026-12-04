@@ -1037,7 +1037,11 @@ export default function Companion({ home = false, initialPrompt = null }: { home
         ? 'This report is already in your Care Record.'
         : proposalStatus === 'rejected'
           ? 'This report was previously declined and was not added to your Care Record.'
-          : 'Saved for review. It will not enter your Care Record unless you accept it below.')
+          : proposalStatus === 'withdrawn'
+            ? 'This report was previously withdrawn and was not added to your Care Record.'
+            : proposalStatus === 'corrected'
+              ? 'This report was previously corrected. Review the updated suggestion before adding anything to your Care Record.'
+              : 'Saved for review. It will not enter your Care Record unless you accept it below.')
       await loadPendingCareUpdates()
     } catch {
       if (isCurrentCareScope()) setCareUpdateError('This message could not be saved for review. It has not been added to your Care Record.')
