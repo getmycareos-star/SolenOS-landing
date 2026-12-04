@@ -1334,7 +1334,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
                           ? caregiverSafeGeneratedText(msg.safety_note) || "I couldn't find enough information in your Care Record to give a reliable answer, so this is only a brief supportive reply. Nothing was changed in your Care Record."
                           : `This is a brief support message, not an answer based on your Care Record. ${caregiverSafeGeneratedText(msg.safety_note) || "It uses a safety check or information already saved. Nothing was changed in your Care Record."}`}</p>
                     </section>}
-                    {!isUser && coverage && msg.response_mode !== 'deterministic_product_identity' && <section className="companion-provenance" role="status" aria-label="What care information was checked">
+                    {!isUser && coverage && msg.response_mode !== 'deterministic_product_identity' && msg.response_mode !== 'deterministic_emergency_safety' && coverage.status !== 'not_retrieved_for_emergency' && <section className="companion-provenance" role="status" aria-label="What care information was checked">
                       <strong>What care information was checked</strong>
                       <p>{coverageIsPartial
                         ? 'We couldn’t check every saved note or document, so this answer may miss important details.'
