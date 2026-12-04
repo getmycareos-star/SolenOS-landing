@@ -1333,7 +1333,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
                         </div>
                       ))}
                     </section>}
-                    {!isUser && msg.claim_provenance && <section className="companion-provenance" aria-label="Saved information behind this answer">
+                    {!isUser && (msg.claim_provenance?.claims?.length ?? 0) > 0 && <section className="companion-provenance" aria-label="Saved information behind this answer">
                       <strong>Where this answer came from</strong>
                       <p>Each statement is checked against the wording in saved records. A match does not prove that a report is true or that two records came from different people.</p>
                       <p><strong>Details from your Care Record</strong></p>
