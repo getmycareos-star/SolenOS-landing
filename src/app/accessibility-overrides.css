@@ -778,3 +778,18 @@ a, button, input, select, textarea, label, summary { -webkit-tap-highlight-color
   .workspace-handoffs-create { width: 100%; }
 }
 
+
+
+/* Dark-mode LCR recovery states keep their own dark surface instead of
+   inheriting the pale status-pill background with light foreground text. */
+:root[data-solenos-theme="dark"] .solenos-chat-app .solenos-chat-main .lcr-record-section .lcr-entry-status {
+  background: #2b3d30 !important;
+  color: #f3f7f3 !important;
+  border: 1px solid #435a48 !important;
+}
+:root[data-solenos-theme="dark"] .solenos-chat-app .solenos-chat-main .lcr-record-section .solenos-care-next-step__actions > .solenos-care-primary-action {
+  background: #b9d0ba !important;
+  border-color: #b9d0ba !important;
+  color: #1b2b20 !important;
+  -webkit-text-fill-color: #1b2b20 !important;
+}
