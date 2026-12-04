@@ -1021,12 +1021,21 @@ export default function Companion({ home = false, initialPrompt = null }: { home
     setCareUpdateError(null)
     setCareUpdateNotice(null)
     try {
-      const response = await postJSON('/companion/care-updates/from-message/' + encodeURIComponent(messageId), { confirm_care_report: true }) as { proposal?: { status?: string } }
+      const response = await postJSON('/companion/care-updates/from-message/' + encodeURIComponent(messageId), { confirm_care_report: true }) as {
+        proposal?: { id?: string; status?: string }
+      }
       if (!isCurrentCareScope()) return
+      const proposalStatus = response?.proposal?.status
+      if (
+        !response?.proposal?.id
+        || !['pending_authorization', 'accepted', 'rejected', 'withdrawn', 'corrected'].includes(proposalStatus ?? '')
+      ) {
+        throw new Error('The server did not confirm a saved care report for review.')
+      }
       setConfirmingCareReportId(null)
-      setCareUpdateNotice(response?.proposal?.status === 'accepted'
+      setCareUpdateNotice(proposalStatus === 'accepted'
         ? 'This report is already in your Care Record.'
-        : response?.proposal?.status === 'rejected'
+        : proposalStatus === 'rejected'
           ? 'This report was previously declined and was not added to your Care Record.'
           : 'Saved for review. It will not enter your Care Record unless you accept it below.')
       await loadPendingCareUpdates()
