@@ -1337,7 +1337,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
                       <strong>Where this answer came from</strong>
                       <p>Each statement is checked against the wording in saved records. A match does not prove that a report is true or that two records came from different people.</p>
                       <p><strong>Details from your Care Record</strong></p>
-                      {msg.claim_provenance.claims.map(claim => (
+                      {(msg.claim_provenance?.claims ?? []).map(claim => (
                         <article key={claim.claim_id} className="companion-provenance-details">
                           <p><strong>{caregiverSafeGeneratedText(claim.text) || "A possible care detail needs your review."}</strong></p>
                           {claim.support_status === 'aggregate_count_mismatch' && <p role="note">The saved care updates do not support this number. The saved information shows {claim.aggregate_review?.count ?? 'an unconfirmed number'} separate updates in the time period you asked about.</p>}
