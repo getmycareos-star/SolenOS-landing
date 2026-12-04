@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { isEmergencyCompanionResponse } from '../src/lib/companion-safety'
+import { isEmergencyCompanionResponse, shouldShowCompanionCoverage } from '../src/lib/companion-safety'
 
 const cases = [
   {
@@ -70,4 +70,20 @@ for (const testCase of cases) {
   )
 }
 
-console.log(`PASS: ${cases.length} Companion emergency-signal cases`)
+const coverageCases = [
+  { name: 'emergency fast-path does not claim record retrieval', mode: 'deterministic_emergency_safety', status: 'not_retrieved_for_emergency', expected: false },
+  { name: 'emergency status never displays record coverage', mode: 'deterministic_emergency_safety', status: 'partial', expected: false },
+  { name: 'urgent baseline-change response can disclose actual retrieval coverage', mode: 'deterministic_urgent_care_change', status: 'available', expected: true },
+  { name: 'partial retrieval remains disclosed for ordinary answers', mode: 'model_or_grounded_fallback', status: 'partial', expected: true },
+  { name: 'product identity response does not claim record coverage', mode: 'deterministic_product_identity', status: 'available', expected: false },
+]
+
+for (const testCase of coverageCases) {
+  assert.equal(
+    shouldShowCompanionCoverage(testCase.mode, testCase.status),
+    testCase.expected,
+    testCase.name,
+  )
+}
+
+console.log(`PASS: ${cases.length} Companion emergency-signal cases; ${coverageCases.length} coverage-disclosure cases`)
