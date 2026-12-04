@@ -1326,7 +1326,11 @@ export default function Companion({ home = false, initialPrompt = null }: { home
                     {!isUser && msg.ai_generated === false && <section className="companion-provenance" role="status" aria-label="Response note">
                       <p>{msg.response_mode === 'deterministic_product_identity'
                         ? "This answer is about SolenOS, not the person's Care Record."
-                        : msg.response_mode === 'deterministic_low_capacity_support_fallback'
+                        : msg.response_mode === 'deterministic_urgent_care_change'
+                          ? "This safety response is not a diagnosis. It recommends prompt medical assessment. Nothing was changed in your Care Record."
+                          : msg.response_mode === 'deterministic_emergency_safety'
+                            ? "This safety response is not a diagnosis. It directs you to urgent real-world help. Nothing was changed in your Care Record."
+                            : msg.response_mode === 'deterministic_low_capacity_support_fallback'
                           ? caregiverSafeGeneratedText(msg.safety_note) || "I couldn't find enough information in your Care Record to give a reliable answer, so this is only a brief supportive reply. Nothing was changed in your Care Record."
                           : `This is a brief support message, not an answer based on your Care Record. ${caregiverSafeGeneratedText(msg.safety_note) || "It uses a safety check or information already saved. Nothing was changed in your Care Record."}`}</p>
                     </section>}
