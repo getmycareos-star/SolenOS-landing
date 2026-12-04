@@ -1323,7 +1323,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
                         ? 'We couldn’t check every saved note or document, so this answer may miss important details.'
                         : 'We checked the saved notes and documents available for this question. If something is missing from your Care Record, we may not know about it.'}</p>
                     </section>}
-                    {!isUser && msg.ai_generated && (msg.source_record_refs?.length ?? 0) > 0 && <section className="companion-provenance" aria-label="What this answer is based on">
+                    {!isUser && (msg.source_record_refs?.length ?? 0) > 0 && <section className="companion-provenance" aria-label="What this answer is based on">
                       <strong>What this answer is based on</strong>
                       {msg.source_record_refs?.map((reference, referenceIndex) => (
                         <div key={reference.record_type + ':' + reference.record_id + ':' + referenceIndex}>
@@ -1333,7 +1333,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
                         </div>
                       ))}
                     </section>}
-                    {!isUser && msg.ai_generated && msg.claim_provenance && <section className="companion-provenance" aria-label="Saved information behind this answer">
+                    {!isUser && msg.claim_provenance && <section className="companion-provenance" aria-label="Saved information behind this answer">
                       <strong>Where this answer came from</strong>
                       <p>Each statement is checked against the wording in saved records. A match does not prove that a report is true or that two records came from different people.</p>
                       <p><strong>Details from your Care Record</strong></p>
