@@ -13,6 +13,14 @@ const cases = [
     expected: true,
   },
   {
+    name: 'prompt medical assessment for a recent baseline change is not automatically an emergency overlay',
+    response: {
+      safety_note: 'A recent departure from the reported baseline with cognitive, behavioural, or mobility change triggered prompt human medical-assessment guidance; no diagnosis was made.',
+      reply: 'This sounds like a recent change from the person\'s usual pattern. Please contact their doctor promptly today for assessment.',
+    },
+    expected: false,
+  },
+  {
     name: 'unsupported trend is not an emergency',
     response: {
       guard_verdict: 'blocked',
