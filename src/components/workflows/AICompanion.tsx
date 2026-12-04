@@ -1044,7 +1044,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
               : 'Saved for review. It will not enter your Care Record unless you accept it below.')
       await loadPendingCareUpdates()
     } catch {
-      if (isCurrentCareScope()) setCareUpdateError('This message could not be saved for review. It has not been added to your Care Record.')
+      if (isCurrentCareScope()) setCareUpdateError('We couldn’t confirm whether this was saved for review. Nothing has been added to your Care Record. Refresh care suggestions before trying again.')
     } finally {
       if (isCurrentCareScope()) setSavingCareReportId(null)
     }
