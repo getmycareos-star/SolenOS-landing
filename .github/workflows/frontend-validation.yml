@@ -119,6 +119,8 @@ jobs:
       - name: Apply backend Alembic migrations to PostgreSQL
         working-directory: backend-service/backend
         run: alembic -c alembic.ini upgrade head
+      - name: Require explicit no-production release certification trigger in backend checkout
+        run: test -f backend-service/backend/docs/RELEASE_CERTIFICATION_TRIGGER.md
       - name: Record exact backend source revision used by E2E
         shell: bash
         run: |
@@ -247,7 +249,7 @@ jobs:
             echo "Backend main advanced during verification: tested=$BACKEND_SHA current=$backend_head"
             exit 1
           }
-      - name: Require all backend PostgreSQL, document, backup and live-Qwen gates for the exact backend SHA
+      - name: Require exact-SHA backend and frontend regression gates
         shell: bash
         env:
           BACKEND_SHA: ${{ env.BACKEND_SHA }}
@@ -264,10 +266,11 @@ jobs:
           from pathlib import Path
 
           backend_sha = os.environ.get("BACKEND_SHA", "").strip()
-          if not backend_sha:
-              raise SystemExit("BACKEND_SHA is required; refusing an unbound release certificate")
+          frontend_sha = os.environ.get("GITHUB_SHA", "").strip()
+          if not backend_sha or not frontend_sha:
+              raise SystemExit("Both source SHAs are required; refusing an unbound release certificate")
 
-          required = {
+          required_backend = {
               "Backend validation",
               "Backup and recovery verification",
               "PostgreSQL migration validation",
@@ -277,19 +280,16 @@ jobs:
               "Companion live Qwen inference evaluation",
               "Delta Engine live Qwen acceptance",
           }
-          query = urllib.parse.urlencode({"head_sha": backend_sha, "per_page": 100})
-          url = (
-              "https://api.github.com/repos/getmycareos-star/SolenOS_backend/actions/runs?"
-              + query
-          )
-          deadline = time.monotonic() + 75 * 60
-          headers = {
-              "Accept": "application/vnd.github+json",
-              "User-Agent": "SolenOS-release-certification",
-              "X-GitHub-Api-Version": "2022-11-28",
+          required_frontend = {
+              "Frontend main validation",
+              "Frontend checks",
+              "Living Care Record architecture validation",
+              "Frontend-backend integration contract audit",
+              "Open Loop UI end-to-end",
+              "Critical care journeys — live Qwen browser acceptance",
+              "Netlify preview verification (publishing disabled)",
           }
-          latest = {}
-          terminal_failures = {"failure", "cancelled", "timed_out", "action_required", "startup_failure"}
+
           def current_main_sha(repository):
               result = subprocess.run(
                   ["git", "ls-remote", f"https://github.com/getmycareos-star/{repository}.git", "refs/heads/main"],
@@ -299,70 +299,139 @@ jobs:
               )
               return result.stdout.split()[0] if result.stdout.strip() else ""
 
+          def latest_runs(payload, expected_sha, required_names):
+              selected = {}
+              for run in payload.get("workflow_runs", []):
+                  if (
+                      run.get("head_sha") != expected_sha
+                      or run.get("head_branch") != "main"
+                      or run.get("name") not in required_names
+                  ):
+                      continue
+                  name = run["name"]
+                  if name not in selected or run.get("created_at", "") > selected[name].get("created_at", ""):
+                      selected[name] = run
+              return selected
+
+          def fetch_runs(repository, sha):
+              query = urllib.parse.urlencode({"head_sha": sha, "per_page": 100})
+              url = f"https://api.github.com/repos/getmycareos-star/{repository}/actions/runs?{query}"
+              request = urllib.request.Request(
+                  url,
+                  headers={
+                      "Accept": "application/vnd.github+json",
+                      "User-Agent": "SolenOS-release-certification",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                  },
+              )
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  return json.loads(response.read().decode("utf-8"))
+
+          deadline = time.monotonic() + 75 * 60
+          terminal_failures = {
+              "failure", "cancelled", "timed_out", "action_required", "startup_failure"
+          }
+          latest_backend = {}
+          latest_frontend = {}
+
           while time.monotonic() < deadline:
               if current_main_sha("SolenOS_backend") != backend_sha:
                   raise SystemExit("Backend main advanced during certification; refusing stale release evidence")
-              if current_main_sha("SolenOS-landing") != os.environ.get("GITHUB_SHA", ""):
+              if current_main_sha("SolenOS-landing") != frontend_sha:
                   raise SystemExit("Frontend main advanced during certification; refusing stale release evidence")
-              request = urllib.request.Request(url, headers=headers)
-              with urllib.request.urlopen(request, timeout=30) as response:
-                  payload = json.loads(response.read().decode("utf-8"))
-              latest = {}
-              for run in payload.get("workflow_runs", []):
-                  if run.get("head_sha") != backend_sha or run.get("head_branch") != "main" or run.get("name") not in required:
-                      continue
-                  name = run["name"]
-                  if name not in latest or run.get("created_at", "") > latest[name].get("created_at", ""):
-                      latest[name] = run
 
-              print("Exact backend SHA:", backend_sha)
-              for name in sorted(required):
-                  run = latest.get(name)
-                  if run is None:
-                      print(f"WAIT {name}: no run found for exact SHA")
-                      continue
-                  print(
-                      f"{run.get('status')} {run.get('conclusion')} "
-                      f"{name} run_id={run.get('id')}"
-                  )
-                  if run.get("status") == "completed" and run.get("conclusion") in terminal_failures:
-                      raise SystemExit(
-                          f"Backend release gate failed: {name} "
-                          f"({run.get('conclusion')}) {run.get('html_url')}"
-                      )
+              latest_backend = latest_runs(
+                  fetch_runs("SolenOS_backend", backend_sha),
+                  backend_sha,
+                  required_backend,
+              )
+              latest_frontend = latest_runs(
+                  fetch_runs("SolenOS-landing", frontend_sha),
+                  frontend_sha,
+                  required_frontend,
+              )
 
-              if all(
-                  name in latest
-                  and latest[name].get("status") == "completed"
-                  and latest[name].get("conclusion") == "success"
-                  for name in required
+              for label, required_names, selected in (
+                  ("BACKEND", required_backend, latest_backend),
+                  ("FRONTEND", required_frontend, latest_frontend),
               ):
-                  results = [
+                  print(f"{label} exact SHA: {backend_sha if label == 'BACKEND' else frontend_sha}")
+                  for name in sorted(required_names):
+                      run = selected.get(name)
+                      if run is None:
+                          print(f"WAIT {label} {name}: no run found for exact main SHA")
+                          continue
+                      print(
+                          f"{run.get('status')} {run.get('conclusion')} "
+                          f"{name} run_id={run.get('id')}"
+                      )
+                      if (
+                          run.get("status") == "completed"
+                          and run.get("conclusion") in terminal_failures
+                      ):
+                          raise SystemExit(
+                              f"{label} release gate failed: {name} "
+                              f"({run.get('conclusion')}) {run.get('html_url')}"
+                          )
+
+              backend_complete = all(
+                  name in latest_backend
+                  and latest_backend[name].get("status") == "completed"
+                  and latest_backend[name].get("conclusion") == "success"
+                  for name in required_backend
+              )
+              frontend_complete = all(
+                  name in latest_frontend
+                  and latest_frontend[name].get("status") == "completed"
+                  and latest_frontend[name].get("conclusion") == "success"
+                  for name in required_frontend
+              )
+              if backend_complete and frontend_complete:
+                  backend_results = [
                       {
                           "name": name,
-                          "run_id": latest[name].get("id"),
-                          "head_sha": latest[name].get("head_sha"),
-                          "conclusion": latest[name].get("conclusion"),
-                          "html_url": latest[name].get("html_url"),
+                          "run_id": latest_backend[name].get("id"),
+                          "head_sha": latest_backend[name].get("head_sha"),
+                          "conclusion": latest_backend[name].get("conclusion"),
+                          "html_url": latest_backend[name].get("html_url"),
                       }
-                      for name in sorted(required)
+                      for name in sorted(required_backend)
+                  ]
+                  frontend_results = [
+                      {
+                          "name": name,
+                          "run_id": latest_frontend[name].get("id"),
+                          "head_sha": latest_frontend[name].get("head_sha"),
+                          "conclusion": latest_frontend[name].get("conclusion"),
+                          "html_url": latest_frontend[name].get("html_url"),
+                      }
+                      for name in sorted(required_frontend)
                   ]
                   Path("reports/backend-workflow-results.json").write_text(
-                      json.dumps(results, indent=2) + "\n", encoding="utf-8"
+                      json.dumps(backend_results, indent=2) + "\n", encoding="utf-8"
                   )
-                  print("All required backend gates passed for the exact backend SHA.")
+                  Path("reports/frontend-workflow-results.json").write_text(
+                      json.dumps(frontend_results, indent=2) + "\n", encoding="utf-8"
+                  )
+                  print("All required backend and frontend gates passed for both exact main SHAs.")
                   break
-              time.sleep(120)
+              time.sleep(180)
           else:
-              missing_or_incomplete = [
-                  name for name in sorted(required)
-                  if name not in latest
-                  or latest[name].get("status") != "completed"
-                  or latest[name].get("conclusion") != "success"
-              ]
+              missing = []
+              for label, required_names, selected in (
+                  ("backend", required_backend, latest_backend),
+                  ("frontend", required_frontend, latest_frontend),
+              ):
+                  for name in sorted(required_names):
+                      run = selected.get(name)
+                      if (
+                          run is None
+                          or run.get("status") != "completed"
+                          or run.get("conclusion") != "success"
+                      ):
+                          missing.append(f"{label}: {name}")
               raise SystemExit(
-                  "Timed out waiting for exact-SHA backend release gates: "
-                  + ", ".join(missing_or_incomplete)
+                  "Timed out waiting for exact-SHA release gates: " + ", ".join(missing)
               )
           PY
       - name: Write combined frontend and backend release-candidate evidence
@@ -379,6 +448,12 @@ jobs:
           backend_workflow_results = json.loads(
               Path("reports/backend-workflow-results.json").read_text(encoding="utf-8")
           )
+          frontend_workflow_results = json.loads(
+              Path("reports/frontend-workflow-results.json").read_text(encoding="utf-8")
+          )
+          release_trigger = Path("backend-service/backend/docs/RELEASE_CERTIFICATION_TRIGGER.md")
+          if not release_trigger.is_file():
+              raise SystemExit("Explicit backend release certification trigger is missing")
 
           database_url = os.environ["DATABASE_URL"]
           engine = create_engine(database_url)
@@ -424,6 +499,13 @@ jobs:
               "checks": {
                   "frontend_typecheck_and_production_build": "passed",
                   "frontend_contract_regression_suite": "passed",
+                  "frontend_main_validation": "passed",
+                  "frontend_checks": "passed",
+                  "lcr_architecture_validation": "passed",
+                  "frontend_backend_route_contract_audit": "passed",
+                  "open_loop_postgresql_browser_e2e": "passed",
+                  "live_qwen_caregiver_browser_acceptance": "passed",
+                  "netlify_preview_safety_checks_no_publish": "passed",
                   "postgresql_alembic_upgrade": "passed",
                   "fastapi_health_and_ready": "passed",
                   "chromium_caregiver_journeys": "passed",
@@ -444,6 +526,8 @@ jobs:
                   "consent_postgresql_restart_and_cross_caregiver_isolation": "passed",
               },
               "backend_workflow_results": backend_workflow_results,
+              "frontend_workflow_results": frontend_workflow_results,
+              "backend_release_certification_trigger": "present",
               "production_database_access": False,
               "production_deployment": False,
               "production_migration": False,
