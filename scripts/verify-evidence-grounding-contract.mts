@@ -261,7 +261,9 @@ assert(companionPanel.includes("We couldn’t check how recent these care detail
 
 assert(companionPanel.includes("deterministic_product_identity"), "Companion must distinguish deterministic product-identity answers from care-record answers");
 assert(companionPanel.includes("This answer is about SolenOS, not the person's Care Record."), "product identity answers must be explained without suggesting a care-record lookup");
-assert(companionPanel.includes("msg.response_mode !== 'deterministic_product_identity'"), "product identity answers must not display a claim that care records were checked");
+const companionSafety = fs.readFileSync(path.join(process.cwd(), "src/lib/companion-safety.ts"), "utf8");
+assert(companionPanel.includes("shouldShowCompanionCoverage(msg.response_mode, coverage.status)"), "Companion coverage rendering must use the shared response-mode policy");
+assert(companionSafety.includes("responseMode !== 'deterministic_product_identity'"), "product identity answers must not display a claim that care records were checked");
 console.log("PASS: Companion identity responses are clearly separated from care-record evidence in the caregiver UI.");
 
 
