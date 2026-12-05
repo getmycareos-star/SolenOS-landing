@@ -170,6 +170,50 @@ function authorizationHeaders(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
+/** Record coarse API outcomes only; never send request bodies, URLs with IDs, or care text. */
+function workflowForUsagePath(path: string): string | null {
+  const normalized = (path.split("?")[0] || "").replace(/^\/api\/v1/, "").toLowerCase();
+  if (normalized.includes("/learning/")) return null;
+  if (normalized.includes("capture") || normalized.includes("situation") || normalized.includes("daily-care")) return "daily_care";
+  if (normalized.includes("document") || normalized.includes("upload")) return "documents";
+  if (normalized.includes("companion")) return "companion";
+  if (normalized.includes("appointment")) return "appointments";
+  if (normalized.includes("handoff")) return "handoffs";
+  if (normalized.includes("continuity") || normalized.includes("/lcr")) return "lcr";
+  if (normalized.includes("preference") || normalized.includes("settings") || normalized.includes("consent")) return "settings";
+  return null;
+}
+
+function recordApiWriteOutcome(path: string, status: number): void {
+  if (typeof window === "undefined") return;
+  const workflow = workflowForUsagePath(path);
+  const token = getAnonymousAccessToken();
+  if (!workflow || !token) return;
+  const successful = status >= 200 && status < 400;
+  const idempotencyKey = typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const event = {
+    idempotency_key: idempotencyKey,
+    event_name: successful ? "api_write_succeeded" : "api_write_failed",
+    workflow,
+    outcome: successful ? "success" : "failure",
+    occurred_at: new Date().toISOString(),
+    properties: {
+      surface: "browser_api",
+      ...(!successful ? { failure_code: status >= 500 ? "http_5xx" : "http_4xx" } : {}),
+    },
+  };
+  // Telemetry is best-effort and never delays or changes the result of a care write.
+  void fetch(resolveApiUrl("/learning/usage-events"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ events: [event] }),
+    cache: "no-store",
+    keepalive: true,
+  }).catch(() => undefined);
+}
+
 /** Resolve the scoped bearer capability before protected API calls.
  * Concurrent first-use requests share ensureAnonymousSession's in-flight promise.
  * A complete, unexpired session is reused rather than refreshed on every request.
@@ -619,6 +663,7 @@ export async function postJSON(path: string, body: unknown, extraHeaders: Record
       signal: requestOptions.signal,
     });
   }
+  recordApiWriteOutcome(path, res.status);
   return handleResponse(res);
 }
 
@@ -629,6 +674,7 @@ export async function patchJSON(path: string, body: unknown) {
     headers: { 'Content-Type': 'application/json', ...authHeaders },
     body: JSON.stringify(body),
   })
+  recordApiWriteOutcome(path, res.status);
   return handleResponse(res)
 }
 
@@ -640,6 +686,7 @@ export async function deleteJSON(path: string, body?: unknown) {
     headers: { ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...authHeaders },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
+  recordApiWriteOutcome(path, res.status);
   return handleResponse(res);
 }
 
@@ -727,6 +774,7 @@ export async function putJSON(path: string, body: unknown) {
     headers: { 'Content-Type': 'application/json', ...authHeaders },
     body: JSON.stringify(body),
   })
+  recordApiWriteOutcome(path, res.status);
   return handleResponse(res)
 }
 
@@ -813,6 +861,7 @@ export async function postFormData(path: string, body: FormData, onUploadProgres
     const nextToken = await refreshSessionAfterUnauthorized(previousToken);
     res = await send({ ...headers, Authorization: `Bearer ${nextToken}` });
   }
+  recordApiWriteOutcome(backendPath, res.status);
   return handleResponse(res);
 }
 
