@@ -150,6 +150,11 @@ export function BehaviouralIntelligencePanel({ personId }: { personId: string })
                 <strong>{label(item.category)}</strong>
                 <p>{item.interpretation}</p>
                 <small>{item.observation_count} recorded observation(s) across {item.distinct_observation_days} day(s) · {dateLabel(item.first_observed_at)} to {dateLabel(item.last_observed_at)}</small>
+                {item.personal_history_reference && (
+                  <small>
+                    Available history for this behaviour spans {item.personal_history_reference.observed_span_days} day(s). This is a descriptive reference, not a stable personal baseline; observation coverage is unknown.
+                  </small>
+                )}
                 <small>{item.distinct_reporter_count ?? 0} distinct reporter(s) recorded · {item.distinct_source_count ?? item.evidence_ids.length} source record(s). This is not independent clinical confirmation.</small>
                 <small>{item.source_references.map((source) => source.observer_label).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(", ") || "Reporter not identified in the available record"}</small>
                 <p className="behavioural-intelligence-caveat">{item.recorded_frequency_context?.interpretation || "Recorded counts are not a true rate without observation coverage."}</p>
