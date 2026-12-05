@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import AppointmentWorkspace from "@/components/workflows/AppointmentWorkspace";
+import { recordProductUsageEvent } from "@/api/client";
 
 export default function AppointmentsPage() {
+  useEffect(() => { recordProductUsageEvent("workflow_started", "appointments", { entry_point: "workspace_appointments" }); }, []);
   const [scopeEpoch, setScopeEpoch] = useState(0);
 
   useEffect(() => {
