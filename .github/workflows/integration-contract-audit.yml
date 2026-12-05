@@ -12,6 +12,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/integration-contract-audit.yml"
+      - "docs/RELEASE_CERTIFICATION_TRIGGER.md"
 
 permissions:
   contents: read
