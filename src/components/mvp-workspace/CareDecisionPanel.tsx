@@ -44,6 +44,7 @@ function idempotencyKey(eventType: string): string {
 
 export function CareDecisionPanel({ personId }: { personId: string }) {
   const personIdRef = useRef(personId);
+  const idempotencyKeysRef = useRef<Record<string, string>>({});
   personIdRef.current = personId;
   const [decisions, setDecisions] = useState<CideDecision[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,6 +57,7 @@ export function CareDecisionPanel({ personId }: { personId: string }) {
     setDecisions([]);
     setExpandedIds([]);
     setSavingIds([]);
+    idempotencyKeysRef.current = {};
     async function load() {
       if (!personId) return;
       setLoading(true);
@@ -86,14 +88,18 @@ export function CareDecisionPanel({ personId }: { personId: string }) {
     if (savingIds.includes(decision.id)) return;
     setSavingIds((current) => [...current, decision.id]);
     setError(false);
+    const actionKey = `${decision.id}:${eventType}:${outcomeStatus}`;
+    const requestKey = idempotencyKeysRef.current[actionKey]
+      ?? (idempotencyKeysRef.current[actionKey] = idempotencyKey(eventType));
     try {
       const outcome = await recordCideDecisionOutcome(decision.id, {
-        idempotency_key: idempotencyKey(eventType),
+        idempotency_key: requestKey,
         event_type: eventType,
         outcome_status: outcomeStatus,
         description,
       }, personId);
       if (personIdRef.current !== personId) return;
+      delete idempotencyKeysRef.current[actionKey];
       setDecisions((current) => current.map((item) => item.id === decision.id
         ? { ...item, outcomes: [...(item.outcomes ?? []), outcome] }
         : item));
