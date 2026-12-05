@@ -407,6 +407,12 @@ export type BehaviouralIntelligence = {
     observation_coverage: string;
     missing_data_is_not_absence: boolean;
     causal_claims_permitted: boolean;
+    excluded_observations?: {
+      missing_event_time?: number;
+      uncertain_or_inferred?: number;
+      negated_or_ambiguous?: number;
+      missing_source?: number;
+    };
     limitations: string[];
   };
   cide_assessment?: {
