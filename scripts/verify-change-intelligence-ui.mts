@@ -245,3 +245,10 @@ assert(
     && /source_record_type\?\: string/.test(api),
   "the caregiver view must count evidence observations and accepted Companion assertion records without conflating their identifiers",
 );
+
+
+assert(
+  /excluded_observations\?\.missing_event_time/.test(behaviouralPanel)
+    && /not counted as recurring patterns/.test(behaviouralPanel),
+  "the behavioural view must explain why untimed reports are excluded from temporal pattern detection",
+);
