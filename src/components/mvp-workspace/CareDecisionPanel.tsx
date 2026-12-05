@@ -258,6 +258,27 @@ export function CareDecisionPanel({ personId }: { personId: string }) {
                       </ul>
                     </div>
                   ) : null}
+                  <details className="cide-decision-outcome-capture">
+                    <summary>What happened after this?</summary>
+                    <div className="cide-decision-actions">
+                      <button type="button" className="lcr-text-action" disabled={savingIds.includes(decision.id)}
+                        onClick={() => void recordOutcome(decision, "outcome_observed", "improved", "The caregiver reports that the situation improved after the previous decision.")}>
+                        It improved
+                      </button>
+                      <button type="button" className="lcr-text-action" disabled={savingIds.includes(decision.id)}
+                        onClick={() => void recordOutcome(decision, "outcome_observed", "worsened", "The caregiver reports that the situation worsened after the previous decision.")}>
+                        It got worse
+                      </button>
+                      <button type="button" className="lcr-text-action" disabled={savingIds.includes(decision.id)}
+                        onClick={() => void recordOutcome(decision, "outcome_observed", "unchanged", "The caregiver reports that the situation has not changed since the previous decision.")}>
+                        No change yet
+                      </button>
+                      <button type="button" className="lcr-text-action" disabled={savingIds.includes(decision.id)}
+                        onClick={() => void recordOutcome(decision, "outcome_observed", "unknown", "The caregiver reports that the outcome is not known yet.")}>
+                        Not sure yet
+                      </button>
+                    </div>
+                  </details>
                   <div className="cide-decision-actions">
                     <button
                       type="button"
