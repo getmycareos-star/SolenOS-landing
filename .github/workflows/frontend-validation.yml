@@ -308,7 +308,7 @@ jobs:
           if not manifest["backend"]["commit_sha"]:
               raise SystemExit("Backend source SHA is required for release evidence")
           Path("reports/release-candidate-evidence.json").write_text(
-              json.dumps(manifest, indent=2) + "\\n", encoding="utf-8"
+              json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
           )
           PY
       - name: Upload combined release-candidate evidence
