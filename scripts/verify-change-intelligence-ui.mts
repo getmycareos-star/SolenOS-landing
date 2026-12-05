@@ -262,9 +262,9 @@ assert(
 
 
 assert(
-  /caregiver_impact: "Caregiver impact"/.test(behaviouralPanel)
-    && /supervision_requirement: "Supervision needs"/.test(behaviouralPanel)
-    && /care_task_difficulty: "Difficulty providing care"/.test(behaviouralPanel),
+  /caregiver_impact: "How this affects the family"/.test(behaviouralPanel)
+    && /supervision_requirement: "Need for someone nearby"/.test(behaviouralPanel)
+    && /care_task_difficulty: "Difficulty with care tasks"/.test(behaviouralPanel),
   "caregiver support context must be presented in plain language rather than raw field names",
 );
 
@@ -283,4 +283,13 @@ assert(
     && /saved report/.test(behaviouralPanel)
     && /We do not know how much of the day these notes cover/.test(behaviouralPanel),
   "the caregiver-facing interface must explain saved reports and missing daily coverage in everyday language",
+);
+
+
+assert(
+  /Confusion or seeming lost/.test(behaviouralPanel)
+    && /Changes in sleep/.test(behaviouralPanel)
+    && /Difficulty with washing or dressing/.test(behaviouralPanel)
+    && /What happened afterwards/.test(behaviouralPanel),
+  "behaviour and care-context labels must use words familiar to family caregivers",
 );
