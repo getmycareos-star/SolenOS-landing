@@ -135,6 +135,7 @@ type PreparationBrief = {
     sources?: Record<string, { status?: string; returned_count?: number; has_more?: boolean; candidate_scan_complete?: boolean }>
   }
   source_completeness?: Record<string, {
+    status?: string
     returned_count: number
     has_more: boolean | null
     retrieval_complete: boolean
@@ -893,6 +894,8 @@ export default function AppointmentWorkspace() {
                 {item.person_voice_context?.support_used && <small>Support used: {caregiverSafeGeneratedText(item.person_voice_context?.support_used) || "Not recorded"}</small>}
                 <small>{caregiverSafeGeneratedText(item.interpretation_limit) || "This is a caregiver-recorded report, not a verified verbatim statement or confirmed current preference."}</small>
               </li>)}</ul> : <p className="guided-muted">No direct expression is included in this visit summary. This does not mean the person has no wishes or preferences recorded elsewhere.</p>}
+              {brief.source_completeness?.person_voice?.status === "failed" && <p className="guided-muted">The person's perspective could not be fully retrieved for this summary. Check the full Care Record before treating this as complete.</p>}
+              {brief.source_completeness?.person_voice?.has_more && <p className="guided-muted">More person-centred entries are available in the full Care Record. This visit summary includes a limited selection.</p>}
             </section>
             <section className="guided-assertions">
               <h5>What caregivers and others noticed or shared</h5>
