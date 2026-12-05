@@ -17,7 +17,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: integration-contract-audit-${{ github.ref }}
+  # Keep route-matrix evidence independently for each frontend commit.
+  group: integration-contract-audit-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
