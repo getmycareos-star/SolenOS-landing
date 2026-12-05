@@ -51,6 +51,12 @@ function contextLabel(value: string): string {
 }
 
 const PLAIN_LANGUAGE: Array<[string, string]> = [
+  ["Source wording describes a sudden or marked behavioural change.", "The report describes a sudden or major change."],
+  ["Consider prompt medical assessment", "Contact a healthcare professional promptly"],
+  ["Consider physical or medical factors", "Check whether a health or physical problem may be involved"],
+  ["Review the recurring circumstances", "Look at what was happening around these changes"],
+  ["Review caregiver support needs", "Check whether the family needs more support"],
+  ["Continue recording meaningful changes", "Keep noting important changes"],
   ["Recorded observations do not establish a stable personal baseline without explicit subject-specific observation coverage. Any provisional baseline must remain qualified.", "We do not yet know the person’s usual pattern. The notes so far may not cover enough of their day-to-day life."],
   ["Repeated source-linked reports are present.", "The saved reports describe this behaviour more than once."],
   ["There are not yet enough distinct observations to describe a recurring pattern.", "There are not enough separate reports yet to say whether this behaviour is happening repeatedly."],
@@ -164,7 +170,7 @@ export function BehaviouralIntelligencePanel({ personId }: { personId: string })
           <div className="behavioural-intelligence-baseline">
             <strong>{data.baseline?.status === "provisional_only" ? "An early picture is beginning to form" : "We do not know their usual pattern yet"}</strong>
             <p>{plainLanguage(data.baseline?.reason) || "There are not enough saved notes yet to understand what is usual for this person."}</p>
-            <small>How much has been recorded: {data.baseline?.observation_coverage === "covered" ? "enough information is available for this period" : "we do not know"}. No report does not mean the behaviour did not happen.</small>
+            <small>We do not know how much of the day these notes cover. No report does not mean the behaviour did not happen.</small>
           </div>
 
           {candidates.length > 0 && (
@@ -174,7 +180,7 @@ export function BehaviouralIntelligencePanel({ personId }: { personId: string })
                 <article key={item.candidate_id} className={item.priority === "prompt_review" ? "behavioural-decision is-prompt" : "behavioural-decision"}>
                   <div className="behavioural-decision-title">
                     {item.priority === "prompt_review" ? <AlertTriangle size={17} aria-hidden /> : <Info size={17} aria-hidden />}
-                    <strong>{item.title}</strong>
+                    <strong>{plainLanguage(item.title)}</strong>
                   </div>
                   <p>{plainLanguage(item.reason)}</p>
                   <p>{plainLanguage(item.required_human_action)}</p>
@@ -246,7 +252,7 @@ export function BehaviouralIntelligencePanel({ personId }: { personId: string })
             <h4>What people tried and what happened</h4>
             {interventions.length ? interventions.map((item, index) => (
               <article key={`${item.intervention}-${item.recorded_response}-${index}`}>
-                <strong>{item.intervention}</strong>
+                <strong>{plainLanguage(item.intervention)}</strong>
                 <p>{plainLanguage(item.recorded_response)}</p>
                 <small>{reportCount(item.observation_count, "occasion")} · {reporterCount(item.distinct_reporter_count ?? 0)} · {label(item.behaviour_category)}</small>
                 <p>{plainLanguage(item.interpretation)}</p>
