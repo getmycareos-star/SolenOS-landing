@@ -142,6 +142,18 @@ assert.equal(computeDomainTrajectory([
   assert.equal(cognitive.change_timing, "sudden_reported");
 }
 
+// Future-dated care events must not become current deviations.
+{
+  const future = event("future", "She suddenly became more confused.", "2026-06-20T08:00:00.000Z", "2026-05-20T08:00:00.000Z");
+  const results = detectDeviations({
+    baseline_facts: [],
+    events_created: [future],
+    all_events: [future],
+    as_of: "2026-06-01T00:00:00.000Z",
+  });
+  assert.equal(results.length, 0);
+}
+
 // Gradual and recurrent timing labels require explicit wording in the source.
 {
   const baseline = {
