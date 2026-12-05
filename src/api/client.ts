@@ -176,7 +176,7 @@ function workflowForUsagePath(path: string): string | null {
   if (normalized.includes("/learning/")) return null;
   if (normalized.includes("capture") || normalized.includes("situation") || normalized.includes("daily-care")) return "daily_care";
   if (normalized.includes("document") || normalized.includes("upload")) return "documents";
-  if (normalized.includes("companion")) return "companion";
+  if (normalized.includes("companion") || normalized.includes("/conversation/") || normalized.includes("/assistant/")) return "companion";
   if (normalized.includes("appointment")) return "appointments";
   if (normalized.includes("handoff")) return "handoffs";
   if (normalized.includes("continuity") || normalized.includes("/lcr")) return "lcr";
