@@ -13,6 +13,22 @@ import {
   caregiverStatusLabel,
 } from "@/lib/caregiver-language";
 
+function outcomeLabel(outcome: { event_type: string; outcome_status: string }): string {
+  if (outcome.event_type === "caregiver_response" && outcome.outcome_status === "acknowledged") return "Caregiver saw this update";
+  if (outcome.event_type === "professional_contacted" && outcome.outcome_status === "completed") return "Professional contact reported";
+  if (outcome.event_type === "outcome_observed") {
+    if (outcome.outcome_status === "improved") return "Improvement reported";
+    if (outcome.outcome_status === "worsened") return "Worsening reported";
+    if (outcome.outcome_status === "unchanged") return "No change reported";
+    if (outcome.outcome_status === "unknown") return "Outcome not yet known";
+  }
+  if (outcome.outcome_status === "planned") return "Next step planned";
+  if (outcome.outcome_status === "not_followed") return "Planned step not completed";
+  if (outcome.outcome_status === "unable_to_act") return "Caregiver unable to act";
+  if (outcome.outcome_status === "corrected") return "Correction reported";
+  return caregiverStatusLabel(outcome.outcome_status) ?? "Update recorded";
+}
+
 function classificationLabel(value: CideDecision["classification"]): string {
   const labels: Record<CideDecision["classification"], string> = {
     immediate_safety_concern: "Possible emergency warning sign",
