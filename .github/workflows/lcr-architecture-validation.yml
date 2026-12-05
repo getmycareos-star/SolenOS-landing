@@ -29,6 +29,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/lcr-architecture-validation.yml"
+      - "docs/RELEASE_CERTIFICATION_TRIGGER.md"
   pull_request:
     branches: [main]
     paths:
