@@ -23,6 +23,11 @@ export type DetectedChange = {
   prior: string | null;
   current: string | null;
   evidence_ids: string[];
+  reported_direction?: "escalation" | "improvement" | "unknown";
+  reported_timing?: "sudden_reported" | "gradual_reported" | "recurring" | "intermittent" | "persistent" | "unknown";
+  related_observation_count?: number;
+  first_observed_at?: string;
+  last_observed_at?: string;
   /** Conflict is held as conflict — never promoted to fact. */
   is_conflict: boolean;
 };
@@ -43,8 +48,13 @@ export function detectChangesFromComparison(params: {
     observation: string;
     compared_to_baseline?: string;
     deviation_type?: string;
+    deviation_direction?: "escalation" | "improvement" | "unknown";
+    change_timing?: "sudden_reported" | "gradual_reported" | "recurring" | "intermittent" | "persistent" | "unknown";
+    related_observation_count?: number;
+    first_observed_at?: string;
+    last_observed_at?: string;
     source_event_id?: string;
-  }[];
+  }[]>;
   conflictNote?: string | null;
   evidenceIds?: string[];
 }): ChangeDetectionResult {
@@ -60,6 +70,11 @@ export function detectChangesFromComparison(params: {
       prior: d.compared_to_baseline?.trim() || null,
       current: d.observation.trim(),
       evidence_ids: d.source_event_id ? [d.source_event_id] : evidence,
+      reported_direction: d.deviation_direction,
+      reported_timing: d.change_timing,
+      related_observation_count: d.related_observation_count,
+      first_observed_at: d.first_observed_at,
+      last_observed_at: d.last_observed_at,
       is_conflict: false,
     });
   }
