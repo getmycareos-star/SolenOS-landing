@@ -332,6 +332,9 @@ export type BehaviouralIntelligence = {
   behavioural_findings: Array<{
     category: string;
     observation_count: number;
+    distinct_source_count?: number;
+    distinct_reporter_count?: number;
+    corroboration_status?: string;
     distinct_observation_days: number;
     first_observed_at: string;
     last_observed_at: string;
@@ -348,6 +351,9 @@ export type BehaviouralIntelligence = {
     context_value: string;
     association_status: string;
     observation_count: number;
+    distinct_source_count?: number;
+    distinct_reporter_count?: number;
+    corroboration_status?: string;
     distinct_observation_days: number;
     statement: string;
     evidence_ids: string[];
@@ -358,6 +364,9 @@ export type BehaviouralIntelligence = {
     intervention: string;
     recorded_response: string;
     observation_count: number;
+    distinct_source_count?: number;
+    distinct_reporter_count?: number;
+    corroboration_status?: string;
     evidence_ids: string[];
     interpretation: string;
   }>;
