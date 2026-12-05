@@ -29,6 +29,7 @@ type ChangeRow = {
   time_provenance?: string | null;
   persistence_days?: number | null;
   is_persistent?: boolean | null;
+  time_provenance?: string | null;
   change_type?: string | null;
   change_direction?: string | null;
   significance_verdict?: string | null;
@@ -96,6 +97,17 @@ function frequencyLabel(row: ChangeRow): string {
     return "Previously " + row.previous_count + ", now " + row.current_count + " observations";
   }
   return (row.evidence_ids?.length ?? 0) + " linked source records";
+}
+
+function timeBasisLabel(value?: string | null): string {
+  const normalized = (value ?? "").toLowerCase();
+  if (normalized.includes("server_recorded_at") || normalized.includes("entry_time_defaulted")) {
+    return "Event time was not supplied; entry time is shown";
+  }
+  if (normalized.includes("observed_at_from_source_assertions")) {
+    return "Based on observation times recorded with reports";
+  }
+  return "Based on saved source time information";
 }
 
 function changeStatusLabel(row: ChangeRow): string {
@@ -212,7 +224,7 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
                       <li key={row.id}>
                         <strong>{readableState(row.previous_state)} → {readableState(row.current_state)}</strong>
                         <span>{changeStatusLabel(row)} · {frequencyLabel(row)}</span>
-                        <span>Comparison period: {dateRange(row.comparison_window_start, row.comparison_window_end)}</span>
+                        <span>Comparison period: {dateRange(row.comparison_window_start, row.comparison_window_end)} · {timeBasisLabel(row.time_provenance)}</span>
                       </li>
                     ))}
                   </ul>
@@ -241,7 +253,7 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
       {knownDomains.size === 0 && (
         <p>No personal baseline comparisons are available yet. SolenOS needs eligible, time-bound care history before it can establish a reliable comparison. This is not evidence that no change has occurred.</p>
       )}
-      <p className="personal-baseline-monitoring__note">A recorded change is not a diagnosis. Dates show when information was recorded for comparison; they do not prove when a change began. Sudden or gradual timing is only stated when the source explicitly describes it. Sudden or severe symptoms may need prompt professional or emergency assessment regardless of how much history is available.</p>
+      <p className="personal-baseline-monitoring__note">A recorded change is not a diagnosis. Dates show the comparison window and available source-time basis; they do not prove the exact time a change began. Sudden or gradual timing is only stated when the source explicitly describes it. Sudden or severe symptoms may need prompt professional or emergency assessment regardless of how much history is available.</p>
     </section>
   );
 }
