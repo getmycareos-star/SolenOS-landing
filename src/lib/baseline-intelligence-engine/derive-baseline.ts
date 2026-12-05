@@ -68,8 +68,8 @@ function coverageFromEvidence(count: number, spanDays: number): NonNullable<Base
 }
 
 function explicitDirection(text: string): "worsening" | "improving" | "unknown" {
-  const worsening = /\\b(worse|worsening|declin(?:e|ed|ing)|less|reduced|stopped|unable to|not able to|more confused|more agitated|increasing(?:ly) difficult)\\b/i.test(text);
-  const improving = /\\b(better|improved|improving|recovering|calmer|eating better|sleeping better|back to (?:usual|normal))\\b/i.test(text);
+  const worsening = /\b(worse|worsening|declin(?:e|ed|ing)|less|reduced|stopped|unable to|not able to|more confused|more agitated|increasing(?:ly) difficult)\b/i.test(text);
+  const improving = /\b(better|improved|improving|recovering|calmer|eating better|sleeping better|back to (?:usual|normal))\b/i.test(text);
   if (worsening === improving) return "unknown";
   return worsening ? "worsening" : "improving";
 }
@@ -87,7 +87,7 @@ export function computeDomainTrajectory(
   if (improvingCount >= 2 && improvingCount > worseningCount) return "improving";
   // Absence of worsening words is not evidence of stability.
   const explicitStableCount = recent.filter((event) =>
-    /\\b(stable|unchanged|no change|same as usual|usual pattern continues)\\b/i.test(event.raw_input),
+    /\b(stable|unchanged|no change|same as usual|usual pattern continues)\b/i.test(event.raw_input),
   ).length;
   if (explicitStableCount >= 2) return "stable";
   return "unknown";
@@ -157,24 +157,24 @@ export function deriveBaselineFacts(
 }
 
 function classifyTiming(text: string): NonNullable<BaselineDeviation["change_timing"]> {
-  if (/\\b(suddenly|all of a sudden|overnight|within hours|abruptly)\\b/i.test(text)) return "sudden_reported";
-  if (/\\b(gradually|progressively|over (?:the )?(?:past |last )?(?:days|weeks|months)|increasing(?:ly)? over time)\\b/i.test(text)) return "gradual_reported";
-  if (/\\b(again|repeatedly|keeps? happening|every (?:day|week|night)|recurring)\\b/i.test(text)) return "recurring";
-  if (/\\b(comes and goes|on and off|intermittent(?:ly)?)\\b/i.test(text)) return "intermittent";
-  if (/\\b(still|continues|continuing|persistent(?:ly)?)\\b/i.test(text)) return "persistent";
+  if (/\b(suddenly|all of a sudden|overnight|within hours|abruptly)\b/i.test(text)) return "sudden_reported";
+  if (/\b(gradually|progressively|over (?:the )?(?:past |last )?(?:days|weeks|months)|increasing(?:ly)? over time)\b/i.test(text)) return "gradual_reported";
+  if (/\b(again|repeatedly|keeps? happening|every (?:day|week|night)|recurring)\b/i.test(text)) return "recurring";
+  if (/\b(comes and goes|on and off|intermittent(?:ly)?)\b/i.test(text)) return "intermittent";
+  if (/\b(still|continues|continuing|persistent(?:ly)?)\b/i.test(text)) return "persistent";
   return "unknown";
 }
 
 function isExplicitDeviation(text: string): boolean {
-  return /\\b(new|newly|started|began|stopped|no longer|more|less|reduced|increased|worse|worsening|improved|improving|better|again|returned|unable to|needs? help|requires? assistance|not able to|different from usual|unusual for)\\b/i.test(text);
+  return /\b(new|newly|started|began|stopped|no longer|more|less|reduced|increased|worse|worsening|improved|improving|better|again|returned|unable to|needs? help|requires? assistance|not able to|different from usual|unusual for)\b/i.test(text);
 }
 
 function classifyDeviation(text: string): BaselineDeviation["deviation_type"] {
-  if (/\\b(returned|again|reappeared|came back)\\b/i.test(text)) return "return";
+  if (/\b(returned|again|reappeared|came back)\b/i.test(text)) return "return";
   const direction = explicitDirection(text);
   if (direction === "worsening") return "escalation";
   if (direction === "improving") return "improvement";
-  if (/\\b(new|newly|started|began)\\b/i.test(text)) return "new";
+  if (/\b(new|newly|started|began)\b/i.test(text)) return "new";
   return "pattern_shift";
 }
 
@@ -214,7 +214,7 @@ export function detectDeviations(input: {
           related_observation_count: 1,
           first_observed_at: eventTime?.timestamp,
           last_observed_at: eventTime?.timestamp,
-          cross_cutting_difficulty: /\\b(difficult|difficulty|unable to|needs? help|requires? assistance|struggl(?:e|ing))\\b/i.test(text),
+          cross_cutting_difficulty: /\b(difficult|difficulty|unable to|needs? help|requires? assistance|struggl(?:e|ing))\b/i.test(text),
         });
         continue;
       }
@@ -239,7 +239,7 @@ export function detectDeviations(input: {
         related_observation_count: ordered.length,
         first_observed_at: ordered[0]?.timestamp,
         last_observed_at: ordered[ordered.length - 1]?.timestamp,
-        cross_cutting_difficulty: /\\b(difficult|difficulty|unable to|needs? help|requires? assistance|struggl(?:e|ing))\\b/i.test(text),
+        cross_cutting_difficulty: /\b(difficult|difficulty|unable to|needs? help|requires? assistance|struggl(?:e|ing))\b/i.test(text),
       });
     }
   }
