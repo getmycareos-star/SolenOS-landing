@@ -165,7 +165,7 @@ assert(
 
 
 assert(
-  /change\/baselines\/\\$\{encodeURIComponent\(personId\)\}\/comparison/.test(baselinePanel),
+  baselinePanel.includes('/change/baselines/${encodeURIComponent(personId)}/comparison'),
   "personal baseline monitoring must read the person-scoped persisted comparison endpoint",
 );
 assert(
