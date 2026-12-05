@@ -16,6 +16,7 @@ const lcr = fs.readFileSync(path.join(root, "src/components/mvp-workspace/LCRCur
 const timeline = fs.readFileSync(path.join(root, "src/app/workspace/timeline/page.tsx"), "utf8");
 const dailyCapture = fs.readFileSync(path.join(root, "src/components/workflows/StructuredDailyCapture.tsx"), "utf8");
 const caregiverLanguage = fs.readFileSync(path.join(root, "src/lib/caregiver-language.ts"), "utf8");
+const baselinePanel = fs.readFileSync(path.join(root, "src/components/mvp-workspace/PersonalBaselineMonitoringPanel.tsx"), "utf8");
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -160,6 +161,40 @@ assert(
   /deltaCompleted = \["completed", "not_applicable"\]\.includes\(execution\.delta_reconciliation \|\| ""\)/.test(dailyCapture)
     && /longitudinalProcessingCompleted = \["completed", "not_applicable"\]\.includes\(execution\.longitudinal_processing \|\| ""\)/.test(dailyCapture),
   "change intelligence must remain unavailable until Delta and longitudinal processing are complete",
+);
+
+
+assert(
+  /change\/baselines\/\\$\{encodeURIComponent\(personId\)\}\/comparison/.test(baselinePanel),
+  "personal baseline monitoring must read the person-scoped persisted comparison endpoint",
+);
+assert(
+  /filter\(\(row\) => row\.is_active === true\)/.test(baselinePanel),
+  "caregiver-facing monitoring must show only current active baseline and change projections",
+);
+assert(
+  /coverage_status === "covered"[\s\S]*?history_completeness === "complete"/.test(baselinePanel),
+  "baseline completeness must require both covered observations and complete history",
+);
+assert(
+  /No comparable baseline is available[\s\S]*?does not mean the person's condition is unchanged/.test(baselinePanel),
+  "missing baseline must never be presented as evidence of stability",
+);
+assert(
+  /careRecordUpdated/.test(baselinePanel) && /removeEventListener/.test(baselinePanel),
+  "baseline monitoring must refresh after saved care changes and clean up listeners",
+);
+assert(
+  /<PersonalBaselineMonitoringPanel personId=\{personId\} \/>/.test(timeline),
+  "the personal baseline overview must appear in the persisted Care history view",
+);
+assert(
+  !/postJSON|deriveBaselineFacts|detectDeviations/.test(baselinePanel),
+  "the caregiver-facing panel must not create findings or write care facts in the browser",
+);
+assert(
+  /sudden or severe symptoms may need prompt professional or emergency assessment/.test(baselinePanel),
+  "the monitoring view must preserve the independent urgent-symptom safety boundary",
 );
 
 console.log("CHANGE_INTELLIGENCE_UI_CONTRACT=PASS");
