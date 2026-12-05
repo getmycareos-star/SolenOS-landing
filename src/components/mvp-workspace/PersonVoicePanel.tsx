@@ -40,49 +40,102 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
   const [contributor, setContributor] = useState("");
   const [eventDate, setEventDate] = useState("");
   const [correcting, setCorrecting] = useState<VoiceEntry | null>(null);
+  const [correctionReason, setCorrectionReason] = useState("");
+  const [historyCursor, setHistoryCursor] = useState<{ recorded_at: string; id: string } | null>(null);
+  const [hasMoreEntries, setHasMoreEntries] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [withdrawReasons, setWithdrawReasons] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
+  const PAGE_SIZE = 50;
   const load = useCallback(async () => {
     if (!personId) return;
     setLoading(true);
     setError(null);
     try {
-      const result = await getJSON(`/care-continuity/assertions/${encodeURIComponent(personId)}?limit=100`);
+      const params = new URLSearchParams({ limit: String(PAGE_SIZE + 1), field_prefix: "persons_voice." });
+      const result = await getJSON(`/care-continuity/assertions/${encodeURIComponent(personId)}?${params.toString()}`);
       const rows = Array.isArray(result) ? result as VoiceEntry[] : [];
-      setEntries(rows.filter((item) => item.source_context?.kind === "persons_voice"));
+      const page = rows.slice(0, PAGE_SIZE);
+      setEntries(page);
+      const last = page[page.length - 1];
+      setHistoryCursor(last?.recorded_at ? { recorded_at: last.recorded_at, id: last.id } : null);
+      setHasMoreEntries(rows.length > PAGE_SIZE);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Person’s Voice could not be loaded.");
     } finally {
       setLoading(false);
     }
   }, [personId]);
+
+  const loadMore = useCallback(async () => {
+    if (!personId || !historyCursor || loadingMore) return;
+    setLoadingMore(true);
+    setError(null);
+    try {
+      const params = new URLSearchParams({
+        limit: String(PAGE_SIZE + 1),
+        field_prefix: "persons_voice.",
+        before_recorded_at: historyCursor.recorded_at,
+        before_id: historyCursor.id,
+      });
+      const result = await getJSON(`/care-continuity/assertions/${encodeURIComponent(personId)}?${params.toString()}`);
+      const rows = Array.isArray(result) ? result as VoiceEntry[] : [];
+      const page = rows.slice(0, PAGE_SIZE);
+      setEntries((current) => [...current, ...page]);
+      const last = page[page.length - 1];
+      setHistoryCursor(last?.recorded_at ? { recorded_at: last.recorded_at, id: last.id } : null);
+      setHasMoreEntries(rows.length > PAGE_SIZE);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Older Person’s Voice entries could not be loaded.");
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [personId, historyCursor, loadingMore]);
+
   useEffect(() => { void load(); }, [load]);
 
-  const resetForm = () => { setContent(""); setContributor(""); setEventDate(""); setCorrecting(null); };
+  const resetForm = () => { setContent(""); setContributor(""); setEventDate(""); setCorrectionReason(""); setCorrecting(null); };
   const save = async () => {
     const text = content.trim();
     if (!text) { setError("Write what was expressed, observed or reported before saving."); return; }
+    if (correcting && correctionReason.trim().length < 8) {
+      setError("Explain what needed correcting (at least 8 characters).");
+      return;
+    }
     setSaving(true); setError(null); setNotice(null);
     try {
-      await postJSON("/care-continuity/assertions", {
-        subject_type: "person", subject_id: personId, field: `persons_voice.${category}`,
-        assertion_kind: "current_state", asserted_value: text, source_text: text,
-        source_label: "Person’s Voice",
-        source_context: {
-          kind: "persons_voice", category, source_kind: sourceKind,
+      if (correcting) {
+        await postJSON(`/care-continuity/person-voice/${encodeURIComponent(correcting.id)}/corrections`, {
+          asserted_value: text,
+          category,
+          source_kind: sourceKind,
           contributor_label: contributor.trim() || null,
-          ...(correcting ? { supersedes_assertion_id: correcting.id } : {}),
-        },
-        event_time_text: eventDate || null,
-        epistemic_state: sourceKind === "caregiver_interpretation" ? "uncertain" : "reported",
-      });
+          event_time_text: eventDate || null,
+          correction_reason: correctionReason.trim(),
+          expected_assertion_status: correcting.assertion_status || "reported",
+          expected_asserted_value: correcting.asserted_value || correcting.source_text || "",
+        });
+      } else {
+        await postJSON("/care-continuity/assertions", {
+          subject_type: "person", subject_id: personId, field: `persons_voice.${category}`,
+          assertion_kind: "current_state", asserted_value: text, source_text: text,
+          source_label: "Person’s Voice",
+          source_context: {
+            kind: "persons_voice", category, source_kind: sourceKind,
+            contributor_label: contributor.trim() || null,
+          },
+          event_time_text: eventDate || null,
+          epistemic_state: sourceKind === "caregiver_interpretation" ? "uncertain" : "reported",
+        });
+      }
       const wasCorrection = Boolean(correcting);
       resetForm();
-      setNotice(wasCorrection ? "Correction saved. The earlier entry remains in the record history." : "Saved to Person’s Voice.");
+      setNotice(wasCorrection ? "Correction saved. The earlier entry is now marked as superseded, with its history retained." : "Saved to Person’s Voice.");
+      window.dispatchEvent(new Event("careRecordUpdated"));
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Person’s Voice could not be saved.");
@@ -92,7 +145,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
     setCorrecting(entry); setContent(entry.asserted_value || entry.source_text || "");
     setCategory((entry.source_context?.category as (typeof CATEGORIES)[number][0]) || "personal_preferences");
     setSourceKind((entry.source_context?.source_kind as (typeof SOURCES)[number][0]) || "caregiver_observation");
-    setContributor(entry.source_context?.contributor_label || ""); setEventDate(entry.event_time_text || "");
+    setContributor(entry.source_context?.contributor_label || ""); setEventDate(entry.event_time_text || ""); setCorrectionReason("");
     setError(null); setNotice(null);
   };
   const withdraw = async (entry: VoiceEntry) => {
@@ -132,6 +185,9 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
         </label>
       </div>
       <p className="text-xs text-muted-foreground">The date is optional. SolenOS records when the entry is saved separately. An interpretation remains an interpretation; it is not presented as the person’s confirmed words.</p>
+      {correcting && <label className="block text-sm">What needed correcting?
+        <textarea className="mt-1 w-full rounded-lg border p-2" value={correctionReason} onChange={(event) => setCorrectionReason(event.target.value)} rows={2} maxLength={1000} placeholder="Explain why the earlier entry needs to be replaced." />
+      </label>}
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={saving} onClick={() => void save()} className="rounded-lg border px-4 py-2 disabled:opacity-50">{saving ? "Saving…" : correcting ? "Save correction" : "Save entry"}</button>
         {correcting && <button type="button" disabled={saving} onClick={resetForm} className="rounded-lg border px-4 py-2">Cancel correction</button>}
@@ -162,5 +218,8 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           </article>;
         })}
     </div>
+      {hasMoreEntries && <button type="button" disabled={loadingMore || loading} onClick={() => void loadMore()} className="rounded-lg border px-4 py-2 text-sm disabled:opacity-50">
+        {loadingMore ? "Loading older entries…" : "Load older entries"}
+      </button>}
   </section>;
 }
