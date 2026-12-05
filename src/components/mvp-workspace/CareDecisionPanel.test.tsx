@@ -42,17 +42,26 @@ describe("CareDecisionPanel", () => {
   });
 
   it("records caregiver acknowledgement as an outcome event with a bounded idempotency key", async () => {
-    (listCideDecisions as jest.Mock).mockResolvedValue([{
+    const decision = {
       id: "decision-2", person_id: "person-1",
       title: "A pattern may be emerging", decision_text: "A pattern may be emerging.",
-      classification: "emerging_pattern", urgency: "review", severity: "high",
+      classification: "emerging_pattern" as const, urgency: "review", severity: "high",
       confidence: null, decision_engine_version: "cide.v1",
       recommended_action: "Review the dated observations.", escalation_reason: null,
       evidence_ids: ["event-2"], baseline_comparison: [], evidence_assessment: [],
       temporal_assessment: [], contextual_factors: [], known_information: [],
       missing_information: [], conflicting_information: [], source_snapshot: {},
-      supersedes_decision_id: null, created_at: "2026-12-05T18:00:00Z", outcomes: [],
-    }]);
+      supersedes_decision_id: null, created_at: "2026-12-05T18:00:00Z",
+    };
+    (listCideDecisions as jest.Mock)
+      .mockResolvedValueOnce([{ ...decision, outcomes: [] }])
+      .mockResolvedValue([{ ...decision, outcomes: [{
+        id: "outcome-1", decision_id: "decision-2",
+        event_type: "caregiver_response", outcome_status: "acknowledged",
+        description: "The caregiver reported seeing this care decision.",
+        evidence_ids: [], source_event_id: null, observed_at: null,
+        created_at: "2026-12-05T18:05:00Z", response_payload: {},
+      }] }]);
     (recordCideDecisionOutcome as jest.Mock).mockResolvedValue({
       id: "outcome-1", decision_id: "decision-2",
       event_type: "caregiver_response", outcome_status: "acknowledged",
