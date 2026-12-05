@@ -85,6 +85,12 @@ function plainLanguage(value?: string | null): string {
 function reportCount(count: number, noun = "report"): string {
   return count + " " + noun + (count === 1 ? "" : "s");
 }
+
+function reporterCount(count: number): string {
+  return count > 0
+    ? count + (count === 1 ? " person reported this" : " people reported this")
+    : "The reports do not say who noticed this";
+}
 function dateLabel(value?: string | null): string {
   if (!value) return "Date not recorded";
   const parsed = new Date(value);
@@ -217,7 +223,7 @@ export function BehaviouralIntelligencePanel({ personId }: { personId: string })
                     Reports about this behaviour span {item.personal_history_reference.observed_span_days} day(s). This is only the history we have; it may not show the person’s usual pattern.
                   </small>
                 )}
-                <small>{item.distinct_reporter_count ?? 0} different people reported this · {reportCount(item.distinct_source_count ?? item.source_record_ids?.length ?? item.evidence_ids.length, "saved report")}. These reports are not a medical confirmation.</small>
+                <small>{reporterCount(item.distinct_reporter_count ?? 0)} · {reportCount(item.distinct_source_count ?? item.source_record_ids?.length ?? item.evidence_ids.length, "saved report")}. These reports are not a medical confirmation.</small>
                 <small>{item.source_references.map((source) => source.observer_label).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(", ") || "The report does not say who noticed this"}</small>
                 <p className="behavioural-intelligence-caveat">{item.recorded_frequency_context?.interpretation || "These are saved report counts, not a measure of how often this happens."}</p>
               </article>
@@ -230,7 +236,7 @@ export function BehaviouralIntelligencePanel({ personId }: { personId: string })
               <article key={`${item.behaviour_category}-${item.context_dimension}-${index}`}>
                 <strong>{label(item.behaviour_category)} · {contextLabel(item.context_dimension)}</strong>
                 <p>{plainLanguage(item.context_value)}</p>
-                <small>Reported {item.observation_count} time(s) by {item.distinct_reporter_count ?? 0} different person(s). These things were reported together; we do not know whether one caused the other.</small>
+                <small>Reported {item.observation_count} time(s). {reporterCount(item.distinct_reporter_count ?? 0)}. These things were reported together; we do not know whether one caused the other.</small>
                 <p>{item.alternative_explanations.map(plainLanguage).join(" ")}</p>
               </article>
             )) : <p>There are not enough reports yet to see whether the same circumstances keep appearing.</p>}
@@ -242,7 +248,7 @@ export function BehaviouralIntelligencePanel({ personId }: { personId: string })
               <article key={`${item.intervention}-${item.recorded_response}-${index}`}>
                 <strong>{item.intervention}</strong>
                 <p>{plainLanguage(item.recorded_response)}</p>
-                <small>{reportCount(item.observation_count, "occasion")} · {item.distinct_reporter_count ?? 0} different person(s) reported it · {label(item.behaviour_category)}</small>
+                <small>{reportCount(item.observation_count, "occasion")} · {reporterCount(item.distinct_reporter_count ?? 0)} · {label(item.behaviour_category)}</small>
                 <p>{plainLanguage(item.interpretation)}</p>
               </article>
             )) : <p>No notes yet say what was tried or what happened afterwards.</p>}
