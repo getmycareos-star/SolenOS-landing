@@ -68,9 +68,15 @@ export type ProcessCareRealityEngineInput = {
     confidence?: "low" | "medium" | "high";
   }>;
   baseline_deviations?: Array<{
+    domain?: string;
     observation: string;
     compared_to_baseline?: string;
     deviation_type?: string;
+    deviation_direction?: "escalation" | "improvement" | "unknown";
+    change_timing?: "sudden_reported" | "gradual_reported" | "recurring" | "intermittent" | "persistent" | "unknown";
+    related_observation_count?: number;
+    first_observed_at?: string;
+    last_observed_at?: string;
     source_event_id?: string;
   }>;
   conflict_note?: string | null;
