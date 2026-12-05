@@ -280,7 +280,8 @@
     "verify:browser-dictation-preserved": "tsx scripts/verify-browser-dictation-preserved.mts",
     "verify:workspace-bootstrap-reliability": "tsx scripts/verify-workspace-bootstrap-reliability.mts",
     "verify:today-lcr-experience": "tsx scripts/verify-today-lcr-experience.mts",
-    "verify:handoff-completion-ui": "tsx scripts/verify-handoff-completion-ui.mts"
+    "verify:handoff-completion-ui": "tsx scripts/verify-handoff-completion-ui.mts",
+    "verify:personal-baseline-monitoring": "tsx scripts/verify-personal-baseline-monitoring.mts"
   },
   "dependencies": {
     "@aws-sdk/client-polly": "^3.1100.0",
