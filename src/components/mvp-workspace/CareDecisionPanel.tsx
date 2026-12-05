@@ -146,8 +146,19 @@ export function CareDecisionPanel({ personId }: { personId: string }) {
               );
               const outcomes = decision.outcomes ?? [];
               const acknowledged = outcomes.some((item) =>
-                item.event_type === "caregiver_response" && item.outcome_status === "acknowledged"
+                item.decision_id === decision.id
+                && item.event_type === "caregiver_response"
+                && item.outcome_status === "acknowledged"
               );
+              const decisionMemory = decision.source_snapshot?.decision_memory as Record<string, unknown> | undefined;
+              const followUpStatus = typeof decisionMemory?.follow_up_status === "string"
+                ? decisionMemory.follow_up_status
+                : null;
+              const professionalContactReported = outcomes.some((item) =>
+                item.event_type === "professional_contacted" && item.outcome_status === "completed"
+              );
+              const shouldOfferProfessionalContact = ["prompt_professional_attention", "emerging_pattern"].includes(decision.classification)
+                && (!professionalContactReported || followUpStatus === "caregiver_reported_worsening");
               const safeQuestion = decision.missing_information
                 .map((item) => caregiverSafeGeneratedText(item.question ?? item.description))
                 .filter((value): value is string => Boolean(value));
@@ -259,7 +270,7 @@ export function CareDecisionPanel({ personId }: { personId: string }) {
                     >
                       {savingIds.includes(decision.id) ? "Saving…" : acknowledged ? "Seen" : "I've seen this"}
                     </button>
-                    {["prompt_professional_attention", "emerging_pattern"].includes(decision.classification) ? (
+                    {shouldOfferProfessionalContact ? (
                       <button
                         type="button"
                         className="lcr-text-action"
