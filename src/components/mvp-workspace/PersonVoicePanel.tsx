@@ -204,16 +204,20 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           const categoryLabel = CATEGORIES.find(([value]) => value === context.category)?.[1] || "Person’s Voice";
           const sourceLabel = SOURCES.find(([value]) => value === context.source_kind)?.[1] || "Source not specified";
           const status = entry.assertion_status || "reported";
+          const canCorrect = ["reported", "review_required", "accepted", "caregiver_reviewed"].includes(status);
+          const canWithdraw = ["reported", "accepted", "caregiver_reviewed"].includes(status);
           return <article key={entry.id} className="rounded-lg border p-3 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-sm">{categoryLabel}</strong><span className="text-xs">{status.replaceAll("_", " ")}</span></div>
             <p className="whitespace-pre-wrap text-sm">{entry.asserted_value || entry.source_text}</p>
             <p className="text-xs text-muted-foreground">{sourceLabel}{context.contributor_label ? ` · ${context.contributor_label}` : ""} · Event date: {entry.event_time_text || "Not recorded"} · Saved: {displayDate(entry.recorded_at)}</p>
-            {status !== "withdrawn" && status !== "superseded" && status !== "retracted" && <div className="space-y-2">
-              <button type="button" onClick={() => beginCorrection(entry)} className="rounded border px-3 py-1 text-xs">Correct this entry</button>
-              <label className="block text-xs">Reason for withdrawal
-                <input className="mt-1 w-full rounded border p-2 text-sm" value={withdrawReasons[entry.id] || ""} onChange={(event) => setWithdrawReasons((current) => ({ ...current, [entry.id]: event.target.value }))} placeholder="Explain why this entry should be withdrawn" maxLength={1000} />
-              </label>
-              <button type="button" disabled={saving} onClick={() => void withdraw(entry)} className="rounded border px-3 py-1 text-xs disabled:opacity-50">Withdraw entry</button>
+            {(canCorrect || canWithdraw) && <div className="space-y-2">
+              {canCorrect && <button type="button" disabled={saving} onClick={() => beginCorrection(entry)} className="rounded border px-3 py-1 text-xs disabled:opacity-50">Correct this entry</button>}
+              {canWithdraw && <>
+                <label className="block text-xs">Reason for withdrawal
+                  <input className="mt-1 w-full rounded border p-2 text-sm" value={withdrawReasons[entry.id] || ""} onChange={(event) => setWithdrawReasons((current) => ({ ...current, [entry.id]: event.target.value }))} placeholder="Explain why this entry should be withdrawn" maxLength={1000} />
+                </label>
+                <button type="button" disabled={saving} onClick={() => void withdraw(entry)} className="rounded border px-3 py-1 text-xs disabled:opacity-50">Withdraw entry</button>
+              </>}
             </div>}
           </article>;
         })}
