@@ -52,6 +52,10 @@ function contextLabel(value: string): string {
 
 const PLAIN_LANGUAGE: Array<[string, string]> = [
   ["Source wording describes a sudden or marked behavioural change.", "The report describes a sudden or major change."],
+  ["Other unrecorded circumstances may contribute.", "Other things that were not written down may also matter."],
+  ["The association may be coincidental or reflect recording patterns.", "These things may have happened at the same time by chance, or some reports may be missing."],
+  ["A physical or medical contributor may be present.", "A health or physical problem may also be involved."],
+  ["Caregiver-reviewed Companion conversation", "Caregiver report"],
   ["Physical or medical observations were recorded near a behavioural episode.", "A health or physical change was also reported around this time."],
   ["Consider prompt medical assessment", "Contact a healthcare professional promptly"],
   ["Consider physical or medical factors", "Check whether a health or physical problem may be involved"],
