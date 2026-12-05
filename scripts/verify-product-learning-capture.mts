@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const client = fs.readFileSync("src/api/client.ts", "utf8");
+const feedback = fs.readFileSync("src/components/mvp-workspace/HelpImproveSolenos.tsx", "utf8");
+const companionFeedback = fs.readFileSync("src/components/mvp-workspace/UnderstandingFeedbackPrompt.tsx", "utf8");
+
+assert.ok(client.includes("export function recordProductUsageEvent"), "workflow event capture must be exported");
+assert.ok(client.includes('normalized.includes("/learning/")'), "learning writes must not recursively emit API-write telemetry");
+assert.ok(client.includes("idempotency_key: idempotencyKey"), "usage events must have stable per-event idempotency keys");
+assert.ok(client.includes('event_name: successful ? "api_write_succeeded" : "api_write_failed"'), "API outcomes must distinguish success and failure");
+assert.ok(client.includes('event_name: eventName'), "explicit workflow events must retain their allowlisted event type");
+
+assert.ok(feedback.includes('postJSON("/learning/feedback"'), "global caregiver feedback must use the governed learning API");
+assert.ok(feedback.includes("data_improvement_consent !== true"), "global feedback must verify explicit opt-in");
+assert.ok(!feedback.includes("window.location.pathname"), "feedback must not send arbitrary route strings");
+assert.ok(companionFeedback.includes('postJSON("/learning/feedback"'), "Companion feedback must use the governed learning API");
+assert.ok(companionFeedback.includes("data_improvement_consent !== true"), "Companion feedback must verify explicit opt-in");
+assert.ok(!companionFeedback.includes("raw_input_excerpt:"), "Companion feedback must not attach raw care text");
+assert.ok(!companionFeedback.includes("situation_id:"), "Companion feedback must not attach situation identifiers");
+assert.ok(!companionFeedback.includes("care_key:"), "Companion feedback must not attach care-record keys");
+
+const workflows = [
+  ["src/app/workspace/daily-care/page.tsx", '"workflow_started", "daily_care"'],
+  ["src/app/workspace/documents/page.tsx", '"workflow_started", "documents"'],
+  ["src/app/workspace/companion/page.tsx", '"workflow_started", "companion"'],
+  ["src/app/workspace/appointments/page.tsx", '"workflow_started", "appointments"'],
+  ["src/app/workspace/handoffs/page.tsx", '"workflow_started", "handoffs"'],
+];
+for (const [file, expected] of workflows) {
+  const source = fs.readFileSync(file, "utf8");
+  assert.ok(source.includes("recordProductUsageEvent"), file + " must record workflow entry");
+  assert.ok(source.includes(expected), file + " must use its correct workflow key");
+}
+
+console.log("product learning capture: consent, minimization, idempotency and core workflow coverage verified");
