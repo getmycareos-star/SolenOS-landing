@@ -21,6 +21,7 @@ import { caregiverInformationLabel, caregiverSourceText, caregiverSafeAssistantT
 import { ensureAnonymousSession, getCaregiverId, getPersonId, getJSON, postJSON } from "@/api/client";
 const CareChangeHistoryPanel = dynamic(() => import("@/components/mvp-workspace/CareChangeHistoryPanel"), { ssr: false, loading: () => <p role="status">Loading saved care changes…</p> });
 const ChangeIntelligencePanel = dynamic(() => import("@/components/mvp-workspace/ChangeIntelligencePanel").then((module) => module.ChangeIntelligencePanel), { ssr: false, loading: () => <p role="status">Loading care changes…</p> });
+const PersonalBaselineMonitoringPanel = dynamic(() => import("@/components/mvp-workspace/PersonalBaselineMonitoringPanel").then((module) => module.PersonalBaselineMonitoringPanel), { ssr: false, loading: () => <p role="status">Loading personal baseline…</p> });
 
 type CareEvent = {
   id: string;
@@ -982,6 +983,7 @@ export default function TimelinePage() {
             <summary className="timeline-change-summary">How the care picture has changed</summary>
             {changeHistoryOpen && (
               <>
+                <PersonalBaselineMonitoringPanel personId={personId} />
                 <ChangeIntelligencePanel personId={personId} />
                 <CareChangeHistoryPanel personId={personId} />
               </>
