@@ -274,7 +274,6 @@ jobs:
               "Backend validation",
               "Backup and recovery verification",
               "PostgreSQL migration validation",
-              "PostgreSQL change-pattern integration",
               "Document lifecycle PostgreSQL integration",
               "Backend tests — main validation",
               "Companion live Qwen inference evaluation",
