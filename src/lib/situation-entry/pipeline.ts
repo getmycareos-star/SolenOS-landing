@@ -1251,9 +1251,15 @@ acsTurn =
       confidence: f.confidence,
     })),
     baseline_deviations: finalized.baseline_intelligence_layer?.deviations?.map((d) => ({
+      domain: d.domain,
       observation: d.observation,
       compared_to_baseline: d.compared_to_baseline,
       deviation_type: d.deviation_type,
+      deviation_direction: d.deviation_direction,
+      change_timing: d.change_timing,
+      related_observation_count: d.related_observation_count,
+      first_observed_at: d.first_observed_at,
+      last_observed_at: d.last_observed_at,
       source_event_id: d.source_event_id,
     })),
     conflict_note:
