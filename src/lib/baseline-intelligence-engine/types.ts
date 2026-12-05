@@ -13,10 +13,13 @@ export type BaselineFact = {
   last_observed_at: string;
   observation_count: number;
   confidence: "low" | "medium" | "high";
-  /** Per-domain trajectory across observations. */
+  /** A descriptive trajectory; unknown is the default without explicit evidence. */
   trajectory?: "stable" | "worsening" | "improving" | "unknown";
-  /** Weight based on how recent this baseline is (0-1). */
   recency_weight?: number;
+  temporal_basis?: "event_time" | "ingestion_time_fallback";
+  temporal_precision?: "exact" | "approximate" | "range" | "unknown";
+  observation_span_days?: number;
+  coverage_status?: "sparse" | "repeated" | "well_distributed" | "unknown";
 };
 
 export type BaselineDeviation = {
@@ -27,8 +30,13 @@ export type BaselineDeviation = {
   source_event_id: string;
   is_unusual_for_person: boolean;
   confidence: "low" | "medium" | "high";
-  /** Whether the deviation is an escalation, improvement, or unknown. */
   deviation_direction?: "escalation" | "improvement" | "unknown";
+  /** Never infer onset speed from ingestion timestamps or sparse observations. */
+  change_timing?: "sudden_reported" | "gradual_reported" | "recurring" | "intermittent" | "persistent" | "unknown";
+  related_observation_count?: number;
+  first_observed_at?: string;
+  last_observed_at?: string;
+  cross_cutting_difficulty?: boolean;
 };
 
 export type BaselineIntelligenceResult = {
