@@ -18,6 +18,7 @@ on:
       - "e2e/web-push-delivery.mjs"
       - "src/lib/offline-sync/**"
       - ".github/workflows/critical-care-journeys-e2e.yml"
+      - "docs/RELEASE_CERTIFICATION_TRIGGER.md"
   push:
     branches: [main]
     paths:
