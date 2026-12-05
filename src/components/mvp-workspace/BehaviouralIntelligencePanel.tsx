@@ -52,6 +52,7 @@ function contextLabel(value: string): string {
 
 const PLAIN_LANGUAGE: Array<[string, string]> = [
   ["Source wording describes a sudden or marked behavioural change.", "The report describes a sudden or major change."],
+  ["Physical or medical observations were recorded near a behavioural episode.", "A health or physical change was also reported around this time."],
   ["Consider prompt medical assessment", "Contact a healthcare professional promptly"],
   ["Consider physical or medical factors", "Check whether a health or physical problem may be involved"],
   ["Review the recurring circumstances", "Look at what was happening around these changes"],
@@ -231,7 +232,7 @@ export function BehaviouralIntelligencePanel({ personId }: { personId: string })
                 )}
                 <small>{reporterCount(item.distinct_reporter_count ?? 0)} · {reportCount(item.distinct_source_count ?? item.source_record_ids?.length ?? item.evidence_ids.length, "saved report")}. These reports are not a medical confirmation.</small>
                 <small>{item.source_references.map((source) => source.observer_label).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(", ") || "The report does not say who noticed this"}</small>
-                <p className="behavioural-intelligence-caveat">{item.recorded_frequency_context?.interpretation || "These are saved report counts, not a measure of how often this happens."}</p>
+                <p className="behavioural-intelligence-caveat">{plainLanguage(item.recorded_frequency_context?.interpretation) || "These are saved report counts, not a measure of how often this happens."}</p>
               </article>
             )) : <p>The saved reports do not yet show a repeated pattern. This does not mean that no changes have happened.</p>}
           </div>
