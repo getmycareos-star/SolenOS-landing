@@ -20,6 +20,7 @@ export function processBaselineIntelligence(
     baseline_facts,
     events_created: input.events_created,
     all_events: input.all_events,
+    as_of: asOf.toISOString(),
   });
 
   const hasSignal =
