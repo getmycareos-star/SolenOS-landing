@@ -210,7 +210,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
             {SOURCES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
-        <label className="block text-sm">Who supplied it? <span className="font-normal text-muted-foreground">(optional)</span>
+        <label className="block text-sm">Who contributed this information? <span className="font-normal text-muted-foreground">(optional)</span>
           <input className="mt-1 w-full rounded-lg border p-2" value={contributor} onChange={(event) => setContributor(event.target.value)} maxLength={160} placeholder="Name or relationship" />
         </label>
         <label className="block text-sm">When was this expressed, observed or reported? <span className="font-normal text-muted-foreground">(optional)</span>
