@@ -227,16 +227,16 @@ console.log("Scope=source contract only; browser rendering and live production A
 
 assert(/getBehaviouralIntelligence\(requestedPersonId\?\: string\)/.test(api), "behavioural findings must be fetched from the person-scoped backend endpoint");
 assert(/<BehaviouralIntelligencePanel personId=\{personId\} \/>/.test(timeline), "behavioural intelligence must appear in the caregiver care-history view");
-assert(/Suspected association, not an established trigger/.test(behaviouralPanel), "the UI must distinguish associations from established causes");
-assert(/Missing reports do not mean the behaviour did not happen/.test(behaviouralPanel), "missing observation data must not be presented as absence");
-assert(/Review suggestion only/.test(behaviouralPanel), "CIDE candidates must be presented as non-executing review suggestions");
-assert(/New, sudden, marked or worsening changes should be discussed promptly/.test(behaviouralPanel), "medical differential safety guidance must be visible");
+assert(/we do not know whether one caused the other/.test(behaviouralPanel), "the UI must distinguish shared circumstances from proven causes");
+assert(/No report does not mean the behaviour did not happen/.test(behaviouralPanel), "missing reports must not be presented as absence");
+assert(/no changes are made automatically/.test(behaviouralPanel), "review suggestions must be presented as non-executing");
+assert(/contact a healthcare professional promptly/.test(behaviouralPanel), "medical safety guidance must remain visible in plain language");
 assert(/careRecordUpdated/.test(behaviouralPanel) && /removeEventListener/.test(behaviouralPanel), "behavioural intelligence must refresh after saved care updates and clean up its listener");
 
 
 assert(
   /personal_history_reference/.test(behaviouralPanel)
-    && /not a stable personal baseline; observation coverage is unknown/.test(behaviouralPanel),
+    && /may not show the person’s usual pattern/.test(behaviouralPanel),
   "the behavioural view must show category-specific history without presenting it as a stable personal baseline",
 );
 
@@ -249,14 +249,14 @@ assert(
 
 assert(
   /excluded_observations\?\.missing_event_time/.test(behaviouralPanel)
-    && /not counted as recurring patterns/.test(behaviouralPanel),
+    && /We could not use them to check for repeated patterns/.test(behaviouralPanel),
   "the behavioural view must explain why untimed reports are excluded from temporal pattern detection",
 );
 
 
 assert(
   /excluded_observations\?\.uncertain_or_inferred/.test(behaviouralPanel)
-    && /not counted as established behavioural observations/.test(behaviouralPanel),
+    && /We have not treated them as confirmed reports of what happened/.test(behaviouralPanel),
   "the behavioural view must disclose source wording excluded as uncertain or inferred",
 );
 
@@ -266,4 +266,19 @@ assert(
     && /supervision_requirement: "Supervision needs"/.test(behaviouralPanel)
     && /care_task_difficulty: "Difficulty providing care"/.test(behaviouralPanel),
   "caregiver support context must be presented in plain language rather than raw field names",
+);
+
+
+assert(
+  /Changes in behaviour/.test(behaviouralPanel)
+    && /What was happening at the time/.test(behaviouralPanel)
+    && /What people tried and what happened/.test(behaviouralPanel)
+    && /Health or physical changes to check/.test(behaviouralPanel)
+    && /function plainLanguage/.test(behaviouralPanel)
+    && /function reporterCount/.test(behaviouralPanel),
+  "the caregiver view must use ordinary language for behavioural patterns, context, interventions, medical considerations and reporter counts",
+);
+assert(
+  !/source record\(s\)|temporal proximity|observation coverage|deterministic review aid|intervention response history/i.test(behaviouralPanel),
+  "the caregiver-facing interface must not expose internal technical terminology",
 );
