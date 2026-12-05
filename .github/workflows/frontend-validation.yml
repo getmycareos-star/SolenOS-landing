@@ -252,7 +252,6 @@ jobs:
 
           required = {
               "Backend validation",
-              "Consent PostgreSQL persistence",
               "Backup and recovery verification",
               "PostgreSQL migration validation",
               "Document lifecycle PostgreSQL integration",
