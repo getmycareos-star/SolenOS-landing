@@ -195,6 +195,11 @@ export function BehaviouralIntelligencePanel({ personId }: { personId: string })
                 {data.coverage_and_uncertainty?.excluded_observations?.missing_event_time} report(s) could not be placed on the timeline because the event date or time was not clear. They are not counted as recurring patterns.
               </small>
             )}
+            {(data.coverage_and_uncertainty?.excluded_observations?.uncertain_or_inferred ?? 0) > 0 && (
+              <small>
+                {data.coverage_and_uncertainty?.excluded_observations?.uncertain_or_inferred} report(s) used uncertain or inferred wording and were not counted as established behavioural observations.
+              </small>
+            )}
           </footer>
         </>
       )}
