@@ -22,7 +22,32 @@ type PreparationBrief = {
   open_loops?: Array<{ source_id: string; appointment_id?: string | null; source_workspace_id?: string | null; title: string; description?: string | null; status: string; priority?: string | null; owner_label?: string | null; deadline_at?: string | null; source_type?: string | null; interpretation_limit?: string }>
   prior_decisions?: Array<{ id: string; title?: string | null; decision_text?: string | null; decision_status?: string | null; decided_at?: string | null; context?: string | null }>
   decision_outcomes?: Array<{ id: string; decision_id?: string | null; outcome_status?: string | null; description?: string | null; observed_at?: string | null }>
-  assertions?: Array<{ source_id: string; field: string; asserted_value: string; assertion_kind: string; epistemic_state: string; assertion_status: string; source_label: string; source_text?: string | null; event_time_text?: string | null; observed_at?: string | null; recorded_at?: string | null; evidence_ids: string[]; interpretation_limit: string }>
+  assertions?: Array<{
+    source_id: string
+    field: string
+    asserted_value: string
+    assertion_kind: string
+    epistemic_state: string
+    assertion_status: string
+    source_label: string
+    source_text?: string | null
+    event_time_text?: string | null
+    observed_at?: string | null
+    recorded_at?: string | null
+    evidence_ids: string[]
+    interpretation_limit: string
+    source_context_kind?: string | null
+    person_voice_context?: {
+      category?: string | null
+      source_kind?: string | null
+      attribution_status?: string | null
+      contributor_label?: string | null
+      communication_method?: string | null
+      support_used?: string | null
+      currentness?: string | null
+      wording_status?: string | null
+    } | null
+  }>
   open_questions?: Array<{ source_id: string; question: string; subject_type?: string | null; intended_answerer_role?: string | null; intended_answerer_label?: string | null; necessity: string; necessity_rationale?: string | null; priority: string; status: string; evidence_ids: string[]; asked_at?: string | null }>
   appointment_needs?: Array<{ source_id: string; question: string; intended_answerer_role?: string | null; intended_answerer_label?: string | null; necessity_rationale?: string | null; priority: string; status: string; interpretation_limit: string }>
   contradictions?: Array<{ source_id: string; field: string; description: string; resolution_status: string; resolution_notes?: string | null; unresolved_remainder?: string | null; source_assertion_ids: string[]; evidence_ids: string[]; created_at?: string | null }>
@@ -236,6 +261,26 @@ const selectNextAppointment = (brief: PreparationBrief) => {
   // When there is no future visit, return to the most recent recorded
   // completed visit so after-appointment continuity remains attached to it.
   return recorded.find(item => ['completed', 'resolved', 'historical'].includes(item.status.toLowerCase())) || null
+}
+
+function personVoiceSourceLabel(sourceKind?: string | null): string {
+  if (sourceKind === "direct_expression") return "Caregiver-recorded report of the person's expression";
+  if (sourceKind === "caregiver_observation") return "Caregiver observation";
+  if (sourceKind === "caregiver_interpretation") return "Caregiver interpretation";
+  if (sourceKind === "third_party_report") return "Third-party report";
+  return "Caregiver report";
+}
+
+function personVoiceCommunicationLabel(method?: string | null): string | null {
+  const labels: Record<string, string> = {
+    spoken: "Spoken words",
+    written: "Written words",
+    gesture_or_sign: "Sign or gesture with a clear meaning",
+    communication_aid: "Communication aid or device",
+    supported_communication: "Supported communication",
+    other: "Another clear method",
+  };
+  return method ? labels[method] || "Communication method recorded" : null;
 }
 
 export default function AppointmentWorkspace() {
