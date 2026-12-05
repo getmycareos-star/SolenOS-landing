@@ -62,15 +62,20 @@ const asOf = new Date("2026-06-01T00:00:00.000Z");
   const rows = [
     event("sleep-1", "Sleep is usually settled.", "2026-04-01T08:00:00.000Z", "2026-05-01T08:00:00.000Z"),
     event("sleep-2", "Sleep is unchanged from the usual pattern.", "2026-04-20T08:00:00.000Z", "2026-05-30T08:00:00.000Z"),
+    event("sleep-3", "Sleep remains part of her usual pattern.", "2026-04-25T08:00:00.000Z", "2026-05-31T08:00:00.000Z"),
   ];
   const facts = deriveBaselineFacts(rows, new Set(), asOf);
   const sleep = facts.find((fact) => fact.domain === "physical_condition");
   assert(sleep, "physical baseline should be derived from eligible history");
   assert.equal(sleep.first_observed_at, "2026-04-01T08:00:00.000Z");
-  assert.equal(sleep.last_observed_at, "2026-04-20T08:00:00.000Z");
+  assert.equal(sleep.last_observed_at, "2026-04-25T08:00:00.000Z");
   assert.equal(sleep.temporal_basis, "event_time");
   assert.equal(sleep.confidence, "medium");
   assert.equal(sleep.trajectory, "unknown", "neutral reports must not be mislabelled stable");
+  const twoPointBaseline = deriveBaselineFacts(rows.slice(0, 2), new Set(), asOf)
+    .find((fact) => fact.domain === "physical_condition");
+  assert(twoPointBaseline);
+  assert.equal(twoPointBaseline.confidence, "low", "two observations alone do not establish a confident personal baseline");
 }
 
 // Missing event time is disclosed and cannot create a confident baseline.
