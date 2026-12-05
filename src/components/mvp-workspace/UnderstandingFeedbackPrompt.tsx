@@ -20,11 +20,7 @@ type Props = {
 type Step = "ask" | "details" | "thanks" | "hidden";
 type ConsentState = "checking" | "allowed" | "not_allowed" | "error";
 
-export function UnderstandingFeedbackPrompt({
-  careKey,
-  situationId,
-  rawInputExcerpt,
-}: Props) {
+export function UnderstandingFeedbackPrompt({ careKey }: Props) {
   const [step, setStep] = useState<Step>("ask");
   const [consentState, setConsentState] = useState<ConsentState>("checking");
   const [option, setOption] = useState<string>("");
@@ -116,7 +112,7 @@ export function UnderstandingFeedbackPrompt({
         setSaving(false);
       }
     },
-    [careKey, rawInputExcerpt, saving, situationId],
+    [careKey, saving],
   );
 
   if (step === "hidden") return null;
