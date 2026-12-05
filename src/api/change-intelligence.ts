@@ -339,6 +339,15 @@ export type BehaviouralIntelligence = {
     first_observed_at: string;
     last_observed_at: string;
     pattern_status: string;
+    personal_history_reference?: {
+      status: "descriptive_only" | string;
+      observation_count: number;
+      distinct_observation_days: number;
+      observed_span_days: number;
+      observation_coverage: string;
+      stable_personal_baseline_established: boolean;
+      interpretation: string;
+    };
     interpretation: string;
     evidence_ids: string[];
     source_references: Array<{ observer_label?: string | null; occurred_at?: string | null; epistemic_status?: string | null }>;
