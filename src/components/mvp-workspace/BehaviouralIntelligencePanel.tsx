@@ -110,7 +110,7 @@ export function BehaviouralIntelligencePanel({ personId }: { personId: string })
                   </div>
                   <p>{item.reason}</p>
                   <p>{item.required_human_action}</p>
-                  <small>{item.evidence_ids.length} linked source record(s) · Review suggestion only</small>
+                  <small>{item.source_record_ids?.length ?? item.evidence_ids.length} linked source record(s) · Review suggestion only</small>
                   <small>{item.prohibited_inference}</small>
                 </article>
               ))}
@@ -137,7 +137,7 @@ export function BehaviouralIntelligencePanel({ personId }: { personId: string })
                       ))}
                     </ul>
                   ) : null}
-                  <small>{item.evidence_ids.length} linked source record(s)</small>
+                  <small>{item.source_record_ids?.length ?? item.evidence_ids.length} linked source record(s)</small>
                 </article>
               ))}
             </div>
@@ -155,7 +155,7 @@ export function BehaviouralIntelligencePanel({ personId }: { personId: string })
                     Available history for this behaviour spans {item.personal_history_reference.observed_span_days} day(s). This is a descriptive reference, not a stable personal baseline; observation coverage is unknown.
                   </small>
                 )}
-                <small>{item.distinct_reporter_count ?? 0} distinct reporter(s) recorded · {item.distinct_source_count ?? item.evidence_ids.length} source record(s). This is not independent clinical confirmation.</small>
+                <small>{item.distinct_reporter_count ?? 0} distinct reporter(s) recorded · {item.distinct_source_count ?? item.source_record_ids?.length ?? item.evidence_ids.length} source record(s). This is not independent clinical confirmation.</small>
                 <small>{item.source_references.map((source) => source.observer_label).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(", ") || "Reporter not identified in the available record"}</small>
                 <p className="behavioural-intelligence-caveat">{item.recorded_frequency_context?.interpretation || "Recorded counts are not a true rate without observation coverage."}</p>
               </article>
