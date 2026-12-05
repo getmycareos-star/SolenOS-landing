@@ -825,28 +825,25 @@ await record("01aa Person's Voice persistence, provenance, correction, conflict 
     "a conflicting third-party report must coexist rather than silently overwrite the direct expression");
 
   const correctedText = "I prefer tea after breakfast.";
-  const correction = await request("/api/v1/care-continuity/assertions", {
-    token: identity.token,
-    method: "POST",
-    body: {
-      subject_type: "person",
-      subject_id: identity.personId,
-      field: "persons_voice.personal_preferences",
-      assertion_kind: "current_state",
-      epistemic_state: "reported",
-      asserted_value: correctedText,
-      source_label: "Person’s Voice",
-      source_text: correctedText,
-      source_context: {
-        kind: "persons_voice",
+  const correction = await request(
+    `/api/v1/care-continuity/person-voice/${encodeURIComponent(original.payload.id)}/corrections`,
+    {
+      token: identity.token,
+      method: "POST",
+      body: {
+        asserted_value: correctedText,
         category: "personal_preferences",
         source_kind: "direct_expression",
         contributor_label: "Daughter",
-        supersedes_assertion_id: original.payload.id,
+        communication_method: null,
+        support_used: null,
+        event_time_text: null,
+        correction_reason: "The earlier preference wording was inaccurate.",
+        expected_assertion_status: original.payload.assertion_status,
+        expected_asserted_value: originalText,
       },
-      event_time_text: null,
     },
-  });
+  );
   assert.equal(correction.status, 201, JSON.stringify(correction.payload));
 
   const afterCorrection = await request("/api/v1/care-continuity/assertions/" + identity.personId + "?limit=100", {
@@ -854,7 +851,7 @@ await record("01aa Person's Voice persistence, provenance, correction, conflict 
   });
   assert.equal(afterCorrection.status, 200, JSON.stringify(afterCorrection.payload));
   const superseded = afterCorrection.payload.find((row) => row.id === original.payload.id);
-  const replacement = afterCorrection.payload.find((row) => row.id === correction.payload.id);
+  const replacement = afterCorrection.payload.find((row) => row.id === correction.payload.replacement_assertion.id);
   const stillConflicting = afterCorrection.payload.find((row) => row.id === conflicting.payload.id);
   assert.equal(superseded?.assertion_status, "superseded", "the prior wording must remain in history as superseded");
   assert.equal(replacement?.asserted_value, correctedText);
@@ -864,30 +861,28 @@ await record("01aa Person's Voice persistence, provenance, correction, conflict 
 
   const foreignSession = await newSession("person-voice cross-record correction isolation");
   const foreign = auth(foreignSession);
-  const crossRecordCorrection = await request("/api/v1/care-continuity/assertions", {
-    token: foreign.token,
-    method: "POST",
-    body: {
-      subject_type: "person",
-      subject_id: foreign.personId,
-      field: "persons_voice.personal_preferences",
-      assertion_kind: "current_state",
-      epistemic_state: "reported",
-      asserted_value: "Cross-record correction attempt",
-      source_label: "Person’s Voice",
-      source_text: "Cross-record correction attempt",
-      source_context: {
-        kind: "persons_voice",
+  const crossRecordCorrection = await request(
+    `/api/v1/care-continuity/person-voice/${encodeURIComponent(correction.payload.replacement_assertion.id)}/corrections`,
+    {
+      token: foreign.token,
+      method: "POST",
+      body: {
+        asserted_value: "Cross-record correction attempt",
         category: "personal_preferences",
         source_kind: "direct_expression",
-        supersedes_assertion_id: correction.payload.id,
+        contributor_label: "Daughter",
+        communication_method: null,
+        support_used: null,
+        event_time_text: null,
+        correction_reason: "Attempted correction from another care record.",
+        expected_assertion_status: "reported",
+        expected_asserted_value: correctedText,
       },
-      event_time_text: null,
     },
-  });
+  );
   assert.equal(crossRecordCorrection.status, 404, JSON.stringify(crossRecordCorrection.payload));
 
-  const withdrawn = await request("/api/v1/care-continuity/assertions/" + correction.payload.id + "/status", {
+  const withdrawn = await request("/api/v1/care-continuity/assertions/" + correction.payload.replacement_assertion.id + "/status", {
     token: identity.token,
     method: "PATCH",
     body: {
@@ -903,7 +898,7 @@ await record("01aa Person's Voice persistence, provenance, correction, conflict 
     token: identity.token,
   });
   assert.equal(afterWithdrawal.status, 200, JSON.stringify(afterWithdrawal.payload));
-  assert.equal(afterWithdrawal.payload.find((row) => row.id === correction.payload.id)?.assertion_status, "withdrawn");
+  assert.equal(afterWithdrawal.payload.find((row) => row.id === correction.payload.replacement_assertion.id)?.assertion_status, "withdrawn");
 });
 
 await record("01a dementia profile review window and observation persistence are person-scoped", async () => {
