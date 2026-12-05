@@ -137,6 +137,7 @@ export function BehaviouralIntelligencePanel({ personId }: { personId: string })
                 <strong>{label(item.category)}</strong>
                 <p>{item.interpretation}</p>
                 <small>{item.observation_count} recorded observation(s) across {item.distinct_observation_days} day(s) · {dateLabel(item.first_observed_at)} to {dateLabel(item.last_observed_at)}</small>
+                <small>{item.distinct_reporter_count ?? 0} distinct reporter(s) recorded · {item.distinct_source_count ?? item.evidence_ids.length} source record(s). This is not independent clinical confirmation.</small>
                 <small>{item.source_references.map((source) => source.observer_label).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(", ") || "Reporter not identified in the available record"}</small>
                 <p className="behavioural-intelligence-caveat">{item.recorded_frequency_context?.interpretation || "Recorded counts are not a true rate without observation coverage."}</p>
               </article>
@@ -149,7 +150,7 @@ export function BehaviouralIntelligencePanel({ personId }: { personId: string })
               <article key={`${item.behaviour_category}-${item.context_dimension}-${index}`}>
                 <strong>{label(item.behaviour_category)} · {item.context_dimension.replaceAll("_", " ")}</strong>
                 <p>{item.context_value}</p>
-                <small>{item.observation_count} linked observation(s) · Suspected association, not an established trigger</small>
+                <small>{item.observation_count} linked observation(s) from {item.distinct_reporter_count ?? 0} distinct reporter(s) · Suspected association, not an established trigger</small>
                 <p>{item.alternative_explanations.join(" ")}</p>
               </article>
             )) : <p>There is not enough repeated context to identify a suspected association yet.</p>}
@@ -161,7 +162,7 @@ export function BehaviouralIntelligencePanel({ personId }: { personId: string })
               <article key={`${item.intervention}-${item.recorded_response}-${index}`}>
                 <strong>{item.intervention}</strong>
                 <p>{item.recorded_response.replaceAll("_", " ")}</p>
-                <small>{item.observation_count} recorded occasion(s) · {label(item.behaviour_category)}</small>
+                <small>{item.observation_count} recorded occasion(s) · {item.distinct_reporter_count ?? 0} distinct reporter(s) · {label(item.behaviour_category)}</small>
                 <p>{item.interpretation}</p>
               </article>
             )) : <p>No intervention response history is available yet.</p>}
