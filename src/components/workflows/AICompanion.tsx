@@ -128,7 +128,7 @@ const SOURCE_REFERENCE_LABELS: Record<string, string> = {
 }
 
 interface LcrContextCoverage {
-  // Early-exit responses use status; retrieved projections use schema_status.
+  // Early exits carry a status sentinel (for example, not_retrieved_for_emergency); retrieved LCR projections carry schema_status.
   status?: string
   schema_status?: string
   history_coverage?: string
