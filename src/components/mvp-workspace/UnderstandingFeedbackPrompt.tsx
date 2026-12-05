@@ -179,7 +179,7 @@ export function UnderstandingFeedbackPrompt({ careKey }: Props) {
         <label className="research-feedback-field">
           <span>What should SolenOS have understood? (optional)</span>
           <textarea
-            maxLength={10000}
+            maxLength={4000}
             rows={2}
             value={expected}
             onChange={(event) => setExpected(event.target.value)}
