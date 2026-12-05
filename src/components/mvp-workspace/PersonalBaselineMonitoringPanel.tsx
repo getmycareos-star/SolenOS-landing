@@ -20,6 +20,8 @@ type ChangeRow = {
   subject_type: string;
   previous_state?: string | null;
   current_state?: string | null;
+  previous_count?: number | null;
+  current_count?: number | null;
   change_type?: string | null;
   change_direction?: string | null;
   significance_verdict?: string | null;
@@ -183,8 +185,8 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
                     {domainChanges.map((row) => (
                       <li key={row.id}>
                         <strong>{readableState(row.previous_state)} → {readableState(row.current_state)}</strong>
-                        <span>{row.significance_verdict === "insufficient_evidence" ? "Needs more information" : row.confirmation_status === "confirmed" ? "Caregiver confirmed" : "Recorded comparison"} · {row.evidence_ids?.length ?? 0} linked source records</span>
-                        <span>{dateRange(row.comparison_window_start, row.comparison_window_end)}</span>
+                        <span>{row.significance_verdict === "insufficient_evidence" ? "Needs more information" : row.confirmation_status === "confirmed" ? "Caregiver confirmed" : "Recorded comparison"} · {row.previous_count != null && row.current_count != null ? `Previously ${row.previous_count}, now ${row.current_count} observations` : `${row.evidence_ids?.length ?? 0} linked source records`}</span>
+                        <span>Comparison period: {dateRange(row.comparison_window_start, row.comparison_window_end)}</span>
                       </li>
                     ))}
                   </ul>
