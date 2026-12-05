@@ -61,7 +61,7 @@ export function CareDecisionPanel({ personId }: { personId: string }) {
       setLoading(true);
       setError(false);
       try {
-        const rows = await listCideDecisions(personId, 100);
+        const rows = await listCideDecisions(personId, 200);
         if (!active || personIdRef.current !== personId) return;
         setDecisions(rows);
       } catch {
@@ -117,7 +117,7 @@ export function CareDecisionPanel({ personId }: { personId: string }) {
   return (
     <section className="cide-decision-section" aria-labelledby="cide-decision-heading">
       <div className="lcr-current-facts">
-        <h3 id="cide-decision-heading">What may need attention</h3>
+        <h3 id="cide-decision-heading">Care changes and next steps</h3>
         <p className="panel-muted">
           SolenOS compares saved care information, checks what is uncertain and records why it suggests a next step.
         </p>
