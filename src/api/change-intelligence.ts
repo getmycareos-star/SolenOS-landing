@@ -373,6 +373,14 @@ export type BehaviouralIntelligence = {
   possible_physical_or_medical_contributors: Array<{
     behaviour_category: string;
     possible_contributors: string[];
+    temporally_associated_observations?: Array<{
+      possible_contributor: string;
+      source_attribute: string;
+      evidence_id: string;
+      occurred_at: string;
+      time_difference_hours: number;
+      relationship_status: "same_source_co_report" | "temporal_association_only";
+    }>;
     sudden_change_language_present: boolean;
     evidence_ids: string[];
     interpretation: string;
