@@ -193,6 +193,10 @@ assert(
   "the caregiver-facing panel must not create findings or write care facts in the browser",
 );
 assert(
+  /row\.baseline_coverage_status === "covered" && row\.current_coverage_status === "covered"/.test(baselinePanel),
+  "frequency direction must be withheld unless both comparison windows have complete observation coverage",
+);
+assert(
   /row\.previous_count != null && row\.current_count != null/.test(baselinePanel),
   "frequency comparisons must show persisted prior and current observation counts when available",
 );
