@@ -1430,7 +1430,10 @@ assert.match(companion, /deterministic_product_identity/,
   "Companion must distinguish product-identity answers from care-record answers");
 assert.match(companion, /This answer is about SolenOS, not the person's Care Record\./,
   "identity response notes must use plain caregiver language");
-assert.match(companion, /msg\.response_mode !== 'deterministic_product_identity'/,
+assert.match(companion, /shouldShowCompanionCoverage\(msg\.response_mode, coverage\.status\)/,
+  "Companion coverage must use the shared response-mode policy");
+const companionSafetyPolicy = read("../src/lib/companion-safety.ts");
+assert.match(companionSafetyPolicy, /responseMode !== 'deterministic_product_identity'/,
   "identity answers must not claim that care records were checked");
 
 assert.equal(caregiverSafeErrorMessage(), "SolenOS couldn’t complete that step. Check your connection and try again. If you were saving information, check whether it appears before trying again.");
