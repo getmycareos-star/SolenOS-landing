@@ -193,6 +193,10 @@ assert(
   "the caregiver-facing panel must not create findings or write care facts in the browser",
 );
 assert(
+  /row\.previous_count != null && row\.current_count != null/.test(baselinePanel),
+  "frequency comparisons must show persisted prior and current observation counts when available",
+);
+assert(
   /Changes that may need follow-up/.test(baselinePanel) && /attention_candidate === true/.test(baselinePanel),
   "cross-domain follow-up candidates must be visible without creating browser-side decisions",
 );
