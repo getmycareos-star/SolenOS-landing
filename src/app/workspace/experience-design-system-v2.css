@@ -3658,3 +3658,176 @@ html.solenos-first-visit-mode .solenos-chat-app .solenos-chat-main {
     flex-wrap: wrap;
   }
 }
+
+
+/* Personal behavioural intelligence: readable evidence, not an alarm dashboard. */
+.solenos-chat-app .behavioural-intelligence-panel {
+  display: grid;
+  gap: 18px;
+  margin: 18px 0;
+  padding: clamp(15px, 2.5vw, 22px);
+  border: 1px solid var(--sn-line);
+  border-radius: var(--sn-radius-lg);
+  background: var(--sn-surface);
+  color: var(--sn-ink);
+  box-shadow: var(--sn-shadow-soft);
+}
+.solenos-chat-app .behavioural-intelligence-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.solenos-chat-app .behavioural-intelligence-eyebrow {
+  margin: 0 0 6px;
+  color: var(--sn-muted);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .13em;
+}
+.solenos-chat-app .behavioural-intelligence-header h3 {
+  margin: 0;
+  color: var(--sn-forest);
+  font-size: clamp(19px, 2vw, 23px);
+  letter-spacing: -.035em;
+}
+.solenos-chat-app .behavioural-intelligence-header p:not(.behavioural-intelligence-eyebrow) {
+  max-width: 650px;
+  margin: 7px 0 0;
+  color: var(--sn-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.solenos-chat-app .behavioural-intelligence-refresh {
+  display: inline-flex;
+  min-height: 40px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid var(--sn-line);
+  border-radius: var(--sn-radius-md);
+  background: var(--sn-surface-soft);
+  color: var(--sn-ink);
+  font-size: 12px;
+}
+.solenos-chat-app .behavioural-intelligence-refresh:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+.solenos-chat-app .behavioural-intelligence-baseline,
+.solenos-chat-app .behavioural-intelligence-medical,
+.solenos-chat-app .behavioural-intelligence-decisions,
+.solenos-chat-app .behavioural-intelligence-section,
+.solenos-chat-app .behavioural-intelligence-limitations {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--sn-line);
+  border-radius: var(--sn-radius-md);
+  background: var(--sn-surface-soft);
+}
+.solenos-chat-app .behavioural-intelligence-baseline strong,
+.solenos-chat-app .behavioural-intelligence-medical h4,
+.solenos-chat-app .behavioural-intelligence-decisions h4,
+.solenos-chat-app .behavioural-intelligence-section h4 {
+  color: var(--sn-forest);
+  font-size: 14px;
+}
+.solenos-chat-app .behavioural-intelligence-baseline p,
+.solenos-chat-app .behavioural-intelligence-medical p,
+.solenos-chat-app .behavioural-intelligence-section p,
+.solenos-chat-app .behavioural-intelligence-limitations p {
+  margin: 6px 0;
+  color: var(--sn-ink);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.solenos-chat-app .behavioural-intelligence-panel small {
+  display: block;
+  margin-top: 6px;
+  color: var(--sn-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.solenos-chat-app .behavioural-intelligence-section,
+.solenos-chat-app .behavioural-intelligence-medical,
+.solenos-chat-app .behavioural-intelligence-decisions {
+  display: grid;
+  gap: 11px;
+}
+.solenos-chat-app .behavioural-intelligence-section h4,
+.solenos-chat-app .behavioural-intelligence-medical h4,
+.solenos-chat-app .behavioural-intelligence-decisions h4 {
+  margin: 0;
+}
+.solenos-chat-app .behavioural-intelligence-finding,
+.solenos-chat-app .behavioural-intelligence-section article,
+.solenos-chat-app .behavioural-intelligence-medical article,
+.solenos-chat-app .behavioural-decision {
+  min-width: 0;
+  padding: 11px 0 0;
+  border-top: 1px solid var(--sn-line);
+}
+.solenos-chat-app .behavioural-intelligence-finding > strong,
+.solenos-chat-app .behavioural-intelligence-section article > strong,
+.solenos-chat-app .behavioural-intelligence-medical article > strong {
+  color: var(--sn-forest);
+  font-size: 13px;
+}
+.solenos-chat-app .behavioural-decision-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sn-forest);
+}
+.solenos-chat-app .behavioural-decision.is-prompt {
+  border-left: 3px solid #b36a35;
+  padding-left: 11px;
+}
+.solenos-chat-app .behavioural-intelligence-related-observations {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.solenos-chat-app .behavioural-intelligence-related-observations li {
+  padding: 9px 10px;
+  border: 1px solid var(--sn-line);
+  border-radius: 9px;
+  background: var(--sn-surface);
+}
+.solenos-chat-app .behavioural-intelligence-related-observations li > span {
+  color: var(--sn-ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+.solenos-chat-app .behavioural-intelligence-error {
+  padding: 10px 12px;
+  border: 1px solid #d7b7ad;
+  border-radius: 9px;
+  color: #7b3427;
+  font-size: 12px;
+}
+.solenos-chat-app .behavioural-intelligence-limitations {
+  border-style: dashed;
+}
+.solenos-chat-app .behavioural-intelligence-limitations > strong {
+  color: var(--sn-forest);
+  font-size: 12px;
+}
+.solenos-chat-app .behavioural-intelligence-caveat {
+  color: var(--sn-muted) !important;
+  font-size: 12px !important;
+}
+@media (max-width: 560px) {
+  .solenos-chat-app .behavioural-intelligence-header {
+    flex-direction: column;
+  }
+  .solenos-chat-app .behavioural-intelligence-refresh {
+    align-self: flex-start;
+  }
+  .solenos-chat-app .behavioural-intelligence-panel {
+    padding: 13px;
+  }
+}
