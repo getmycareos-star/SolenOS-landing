@@ -279,7 +279,7 @@ jobs:
                   payload = json.loads(response.read().decode("utf-8"))
               latest = {}
               for run in payload.get("workflow_runs", []):
-                  if run.get("head_sha") != backend_sha or run.get("name") not in required:
+                  if run.get("head_sha") != backend_sha or run.get("head_branch") != "main" or run.get("name") not in required:
                       continue
                   name = run["name"]
                   if name not in latest or run.get("created_at", "") > latest[name].get("created_at", ""):
