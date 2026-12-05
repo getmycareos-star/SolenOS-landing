@@ -205,7 +205,7 @@ assert(
   "cross-domain follow-up candidates must be visible without creating browser-side decisions",
 );
 assert(
-  /Dates show when information was recorded[\s\S]*?do not prove when a change began/.test(baselinePanel),
+  /Dates show the comparison window and available source-time basis[\s\S]*?do not prove the exact time a change began/.test(baselinePanel),
   "the monitoring interface must not infer sudden or gradual onset from sparse comparison dates",
 );
 assert(
