@@ -130,7 +130,9 @@ export function deriveBaselineFacts(
     const first = ordered[0]!;
     const last = ordered[ordered.length - 1]!;
     const spanDays = Math.max(0, (Date.parse(last.timestamp) - Date.parse(first.timestamp)) / 86_400_000);
-    const hasUnknownTime = ordered.some((row) => row.temporalBasis === "ingestion_time_fallback");
+    const hasUnknownTime = ordered.some((row) =>
+      row.temporalBasis === "ingestion_time_fallback" || row.temporalPrecision !== "exact",
+    );
     const eventIds = [...new Set(ordered.map((row) => row.event.id))];
     const confidence = confidenceFromEvidence(eventIds.length, spanDays, hasUnknownTime);
     const domainEvents = ordered.map((row) => ({
@@ -197,9 +199,16 @@ export function detectDeviations(input: {
     const matchedDomains = domainsForEvent(event);
     for (const domain of matchedDomains) {
       const baseline = baselineByDomain.get(domain);
-      const prior = allEligible.filter((candidate) =>
-        candidate.id !== event.id && domainsForEvent(candidate).includes(domain),
-      );
+      const prior = allEligible.filter((candidate) => {
+        if (candidate.id === event.id || !domainsForEvent(candidate).includes(domain)) return false;
+        const candidateTime = timedEvent(candidate);
+        // Future and later-recorded observations must not leak into the
+        // historical comparison for this event.
+        return Boolean(
+          candidateTime && eventTime &&
+          Date.parse(candidateTime.timestamp) <= Date.parse(eventTime.timestamp),
+        );
+      });
       if (!baseline && prior.length === 0) {
         deviations.push({
           domain,
