@@ -232,3 +232,10 @@ assert(/Missing reports do not mean the behaviour did not happen/.test(behaviour
 assert(/Review suggestion only/.test(behaviouralPanel), "CIDE candidates must be presented as non-executing review suggestions");
 assert(/New, sudden, marked or worsening changes should be discussed promptly/.test(behaviouralPanel), "medical differential safety guidance must be visible");
 assert(/careRecordUpdated/.test(behaviouralPanel) && /removeEventListener/.test(behaviouralPanel), "behavioural intelligence must refresh after saved care updates and clean up its listener");
+
+
+assert(
+  /personal_history_reference/.test(behaviouralPanel)
+    && /not a stable personal baseline; observation coverage is unknown/.test(behaviouralPanel),
+  "the behavioural view must show category-specific history without presenting it as a stable personal baseline",
+);
