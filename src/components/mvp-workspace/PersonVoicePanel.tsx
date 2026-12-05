@@ -187,7 +187,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
       <textarea id="person-voice-content" value={content} onChange={(event) => setContent(event.target.value)} rows={4} maxLength={5000} className="w-full rounded-lg border p-3" placeholder="For example: She prefers breakfast after getting dressed. She becomes uncomfortable when rushed." />
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">Category
-          <select className="mt-1 w-full rounded-lg border p-2" value={category} onChange={(event) => setCategory(event.target.value as typeof category)}>
+          <select disabled={Boolean(correcting)} className="mt-1 w-full rounded-lg border p-2 disabled:opacity-60" value={category} onChange={(event) => setCategory(event.target.value as typeof category)}>
             {CATEGORIES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
