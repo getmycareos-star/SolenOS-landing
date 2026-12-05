@@ -68,7 +68,7 @@ function coverageFromEvidence(count: number, spanDays: number): NonNullable<Base
 }
 
 function explicitDirection(text: string): "worsening" | "improving" | "unknown" {
-  const worsening = /\b(worse|worsening|declin(?:e|ed|ing)|less|reduced|stopped|unable to|not able to|more confused|more agitated|increasing(?:ly) difficult)\b/i.test(text);
+  const worsening = /\b(worse|worsening|declin(?:e|ed|ing)|less|reduced|stopped|unable to|not able to|more confused|more agitated|more difficult|greater difficulty|increased difficulty|increasing(?:ly) difficult)\b/i.test(text);
   const improving = /\b(better|improved|improving|recovering|calmer|eating better|sleeping better|back to (?:usual|normal))\b/i.test(text);
   if (worsening === improving) return "unknown";
   return worsening ? "worsening" : "improving";
