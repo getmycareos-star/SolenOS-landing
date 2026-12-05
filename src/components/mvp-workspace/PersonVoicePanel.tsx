@@ -226,7 +226,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
         <label className="block text-sm">What support helped them communicate? <span className="font-normal text-muted-foreground">(optional)</span>
           <input className="mt-1 w-full rounded-lg border p-2" value={supportUsed} onChange={(event) => setSupportUsed(event.target.value)} maxLength={500} placeholder="For example, picture choices or extra time" />
         </label>
-        <p className="text-xs text-muted-foreground sm:col-span-2">Use “person said or expressed this” only when the meaning was clear. If you are unsure what a gesture or behaviour means, record what you observed or your interpretation instead.</p>
+        <p className="text-xs text-muted-foreground sm:col-span-2">Use “person said or expressed this” only when the meaning was clear. If you are unsure what a gesture or behaviour means, record what you observed or your interpretation instead. This is a caregiver-recorded account, not an audio recording or a verified word-for-word quote.</p>
       </div>}
       <p className="text-xs text-muted-foreground">The date is optional. SolenOS records when the entry is saved separately. An interpretation remains an interpretation; it is not presented as the person’s confirmed words.</p>
       {correcting && <label className="block text-sm">What needed correcting?
