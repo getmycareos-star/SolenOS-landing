@@ -259,3 +259,11 @@ assert(
     && /not counted as established behavioural observations/.test(behaviouralPanel),
   "the behavioural view must disclose source wording excluded as uncertain or inferred",
 );
+
+
+assert(
+  /caregiver_impact: "Caregiver impact"/.test(behaviouralPanel)
+    && /supervision_requirement: "Supervision needs"/.test(behaviouralPanel)
+    && /care_task_difficulty: "Difficulty providing care"/.test(behaviouralPanel),
+  "caregiver support context must be presented in plain language rather than raw field names",
+);
