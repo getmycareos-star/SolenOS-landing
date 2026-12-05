@@ -32,7 +32,15 @@ function timedEvent(event: CanonicalCareEvent): TimedEvent | null {
 
 function eligible(event: CanonicalCareEvent): boolean {
   // Provisional and unparsed text is not a stable source for a personal baseline.
-  return !["provisional", "unparsed_raw", "invalidated", "superseded"].includes(event.status);
+  return ![
+    "provisional",
+    "unparsed_raw",
+    "invalidated",
+    "superseded",
+    "rejected",
+    "withdrawn",
+    "deleted_by_caregiver",
+  ].includes(event.status);
 }
 
 function searchableEventText(event: CanonicalCareEvent): string {
