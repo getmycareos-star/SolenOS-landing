@@ -29,6 +29,25 @@ type DraftItem = {
   }>;
   evidence_reference_status?: string;
 };
+type PersonVoiceAttribution = {
+  category?: string | null;
+  source_kind?: string | null;
+  attribution_status?: string | null;
+  contributor_label?: string | null;
+  communication_method?: string | null;
+  support_used?: string | null;
+  currentness?: string | null;
+  wording_status?: string | null;
+};
+type HandoffSourceAttribution = {
+  source_label?: string | null;
+  source_attribution?: string | null;
+  epistemic_state?: string | null;
+  assertion_status?: string | null;
+  event_time_text?: string | null;
+  source_context_kind?: string | null;
+  person_voice_context?: PersonVoiceAttribution | null;
+};
 type DraftPayload = {
   draft_id: string;
   purpose: string;
@@ -43,7 +62,7 @@ type DraftPayload = {
   review_status?: string;
   revision_number?: number;
   source_freshness?: { status: string; stale_source_count?: number; unknown_source_count?: number };
-  generation?: { status: string; provider?: string | null; model?: string | null; interpretation_limit?: string | null; sources_considered?: number; sources_available?: number; sections: Array<{ section: string; text: string; summary?: string; supporting_quote?: string; source_ref: string; epistemic_status?: string; record_status?: string; event_at?: string | null; recorded_at?: string | null; stale_warning?: boolean; semantic_entailment_status?: string }> };
+  generation?: { status: string; provider?: string | null; model?: string | null; interpretation_limit?: string | null; sources_considered?: number; sources_available?: number; sections: Array<{ section: string; text: string; summary?: string; supporting_quote?: string; source_ref: string; epistemic_status?: string; record_status?: string; event_at?: string | null; recorded_at?: string | null; stale_warning?: boolean; semantic_entailment_status?: string; source_attribution?: HandoffSourceAttribution | null }> };
   caregiver_notes?: Array<{ text: string; attribution: string }>;
   audience?: "family" | "professional";
   prepared_at: string;
@@ -53,7 +72,7 @@ type DraftPayload = {
   source_statuses: Record<string, { status: string; reason?: string; label?: string; count: number; returned_count?: number; has_more?: boolean; retrieval_complete?: boolean }>;
   retrieval_complete?: boolean;
   partial_sources?: Array<{ source: string; returned_count: number }>;
-  source_references: Array<{ source_id: string; source_table: string }>;
+  source_references: Array<{ source_id: string; source_table: string; source_attribution?: HandoffSourceAttribution | null }>;
   evidence_lineage?: {
     status: string;
     evidence_ids_considered: string[];
@@ -113,7 +132,7 @@ type DraftRevision = {
   change_type: string;
   created_at: string | null;
   content?: {
-    generation?: { sections?: Array<{ section: string; text: string; summary?: string; supporting_quote?: string; source_ref: string }> };
+    generation?: { sections?: Array<{ section: string; text: string; summary?: string; supporting_quote?: string; source_ref: string; source_attribution?: HandoffSourceAttribution | null }> };
     caregiver_notes?: Array<{ text: string; attribution: string }>;
   };
   source_snapshot?: { source_records?: unknown[] };
@@ -186,6 +205,26 @@ function handoffPurposeLabel(value: string): string {
 
 function readableStatus(value: string): string {
   return caregiverStatusLabel(value) ?? "Not available";
+}
+
+function personVoiceSourceKindLabel(value?: string | null): string {
+  if (value === "direct_expression") return "Caregiver-recorded report of the person's expression";
+  if (value === "caregiver_observation") return "Caregiver observation, not the person's expressed words";
+  if (value === "caregiver_interpretation") return "Caregiver interpretation, not the person's expressed wishes";
+  if (value === "third_party_report") return "Third-party report, not direct capture";
+  return "Person-centred information with an unconfirmed source type";
+}
+
+function personVoiceCommunicationLabel(value?: string | null): string | null {
+  const labels: Record<string, string> = {
+    spoken: "Spoken words",
+    written: "Written words",
+    gesture_or_sign: "Sign or gesture",
+    communication_aid: "Communication aid or device",
+    supported_communication: "Supported communication",
+    other: "Another clear method",
+  };
+  return value ? labels[value] || "Communication method recorded" : null;
 }
 
 function readableScope(value: string): string {
