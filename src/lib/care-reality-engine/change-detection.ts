@@ -65,7 +65,7 @@ export function detectChangesFromComparison(params: {
     const kind = mapDeviationType(d.deviation_type);
     changes.push({
       kind,
-      domain: null,
+      domain: d.domain ?? null,
       summary: d.observation.trim(),
       prior: d.compared_to_baseline?.trim() || null,
       current: d.observation.trim(),
