@@ -18,6 +18,7 @@ const dailyCapture = fs.readFileSync(path.join(root, "src/components/workflows/S
 const caregiverLanguage = fs.readFileSync(path.join(root, "src/lib/caregiver-language.ts"), "utf8");
 const baselinePanel = fs.readFileSync(path.join(root, "src/components/mvp-workspace/PersonalBaselineMonitoringPanel.tsx"), "utf8");
 const behaviouralPanel = fs.readFileSync(path.join(root, "src/components/mvp-workspace/BehaviouralIntelligencePanel.tsx"), "utf8");
+const designSystemCss = fs.readFileSync(path.join(root, "src/app/workspace/experience-design-system-v2.css"), "utf8");
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
