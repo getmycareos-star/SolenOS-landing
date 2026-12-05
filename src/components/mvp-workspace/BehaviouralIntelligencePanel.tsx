@@ -190,6 +190,11 @@ export function BehaviouralIntelligencePanel({ personId }: { personId: string })
             <strong>Important</strong>
             <p>Behaviour can change for many reasons, including physical illness, pain, medication changes, sleep disruption or changes in surroundings. SolenOS cannot determine the cause or diagnose a condition. New, sudden, marked or worsening changes should be discussed promptly with a healthcare professional.</p>
             <small>{data.coverage_and_uncertainty?.eligible_behaviour_observation_count ?? 0} accepted behavioural observation(s) reviewed. {data.coverage_and_uncertainty?.source_scan_truncated ? "The source review was limited; some records may not be included." : ""}</small>
+            {(data.coverage_and_uncertainty?.excluded_observations?.missing_event_time ?? 0) > 0 && (
+              <small>
+                {data.coverage_and_uncertainty?.excluded_observations?.missing_event_time} report(s) could not be placed on the timeline because the event date or time was not clear. They are not counted as recurring patterns.
+              </small>
+            )}
           </footer>
         </>
       )}
