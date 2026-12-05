@@ -111,6 +111,9 @@ const asOf = new Date("2026-06-01T00:00:00.000Z");
     event("valid-1", "Walking is part of the usual routine.", "2026-04-01T08:00:00.000Z", "2026-04-01T08:00:00.000Z"),
     event("provisional", "Walking is normally independent.", "2026-04-15T08:00:00.000Z", "2026-04-15T08:00:00.000Z", "provisional"),
     event("unparsed", "Walking is usually independent.", "2026-04-20T08:00:00.000Z", "2026-04-20T08:00:00.000Z", "unparsed_raw"),
+    event("rejected", "Walking is usually independent.", "2026-04-22T08:00:00.000Z", "2026-04-22T08:00:00.000Z", "rejected"),
+    event("withdrawn", "Walking is usually independent.", "2026-04-23T08:00:00.000Z", "2026-04-23T08:00:00.000Z", "withdrawn"),
+    event("deleted", "Walking is usually independent.", "2026-04-24T08:00:00.000Z", "2026-04-24T08:00:00.000Z", "deleted_by_caregiver"),
   ], new Set(), asOf);
   assert.equal(facts.some((fact) => fact.domain === "mobility"), false);
 }
