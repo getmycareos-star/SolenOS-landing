@@ -252,3 +252,10 @@ assert(
     && /not counted as recurring patterns/.test(behaviouralPanel),
   "the behavioural view must explain why untimed reports are excluded from temporal pattern detection",
 );
+
+
+assert(
+  /excluded_observations\?\.uncertain_or_inferred/.test(behaviouralPanel)
+    && /not counted as established behavioural observations/.test(behaviouralPanel),
+  "the behavioural view must disclose source wording excluded as uncertain or inferred",
+);
