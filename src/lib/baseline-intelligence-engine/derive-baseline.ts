@@ -130,11 +130,18 @@ export function deriveBaselineFacts(
     const first = ordered[0]!;
     const last = ordered[ordered.length - 1]!;
     const spanDays = Math.max(0, (Date.parse(last.timestamp) - Date.parse(first.timestamp)) / 86_400_000);
-    const hasUnknownTime = ordered.some((row) =>
-      row.temporalBasis === "ingestion_time_fallback" || row.temporalPrecision !== "exact",
-    );
+    const hasFallbackTime = ordered.some((row) => row.temporalBasis === "ingestion_time_fallback");
+    const hasImpreciseEventTime = ordered.some((row) => row.temporalPrecision !== "exact");
+    const hasLowTemporalQuality = hasFallbackTime || hasImpreciseEventTime;
     const eventIds = [...new Set(ordered.map((row) => row.event.id))];
-    const confidence = confidenceFromEvidence(eventIds.length, spanDays, hasUnknownTime);
+    const confidence = confidenceFromEvidence(eventIds.length, spanDays, hasLowTemporalQuality);
+    const temporalPrecision = hasFallbackTime
+      ? "unknown"
+      : ordered.some((row) => row.temporalPrecision === "range")
+        ? "range"
+        : ordered.some((row) => row.temporalPrecision === "approximate")
+          ? "approximate"
+          : "exact";
     const domainEvents = ordered.map((row) => ({
       raw_input: row.event.raw_input,
       timestamp: row.timestamp,
@@ -149,10 +156,12 @@ export function deriveBaselineFacts(
       confidence,
       trajectory: computeDomainTrajectory(domainEvents),
       recency_weight: computeRecencyWeight(last.timestamp, asOf),
-      temporal_basis: hasUnknownTime ? "ingestion_time_fallback" : "event_time",
-      temporal_precision: hasUnknownTime ? "unknown" : last.temporalPrecision,
+      temporal_basis: hasFallbackTime ? "ingestion_time_fallback" : "event_time",
+      temporal_precision: temporalPrecision,
       observation_span_days: Math.round(spanDays * 10) / 10,
-      coverage_status: coverageFromEvidence(eventIds.length, spanDays),
+      coverage_status: hasLowTemporalQuality
+        ? "unknown"
+        : coverageFromEvidence(eventIds.length, spanDays),
     });
   }
   return facts;
