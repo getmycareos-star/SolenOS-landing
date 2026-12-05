@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { BrandLoading } from "@/components/brand";
+import { recordProductUsageEvent } from "@/api/client";
 
 const Companion = dynamic(() => import("@/components/workflows/AICompanion"), {
   ssr: false,
@@ -11,6 +12,7 @@ const Companion = dynamic(() => import("@/components/workflows/AICompanion"), {
 });
 
 function WorkspaceHomeInner() {
+  useEffect(() => { recordProductUsageEvent("workflow_started", "companion", { entry_point: "workspace_companion" }); }, []);
   const searchParams = useSearchParams();
   const promptValues = searchParams.getAll("prompt");
   const hasSinglePrompt = promptValues.length === 1;
