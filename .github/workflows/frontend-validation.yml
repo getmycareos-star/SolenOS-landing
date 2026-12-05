@@ -231,6 +231,22 @@ jobs:
           if-no-files-found: ignore
       - name: Verify caregiver-facing language boundary
         run: npm run verify:caregiver-language-boundary
+      - name: Confirm both main branches still match the tested source revisions
+        shell: bash
+        env:
+          BACKEND_SHA: ${{ env.BACKEND_SHA }}
+        run: |
+          set -Eeuo pipefail
+          frontend_head="$(git ls-remote https://github.com/getmycareos-star/SolenOS-landing.git refs/heads/main | awk '{print $1}')"
+          backend_head="$(git ls-remote https://github.com/getmycareos-star/SolenOS_backend.git refs/heads/main | awk '{print $1}')"
+          test "$frontend_head" = "$GITHUB_SHA" || {
+            echo "Frontend main advanced during verification: tested=$GITHUB_SHA current=$frontend_head"
+            exit 1
+          }
+          test "$backend_head" = "$BACKEND_SHA" || {
+            echo "Backend main advanced during verification: tested=$BACKEND_SHA current=$backend_head"
+            exit 1
+          }
       - name: Require all backend PostgreSQL, document, backup and live-Qwen gates for the exact backend SHA
         shell: bash
         env:
@@ -241,6 +257,7 @@ jobs:
           python - <<'PY'
           import json
           import os
+          import subprocess
           import time
           import urllib.parse
           import urllib.request
@@ -272,7 +289,20 @@ jobs:
           }
           latest = {}
           terminal_failures = {"failure", "cancelled", "timed_out", "action_required", "startup_failure"}
+          def current_main_sha(repository):
+              result = subprocess.run(
+                  ["git", "ls-remote", f"https://github.com/getmycareos-star/{repository}.git", "refs/heads/main"],
+                  check=True,
+                  capture_output=True,
+                  text=True,
+              )
+              return result.stdout.split()[0] if result.stdout.strip() else ""
+
           while time.monotonic() < deadline:
+              if current_main_sha("SolenOS_backend") != backend_sha:
+                  raise SystemExit("Backend main advanced during certification; refusing stale release evidence")
+              if current_main_sha("SolenOS-landing") != os.environ.get("GITHUB_SHA", ""):
+                  raise SystemExit("Frontend main advanced during certification; refusing stale release evidence")
               request = urllib.request.Request(url, headers=headers)
               with urllib.request.urlopen(request, timeout=30) as response:
                   payload = json.loads(response.read().decode("utf-8"))
