@@ -270,6 +270,10 @@ function readableSection(value: string): string {
     evidence_freshness_assessments: "Checks on how recent information is", evidence_completeness_assessments: "Checks on what information is included",
     open_questions: "Questions that still need answers", information_gaps: "Information still needed",
     uncertainty_assessments: "Information that needs checking", medications_and_allergies: "Medications and allergies",
+    "Person's perspective and wishes": "The person's perspective and wishes",
+    "Third-party reports": "Third-party reports",
+    "Caregiver-reported observations": "Caregiver observations",
+    "Conflicting or uncertain information": "Conflicting or uncertain information",
   };
   return labels[value] ?? "Care information";
 }
