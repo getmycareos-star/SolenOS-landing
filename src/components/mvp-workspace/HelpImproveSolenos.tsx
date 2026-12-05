@@ -1,7 +1,7 @@
 "use client";
 
 import { apiUrl } from "@/lib/api-url";
-import { ensureAnonymousSession } from "@/api/client";
+import { ensureAnonymousSession, postJSON } from "@/api/client";
 import { caregiverSafeErrorMessage } from "@/lib/caregiver-language";
 import { useCallback, useRef, useState } from "react";
 import {
@@ -51,33 +51,18 @@ export function HelpImproveSolenos({ compact }: Props) {
         throw new Error("Turn on optional improvement feedback in Privacy settings before sending feedback.");
       }
 
-      // Preserve the caregiver's selected feedback category as-is. These
-      // categories include usability issues and ideas, not only response quality.
-      const detail = JSON.stringify({
-        feedback_category: option,
-        message: note.trim() || undefined,
-        source: "early_access_feedback",
-        app_version: "0.1.0",
-        route: window.location.pathname,
+      const categoryByOption: Record<string, string> = {
+        "Something isn't working": "difficult",
+        "Something is confusing": "confusing",
+        "I have an idea": "missing_feature",
+        "Something seems wrong with my care information": "incorrect_ai",
+        "Other": "other",
+      };
+      await postJSON("/learning/feedback", {
+        category: categoryByOption[option] ?? "other",
+        workflow: "settings",
+        detail: note.trim() || undefined,
       });
-      const res = await fetch(apiUrl("/api/v1/feedback"), {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
-          person_id: session.person.id,
-          caregiver_id: session.caregiver.id,
-          category: "help_improve",
-          detail,
-        }),
-      });
-      if (!res.ok) {
-        // Do not expose raw backend errors or implementation details in the
-        // caregiver interface. A failed write is reported plainly.
-        throw new Error("feedback_submission_failed");
-      }
       // Only claim the feedback was recorded once the request actually succeeds.
       setDone(true);
     } catch (error) {
