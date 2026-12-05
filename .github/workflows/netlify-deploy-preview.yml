@@ -11,6 +11,7 @@ on:
       - "netlify.toml"
       - "scripts/verify-qwen-routing.mts"
       - ".github/workflows/netlify-deploy-preview.yml"
+      - "docs/RELEASE_CERTIFICATION_TRIGGER.md"
 
 permissions:
   contents: read
