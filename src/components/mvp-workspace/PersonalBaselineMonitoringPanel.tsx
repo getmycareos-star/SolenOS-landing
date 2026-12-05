@@ -22,6 +22,13 @@ type ChangeRow = {
   current_state?: string | null;
   previous_count?: number | null;
   current_count?: number | null;
+  baseline_coverage_status?: string | null;
+  current_coverage_status?: string | null;
+  baseline_coverage_fraction?: number | null;
+  current_coverage_fraction?: number | null;
+  time_provenance?: string | null;
+  persistence_days?: number | null;
+  is_persistent?: boolean | null;
   change_type?: string | null;
   change_direction?: string | null;
   significance_verdict?: string | null;
@@ -78,6 +85,25 @@ function dateRange(start?: string | null, end?: string | null): string {
 function readableState(value?: string | null): string {
   if (!value?.trim()) return "Not recorded";
   return value.trim().slice(0, 180);
+}
+
+function frequencyLabel(row: ChangeRow): string {
+  const covered = row.baseline_coverage_status === "covered" && row.current_coverage_status === "covered";
+  if (!covered) {
+    return "Observation coverage is incomplete or unknown · " + (row.evidence_ids?.length ?? 0) + " linked source records";
+  }
+  if (row.previous_count != null && row.current_count != null) {
+    return "Previously " + row.previous_count + ", now " + row.current_count + " observations";
+  }
+  return (row.evidence_ids?.length ?? 0) + " linked source records";
+}
+
+function changeStatusLabel(row: ChangeRow): string {
+  if (row.significance_verdict === "insufficient_evidence") return "Needs more information";
+  if (row.baseline_coverage_status !== "covered" || row.current_coverage_status !== "covered") {
+    return "Comparison coverage is incomplete";
+  }
+  return row.confirmation_status === "confirmed" ? "Caregiver confirmed" : "Recorded comparison";
 }
 
 function coverageLabel(row: BaselineRow): string {
@@ -185,7 +211,7 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
                     {domainChanges.map((row) => (
                       <li key={row.id}>
                         <strong>{readableState(row.previous_state)} → {readableState(row.current_state)}</strong>
-                        <span>{row.significance_verdict === "insufficient_evidence" ? "Needs more information" : row.confirmation_status === "confirmed" ? "Caregiver confirmed" : "Recorded comparison"} · {row.previous_count != null && row.current_count != null ? `Previously ${row.previous_count}, now ${row.current_count} observations` : `${row.evidence_ids?.length ?? 0} linked source records`}</span>
+                        <span>{changeStatusLabel(row)} · {frequencyLabel(row)}</span>
                         <span>Comparison period: {dateRange(row.comparison_window_start, row.comparison_window_end)}</span>
                       </li>
                     ))}
