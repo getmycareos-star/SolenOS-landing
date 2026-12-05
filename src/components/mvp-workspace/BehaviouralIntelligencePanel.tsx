@@ -23,6 +23,33 @@ function label(value: string): string {
   return CATEGORY_LABELS[value] ?? value.replaceAll("_", " ");
 }
 
+const CONTEXT_LABELS: Record<string, string> = {
+  preceding_activity: "What happened just before",
+  environment: "Environment",
+  noise: "Noise",
+  lighting: "Lighting",
+  temperature: "Temperature",
+  location: "Location",
+  people_present: "People present",
+  caregiver_approach: "Caregiver approach",
+  communication: "Communication",
+  routine_change: "Routine change",
+  time_of_day: "Time of day",
+  possible_discomfort: "Possible discomfort",
+  intervention: "Intervention tried",
+  response: "Reported response",
+  outcome: "Reported outcome",
+  duration: "Duration",
+  intensity: "Intensity",
+  caregiver_impact: "Caregiver impact",
+  supervision_requirement: "Supervision needs",
+  care_task_difficulty: "Difficulty providing care",
+};
+
+function contextLabel(value: string): string {
+  return CONTEXT_LABELS[value] ?? value.replaceAll("_", " ");
+}
+
 function dateLabel(value?: string | null): string {
   if (!value) return "Date not recorded";
   const parsed = new Date(value);
@@ -166,7 +193,7 @@ export function BehaviouralIntelligencePanel({ personId }: { personId: string })
             <h4>Situations reported alongside behaviour</h4>
             {associations.length ? associations.map((item, index) => (
               <article key={`${item.behaviour_category}-${item.context_dimension}-${index}`}>
-                <strong>{label(item.behaviour_category)} · {item.context_dimension.replaceAll("_", " ")}</strong>
+                <strong>{label(item.behaviour_category)} · {contextLabel(item.context_dimension)}</strong>
                 <p>{item.context_value}</p>
                 <small>{item.observation_count} linked observation(s) from {item.distinct_reporter_count ?? 0} distinct reporter(s) · Suspected association, not an established trigger</small>
                 <p>{item.alternative_explanations.join(" ")}</p>
