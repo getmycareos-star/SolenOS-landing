@@ -350,7 +350,8 @@ export type BehaviouralIntelligence = {
     };
     interpretation: string;
     evidence_ids: string[];
-    source_references: Array<{ observer_label?: string | null; occurred_at?: string | null; epistemic_status?: string | null }>;
+    source_record_ids?: string[];
+    source_references: Array<{ observer_label?: string | null; occurred_at?: string | null; epistemic_status?: string | null; source_record_id?: string | null; source_record_type?: string | null }>;
     recorded_frequency_context?: { current_14_day_observation_count?: number; previous_14_day_observation_count?: number; interpretation?: string };
     limitations?: string[];
   }>;
@@ -366,6 +367,7 @@ export type BehaviouralIntelligence = {
     distinct_observation_days: number;
     statement: string;
     evidence_ids: string[];
+    source_record_ids?: string[];
     alternative_explanations: string[];
   }>;
   intervention_response_history: Array<{
@@ -377,6 +379,7 @@ export type BehaviouralIntelligence = {
     distinct_reporter_count?: number;
     corroboration_status?: string;
     evidence_ids: string[];
+    source_record_ids?: string[];
     interpretation: string;
   }>;
   possible_physical_or_medical_contributors: Array<{
@@ -392,6 +395,7 @@ export type BehaviouralIntelligence = {
     }>;
     sudden_change_language_present: boolean;
     evidence_ids: string[];
+    source_record_ids?: string[];
     interpretation: string;
     guidance: string;
   }>;
@@ -420,6 +424,7 @@ export type BehaviouralIntelligence = {
       title: string;
       reason: string;
       evidence_ids: string[];
+      source_record_ids?: string[];
       required_human_action: string;
       prohibited_inference: string;
     }>;
