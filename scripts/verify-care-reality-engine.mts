@@ -102,7 +102,30 @@ console.log("✓ phase contracts + exclusions");
   });
   assert.ok(changes.has_meaningful_change);
   assert.ok(changes.changes.some((c) => c.kind === "increased" || c.kind === "became_uncertain"));
-  console.log("✓ Phase 6 change detection");
+  const temporal = detectChangesFromComparison({
+    priorSummaries: ["Walks independently."],
+    currentSummaries: ["Walking has gradually become more difficult."],
+    deviations: [{
+      domain: "mobility",
+      observation: "Walking has gradually become more difficult.",
+      compared_to_baseline: "Walks independently.",
+      deviation_type: "escalation",
+      deviation_direction: "escalation",
+      change_timing: "gradual_reported",
+      related_observation_count: 3,
+      first_observed_at: "2026-05-01T08:00:00.000Z",
+      last_observed_at: "2026-05-20T08:00:00.000Z",
+      source_event_id: "mobility-event-3",
+    }],
+  });
+  const temporalChange = temporal.changes[0]!;
+  assert.equal(temporalChange.domain, "mobility");
+  assert.equal(temporalChange.reported_timing, "gradual_reported");
+  assert.equal(temporalChange.reported_direction, "escalation");
+  assert.equal(temporalChange.related_observation_count, 3);
+  assert.equal(temporalChange.first_observed_at, "2026-05-01T08:00:00.000Z");
+  assert.equal(temporalChange.last_observed_at, "2026-05-20T08:00:00.000Z");
+  console.log("✓ Phase 6 change detection + temporal provenance");
 }
 
 // Phase 7 — observation not diagnosis
