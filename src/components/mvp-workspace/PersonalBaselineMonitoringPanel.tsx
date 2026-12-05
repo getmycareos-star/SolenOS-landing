@@ -49,6 +49,27 @@ type ComparisonResponse = {
   read_only?: boolean;
 };
 
+type FunctionalProfile = {
+  activity: string; activity_label: string; observation_count: number; distinct_source_count: number;
+  baseline: { level: string | null; label: string | null; provisional: boolean; evidence_ids: string[] } | null;
+  current: {
+    assistance_required: string | null; assistance_required_label: string | null;
+    demonstrated_ability: string | null; demonstrated_ability_label: string | null;
+    assistance_received: string | null; assistance_received_label: string | null;
+    observed_at: string; evidence_ids: string[];
+  } | null;
+  change: string; evidence_ids: string[]; reporters: string[];
+  recorded_by_caregiver_ids?: string[]; preserved_ability_observed?: boolean;
+  potential_support_gap?: string | null;
+  review_flags?: Array<{ type: string; message: string; clinical_urgency: string }>;
+  context_observed: Array<Record<string, string>>; limitations: string[];
+};
+type FunctionalResponse = {
+  profiles: FunctionalProfile[]; truncated: boolean;
+  overall_interpretation: { status: string; statement: string; unobserved_activities_are_unknown: boolean };
+  limitations: string[];
+};
+
 const DIMENSIONS = [
   { id: "physical", title: "Physical condition and symptoms", description: "Pain, sleep, appetite, energy and other reported physical changes." },
   { id: "cognitive", title: "Cognition and memory", description: "Memory, recognition, orientation and communication." },
@@ -133,6 +154,9 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
   const [data, setData] = useState<ComparisonResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [functionalData, setFunctionalData] = useState<FunctionalResponse | null>(null);
+  const [functionalLoading, setFunctionalLoading] = useState(true);
+  const [functionalError, setFunctionalError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -161,8 +185,27 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
         if (active) setLoading(false);
       }
     };
+    const loadFunctional = async () => {
+      setFunctionalLoading(true);
+      setFunctionalError("");
+      try {
+        const result = await getJSON(
+          `/change/functional-independence/${encodeURIComponent(personId)}`,
+        ) as FunctionalResponse;
+        if (!active) return;
+        if (!result || !Array.isArray(result.profiles) || !result.overall_interpretation) {
+          throw new Error("Unexpected functional independence response");
+        }
+        setFunctionalData(result);
+      } catch {
+        if (active) setFunctionalError("Daily functioning information could not be loaded. Your saved care information has not been changed.");
+      } finally {
+        if (active) setFunctionalLoading(false);
+      }
+    };
     void load();
-    const refresh = () => { void load(); };
+    void loadFunctional();
+    const refresh = () => { void load(); void loadFunctional(); };
     window.addEventListener("careRecordUpdated", refresh);
     window.addEventListener("focus", refresh);
     return () => {
@@ -246,6 +289,47 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
           </ul>
         </div>
       )}
+      <section className="personal-baseline-monitoring__functional" aria-labelledby="functional-independence-heading">
+        <h3 id="functional-independence-heading">Daily functioning and independence</h3>
+        <p>These observations describe the help recorded for everyday activities. They do not represent a complete assessment of what the person can do.</p>
+        {functionalLoading ? (
+          <p role="status">Loading recorded daily functioning…</p>
+        ) : functionalError ? (
+          <p role="alert">{functionalError}</p>
+        ) : (functionalData?.profiles.length ?? 0) > 0 ? (
+          <ul>
+            {functionalData!.profiles.map((profile) => (
+              <li key={profile.activity}>
+                <strong>{profile.activity_label}</strong>
+                <span>
+                  Earlier recorded level: {profile.baseline?.label ?? "Not established"} ·
+                  Current recorded level: {profile.current?.assistance_required_label ?? profile.current?.demonstrated_ability_label ?? "Not recorded"}
+                </span>
+                {profile.current?.assistance_received_label && <span>Help actually provided: {profile.current.assistance_received_label}</span>}
+                <span>
+                  {profile.change === "increased_assistance" ? "More assistance recorded than in the earliest available observation"
+                    : profile.change === "reduced_assistance" ? "Less assistance recorded than in the earliest available observation"
+                    : profile.change === "no_change_observed" ? "Same assistance level in the available observations"
+                    : "Not enough comparable history to describe a change"}
+                  {" · "}{profile.evidence_ids.length} source record(s)
+                </span>
+                {profile.baseline?.provisional && <span>The earlier level is a provisional reference from the first available observation, not a verified long-term baseline.</span>}
+                {profile.preserved_ability_observed && <span>Some independent ability is still documented for this activity.</span>}
+                {profile.potential_support_gap === "potential_support_gap" && <span>Recorded assistance may be less than the assistance required. A caregiver should review this.</span>}
+                {profile.review_flags?.map((flag) => <span key={flag.type}>{flag.message}</span>)}
+                {profile.reporters.length > 0 && <span>Observed/reported by: {profile.reporters.join(", ")}</span>}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="personal-baseline-monitoring__unknown">
+            {functionalData?.overall_interpretation.statement ?? "There are no structured assistance observations available yet. This does not mean the person is independent or dependent."}
+          </p>
+        )}
+        <p className="personal-baseline-monitoring__note">
+          Missing observations are unknown, not evidence of decline or improvement. Help provided and the person's demonstrated ability are tracked separately. Context alongside an observation does not prove its cause.
+        </p>
+      </section>
       {data.changes_truncated && (
         <p role="note">This overview includes a limited recent set of comparisons. Earlier changes remain available in Care history.</p>
       )}
