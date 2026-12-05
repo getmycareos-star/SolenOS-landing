@@ -62,7 +62,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: lcr-architecture-validation-${{ github.ref }}
+  # Preserve architecture validation evidence independently for each frontend commit.
+  group: lcr-architecture-validation-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
