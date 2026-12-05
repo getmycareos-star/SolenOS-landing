@@ -2620,3 +2620,57 @@
 :root[data-solenos-theme="dark"] .early-access-compact .link-button {
   color: #e6eee7;
 }
+
+
+
+/* Behavioural intelligence: source-grounded, calm, review-only caregiver presentation. */
+.behavioural-intelligence-panel {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--border-subtle, #dfe5dd);
+  border-radius: 1rem;
+  background: var(--surface-primary, #fff);
+  color: var(--text-primary, #171a18);
+}
+.behavioural-intelligence-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.behavioural-intelligence-header h3 { margin: .15rem 0 .35rem; font-size: 1.05rem; }
+.behavioural-intelligence-header p { margin: 0; color: var(--text-secondary, #5c665d); font-size: .9rem; }
+.behavioural-intelligence-eyebrow { font-size: .7rem !important; letter-spacing: .08em; font-weight: 700; }
+.behavioural-intelligence-refresh {
+  display: inline-flex; align-items: center; gap: .35rem; flex: 0 0 auto;
+  border: 1px solid var(--border-subtle, #dfe5dd); border-radius: .65rem;
+  padding: .5rem .65rem; background: var(--surface-secondary, #f7f8f5);
+  color: inherit; font: inherit; font-size: .8rem;
+}
+.behavioural-intelligence-refresh:disabled { opacity: .55; }
+.behavioural-intelligence-baseline, .behavioural-intelligence-limitations {
+  padding: .85rem; border-radius: .75rem; background: var(--surface-secondary, #f5f7f3);
+}
+.behavioural-intelligence-baseline p, .behavioural-intelligence-limitations p { margin: .35rem 0; font-size: .88rem; }
+.behavioural-intelligence-baseline small, .behavioural-intelligence-limitations small { color: var(--text-secondary, #5c665d); font-size: .76rem; }
+.behavioural-intelligence-section, .behavioural-intelligence-decisions, .behavioural-intelligence-medical { display: grid; gap: .65rem; }
+.behavioural-intelligence-section h4, .behavioural-intelligence-decisions h4, .behavioural-intelligence-medical h4 { margin: 0; font-size: .94rem; }
+.behavioural-intelligence-section article, .behavioural-intelligence-medical article {
+  padding: .8rem 0; border-top: 1px solid var(--border-subtle, #e5e9e3);
+}
+.behavioural-intelligence-section article p, .behavioural-intelligence-medical article p, .behavioural-decision p { margin: .35rem 0; font-size: .87rem; }
+.behavioural-intelligence-section article small, .behavioural-intelligence-medical article small, .behavioural-decision small {
+  display: block; margin-top: .3rem; color: var(--text-secondary, #5c665d); font-size: .75rem;
+}
+.behavioural-intelligence-caveat { color: var(--text-secondary, #5c665d); }
+.behavioural-decision { padding: .85rem; border: 1px solid var(--border-subtle, #dfe5dd); border-radius: .75rem; }
+.behavioural-decision.is-prompt { border-left: 3px solid #b77935; }
+.behavioural-decision-title { display: flex; align-items: center; gap: .45rem; }
+.behavioural-decision-title svg { flex: 0 0 auto; }
+.behavioural-intelligence-error { color: #9b332b; }
+:root[data-solenos-theme="dark"] .behavioural-intelligence-panel { border-color: #465248; background: var(--surface-primary, #1d241f); }
+:root[data-solenos-theme="dark"] .behavioural-intelligence-baseline,
+:root[data-solenos-theme="dark"] .behavioural-intelligence-limitations,
+:root[data-solenos-theme="dark"] .behavioural-intelligence-refresh { background: #29332c; }

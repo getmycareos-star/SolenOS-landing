@@ -321,3 +321,87 @@ export async function getPersistedPatternDetail(patternId: string, requestedPers
     `/change/patterns/${personId}/${encodeURIComponent(patternId)}`,
   ) as PatternDetail;
 }
+
+
+export type BehaviouralIntelligence = {
+  schema_version: string;
+  person_id: string;
+  as_of: string;
+  status: string;
+  baseline: { status: string; observation_coverage: string; reason: string };
+  behavioural_findings: Array<{
+    category: string;
+    observation_count: number;
+    distinct_observation_days: number;
+    first_observed_at: string;
+    last_observed_at: string;
+    pattern_status: string;
+    interpretation: string;
+    evidence_ids: string[];
+    source_references: Array<{ observer_label?: string | null; occurred_at?: string | null; epistemic_status?: string | null }>;
+    recorded_frequency_context?: { current_14_day_observation_count?: number; previous_14_day_observation_count?: number; interpretation?: string };
+    limitations?: string[];
+  }>;
+  suspected_context_associations: Array<{
+    behaviour_category: string;
+    context_dimension: string;
+    context_value: string;
+    association_status: string;
+    observation_count: number;
+    distinct_observation_days: number;
+    statement: string;
+    evidence_ids: string[];
+    alternative_explanations: string[];
+  }>;
+  intervention_response_history: Array<{
+    behaviour_category: string;
+    intervention: string;
+    recorded_response: string;
+    observation_count: number;
+    evidence_ids: string[];
+    interpretation: string;
+  }>;
+  possible_physical_or_medical_contributors: Array<{
+    behaviour_category: string;
+    possible_contributors: string[];
+    sudden_change_language_present: boolean;
+    evidence_ids: string[];
+    interpretation: string;
+    guidance: string;
+  }>;
+  coverage_and_uncertainty: {
+    source_observation_count: number;
+    eligible_behaviour_observation_count: number;
+    source_scan_truncated: boolean;
+    observation_coverage: string;
+    missing_data_is_not_absence: boolean;
+    causal_claims_permitted: boolean;
+    limitations: string[];
+  };
+  cide_assessment?: {
+    policy_version: string;
+    status: string;
+    decision_authority: string;
+    automatic_actions_taken: string[];
+    care_record_writes: number;
+    baseline_status: string;
+    source_scan_truncated: boolean;
+    decision_candidates: Array<{
+      candidate_id: string;
+      candidate_type: string;
+      priority: string;
+      status: string;
+      title: string;
+      reason: string;
+      evidence_ids: string[];
+      required_human_action: string;
+      prohibited_inference: string;
+    }>;
+    limitations: string[];
+  };
+};
+
+export async function getBehaviouralIntelligence(requestedPersonId?: string): Promise<BehaviouralIntelligence> {
+  const personId = encodeURIComponent(requirePersonId(requestedPersonId));
+  return await getJSON(`/change/behavioral-intelligence/${personId}`) as BehaviouralIntelligence;
+}

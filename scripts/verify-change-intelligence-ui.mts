@@ -17,6 +17,7 @@ const timeline = fs.readFileSync(path.join(root, "src/app/workspace/timeline/pag
 const dailyCapture = fs.readFileSync(path.join(root, "src/components/workflows/StructuredDailyCapture.tsx"), "utf8");
 const caregiverLanguage = fs.readFileSync(path.join(root, "src/lib/caregiver-language.ts"), "utf8");
 const baselinePanel = fs.readFileSync(path.join(root, "src/components/mvp-workspace/PersonalBaselineMonitoringPanel.tsx"), "utf8");
+const behaviouralPanel = fs.readFileSync(path.join(root, "src/components/mvp-workspace/BehaviouralIntelligencePanel.tsx"), "utf8");
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -222,3 +223,11 @@ assert(
 console.log("CHANGE_INTELLIGENCE_UI_CONTRACT=PASS");
 console.log("Scope=persisted change/pattern/situation history + caregiver-confirmed trajectory + archived Delta history + single Daily Care reconciliation + primary LCR contract");
 console.log("Scope=source contract only; browser rendering and live production API remain separate gates");
+
+assert(/getBehaviouralIntelligence\(requestedPersonId\?\: string\)/.test(api), "behavioural findings must be fetched from the person-scoped backend endpoint");
+assert(/<BehaviouralIntelligencePanel personId=\{personId\} \/>/.test(timeline), "behavioural intelligence must appear in the caregiver care-history view");
+assert(/Suspected association, not an established trigger/.test(behaviouralPanel), "the UI must distinguish associations from established causes");
+assert(/Missing reports do not mean the behaviour did not happen/.test(behaviouralPanel), "missing observation data must not be presented as absence");
+assert(/Review suggestion only/.test(behaviouralPanel), "CIDE candidates must be presented as non-executing review suggestions");
+assert(/New, sudden, marked or worsening changes should be discussed promptly/.test(behaviouralPanel), "medical differential safety guidance must be visible");
+assert(/careRecordUpdated/.test(behaviouralPanel) && /removeEventListener/.test(behaviouralPanel), "behavioural intelligence must refresh after saved care updates and clean up its listener");
