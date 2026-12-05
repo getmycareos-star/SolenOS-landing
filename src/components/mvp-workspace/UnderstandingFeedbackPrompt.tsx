@@ -1,7 +1,7 @@
 "use client";
 
 import { apiUrl } from "@/lib/api-url";
-import { ensureAnonymousSession } from "@/api/client";
+import { ensureAnonymousSession, postJSON } from "@/api/client";
 import { caregiverSafeErrorMessage } from "@/lib/caregiver-language";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -88,44 +88,25 @@ export function UnderstandingFeedbackPrompt({
           return;
         }
 
-        const detail = JSON.stringify({
-          care_key: careKey.trim(),
-          helped_understand: helped,
-          missed: details?.option,
-          expected_understanding: details?.expected,
-          situation_id: situationId ?? undefined,
-          raw_input_excerpt: rawInputExcerpt ?? undefined,
-          source: "post_response_understanding_prompt",
+        const selected = (details?.option ?? "").toLowerCase();
+        const category = selected.includes("missing")
+          ? "missing_context"
+          : selected.includes("unclear") || selected.includes("confus")
+            ? "confusing"
+            : selected.includes("question")
+              ? "too_many_questions"
+              : "incorrect_ai";
+        const detail = [
+          "The caregiver marked this response as not helpful.",
+          details?.option ? "Issue: " + details.option : undefined,
+          details?.expected?.trim() ? "Expected understanding: " + details.expected.trim() : undefined,
+        ].filter(Boolean).join(" ");
+        await postJSON("/learning/feedback", {
+          category: helped ? "positive" : category,
+          workflow: "companion",
+          rating: helped ? 5 : 1,
+          detail: helped ? "The caregiver marked this response as helpful." : detail,
         });
-        const response = await fetch(
-          apiUrl("/api/v1/feedback"),
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${session.access_token}`,
-            },
-            body: JSON.stringify({
-              person_id: session.person.id,
-              caregiver_id: session.caregiver.id,
-              category: "human_validation",
-              detail,
-            }),
-          },
-        );
-        if (response.status === 403) {
-          setConsentState("not_allowed");
-          return;
-        }
-        if (!response.ok) {
-          const failure = (await response.json().catch(() => ({}))) as {
-            detail?: string;
-            error?: string;
-          };
-          throw new Error(
-            failure.detail ?? failure.error ?? "We couldn't send your feedback right now.",
-          );
-        }
         setStep("thanks");
       } catch {
         setSubmitError(
