@@ -128,6 +128,8 @@ const SOURCE_REFERENCE_LABELS: Record<string, string> = {
 }
 
 interface LcrContextCoverage {
+  // Early-exit responses use status; retrieved projections use schema_status.
+  status?: string
   schema_status?: string
   history_coverage?: string
   retrieval_scan_complete?: boolean
