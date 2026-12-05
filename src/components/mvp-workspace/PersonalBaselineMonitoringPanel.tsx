@@ -6,6 +6,7 @@ import { getJSON } from "@/api/client";
 type BaselineRow = {
   id: string;
   subject_type: string;
+  monitoring_dimensions?: string[];
   window_start?: string | null;
   window_end?: string | null;
   event_count?: number;
@@ -18,6 +19,7 @@ type BaselineRow = {
 type ChangeRow = {
   id: string;
   subject_type: string;
+  monitoring_dimensions?: string[];
   previous_state?: string | null;
   current_state?: string | null;
   previous_count?: number | null;
@@ -82,6 +84,16 @@ const DIMENSIONS = [
 
 type DimensionId = (typeof DIMENSIONS)[number]["id"];
 
+const CANONICAL_DIMENSION_IDS: Record<string, DimensionId> = {
+  physical_condition: "physical",
+  cognitive_memory: "cognitive",
+  mood_behaviour: "mood",
+  mobility: "mobility",
+  daily_function_independence: "daily",
+  treatment_health: "treatment",
+  lived_experience: "lived",
+};
+
 function dimensionFor(subjectType: string): DimensionId | null {
   const value = subjectType.toLowerCase().replace(/^assertion:/, "").replace(/[^a-z0-9]+/g, " ");
   const has = (...terms: string[]) => terms.some((term) => value.includes(term));
@@ -93,6 +105,15 @@ function dimensionFor(subjectType: string): DimensionId | null {
   if (has("lived_experience", "routine", "social", "relationship", "activity", "environment", "participation", "preference", "interest")) return "lived";
   if (has("physical", "symptom", "pain", "sleep", "appetite", "fatigue", "breathing", "nutrition", "eating")) return "physical";
   return null;
+}
+
+function dimensionsForRow(row: { subject_type: string; monitoring_dimensions?: string[] }): DimensionId[] {
+  const canonical = (row.monitoring_dimensions ?? [])
+    .map((value) => CANONICAL_DIMENSION_IDS[value])
+    .filter((value): value is DimensionId => Boolean(value));
+  if (canonical.length) return [...new Set(canonical)];
+  const legacy = dimensionFor(row.subject_type);
+  return legacy ? [legacy] : [];
 }
 
 function dateRange(start?: string | null, end?: string | null): string {
@@ -227,7 +248,6 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
 
   const baselines = (data.baselines ?? []).filter((row) => row.is_active === true);
   const changes = (data.changes ?? []).filter((row) => row.is_active === true);
-  const knownDomains = new Set<DimensionId>();
   const followUpChanges = changes.filter((row) => row.attention_candidate === true || row.follow_up_candidate === true);
 
   return (
@@ -238,9 +258,8 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
       </div>
       <div className="personal-baseline-monitoring__dimensions">
         {DIMENSIONS.map((dimension) => {
-          const domainBaselines = baselines.filter((row) => dimensionFor(row.subject_type) === dimension.id);
-          const domainChanges = changes.filter((row) => dimensionFor(row.subject_type) === dimension.id);
-          if (domainBaselines.length || domainChanges.length) knownDomains.add(dimension.id);
+          const domainBaselines = baselines.filter((row) => dimensionsForRow(row).includes(dimension.id));
+          const domainChanges = changes.filter((row) => dimensionsForRow(row).includes(dimension.id));
           return (
             <article className="personal-baseline-monitoring__dimension" key={dimension.id}>
               <h3>{dimension.title}</h3>
@@ -276,6 +295,28 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
           );
         })}
       </div>
+      {(baselines.some((row) => dimensionsForRow(row).length === 0) || changes.some((row) => dimensionsForRow(row).length === 0)) && (
+        <section className="personal-baseline-monitoring__unclassified" aria-labelledby="unclassified-monitoring-heading">
+          <h3 id="unclassified-monitoring-heading">Other recorded monitoring information</h3>
+          <p>These saved records do not yet map safely to one of the seven monitoring dimensions. They remain visible here rather than being assigned to a guessed category.</p>
+          <ul>
+            {baselines.filter((row) => dimensionsForRow(row).length === 0).map((row) => (
+              <li key={row.id}>
+                <strong>{row.subject_type.replace(/^assertion:/, "").replace(/[._]/g, " ")}</strong>
+                <span>{row.event_count ?? 0} historical observations · {coverageLabel(row)}</span>
+                <span>{dateRange(row.window_start, row.window_end)}</span>
+              </li>
+            ))}
+            {changes.filter((row) => dimensionsForRow(row).length === 0).map((row) => (
+              <li key={row.id}>
+                <strong>{readableState(row.previous_state)} → {readableState(row.current_state)}</strong>
+                <span>{row.subject_type.replace(/^assertion:/, "").replace(/[._]/g, " ")} · {changeStatusLabel(row)} · {frequencyLabel(row)}</span>
+                <span>{dateRange(row.comparison_window_start, row.comparison_window_end)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {followUpChanges.length > 0 && (
         <div className="personal-baseline-monitoring__follow-up">
           <h3>Changes that may need follow-up</h3>
