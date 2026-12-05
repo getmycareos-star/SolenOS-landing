@@ -147,6 +147,16 @@ assert.equal(computeDomainTrajectory([
   assert.equal(cognitive.change_timing, "sudden_reported");
 }
 
+// Ordinary sleep wording must not be mistaken for a fall incident.
+{
+  const normal = event("normal-sleep", "She usually falls asleep around 9 pm.", "2026-05-20T08:00:00.000Z", "2026-05-20T08:01:00.000Z");
+  const results = detectDeviations({ baseline_facts: [], events_created: [normal], all_events: [normal], as_of: "2026-06-01T00:00:00.000Z" });
+  assert.equal(results.length, 0);
+  const incident = event("fall-incident", "She had a fall while walking.", "2026-05-21T08:00:00.000Z", "2026-05-21T08:01:00.000Z");
+  const incidentResults = detectDeviations({ baseline_facts: [], events_created: [incident], all_events: [incident], as_of: "2026-06-01T00:00:00.000Z" });
+  assert(incidentResults.some((item) => item.domain === "mobility"));
+}
+
 // Future-dated care events must not become current deviations.
 {
   const future = event("future", "She suddenly became more confused.", "2026-06-20T08:00:00.000Z", "2026-05-20T08:00:00.000Z");
