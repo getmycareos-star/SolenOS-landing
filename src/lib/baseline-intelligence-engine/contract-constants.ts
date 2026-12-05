@@ -36,13 +36,7 @@ export const BASELINE_PATTERNS: { domain: (typeof BASELINE_DOMAINS)[number]; pat
   { domain: "treatment_health", pattern: /\b(medication|medicine|prescription|dose|treatment|therapy|diagnos(?:is|ed)|hospital|procedure|side effect|test result|clinical review)\b/i },
   { domain: "physical_condition", pattern: /\b(pain|ache|discomfort|appetite|eat(?:ing|s)?|meal|sleep|nap|insomnia|fatigue|energy|breath(?:ing)?|cough|fever|dizz(?:y|iness)|nausea|hydration|weight|symptom|physical condition)\b/i },
   { domain: "lived_experience", pattern: /\b(routine|morning|evening|habit|schedule|visit(?:or|s)?|friend|family|lonely|social|alone|isolated|activit(?:y|ies)|hobb(?:y|ies)|interest|participat(?:e|ion)|environment|home|preference|enjoy(?:s|ed|ing)?|community)\b/i },
-  // Backward-compatible, narrower legacy classifications.
-  { domain: "routine", pattern: /\b(routine|morning|evening|daily|habit|schedule)\b/i },
-  { domain: "communication", pattern: /\b(ask(?:ing|s)?|repeat(?:ing|s)?|question|talk|conversation|word|name)\b/i },
-  { domain: "sleep", pattern: /\b(sleep|nap|night|insomnia|restless|awake|tired|exhausted)\b/i },
-  { domain: "appetite", pattern: /\b(appetite|eat(?:ing|s)?|meal|breakfast|lunch|dinner|hungry|skipped meal)\b/i },
-  { domain: "medication_adherence", pattern: /\b(medication|med|pill|dose|prescription|adherence)\b/i },
-  { domain: "social", pattern: /\b(visit|visitor|family|friend|lonely|withdrawn|social|alone|isolated)\b/i },
+
 ];
 
 export const BASELINE_INTELLIGENCE_RULES = [
