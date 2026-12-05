@@ -7,16 +7,16 @@ import { getBehaviouralIntelligence, type BehaviouralIntelligence } from "@/api/
 
 const CATEGORY_LABELS: Record<string, string> = {
   agitation: "Agitation",
-  restlessness: "Restlessness",
   anxiety_fear: "Anxiety or fear",
   distress: "Distress",
   confusion_disorientation: "Confusion or disorientation",
   wandering: "Wandering",
   restlessness: "Restlessness",
-  sleep_related: "Sleep-related changes",
-  repetitive_behaviour: "Repeated questions or actions",
-  social_withdrawal: "Social withdrawal",
+  sleep_behaviour: "Sleep-related changes",
+  repetitive_questions: "Repeated questions",
+  social_withdrawal_or_change: "Social withdrawal or change",
   personal_care_resistance: "Personal care difficulties",
+  unusual_behaviour: "Unusual or out-of-character behaviour",
 };
 
 function label(value: string): string {
@@ -125,6 +125,18 @@ export function BehaviouralIntelligencePanel({ personId }: { personId: string })
                   <strong>{label(item.behaviour_category)}</strong>
                   <p>{item.interpretation}</p>
                   <p>{item.guidance}</p>
+                  {item.temporally_associated_observations?.length ? (
+                    <ul className="behavioural-intelligence-related-observations">
+                      {item.temporally_associated_observations.map((related, relatedIndex) => (
+                        <li key={`${related.evidence_id}-${relatedIndex}`}>
+                          <span>{related.source_attribute || related.possible_contributor.replaceAll("_", " ")}</span>
+                          <small>
+                            {related.time_difference_hours} hour(s) from the behavioural observation · {related.relationship_status === "same_source_co_report" ? "Recorded in the same source" : "Separate observation recorded nearby in time"}
+                          </small>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                   <small>{item.evidence_ids.length} linked source record(s)</small>
                 </article>
               ))}
