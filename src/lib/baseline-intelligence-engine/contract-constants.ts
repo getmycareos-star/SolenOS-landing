@@ -29,7 +29,7 @@ export const BASELINE_DOMAINS = [
 export const BASELINE_PATTERNS: { domain: (typeof BASELINE_DOMAINS)[number]; pattern: RegExp }[] = [
   // Specific domains first. A single event may legitimately contribute to
   // more than one dimension; the engine must not stop at its first match.
-  { domain: "cognitive_memory", pattern: /\b(memory|remember|remembering|forget(?:ful|s|ting)?|confus(?:ed|ion)?|disorient(?:ed|ation)?|recognition|recogniz(?:e|ed|ing)|orientation|word.?finding|comprehension|repeated question)\b/i },
+  { domain: "cognitive_memory", pattern: /\b(memory|remember|remembering|forget(?:ful|s|ting)?|confus(?:ed|ion)?|disorient(?:ed|ation)?|recognition|recogniz(?:e|es|ed|ing)|orientation|word.?finding|comprehension|repeated questions?)\b/i },
   { domain: "mood_behaviour", pattern: /\b(mood|anxious|anxiety|agitat(?:ed|ion)?|restless(?:ness)?|irritab(?:le|ility)|sad(?:ness)?|withdraw(?:n|al)|behavio[u]?r|hallucination|wandering|distress|crying|paranoi[a]|emotional)\b/i },
   { domain: "mobility", pattern: /\b(walk(?:ing|s|ed)?|mobility|balance|unsteady|fall(?:s|en)?(?! asleep)|fell|gait|transfer(?:s|red)?|wheelchair|stairs|standing|stand(?:s|ing)?|moving around)\b/i },
   { domain: "daily_function_independence", pattern: /\b(bath(?:e|ing)|dress(?:ing)?|toilet(?:ing)?|hygiene|personal care|meal preparation|cooking|daily activit(?:y|ies)|independent|independence|needed help|needs assistance|requires assistance|unable to)\b/i },
