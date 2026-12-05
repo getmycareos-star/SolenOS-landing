@@ -214,6 +214,39 @@ function recordApiWriteOutcome(path: string, status: number): void {
   }).catch(() => undefined);
 }
 
+/**
+ * Record a coarse workflow event only. Never pass care text, record IDs,
+ * URLs, query strings, or free-form metadata to this product-learning stream.
+ * The backend independently enforces explicit improvement consent.
+ */
+export function recordProductUsageEvent(
+  eventName: "workflow_started" | "workflow_completed" | "workflow_abandoned" | "navigation_repeated",
+  workflow: "daily_care" | "documents" | "companion" | "lcr" | "appointments" | "handoffs" | "onboarding" | "settings",
+  properties: Record<string, string | number | boolean> = {},
+): void {
+  if (typeof window === "undefined") return;
+  const token = getAnonymousAccessToken();
+  if (!token) return;
+  const idempotencyKey = typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const event = {
+    idempotency_key: idempotencyKey,
+    event_name: eventName,
+    workflow,
+    outcome: eventName === "workflow_completed" ? "success" : "neutral",
+    occurred_at: new Date().toISOString(),
+    properties,
+  };
+  void fetch(resolveApiUrl("/learning/usage-events"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ events: [event] }),
+    cache: "no-store",
+    keepalive: true,
+  }).catch(() => undefined);
+}
+
 /** Resolve the scoped bearer capability before protected API calls.
  * Concurrent first-use requests share ensureAnonymousSession's in-flight promise.
  * A complete, unexpired session is reused rather than refreshed on every request.
