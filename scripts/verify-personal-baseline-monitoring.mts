@@ -14,12 +14,13 @@ function event(
   occurredAt: string | null,
   ingestionTime: string,
   status = "committed",
+  precision: "exact" | "approximate" | "range" = "exact",
 ): CanonicalCareEvent {
   return {
     id,
     timestamp: occurredAt ?? ingestionTime,
     event_time: {
-      type: occurredAt ? "exact" : "unknown",
+      type: occurredAt ? precision : "unknown",
       ...(occurredAt ? { start: occurredAt } : {}),
       confidence: occurredAt ? 1 : 0,
     },
@@ -83,6 +84,20 @@ const asOf = new Date("2026-06-01T00:00:00.000Z");
   assert.equal(sleep.temporal_basis, "ingestion_time_fallback");
   assert.equal(sleep.temporal_precision, "unknown");
   assert.equal(sleep.confidence, "low");
+}
+
+// Approximate event time stays event-time provenance, but lowers confidence.
+{
+  const facts = deriveBaselineFacts([
+    event("approx-1", "Usually sleeps well.", "2026-04-01T08:00:00.000Z", "2026-04-02T08:00:00.000Z", "committed", "approximate"),
+    event("approx-2", "Sleep remains usual.", "2026-04-20T08:00:00.000Z", "2026-04-21T08:00:00.000Z", "committed", "approximate"),
+  ], new Set(), asOf);
+  const sleep = facts.find((fact) => fact.domain === "physical_condition");
+  assert(sleep);
+  assert.equal(sleep.temporal_basis, "event_time");
+  assert.equal(sleep.temporal_precision, "approximate");
+  assert.equal(sleep.confidence, "low");
+  assert.equal(sleep.coverage_status, "unknown");
 }
 
 // Provisional and unparsed records must not establish a baseline.
