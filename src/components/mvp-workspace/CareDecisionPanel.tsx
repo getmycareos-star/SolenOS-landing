@@ -97,6 +97,8 @@ export function CareDecisionPanel({ personId }: { personId: string }) {
       setDecisions((current) => current.map((item) => item.id === decision.id
         ? { ...item, outcomes: [...(item.outcomes ?? []), outcome] }
         : item));
+      // The backend may have created a superseding decision using this outcome.
+      window.dispatchEvent(new Event("careDecisionRefresh"));
     } catch {
       if (personIdRef.current === personId) setError(true);
     } finally {
