@@ -29,7 +29,6 @@ type ChangeRow = {
   time_provenance?: string | null;
   persistence_days?: number | null;
   is_persistent?: boolean | null;
-  time_provenance?: string | null;
   change_type?: string | null;
   change_direction?: string | null;
   significance_verdict?: string | null;
