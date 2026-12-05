@@ -22,6 +22,15 @@ const CATEGORIES = [
   ["daily_routines", "Daily routines"],
   ["personal_priorities", "What matters most"],
 ] as const;
+const CATEGORY_GUIDANCE: Record<(typeof CATEGORIES)[number][0], string> = {
+  personal_preferences: "Record what the person prefers and how they expressed it. An older preference is not automatically current.",
+  expressed_wishes: "Capture what the person communicated and the context. Keep direct expressions separate from a caregiver's interpretation.",
+  communication: "Describe how the person communicates and what helps. Separate observed communication from confirmed preferences.",
+  decision_participation: "Describe the decision, how the person took part, what they communicated and what support helped. Do not infer agreement from silence or a gesture alone.",
+  comfort_distress: "Record what the person said or what you observed, what was happening around it and what helped. Do not assume the cause.",
+  daily_routines: "Describe the routine the person prefers and whether this came from their own expression or a caregiver observation.",
+  personal_priorities: "Record what matters to the person, using their own expression where possible. Do not substitute a family member's priorities.",
+};
 const SOURCES = [
   ["direct_expression", "The person said or expressed this"],
   ["caregiver_observation", "I observed this"],
@@ -190,6 +199,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           <select disabled={Boolean(correcting)} className="mt-1 w-full rounded-lg border p-2 disabled:opacity-60" value={category} onChange={(event) => setCategory(event.target.value as typeof category)}>
             {CATEGORIES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
+          <p className="mt-1 text-xs leading-5 text-gray-600">{CATEGORY_GUIDANCE[category]}</p>
         </label>
         <label className="block text-sm">Where did this information come from?
           <select className="mt-1 w-full rounded-lg border p-2" value={sourceKind} onChange={(event) => {
