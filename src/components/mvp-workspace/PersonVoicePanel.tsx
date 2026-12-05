@@ -32,7 +32,7 @@ const CATEGORY_GUIDANCE: Record<(typeof CATEGORIES)[number][0], string> = {
   personal_priorities: "Record what matters to the person, using their own expression where possible. Do not substitute a family member's priorities.",
 };
 const SOURCES = [
-  ["direct_expression", "The person said or expressed this"],
+  ["direct_expression", "The person expressed this (reported by caregiver)"],
   ["caregiver_observation", "I observed this"],
   ["caregiver_interpretation", "This is my interpretation"],
   ["third_party_report", "Someone else reported this"],
