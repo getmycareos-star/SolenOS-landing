@@ -10,7 +10,7 @@ type VoiceEntry = {
   assertion_status?: string | null;
   event_time_text?: string | null;
   recorded_at?: string | null;
-  source_context?: { kind?: string; category?: string; source_kind?: string; contributor_label?: string } | null;
+  source_context?: { kind?: string; category?: string; source_kind?: string; contributor_label?: string; communication_method?: string | null; support_used?: string | null } | null;
 };
 
 const CATEGORIES = [
@@ -19,12 +19,23 @@ const CATEGORIES = [
   ["communication", "Communication"],
   ["decision_participation", "Decision participation"],
   ["comfort_distress", "Comfort and distress"],
+  ["daily_routines", "Daily routines"],
+  ["personal_priorities", "What matters most"],
 ] as const;
 const SOURCES = [
   ["direct_expression", "The person said or expressed this"],
   ["caregiver_observation", "I observed this"],
   ["caregiver_interpretation", "This is my interpretation"],
   ["third_party_report", "Someone else reported this"],
+] as const;
+const COMMUNICATION_METHODS = [
+  ["spoken", "Spoken words"],
+  ["written", "Written words"],
+  ["gesture_or_sign", "Sign or gesture with a clear meaning"],
+  ["communication_aid", "Communication aid or device"],
+  ["supported_communication", "Supported communication"],
+  ["other", "Another clear method"],
+  ["not_recorded", "Not recorded"],
 ] as const;
 function displayDate(value?: string | null): string {
   if (!value) return "Not recorded";
@@ -37,6 +48,8 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
   const [content, setContent] = useState("");
   const [category, setCategory] = useState<(typeof CATEGORIES)[number][0]>("personal_preferences");
   const [sourceKind, setSourceKind] = useState<(typeof SOURCES)[number][0]>("caregiver_observation");
+  const [communicationMethod, setCommunicationMethod] = useState<(typeof COMMUNICATION_METHODS)[number][0]>("not_recorded");
+  const [supportUsed, setSupportUsed] = useState("");
   const [contributor, setContributor] = useState("");
   const [eventDate, setEventDate] = useState("");
   const [correcting, setCorrecting] = useState<VoiceEntry | null>(null);
@@ -98,7 +111,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
 
   useEffect(() => { void load(); }, [load]);
 
-  const resetForm = () => { setContent(""); setContributor(""); setEventDate(""); setCorrectionReason(""); setCorrecting(null); };
+  const resetForm = () => { setContent(""); setContributor(""); setEventDate(""); setCorrectionReason(""); setCommunicationMethod("not_recorded"); setSupportUsed(""); setCorrecting(null); };
   const save = async () => {
     const text = content.trim();
     if (!text) { setError("Write what was expressed, observed or reported before saving."); return; }
@@ -114,6 +127,8 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           category,
           source_kind: sourceKind,
           contributor_label: contributor.trim() || null,
+          communication_method: sourceKind === "direct_expression" && communicationMethod !== "not_recorded" ? communicationMethod : null,
+          support_used: sourceKind === "direct_expression" ? supportUsed.trim() || null : null,
           event_time_text: eventDate || null,
           correction_reason: correctionReason.trim(),
           expected_assertion_status: correcting.assertion_status || "reported",
@@ -127,6 +142,8 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           source_context: {
             kind: "persons_voice", category, source_kind: sourceKind,
             contributor_label: contributor.trim() || null,
+            communication_method: sourceKind === "direct_expression" && communicationMethod !== "not_recorded" ? communicationMethod : null,
+            support_used: sourceKind === "direct_expression" ? supportUsed.trim() || null : null,
           },
           event_time_text: eventDate || null,
           epistemic_state: sourceKind === "caregiver_interpretation" ? "uncertain" : "reported",
@@ -146,6 +163,8 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
     setCategory((entry.source_context?.category as (typeof CATEGORIES)[number][0]) || "personal_preferences");
     setSourceKind((entry.source_context?.source_kind as (typeof SOURCES)[number][0]) || "caregiver_observation");
     setContributor(entry.source_context?.contributor_label || ""); setEventDate(entry.event_time_text || ""); setCorrectionReason("");
+    setCommunicationMethod((entry.source_context?.communication_method as (typeof COMMUNICATION_METHODS)[number][0]) || "not_recorded");
+    setSupportUsed(entry.source_context?.support_used || "");
     setError(null); setNotice(null);
   };
   const withdraw = async (entry: VoiceEntry) => {
@@ -173,7 +192,11 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           </select>
         </label>
         <label className="block text-sm">Where did this information come from?
-          <select className="mt-1 w-full rounded-lg border p-2" value={sourceKind} onChange={(event) => setSourceKind(event.target.value as typeof sourceKind)}>
+          <select className="mt-1 w-full rounded-lg border p-2" value={sourceKind} onChange={(event) => {
+            const next = event.target.value as typeof sourceKind;
+            setSourceKind(next);
+            if (next !== "direct_expression") { setCommunicationMethod("not_recorded"); setSupportUsed(""); }
+          }}>
             {SOURCES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
@@ -184,6 +207,17 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           <input className="mt-1 w-full rounded-lg border p-2" type="date" value={eventDate} onChange={(event) => setEventDate(event.target.value)} />
         </label>
       </div>
+      {sourceKind === "direct_expression" && <div className="grid gap-3 sm:grid-cols-2 rounded-lg border p-3">
+        <label className="block text-sm">How did the person communicate?
+          <select className="mt-1 w-full rounded-lg border p-2" value={communicationMethod} onChange={(event) => setCommunicationMethod(event.target.value as typeof communicationMethod)}>
+            {COMMUNICATION_METHODS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <label className="block text-sm">What support helped them communicate? <span className="font-normal text-muted-foreground">(optional)</span>
+          <input className="mt-1 w-full rounded-lg border p-2" value={supportUsed} onChange={(event) => setSupportUsed(event.target.value)} maxLength={500} placeholder="For example, picture choices or extra time" />
+        </label>
+        <p className="text-xs text-muted-foreground sm:col-span-2">Use “person said or expressed this” only when the meaning was clear. If you are unsure what a gesture or behaviour means, record what you observed or your interpretation instead.</p>
+      </div>}
       <p className="text-xs text-muted-foreground">The date is optional. SolenOS records when the entry is saved separately. An interpretation remains an interpretation; it is not presented as the person’s confirmed words.</p>
       {correcting && <label className="block text-sm">What needed correcting?
         <textarea className="mt-1 w-full rounded-lg border p-2" value={correctionReason} onChange={(event) => setCorrectionReason(event.target.value)} rows={2} maxLength={1000} placeholder="Explain why the earlier entry needs to be replaced." />
@@ -209,7 +243,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           return <article key={entry.id} className="rounded-lg border p-3 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-sm">{categoryLabel}</strong><span className="text-xs">{status.replaceAll("_", " ")}</span></div>
             <p className="whitespace-pre-wrap text-sm">{entry.asserted_value || entry.source_text}</p>
-            <p className="text-xs text-muted-foreground">{sourceLabel}{context.contributor_label ? ` · ${context.contributor_label}` : ""} · Event date: {entry.event_time_text || "Not recorded"} · Saved: {displayDate(entry.recorded_at)}</p>
+            <p className="text-xs text-muted-foreground">{sourceLabel}{context.contributor_label ? ` · ${context.contributor_label}` : ""}{context.communication_method && context.communication_method !== "not_recorded" ? ` · ${COMMUNICATION_METHODS.find(([value]) => value === context.communication_method)?.[1] || "Communication method recorded"}` : ""}{context.support_used ? ` · Support: ${context.support_used}` : ""} · Event date: {entry.event_time_text || "Not recorded"} · Saved: {displayDate(entry.recorded_at)}</p>
             {(canCorrect || canWithdraw) && <div className="space-y-2">
               {canCorrect && <button type="button" disabled={saving} onClick={() => beginCorrection(entry)} className="rounded border px-3 py-1 text-xs disabled:opacity-50">Correct this entry</button>}
               {canWithdraw && <>
