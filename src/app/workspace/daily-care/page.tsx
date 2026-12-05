@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { recordProductUsageEvent } from "@/api/client";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CalendarDays, FileText, ImagePlus, MessageSquareText, ClipboardCheck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -37,6 +38,7 @@ const captureOptions: Array<{
 
 export default function DailyCarePage() {
   const router = useRouter();
+  useEffect(() => { recordProductUsageEvent("workflow_started", "daily_care", { entry_point: "workspace_daily_care" }); }, []);
   const [captureMode, setCaptureMode] = useState<CaptureMode | null>(null);
   const [structuredMode, setStructuredMode] = useState<StructuredCaptureMode | null>(null);
 
