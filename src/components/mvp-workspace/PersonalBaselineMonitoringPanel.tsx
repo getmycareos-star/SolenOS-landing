@@ -146,6 +146,7 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
   const baselines = (data.baselines ?? []).filter((row) => row.is_active === true);
   const changes = (data.changes ?? []).filter((row) => row.is_active === true);
   const knownDomains = new Set<DimensionId>();
+  const followUpChanges = changes.filter((row) => row.attention_candidate === true || row.follow_up_candidate === true);
 
   return (
     <section className="lcr-record-section personal-baseline-monitoring" aria-labelledby="personal-baseline-heading">
@@ -193,13 +194,26 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
           );
         })}
       </div>
+      {followUpChanges.length > 0 && (
+        <div className="personal-baseline-monitoring__follow-up">
+          <h3>Changes that may need follow-up</h3>
+          <ul>
+            {followUpChanges.map((row) => (
+              <li key={row.id}>
+                <strong>{readableState(row.current_state)}</strong>
+                <span>{row.subject_type.replace(/^assertion:/, "").replace(/[._]/g, " ")} · {row.evidence_ids?.length ?? 0} linked source records</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {data.changes_truncated && (
         <p role="note">This overview includes a limited recent set of comparisons. Earlier changes remain available in Care history.</p>
       )}
       {knownDomains.size === 0 && (
         <p>No personal baseline comparisons are available yet. SolenOS needs eligible, time-bound care history before it can establish a reliable comparison. This is not evidence that no change has occurred.</p>
       )}
-      <p className="personal-baseline-monitoring__note">A recorded change is not a diagnosis. Sudden or severe symptoms may need prompt professional or emergency assessment regardless of how much history is available.</p>
+      <p className="personal-baseline-monitoring__note">A recorded change is not a diagnosis. Dates show when information was recorded for comparison; they do not prove when a change began. Sudden or gradual timing is only stated when the source explicitly describes it. Sudden or severe symptoms may need prompt professional or emergency assessment regardless of how much history is available.</p>
     </section>
   );
 }
