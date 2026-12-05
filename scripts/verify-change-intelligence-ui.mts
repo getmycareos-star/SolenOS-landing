@@ -193,6 +193,14 @@ assert(
   "the caregiver-facing panel must not create findings or write care facts in the browser",
 );
 assert(
+  /Changes that may need follow-up/.test(baselinePanel) && /attention_candidate === true/.test(baselinePanel),
+  "cross-domain follow-up candidates must be visible without creating browser-side decisions",
+);
+assert(
+  /Dates show when information was recorded[\s\S]*?do not prove when a change began/.test(baselinePanel),
+  "the monitoring interface must not infer sudden or gradual onset from sparse comparison dates",
+);
+assert(
   /sudden or severe symptoms may need prompt professional or emergency assessment/.test(baselinePanel),
   "the monitoring view must preserve the independent urgent-symptom safety boundary",
 );
