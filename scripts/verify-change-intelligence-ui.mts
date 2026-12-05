@@ -17,6 +17,7 @@ const timeline = fs.readFileSync(path.join(root, "src/app/workspace/timeline/pag
 const dailyCapture = fs.readFileSync(path.join(root, "src/components/workflows/StructuredDailyCapture.tsx"), "utf8");
 const caregiverLanguage = fs.readFileSync(path.join(root, "src/lib/caregiver-language.ts"), "utf8");
 const baselinePanel = fs.readFileSync(path.join(root, "src/components/mvp-workspace/PersonalBaselineMonitoringPanel.tsx"), "utf8");
+const cidePanel = fs.readFileSync(path.join(root, "src/components/mvp-workspace/CareDecisionPanel.tsx"), "utf8");
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -40,6 +41,9 @@ for (const contract of [
   ["older change assessments can be loaded", /Load earlier changes/],
   ["older patterns can be loaded", /Load earlier changes/],
   ["panel offers an explicit saved-assessment refresh", /Check for updates/],
+  ["the decision engine panel is part of the persisted change view", panel.includes('<CareDecisionPanel personId={personId} />')],
+  ["manual reassessment also evaluates the unified care decision engine", panel.includes("await evaluateCide(personId)")],
+  ["care decision refresh is broadcast after manual evaluation", /careDecisionRefresh/.test(panel)],
   ["manual refresh is visibly in progress", /Checking for updates…/],
   ["panel keeps backend reassessment available for deliberate refresh", /reassessPersistedChangeIntelligence\(personId\)/],
   ["resolved decisions are restricted to cessation/disappearance with complete coverage", /\["cessation", "disappearance"\][\s\S]*?baseline_coverage_status === "covered"[\s\S]*?current_coverage_status === "covered"[\s\S]*?changeStatus\(change\.id, "resolved"\)/],
@@ -56,6 +60,13 @@ for (const contract of [
   assert(matches, `Missing UI contract: ${contract[0]}`);
 }
 assert(!/\bconfidence\b/i.test(panel), "uncalibrated model confidence must not be displayed in caregiver-facing change intelligence");
+assert(cidePanel.includes("immediate_safety_concern"), "CIDE emergency decisions must have a dedicated caregiver presentation");
+assert(cidePanel.includes('role={emergency ? "alert" : undefined}'), "emergency decisions must be exposed through an alert region");
+assert(cidePanel.includes("contact local emergency medical services immediately"), "emergency guidance must be visible without waiting for follow-up");
+assert(cidePanel.toLowerCase().includes("this does not mean that nothing has changed"), "an empty decision list must not be presented as reassurance");
+assert(cidePanel.includes("recordCideDecisionOutcome"), "caregiver responses must be recorded as decision outcome events");
+assert(cidePanel.includes("Compared with earlier care"), "care decisions must expose their historical comparison");
+assert(!/\\bconfidence\\b/i.test(cidePanel), "uncalibrated confidence must not be displayed to caregivers");
 assert(/monitoring_dimensions\?: string\[\]/.test(baselinePanel), "canonical backend monitoring dimensions must be consumed when available");
 assert(/dimensionsForRow\(row\)\.includes\(dimension\.id\)/.test(baselinePanel), "monitoring records must use canonical dimension mapping");
 assert(/Array\.isArray\(row\.monitoring_dimensions\)/.test(baselinePanel), "an explicit empty backend dimension list must remain unclassified rather than falling back to guesses");

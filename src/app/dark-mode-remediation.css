@@ -948,3 +948,13 @@
   border: 1px solid var(--theme-panel-border) !important;
   -webkit-text-fill-color: var(--theme-panel-muted) !important;
 }
+
+
+:root[data-solenos-theme="dark"] .cide-decision-section .lcr-current-fact[data-cide-classification="immediate_safety_concern"] {
+  border-color: #8e5a53;
+  background: #2b211f;
+}
+:root[data-solenos-theme="dark"] .cide-decision-section .cide-decision-details li,
+:root[data-solenos-theme="dark"] .cide-decision-section .cide-decision-outcomes li {
+  color: #c3d0c8;
+}

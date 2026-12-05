@@ -2620,3 +2620,42 @@
 :root[data-solenos-theme="dark"] .early-access-compact .link-button {
   color: #e6eee7;
 }
+
+
+/* CIDE: concise decision cards with an immediately visible safety pathway. */
+.cide-decision-section {
+  margin: .8rem 0 1.25rem;
+}
+.cide-decision-section .lcr-current-facts > p {
+  margin: .45rem 0 .75rem;
+}
+.cide-decision-section .lcr-current-fact[data-cide-classification="immediate_safety_concern"] {
+  border-color: #b96b60;
+  background: #fff8f6;
+}
+.cide-decision-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  margin-top: .65rem;
+}
+.cide-decision-details,
+.cide-decision-outcomes {
+  margin-top: .6rem;
+}
+.cide-decision-details > div,
+.cide-decision-outcomes > ul {
+  margin-top: .45rem;
+}
+.cide-decision-details ul,
+.cide-decision-outcomes ul {
+  margin: .35rem 0 .6rem;
+  padding-left: 1.2rem;
+}
+.cide-decision-details li,
+.cide-decision-outcomes li {
+  margin: .25rem 0;
+  color: #50665b;
+  line-height: 1.5;
+}

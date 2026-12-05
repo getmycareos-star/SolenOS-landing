@@ -10,6 +10,7 @@ import {
   listPersistedSituations,
   getPersistedSituationDetail,
   reassessPersistedChangeIntelligence,
+  evaluateCide,
   type ChangeDetail,
   type PersistedChange,
   type PersistedPattern,
@@ -20,6 +21,7 @@ import {
   transitionChangeConfirmation,
   transitionSituationState,
 } from "@/api/change-intelligence";
+import { CareDecisionPanel } from "./CareDecisionPanel";
 
 function caregiverChangeLabel(change: PersistedChange): string {
   // A first appearance in an incomplete history is not proof of a new onset.
@@ -228,6 +230,15 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
     try {
       await reassessPersistedChangeIntelligence(personId);
       if (personIdRef.current !== personId) return;
+      try {
+        await evaluateCide(personId);
+      } catch {
+        if (personIdRef.current === personId) {
+          setWarning("Care changes were checked, but the latest care decisions could not be refreshed. No conclusion should be drawn from the missing result.");
+        }
+      }
+      if (personIdRef.current !== personId) return;
+      window.dispatchEvent(new Event("careDecisionRefresh"));
       const [changeRows, patternRows, situationRows] = await Promise.all([
         listPersistedChanges(undefined, 100, 0, personId), listPersistedPatterns(undefined, 100, 0, personId), listPersistedSituations(personId),
       ]);
@@ -426,6 +437,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
 
   return (
     <section className="lcr-record-section" aria-labelledby="change-intelligence-heading">
+      <CareDecisionPanel personId={personId} />
       <div className="lcr-section-heading">
         <div>
           <p className="lcr-eyebrow">CHANGES IN CARE OVER TIME</p>
