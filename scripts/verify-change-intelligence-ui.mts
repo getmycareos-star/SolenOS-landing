@@ -239,3 +239,9 @@ assert(
     && /not a stable personal baseline; observation coverage is unknown/.test(behaviouralPanel),
   "the behavioural view must show category-specific history without presenting it as a stable personal baseline",
 );
+
+assert(
+  /source_record_ids\?\.length \?\? item\.evidence_ids\.length/.test(behaviouralPanel)
+    && /source_record_type\?\: string/.test(api),
+  "the caregiver view must count evidence observations and accepted Companion assertion records without conflating their identifiers",
+);
