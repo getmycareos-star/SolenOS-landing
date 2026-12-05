@@ -1,0 +1,159 @@
+/** Regression contracts for person-specific longitudinal baseline monitoring. */
+import assert from "node:assert/strict";
+import type { CanonicalCareEvent } from "../src/lib/situation-entry/types";
+import {
+  computeDomainTrajectory,
+  deriveBaselineFacts,
+  detectDeviations,
+  domainsForEvent,
+} from "../src/lib/baseline-intelligence-engine/derive-baseline";
+
+function event(
+  id: string,
+  raw_input: string,
+  occurredAt: string | null,
+  ingestionTime: string,
+  status = "committed",
+): CanonicalCareEvent {
+  return {
+    id,
+    timestamp: occurredAt ?? ingestionTime,
+    event_time: {
+      type: occurredAt ? "exact" : "unknown",
+      ...(occurredAt ? { start: occurredAt } : {}),
+      confidence: occurredAt ? 1 : 0,
+    },
+    ingestion_time: ingestionTime,
+    raw_input,
+    extracted_type: "observation",
+    entities: [],
+    attributes: {},
+    uncertainty: [],
+    source: "user_input",
+    root_event_id: null,
+    situation_id: null,
+    document_id: null,
+    status: status as CanonicalCareEvent["status"],
+    integrity: {} as CanonicalCareEvent["integrity"],
+    priority: {} as CanonicalCareEvent["priority"],
+  };
+}
+
+const asOf = new Date("2026-06-01T00:00:00.000Z");
+
+// A single event can describe more than one dimension.
+{
+  const row = event(
+    "multi",
+    "She is sleeping poorly, more confused, and needs help walking.",
+    "2026-05-20T08:00:00.000Z",
+    "2026-05-30T08:00:00.000Z",
+  );
+  const domains = domainsForEvent(row);
+  assert(domains.includes("physical_condition"));
+  assert(domains.includes("cognitive_memory"));
+  assert(domains.includes("mobility"));
+  assert(domains.includes("daily_function_independence"));
+}
+
+// Baselines use event time, not the later ingestion timestamp.
+{
+  const rows = [
+    event("sleep-1", "Sleep is usually settled.", "2026-04-01T08:00:00.000Z", "2026-05-01T08:00:00.000Z"),
+    event("sleep-2", "Sleep is unchanged from the usual pattern.", "2026-04-20T08:00:00.000Z", "2026-05-30T08:00:00.000Z"),
+  ];
+  const facts = deriveBaselineFacts(rows, new Set(), asOf);
+  const sleep = facts.find((fact) => fact.domain === "physical_condition");
+  assert(sleep, "physical baseline should be derived from eligible history");
+  assert.equal(sleep.first_observed_at, "2026-04-01T08:00:00.000Z");
+  assert.equal(sleep.last_observed_at, "2026-04-20T08:00:00.000Z");
+  assert.equal(sleep.temporal_basis, "event_time");
+  assert.equal(sleep.confidence, "medium");
+  assert.equal(sleep.trajectory, "unknown", "neutral reports must not be mislabelled stable");
+}
+
+// Missing event time is disclosed and cannot create a confident baseline.
+{
+  const facts = deriveBaselineFacts([
+    event("unknown-1", "Usually sleeps well.", null, "2026-05-01T08:00:00.000Z"),
+    event("unknown-2", "Sleep remains usual.", null, "2026-05-20T08:00:00.000Z"),
+  ], new Set(), asOf);
+  const sleep = facts.find((fact) => fact.domain === "physical_condition");
+  assert(sleep);
+  assert.equal(sleep.temporal_basis, "ingestion_time_fallback");
+  assert.equal(sleep.temporal_precision, "unknown");
+  assert.equal(sleep.confidence, "low");
+}
+
+// Provisional and unparsed records must not establish a baseline.
+{
+  const facts = deriveBaselineFacts([
+    event("valid-1", "Walking is part of the usual routine.", "2026-04-01T08:00:00.000Z", "2026-04-01T08:00:00.000Z"),
+    event("provisional", "Walking is normally independent.", "2026-04-15T08:00:00.000Z", "2026-04-15T08:00:00.000Z", "provisional"),
+    event("unparsed", "Walking is usually independent.", "2026-04-20T08:00:00.000Z", "2026-04-20T08:00:00.000Z", "unparsed_raw"),
+  ], new Set(), asOf);
+  assert.equal(facts.some((fact) => fact.domain === "mobility"), false);
+}
+
+// No directional language means unknown, not stable.
+assert.equal(computeDomainTrajectory([
+  { raw_input: "She slept seven hours.", timestamp: "2026-04-01T08:00:00.000Z" },
+  { raw_input: "She slept seven hours again.", timestamp: "2026-04-20T08:00:00.000Z" },
+]), "unknown");
+
+// Explicitly stable observations may establish a stable descriptive trajectory.
+assert.equal(computeDomainTrajectory([
+  { raw_input: "Her sleep is stable.", timestamp: "2026-04-01T08:00:00.000Z" },
+  { raw_input: "Sleep is unchanged.", timestamp: "2026-04-20T08:00:00.000Z" },
+]), "stable");
+
+// A first report is not automatically unusual when no personal baseline exists.
+{
+  const first = event(
+    "first",
+    "She suddenly became confused this morning.",
+    "2026-05-30T08:00:00.000Z",
+    "2026-05-30T08:01:00.000Z",
+  );
+  const results = detectDeviations({
+    baseline_facts: [],
+    events_created: [first],
+    all_events: [first],
+  });
+  const cognitive = results.find((item) => item.domain === "cognitive_memory");
+  assert(cognitive);
+  assert.equal(cognitive.is_unusual_for_person, false);
+  assert.equal(cognitive.confidence, "low");
+  assert.equal(cognitive.change_timing, "sudden_reported");
+}
+
+// Gradual and recurrent timing labels require explicit wording in the source.
+{
+  const baseline = {
+    domain: "mobility" as const,
+    label: "Prior mobility observations",
+    source_event_ids: ["old-1", "old-2"],
+    first_observed_at: "2026-03-01T08:00:00.000Z",
+    last_observed_at: "2026-04-01T08:00:00.000Z",
+    observation_count: 2,
+    confidence: "medium" as const,
+    trajectory: "unknown" as const,
+  };
+  const gradual = event(
+    "gradual",
+    "Walking has gradually become more difficult over the past three weeks.",
+    "2026-05-25T08:00:00.000Z",
+    "2026-05-25T08:01:00.000Z",
+  );
+  const results = detectDeviations({
+    baseline_facts: [baseline],
+    events_created: [gradual],
+    all_events: [gradual],
+  });
+  const mobility = results.find((item) => item.domain === "mobility");
+  assert(mobility);
+  assert.equal(mobility.change_timing, "gradual_reported");
+  assert.equal(mobility.cross_cutting_difficulty, true);
+}
+
+console.log("PERSONAL_BASELINE_MONITORING_CONTRACT=PASS");
