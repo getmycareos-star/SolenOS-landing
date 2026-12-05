@@ -79,3 +79,41 @@ describe("CareDecisionPanel", () => {
     expect(await screen.findByRole("button", { name: "Seen" })).toBeTruthy();
   });
 });
+
+
+  it("records a caregiver-reported worsening as an outcome, not a verified clinical fact", async () => {
+    (listCideDecisions as jest.Mock).mockResolvedValue([{
+      id: "decision-3", person_id: "person-1",
+      title: "Mobility change needs review", decision_text: "Mobility change needs review.",
+      classification: "prompt_professional_attention", urgency: "prompt", severity: "high",
+      confidence: null, decision_engine_version: "cide.v1",
+      recommended_action: "Contact the person's healthcare professional.",
+      escalation_reason: null, evidence_ids: ["event-3"],
+      baseline_comparison: [], evidence_assessment: [], temporal_assessment: [],
+      contextual_factors: [], known_information: [], missing_information: [],
+      conflicting_information: [], source_snapshot: {}, supersedes_decision_id: null,
+      created_at: "2026-12-05T18:00:00Z", outcomes: [],
+    }]);
+    (recordCideDecisionOutcome as jest.Mock).mockResolvedValue({
+      id: "outcome-3", decision_id: "decision-3",
+      event_type: "outcome_observed", outcome_status: "worsened",
+      description: "The caregiver reports that the situation worsened.",
+      evidence_ids: [], source_event_id: null, observed_at: null,
+      created_at: "2026-12-05T18:05:00Z", response_payload: {},
+    });
+
+    render(<CareDecisionPanel personId="person-1" />);
+    fireEvent.click(await screen.findByText("What happened after this?"));
+    fireEvent.click(screen.getByRole("button", { name: "It got worse" }));
+
+    await waitFor(() => {
+      expect(recordCideDecisionOutcome).toHaveBeenCalledWith(
+        "decision-3",
+        expect.objectContaining({
+          event_type: "outcome_observed",
+          outcome_status: "worsened",
+        }),
+        "person-1",
+      );
+    });
+  });
