@@ -51,6 +51,7 @@ function contextLabel(value: string): string {
 }
 
 const PLAIN_LANGUAGE: Array<[string, string]> = [
+  ["Recorded observations do not establish a stable personal baseline without explicit subject-specific observation coverage. Any provisional baseline must remain qualified.", "We do not yet know the person’s usual pattern. The notes so far may not cover enough of their day-to-day life."],
   ["Repeated source-linked reports are present.", "The saved reports describe this behaviour more than once."],
   ["There are not yet enough distinct observations to describe a recurring pattern.", "There are not enough separate reports yet to say whether this behaviour is happening repeatedly."],
   ["This describes the available recorded history for this behaviour. It is not a complete or stable personal baseline because observation coverage is unknown.", "This is what has been recorded so far. It may not show the person’s usual pattern because we do not know how much of the time has been covered."],
@@ -62,7 +63,7 @@ const PLAIN_LANGUAGE: Array<[string, string]> = [
   ["Physical or medical observations near a behavioural event are possible contributors to review only; temporal proximity does not establish a cause.", "A health or physical change was recorded around the same time. It may be worth checking, but this does not show that it caused the behaviour."],
   ["If this behaviour change is new, sudden, marked or worsening, seek prompt professional assessment because physical or medical causes may contribute. Seek urgent help if the person is acutely unwell or in immediate danger. SolenOS cannot determine the cause.", "If this change is new, sudden, major or getting worse, contact a healthcare professional promptly. Get urgent help if the person is very unwell or in immediate danger. SolenOS cannot tell you what caused the change."],
   ["This finding does not identify a condition or establish that a physical observation caused the behaviour.", "This does not identify an illness or prove that the health change caused the behaviour."],
-  ["Changes seen more than onceal observations or suspected context associations are recorded. Review the original reports and consider whether relevant circumstances are missing.", "The reports describe this behaviour more than once, sometimes alongside similar circumstances. It may help to review what was happening at the time."],
+  ["Repeated behavioural observations or suspected context associations are recorded. Review the original reports and consider whether relevant circumstances are missing.", "The reports describe this behaviour more than once, sometimes alongside similar circumstances. It may help to review what was happening at the time."],
   ["Review the source observations and add context only if it is known. Do not assume an associated circumstance is the cause.", "Look back at the reports. Add details only when someone knows them. Do not assume that something happening at the same time caused the behaviour."],
   ["This is a deterministic review aid, not a diagnosis, clinical assessment, or emergency triage service.", "This is a summary of saved reports. It is not a diagnosis or a replacement for medical advice."],
   ["No detected pattern does not mean no behavioural concern exists.", "Not finding a pattern does not mean there is nothing to be concerned about."],
