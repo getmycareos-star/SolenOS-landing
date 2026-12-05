@@ -122,7 +122,7 @@ export function HelpImproveSolenos({ compact }: Props) {
         <span>Anything else? (optional)</span>
         <small>Please avoid including names, contact details, or detailed medical information.</small>
         <textarea
-          maxLength={10000}
+          maxLength={4000}
           rows={2}
           value={note}
           onChange={(e) => setNote(e.target.value)}
