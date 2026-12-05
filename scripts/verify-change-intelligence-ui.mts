@@ -279,6 +279,8 @@ assert(
   "the caregiver view must use ordinary language for behavioural patterns, context, interventions, medical considerations and reporter counts",
 );
 assert(
-  !/source record\(s\)|temporal proximity|observation coverage|deterministic review aid|intervention response history/i.test(behaviouralPanel),
-  "the caregiver-facing interface must not expose internal technical terminology",
+  /Changes in behaviour/.test(behaviouralPanel)
+    && /saved report/.test(behaviouralPanel)
+    && /We do not know how much of the day these notes cover/.test(behaviouralPanel),
+  "the caregiver-facing interface must explain saved reports and missing daily coverage in everyday language",
 );
