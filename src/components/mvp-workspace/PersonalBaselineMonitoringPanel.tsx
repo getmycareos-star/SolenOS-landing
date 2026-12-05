@@ -108,10 +108,13 @@ function dimensionFor(subjectType: string): DimensionId | null {
 }
 
 function dimensionsForRow(row: { subject_type: string; monitoring_dimensions?: string[] }): DimensionId[] {
-  const canonical = (row.monitoring_dimensions ?? [])
-    .map((value) => CANONICAL_DIMENSION_IDS[value])
-    .filter((value): value is DimensionId => Boolean(value));
-  if (canonical.length) return [...new Set(canonical)];
+  // An explicit empty array from the backend means "unclassified". Only older
+  // responses without this field may use the legacy client-side alias map.
+  if (Array.isArray(row.monitoring_dimensions)) {
+    return [...new Set(row.monitoring_dimensions
+      .map((value) => CANONICAL_DIMENSION_IDS[value])
+      .filter((value): value is DimensionId => Boolean(value)))];
+  }
   const legacy = dimensionFor(row.subject_type);
   return legacy ? [legacy] : [];
 }
