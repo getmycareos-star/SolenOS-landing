@@ -227,6 +227,19 @@ function personVoiceCommunicationLabel(value?: string | null): string | null {
   return value ? labels[value] || "Communication method recorded" : null;
 }
 
+function personVoiceCategoryLabel(value?: string | null): string {
+  const labels: Record<string, string> = {
+    personal_preferences: "Personal preferences",
+    expressed_wishes: "Expressed wishes",
+    communication: "Communication",
+    daily_routines: "Daily routines",
+    comfort_distress: "Comfort and distress",
+    decision_participation: "Participation in decisions",
+    personal_priorities: "Personal priorities",
+  };
+  return value ? labels[value] || "Person-centred information" : "Person-centred information";
+}
+
 function readableScope(value: string): string {
   if (value === "lcr_summary") return "Care record and Daily Care";
   if (value === "documents") return "Uploaded documents";
@@ -326,6 +339,14 @@ function buildShareText(draft: DraftPayload, audience: "family" | "professional"
     const itemText = [
       "- " + ((draft.generation?.status === "source_only_fallback" ? caregiverReadableCaptureText(item.summary || item.text) ?? caregiverSafeAssistantText(item.summary || item.text) : caregiverSafeGeneratedText(item.summary || item.text)) ?? "Some details are not available in this preview."),
       ...(item.supporting_quote ? ["Source wording: " + (caregiverReadableCaptureText(item.supporting_quote) ?? "Source wording is unavailable in this preview.")] : []),
+      ...(item.source_attribution?.person_voice_context ? [
+        "Person-centred information: " + personVoiceCategoryLabel(item.source_attribution.person_voice_context.category),
+        "Attribution: " + personVoiceSourceKindLabel(item.source_attribution.person_voice_context.source_kind),
+        ...(item.source_attribution.person_voice_context.contributor_label ? ["Contributor: " + caregiverSafeGeneratedText(item.source_attribution.person_voice_context.contributor_label)] : []),
+        ...(personVoiceCommunicationLabel(item.source_attribution.person_voice_context.communication_method) ? ["Communication method: " + personVoiceCommunicationLabel(item.source_attribution.person_voice_context.communication_method)] : []),
+        ...(item.source_attribution.person_voice_context.support_used ? ["Communication support: " + caregiverSafeGeneratedText(item.source_attribution.person_voice_context.support_used)] : []),
+        "Currentness: not established. Wording: not verified verbatim.",
+      ] : []),
       "How it was reported: " + readableStatus(item.epistemic_status || "not_recorded"),
       "Review: " + readableStatus(item.record_status || "not_recorded"),
       "Please check: " + (item.semantic_entailment_status === "source_text_only_no_paraphrase"
