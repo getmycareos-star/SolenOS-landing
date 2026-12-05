@@ -269,7 +269,7 @@ function personVoiceSourceLabel(sourceKind?: string | null): string {
   if (sourceKind === "caregiver_observation") return "Caregiver observation";
   if (sourceKind === "caregiver_interpretation") return "Caregiver interpretation";
   if (sourceKind === "third_party_report") return "Third-party report";
-  return "Caregiver report";
+  return "Care record source";
 }
 
 function personVoiceCommunicationLabel(method?: string | null): string | null {
