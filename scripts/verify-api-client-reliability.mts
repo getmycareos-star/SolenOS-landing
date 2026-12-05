@@ -24,6 +24,8 @@ Object.defineProperty(globalThis, "window", {
     removeEventListener: () => undefined,
   },
 });
+function isLearningTelemetry(input: RequestInfo | URL): boolean { return String(input).includes("/learning/usage-events"); }
+function telemetryResponse(): Response { return response({ accepted: 1, duplicates: 0 }); }
 function response(payload: unknown, status = 200): Response {
   return {
     ok: status >= 200 && status < 300,
@@ -141,6 +143,7 @@ async function main() {
 
   let idempotencyHeader = "";
   globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    if (isLearningTelemetry(_input)) return telemetryResponse();
     const headers = new Headers(init?.headers);
     idempotencyHeader = headers.get("X-Request-ID") ?? "";
     return response({ id: "handoff-1" }, 201);
@@ -149,6 +152,7 @@ async function main() {
   assert.equal(idempotencyHeader, "stable-handoff-request-1", "mutations must preserve caller-supplied idempotency keys");
 
   globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    if (isLearningTelemetry(_input)) return telemetryResponse();
     assert.equal(init?.method, "POST");
     return response({ reply: "synthetic response" });
   }) as typeof fetch;
@@ -160,6 +164,7 @@ async function main() {
   let resolveSignalCaptured!: () => void;
   const signalCaptured = new Promise<void>((resolve) => { resolveSignalCaptured = resolve; });
   globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    if (isLearningTelemetry(_input)) return telemetryResponse();
     composedSignal = init?.signal as AbortSignal | undefined;
     resolveSignalCaptured();
     return await new Promise<Response>((_resolve, reject) => {
@@ -201,6 +206,7 @@ async function main() {
     return recordingSetTimeout(handler, timeout, ...args);
   }) as typeof setTimeout;
   globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    if (isLearningTelemetry(_input)) return telemetryResponse();
     deadlineSignal = init?.signal as AbortSignal | undefined;
     return await new Promise<Response>((_resolve, reject) => {
       deadlineSignal?.addEventListener(
@@ -221,6 +227,7 @@ async function main() {
   globalThis.setTimeout = recordingSetTimeout;
 
   globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    if (isLearningTelemetry(_input)) return telemetryResponse();
     assert.equal(init?.method, "POST");
     assert.ok(init?.body instanceof FormData);
     return response({ evidence_id: "evidence-1", persisted: true }, 201);
@@ -229,6 +236,7 @@ async function main() {
   assert.ok(observedTimeouts.includes(120_000), "document upload must use its bounded file-transfer deadline");
 
   globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    if (isLearningTelemetry(_input)) return telemetryResponse();
     assert.equal(init?.method, "POST");
     return response({ analysis_id: "analysis-1" }, 201);
   }) as typeof fetch;
