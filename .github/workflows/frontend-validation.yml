@@ -120,7 +120,13 @@ jobs:
         working-directory: backend-service/backend
         run: alembic -c alembic.ini upgrade head
       - name: Record exact backend source revision used by E2E
-        run: git -C backend-service rev-parse HEAD
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          BACKEND_SHA="$(git -C backend-service rev-parse HEAD)"
+          echo "BACKEND_SHA=$BACKEND_SHA" >> "$GITHUB_ENV"
+          echo "Frontend candidate: $GITHUB_SHA"
+          echo "Backend candidate: $BACKEND_SHA"
       - name: Type-check and production build
         run: npm run typecheck && npm run build
       - name: Verify document intake, review and incomplete-page safeguards
@@ -204,6 +210,17 @@ jobs:
           SOLENOS_ROUTE_INVENTORY_PATH: backend-service/backend/reports/registered-endpoint-inventory.json
           SOLENOS_API_INVENTORY_OUTPUT: reports/frontend-api-callsite-inventory.json
         run: npm test
+      - name: Run focused release-critical significance, voice and LCR regressions
+        run: |
+          set -Eeuo pipefail
+          npm run verify:baseline-comparison-engine
+          npm run verify:voice-observation
+          npm run verify:voice-conversation
+          npm run verify:voice-input-layer
+          npm run verify:living-care-record-regression
+          npm run verify:care-context-durability
+          npm run verify:time-model
+          npm run verify:time-weighting
       - name: Upload frontend-to-backend API callsite inventory
         if: always()
         uses: actions/upload-artifact@v4
@@ -215,6 +232,92 @@ jobs:
           if-no-files-found: ignore
       - name: Verify caregiver-facing language boundary
         run: npm run verify:caregiver-language-boundary
+      - name: Write combined frontend and backend release-candidate evidence
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p reports
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from sqlalchemy import create_engine, text
+
+          database_url = os.environ["DATABASE_URL"]
+          engine = create_engine(database_url)
+          with engine.connect() as connection:
+              dialect = connection.dialect.name
+              database, server_version = connection.execute(
+                  text("SELECT current_database(), version()")
+              ).one()
+              migration_heads = [
+                  row[0] for row in connection.execute(
+                      text("SELECT version_num FROM alembic_version ORDER BY version_num")
+                  ).all()
+              ]
+          if dialect != "postgresql":
+              raise SystemExit(f"Expected PostgreSQL, received {dialect}")
+          if database != "solenos_ci":
+              raise SystemExit(f"Refusing non-isolated database: {database}")
+          if not migration_heads:
+              raise SystemExit("No Alembic migration head was recorded")
+
+          manifest = {
+              "schema_version": 1,
+              "suite": "solenos-combined-release-candidate",
+              "event": os.environ.get("GITHUB_EVENT_NAME"),
+              "workflow_run_id": os.environ.get("GITHUB_RUN_ID"),
+              "frontend": {
+                  "repository": "getmycareos-star/SolenOS-landing",
+                  "ref": os.environ.get("GITHUB_REF"),
+                  "commit_sha": os.environ.get("GITHUB_SHA"),
+              },
+              "backend": {
+                  "repository": "getmycareos-star/SolenOS_backend",
+                  "ref": "main",
+                  "commit_sha": os.environ.get("BACKEND_SHA"),
+              },
+              "database": {
+                  "engine": dialect,
+                  "database": database,
+                  "server_version": server_version,
+                  "alembic_heads": migration_heads,
+                  "production_database_access": False,
+              },
+              "checks": {
+                  "frontend_typecheck_and_production_build": "passed",
+                  "frontend_contract_regression_suite": "passed",
+                  "postgresql_alembic_upgrade": "passed",
+                  "fastapi_health_and_ready": "passed",
+                  "chromium_caregiver_journeys": "passed",
+                  "document_intake_and_review_contracts": "passed",
+                  "significance_baseline_comparison_contracts": "passed",
+                  "persons_voice_attribution_contracts": "passed",
+                  "lcr_provenance_and_correction_contracts": "passed",
+                  "caregiver_context_temporal_contracts": "passed",
+                  "companion_grounding_contracts": "passed",
+                  "appointments_and_handoffs_contracts": "passed",
+                  "privacy_and_session_contracts": "passed",
+                  "live_qwen_model_runtime": "not_run_model_service_disabled",
+                  "live_qwen_document_extraction": "not_run_model_service_disabled",
+              },
+              "production_deployment": False,
+              "production_migration": False,
+              "result": "passed",
+          }
+          if not manifest["backend"]["commit_sha"]:
+              raise SystemExit("Backend source SHA is required for release evidence")
+          Path("reports/release-candidate-evidence.json").write_text(
+              json.dumps(manifest, indent=2) + "\\n", encoding="utf-8"
+          )
+          PY
+      - name: Upload combined release-candidate evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: solenos-combined-release-candidate-evidence
+          path: reports/release-candidate-evidence.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Stop isolated application processes and retain failure logs
         if: always()
         shell: bash
