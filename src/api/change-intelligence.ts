@@ -389,6 +389,7 @@ export type BehaviouralIntelligence = {
       possible_contributor: string;
       source_attribute: string;
       evidence_id: string;
+      source_record_id?: string;
       occurred_at: string;
       time_difference_hours: number;
       relationship_status: "same_source_co_report" | "temporal_association_only";
