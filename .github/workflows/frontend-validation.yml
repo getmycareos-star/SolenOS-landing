@@ -252,6 +252,7 @@ jobs:
 
           required = {
               "Backend validation",
+              "Consent PostgreSQL persistence",
               "Backup and recovery verification",
               "PostgreSQL migration validation",
               "Document lifecycle PostgreSQL integration",
@@ -409,6 +410,7 @@ jobs:
                   "live_qwen_delta_engine_acceptance": "passed",
                   "appointments_and_handoffs_contracts": "passed",
                   "privacy_and_session_contracts": "passed",
+                  "consent_postgresql_restart_and_cross_caregiver_isolation": "passed",
               },
               "backend_workflow_results": backend_workflow_results,
               "production_database_access": False,
