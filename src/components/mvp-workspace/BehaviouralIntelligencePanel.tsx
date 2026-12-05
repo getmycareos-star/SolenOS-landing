@@ -7,6 +7,7 @@ import { getBehaviouralIntelligence, type BehaviouralIntelligence } from "@/api/
 
 const CATEGORY_LABELS: Record<string, string> = {
   agitation: "Agitation",
+  restlessness: "Restlessness",
   anxiety_fear: "Anxiety or fear",
   distress: "Distress",
   confusion_disorientation: "Confusion or disorientation",
