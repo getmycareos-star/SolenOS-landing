@@ -321,3 +321,113 @@ export async function getPersistedPatternDetail(patternId: string, requestedPers
     `/change/patterns/${personId}/${encodeURIComponent(patternId)}`,
   ) as PatternDetail;
 }
+
+
+export type CideDecisionClassification =
+  | "immediate_safety_concern"
+  | "prompt_professional_attention"
+  | "emerging_pattern"
+  | "clarification_required"
+  | "continue_monitoring"
+  | "positive_change"
+  | "conflicting_evidence"
+  | "no_meaningful_change_detected";
+
+export type CideDecisionOutcome = {
+  id: string;
+  decision_id: string;
+  event_type: string;
+  outcome_status: string;
+  description: string | null;
+  evidence_ids: string[];
+  source_event_id: string | null;
+  observed_at: string | null;
+  created_at: string;
+  response_payload: Record<string, unknown>;
+};
+
+export type CideDecision = {
+  id: string;
+  person_id: string;
+  title: string;
+  decision_text: string;
+  classification: CideDecisionClassification;
+  urgency: string;
+  severity: string;
+  confidence: number | null;
+  decision_engine_version: string;
+  recommended_action: string | null;
+  escalation_reason: string | null;
+  evidence_ids: string[];
+  baseline_comparison: Array<Record<string, unknown>>;
+  evidence_assessment: Array<Record<string, unknown>>;
+  temporal_assessment: Array<Record<string, unknown>>;
+  contextual_factors: string[];
+  known_information: Array<Record<string, unknown>>;
+  missing_information: Array<Record<string, unknown>>;
+  conflicting_information: Array<Record<string, unknown>>;
+  source_snapshot: Record<string, unknown>;
+  supersedes_decision_id: string | null;
+  created_at: string;
+  outcomes?: CideDecisionOutcome[];
+};
+
+export type CideDecisionOutcomeInput = {
+  idempotency_key: string;
+  event_type:
+    | "caregiver_response"
+    | "action_planned"
+    | "action_taken"
+    | "professional_contacted"
+    | "outcome_observed"
+    | "decision_corrected";
+  outcome_status:
+    | "acknowledged"
+    | "planned"
+    | "completed"
+    | "not_followed"
+    | "unable_to_act"
+    | "improved"
+    | "worsened"
+    | "unchanged"
+    | "unknown"
+    | "corrected";
+  description?: string | null;
+  evidence_ids?: string[];
+  source_event_id?: string | null;
+  observed_at?: string | null;
+};
+
+export async function listCideDecisions(
+  requestedPersonId?: string,
+  limit = 50,
+): Promise<CideDecision[]> {
+  const personId = encodeURIComponent(requirePersonId(requestedPersonId));
+  const response = await getJSON(
+    `/change/cide/${personId}/decisions?limit=${Math.max(1, Math.min(200, limit))}`,
+  ) as { decisions?: CideDecision[] };
+  return Array.isArray(response.decisions) ? response.decisions : [];
+}
+
+export async function evaluateCide(
+  requestedPersonId?: string,
+): Promise<CideDecision[]> {
+  const personId = encodeURIComponent(requirePersonId(requestedPersonId));
+  const response = await postJSON(
+    `/change/cide/${personId}/evaluate`,
+    {},
+  ) as { decisions?: CideDecision[] };
+  return Array.isArray(response.decisions) ? response.decisions : [];
+}
+
+export async function recordCideDecisionOutcome(
+  decisionId: string,
+  payload: CideDecisionOutcomeInput,
+  requestedPersonId?: string,
+): Promise<CideDecisionOutcome> {
+  const personId = encodeURIComponent(requirePersonId(requestedPersonId));
+  return await postJSON(
+    `/change/cide/${personId}/decisions/${encodeURIComponent(decisionId)}/outcomes`,
+    payload,
+  ) as CideDecisionOutcome;
+}
