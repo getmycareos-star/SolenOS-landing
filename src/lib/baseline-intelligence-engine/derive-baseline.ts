@@ -177,7 +177,7 @@ function classifyTiming(text: string): NonNullable<BaselineDeviation["change_tim
 }
 
 function isExplicitDeviation(text: string): boolean {
-  return /\b(new|newly|started|began|stopped|no longer|more|less|reduced|increased|worse|worsening|improved|improving|better|again|returned|suddenly|abruptly|overnight|unable to|needs? help|requires? assistance|not able to|different from usual|unusual for)\b/i.test(text);
+  return /\b(new|newly|started|began|stopped|no longer|more|less|reduced|increased|worse|worsening|improved|improving|better|again|returned|suddenly|abruptly|overnight|fell|fall|refused|missed|not eating|not sleeping|no appetite|new difficulty|new problem|unable to|needs? help|requires? assistance|not able to|different from usual|unusual for)\b/i.test(text);
 }
 
 function classifyDeviation(text: string): BaselineDeviation["deviation_type"] {
