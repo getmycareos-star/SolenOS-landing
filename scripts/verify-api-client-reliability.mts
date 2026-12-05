@@ -151,6 +151,22 @@ async function main() {
   await postJSON("/handoffs", { draft_id: "draft-1" }, { "X-Request-ID": "stable-handoff-request-1" });
   assert.equal(idempotencyHeader, "stable-handoff-request-1", "mutations must preserve caller-supplied idempotency keys");
 
+  let capturedUsageEvent: Record<string, unknown> | undefined;
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (isLearningTelemetry(input)) {
+      const payload = JSON.parse(String(init?.body ?? "{}"));
+      capturedUsageEvent = payload.events?.[0];
+      return telemetryResponse();
+    }
+    return response({ saved: true }, 201);
+  }) as typeof fetch;
+  await postJSON("/daily-care/capture", { private_care_description: "must never enter product analytics" });
+  assert.equal(capturedUsageEvent?.event_name, "api_write_succeeded");
+  assert.equal(capturedUsageEvent?.workflow, "daily_care");
+  assert.deepEqual(capturedUsageEvent?.properties, { surface: "browser_api" });
+  assert.equal(JSON.stringify(capturedUsageEvent).includes("private_care_description"), false,
+    "product usage telemetry must never include request bodies or care descriptions");
+
   globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
     if (isLearningTelemetry(_input)) return telemetryResponse();
     assert.equal(init?.method, "POST");
