@@ -342,9 +342,9 @@ function buildShareText(draft: DraftPayload, audience: "family" | "professional"
       ...(item.source_attribution?.person_voice_context ? [
         "Person-centred information: " + personVoiceCategoryLabel(item.source_attribution.person_voice_context.category),
         "Attribution: " + personVoiceSourceKindLabel(item.source_attribution.person_voice_context.source_kind),
-        ...(item.source_attribution.person_voice_context.contributor_label ? ["Contributor: " + caregiverSafeGeneratedText(item.source_attribution.person_voice_context.contributor_label)] : []),
+        ...(item.source_attribution.person_voice_context.contributor_label ? ["Contributor: " + (caregiverSafeGeneratedText(item.source_attribution.person_voice_context.contributor_label) ?? "Not recorded")] : []),
         ...(personVoiceCommunicationLabel(item.source_attribution.person_voice_context.communication_method) ? ["Communication method: " + personVoiceCommunicationLabel(item.source_attribution.person_voice_context.communication_method)] : []),
-        ...(item.source_attribution.person_voice_context.support_used ? ["Communication support: " + caregiverSafeGeneratedText(item.source_attribution.person_voice_context.support_used)] : []),
+        ...(item.source_attribution.person_voice_context.support_used ? ["Communication support: " + (caregiverSafeGeneratedText(item.source_attribution.person_voice_context.support_used) ?? "Not recorded")] : []),
         "Currentness: not established. Wording: not verified verbatim.",
       ] : []),
       "How it was reported: " + readableStatus(item.epistemic_status || "not_recorded"),
