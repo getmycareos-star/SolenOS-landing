@@ -254,7 +254,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
             <div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-sm">{categoryLabel}</strong><span className="text-xs">{status.replaceAll("_", " ")}</span></div>
             <p className="whitespace-pre-wrap text-sm">{entry.asserted_value || entry.source_text}</p>
             <p className="text-xs text-muted-foreground">{sourceLabel}{context.contributor_label ? ` · ${context.contributor_label}` : ""}{context.communication_method && context.communication_method !== "not_recorded" ? ` · ${COMMUNICATION_METHODS.find(([value]) => value === context.communication_method)?.[1] || "Communication method recorded"}` : ""}{context.support_used ? ` · Support: ${context.support_used}` : ""} · Event date: {entry.event_time_text || "Not recorded"} · Saved: {displayDate(entry.recorded_at)}</p>
-            {context.source_kind === "direct_expression" && <p className="text-xs text-amber-800">A caregiver recorded this as an expression from the person. The wording has not been verified as exact, and it has not been confirmed as the person’s current preference.</p>}
+            {context.source_kind === "direct_expression" && <p className="text-xs text-amber-800">A caregiver recorded this as an expression from the person. The wording has not been verified as exact, and it has not been confirmed as the person’s current wish or preference.</p>}
             {(canCorrect || canWithdraw) && <div className="space-y-2">
               {canCorrect && <button type="button" disabled={saving} onClick={() => beginCorrection(entry)} className="rounded border px-3 py-1 text-xs disabled:opacity-50">Correct this entry</button>}
               {canWithdraw && <>
