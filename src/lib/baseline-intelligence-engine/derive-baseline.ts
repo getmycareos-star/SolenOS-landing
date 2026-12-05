@@ -193,7 +193,9 @@ export function detectDeviations(input: {
   baseline_facts: BaselineFact[];
   events_created: CanonicalCareEvent[];
   all_events: CanonicalCareEvent[];
+  as_of?: string;
 }): BaselineDeviation[] {
+  const asOf = input.as_of && validDate(input.as_of) ? Date.parse(input.as_of) : Date.now();
   const deviations: BaselineDeviation[] = [];
   const baselineByDomain = new Map(input.baseline_facts.map((fact) => [fact.domain, fact]));
   const allEligible = input.all_events.filter(eligible);
@@ -205,6 +207,7 @@ export function detectDeviations(input: {
     const text = searchableEventText(event);
     if (!isExplicitDeviation(text)) continue;
     const eventTime = timedEvent(event);
+    if (!eventTime || Date.parse(eventTime.timestamp) > asOf) continue;
     const matchedDomains = domainsForEvent(event);
     for (const domain of matchedDomains) {
       const baseline = baselineByDomain.get(domain);
