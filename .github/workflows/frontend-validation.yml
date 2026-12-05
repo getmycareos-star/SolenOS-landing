@@ -210,13 +210,12 @@ jobs:
           SOLENOS_ROUTE_INVENTORY_PATH: backend-service/backend/reports/registered-endpoint-inventory.json
           SOLENOS_API_INVENTORY_OUTPUT: reports/frontend-api-callsite-inventory.json
         run: npm test
-      - name: Run focused release-critical significance, voice and LCR regressions
+      - name: Run focused release-critical significance, identity and LCR regressions
         run: |
           set -Eeuo pipefail
           npm run verify:baseline-comparison-engine
-          npm run verify:voice-observation
-          npm run verify:voice-conversation
-          npm run verify:voice-input-layer
+          npm run verify:care-identity
+          npm run verify:care-reality-memory
           npm run verify:living-care-record-regression
           npm run verify:care-context-durability
           npm run verify:time-model
@@ -292,7 +291,7 @@ jobs:
                   "chromium_caregiver_journeys": "passed",
                   "document_intake_and_review_contracts": "passed",
                   "significance_baseline_comparison_contracts": "passed",
-                  "persons_voice_attribution_contracts": "passed",
+                  "persons_voice_attribution_correction_conflict_withdrawal_postgresql_e2e": "passed",
                   "lcr_provenance_and_correction_contracts": "passed",
                   "caregiver_context_temporal_contracts": "passed",
                   "companion_grounding_contracts": "passed",
