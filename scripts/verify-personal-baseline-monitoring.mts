@@ -157,6 +157,14 @@ assert.equal(computeDomainTrajectory([
   assert(incidentResults.some((item) => item.domain === "mobility"));
 }
 
+// Falling asleep is a sleep observation, not a mobility fall.
+{
+  const sleep = event("fall-asleep", "She falls asleep around 9 pm.", "2026-05-20T08:00:00.000Z", "2026-05-20T08:01:00.000Z");
+  const domains = domainsForEvent(sleep);
+  assert(domains.includes("physical_condition"));
+  assert.equal(domains.includes("mobility"), false);
+}
+
 // Future-dated care events must not become current deviations.
 {
   const future = event("future", "She suddenly became more confused.", "2026-06-20T08:00:00.000Z", "2026-05-20T08:00:00.000Z");
