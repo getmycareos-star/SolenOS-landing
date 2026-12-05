@@ -9,10 +9,13 @@ import type { BaselineIntelligenceResult, ProcessBaselineIntelligenceInput } fro
 export function processBaselineIntelligence(
   input: ProcessBaselineIntelligenceInput,
 ): BaselineIntelligenceResult {
-  const createdIds = new Set(input.events_created.map((e) => e.id));
-  const priorEvents = input.all_events.filter((e) => !createdIds.has(e.id));
+  const createdIds = new Set(input.events_created.map((event) => event.id));
+  const priorEvents = input.all_events.filter((event) => !createdIds.has(event.id));
+  const asOf = input.as_of && Number.isFinite(Date.parse(input.as_of))
+    ? new Date(input.as_of)
+    : new Date();
 
-  const baseline_facts = deriveBaselineFacts(priorEvents);
+  const baseline_facts = deriveBaselineFacts(priorEvents, new Set(), asOf);
   const deviations = detectDeviations({
     baseline_facts,
     events_created: input.events_created,
@@ -26,7 +29,7 @@ export function processBaselineIntelligence(
 
   return {
     active: hasSignal,
-    baseline_established: baseline_facts.length > 0,
+    baseline_established: baseline_facts.some((fact) => fact.confidence !== "low"),
     baseline_facts,
     deviations,
     comparison_question: BASELINE_INTELLIGENCE_IDENTITY,
