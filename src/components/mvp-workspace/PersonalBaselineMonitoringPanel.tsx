@@ -90,7 +90,7 @@ function dimensionFor(subjectType: string): DimensionId | null {
   if (has("mobility", "walking", "walk", "balance", "fall", "gait", "transfer", "stairs")) return "mobility";
   if (has("daily_function", "independence", "bathing", "dressing", "toileting", "hygiene", "assistance", "adl")) return "daily";
   if (has("medication", "treatment", "diagnosis", "hospital", "therapy", "dose", "prescription")) return "treatment";
-  if (has("routine", "social", "relationship", "activity", "environment", "participation", "preference", "interest")) return "lived";
+  if (has("lived_experience", "routine", "social", "relationship", "activity", "environment", "participation", "preference", "interest")) return "lived";
   if (has("physical", "symptom", "pain", "sleep", "appetite", "fatigue", "breathing", "nutrition", "eating")) return "physical";
   return null;
 }
