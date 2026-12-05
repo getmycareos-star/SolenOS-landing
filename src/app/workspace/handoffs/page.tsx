@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { CareHandoffSharing } from "@/components/workflows/CareHandoffSharing";
 import { CaregiverHandoverInbox } from "@/components/mvp-workspace/CaregiverHandoverInbox";
+import { recordProductUsageEvent } from "@/api/client";
 
 type HandoffDraft = NonNullable<Parameters<typeof CareHandoffSharing>[0]["draft"]>;
 type HandoffAudience = Parameters<typeof CareHandoffSharing>[0]["audience"];
@@ -16,6 +17,7 @@ function purposeForDraft(purpose: string): Exclude<HandoffPurpose, null> {
 }
 
 export default function HandoffsPage() {
+  useEffect(() => { recordProductUsageEvent("workflow_started", "handoffs", { entry_point: "workspace_handoffs" }); }, []);
   const [draft, setDraft] = useState<HandoffDraft | null>(null);
   const [audience, setAudience] = useState<HandoffAudience>(null);
   const [purpose, setPurpose] = useState<HandoffPurpose>(null);
