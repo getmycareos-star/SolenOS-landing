@@ -56,7 +56,7 @@ function confidenceFromEvidence(
   spanDays: number,
   hasUnknownTime: boolean,
 ): BaselineFact["confidence"] {
-  if (hasUnknownTime || count < BASELINE_MIN_OBSERVATIONS || spanDays < 14) return "low";
+  if (hasUnknownTime || count < 3 || spanDays < 14) return "low";
   if (count >= 5 && spanDays >= 30) return "high";
   return "medium";
 }
