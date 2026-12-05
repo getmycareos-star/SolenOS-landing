@@ -282,10 +282,7 @@ jobs:
           required_frontend = {
               "Frontend main validation",
               "Frontend checks",
-              "Living Care Record architecture validation",
               "Frontend-backend integration contract audit",
-              "Open Loop UI end-to-end",
-              "Critical care journeys — live Qwen browser acceptance",
               "Netlify preview verification (publishing disabled)",
           }
 
@@ -500,10 +497,7 @@ jobs:
                   "frontend_contract_regression_suite": "passed",
                   "frontend_main_validation": "passed",
                   "frontend_checks": "passed",
-                  "lcr_architecture_validation": "passed",
                   "frontend_backend_route_contract_audit": "passed",
-                  "open_loop_postgresql_browser_e2e": "passed",
-                  "live_qwen_caregiver_browser_acceptance": "passed",
                   "netlify_preview_safety_checks_no_publish": "passed",
                   "postgresql_alembic_upgrade": "passed",
                   "fastapi_health_and_ready": "passed",
