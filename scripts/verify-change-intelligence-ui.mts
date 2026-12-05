@@ -58,6 +58,7 @@ for (const contract of [
 assert(!/\bconfidence\b/i.test(panel), "uncalibrated model confidence must not be displayed in caregiver-facing change intelligence");
 assert(/monitoring_dimensions\?: string\[\]/.test(baselinePanel), "canonical backend monitoring dimensions must be consumed when available");
 assert(/dimensionsForRow\(row\)\.includes\(dimension\.id\)/.test(baselinePanel), "monitoring records must use canonical dimension mapping");
+assert(/Array\.isArray\(row\.monitoring_dimensions\)/.test(baselinePanel), "an explicit empty backend dimension list must remain unclassified rather than falling back to guesses");
 assert(/Other recorded monitoring information/.test(baselinePanel), "unclassified monitoring records must remain visible instead of disappearing");
 assert(/do not yet map safely[\s\S]*?guessed category/.test(baselinePanel), "unclassified monitoring records must disclose taxonomy limitations");
 assert(/fall\(\?:s\|en\)\?\(\?! asleep\)/.test(fs.readFileSync(path.join(root, "src/lib/baseline-intelligence-engine/contract-constants.ts"), "utf8")), "ordinary falling asleep language must not be classified as a mobility fall");
