@@ -86,7 +86,7 @@ export default function DailyCareQwen() {
         prepare_lcr_proposals: true,
       })) as AskResult;
       setResult(response);
-      if ((response.history_scope?.matched_records ?? 0) === 0) {
+      if (response.history_scope?.matched_records === 0) {
         recordProductUsageEvent("retrieval_empty", "daily_care", { stage: "care_history_search" });
       }
       if (response.status !== "completed") {
