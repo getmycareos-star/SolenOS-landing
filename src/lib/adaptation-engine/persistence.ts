@@ -3,6 +3,8 @@ import type { AdaptationPreferences } from "./index";
 
 export type PersistedAdaptationProfile = {
   version: number;
+  care_profile_version: number;
+  revision_version: number;
   preferences: AdaptationPreferences;
   capacity_state: Record<string, unknown>;
   adaptation_state: Record<string, unknown>;
