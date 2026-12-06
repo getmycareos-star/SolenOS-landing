@@ -199,7 +199,7 @@ type OutcomeDraft = {
     investigations?: Array<{ name: string; status?: string; result_summary?: string; next_action?: string }>
     referrals?: Array<{ specialty_or_provider: string; status?: string; next_action?: string }>
     discharge_instructions?: Array<{ text: string; follow_up_required?: boolean; next_action?: string }>
-    questions?: Array<{ question: string; status?: string; intended_answerer_role?: string; intended_answerer_label?: string; next_action?: string }>
+    questions?: Array<{ question: string; status?: string; owner?: string; intended_answerer_role?: string; intended_answerer_label?: string; next_action?: string }>
     source_type: string
     source_record_id: string
     source_record_version: number
