@@ -71,6 +71,7 @@ type SafetyIntelligence = {
     records_truncated?: boolean;
   }>;
   incident_workflow?: {
+    incidents?: SafetyIncident[];
     active_incident_count?: number;
     unresolved_incident_count?: number;
     monitoring_incident_count?: number;
