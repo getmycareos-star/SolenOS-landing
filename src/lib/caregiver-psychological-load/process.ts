@@ -172,7 +172,7 @@ export function toHighSignalStressLayerPayload(
 export function formatHighSignalStressObservation(
   result: HighSignalStressPatternResult,
 ): string {
-  return `OBSERVATION: HIGH_SIGNAL_STRESS emotional=${result.emotionalLoadScore} sleep=${result.sleepDisruptionRisk} uncertainty=${result.uncertaintyIndex} acute=${result.acuteCaregiverBurnoutRiskState} safety_env=${result.safetyStressEnvironmentFlag}`;
+  return `OBSERVATION: HIGH_SIGNAL_STRESS caregiver_reported_impact=${result.caregiverImpactReported} emotional=${result.emotionalLoadScore} sleep=${result.sleepDisruptionRisk} uncertainty=${result.uncertaintyIndex} acute=${result.acuteCaregiverBurnoutRiskState} safety_env=${result.safetyStressEnvironmentFlag}`;
 }
 
 export { highSignalStressMetricBoosts };
