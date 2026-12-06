@@ -496,6 +496,8 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
         <p className="mt-2 text-xs text-[var(--muted)]">These are source-matched reports, not a clinical risk score or prediction. No matching report does not establish that the person is safe.</p>
       </div>
 
+      {followUpAccessError ? <p className="mt-2 text-xs text-[var(--muted)]">{followUpAccessError}</p> : null}
+      {!followUpAccessError && caregivers.length === 0 ? <p className="mt-2 text-xs text-[var(--muted)]">No caregiver is available to receive a follow-up yet. Add or link a caregiver before assigning safety work.</p> : null}
       <div className="mt-4 flex items-center justify-between gap-3">
         <h4 className="text-sm font-semibold text-[var(--text)]">Saved safety concerns</h4>
         <button type="button" className="text-sm font-medium text-[var(--accent)] underline underline-offset-2" onClick={() => void load()} disabled={loading || busy}>Refresh</button>
@@ -580,7 +582,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 ) : null}
                 {closed ? <button type="button" disabled={busy} onClick={() => void changeStatus(incident, "open")} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Reopen</button> : null}
                 {!closed ? <button type="button" disabled={busy} onClick={() => reviewFor === incident.id ? setReviewFor(null) : openNewSupervisionReview(incident.id)} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add supervision review</button> : null}
-                {!closed && !followUpAccessError ? <button type="button" disabled={busy} onClick={() => { setFollowUpFor(followUpFor === incident.id ? null : incident.id); setFollowUpAssignee(currentCaregiverId); }} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add follow-up</button> : null}
+                {!closed && !followUpAccessError && caregivers.length > 0 ? <button type="button" disabled={busy} onClick={() => { setFollowUpFor(followUpFor === incident.id ? null : incident.id); setFollowUpAssignee(currentCaregiverId); }} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add follow-up</button> : null}
               </div>
               {!closed && canResolve ? (
                 <label className="mt-2 grid gap-1 text-xs text-[var(--muted)]">
