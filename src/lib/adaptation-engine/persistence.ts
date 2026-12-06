@@ -119,3 +119,22 @@ export async function restoreAdaptationRevision(
     { expected_version: expectedVersion },
   ) as PersistedAdaptationProfile;
 }
+
+export type PersistedCareProfileState = {
+  version: number;
+  care_profile_state: import("@/lib/care-profile").CareProfileState | null;
+};
+
+export async function loadPersistedCareProfileState(): Promise<PersistedCareProfileState> {
+  return await getJSON("/caregiver/adaptation/care-profile") as PersistedCareProfileState;
+}
+
+export async function savePersistedCareProfileState(
+  expectedVersion: number,
+  careProfileState: import("@/lib/care-profile").CareProfileState,
+): Promise<PersistedCareProfileState> {
+  return await putJSON("/caregiver/adaptation/care-profile", {
+    expected_version: expectedVersion,
+    care_profile_state: careProfileState,
+  }) as PersistedCareProfileState;
+}
