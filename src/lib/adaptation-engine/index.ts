@@ -47,7 +47,7 @@ function recentSignals(signals: readonly AdaptationSignal[], now: number): Adapt
 
 function reportedCapacityLevel(signals: readonly AdaptationSignal[]): "normal" | "limited" | "very_limited" | null {
   const latest = [...signals]
-    .filter((signal) => signal.kind === "capacity_check_in" || signal.kind === "recovery_reported")
+    .filter((signal) => signal.source === "caregiver_report" && (signal.kind === "capacity_check_in" || signal.kind === "recovery_reported"))
     .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))[0];
   if (!latest) return null;
   const value = latest.data.capacity;
