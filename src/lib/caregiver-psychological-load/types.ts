@@ -71,6 +71,7 @@ export type HighSignalStressPatternResult = {
   sleepDisruptionRisk: SleepDisruptionRisk;
   uncertaintyIndex: UncertaintyIndex;
   safetyStressEnvironmentFlag: SafetyStressEnvironmentFlag;
+  caregiverImpactReported: boolean;
   acuteCaregiverBurnoutRiskState: AcuteCaregiverBurnoutRiskState;
   signals: {
     emotionalHarm: { detected: boolean; indicators: readonly string[] };
@@ -86,6 +87,7 @@ export type HighSignalStressLayerPayload = {
   sleepDisruptionRisk: SleepDisruptionRisk;
   uncertaintyIndex: UncertaintyIndex;
   safetyStressEnvironmentFlag: SafetyStressEnvironmentFlag;
+  caregiverImpactReported: boolean;
   acuteCaregiverBurnoutRiskState: AcuteCaregiverBurnoutRiskState;
   containmentModeEngaged: boolean;
   groundingMessage: string | null;
