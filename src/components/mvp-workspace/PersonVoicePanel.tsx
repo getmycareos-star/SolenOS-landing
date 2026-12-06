@@ -343,6 +343,8 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
       await patchJSON(`/care-continuity/assertions/${encodeURIComponent(entry.id)}/status`, {
         assertion_status: "accepted",
         expected_assertion_status: entry.assertion_status || "reported",
+        expected_asserted_value: entry.asserted_value || "",
+        expected_review_after_days: entry.review_after_days ?? null,
         review_after_days: reviewDays,
         force_review: true,
       });
