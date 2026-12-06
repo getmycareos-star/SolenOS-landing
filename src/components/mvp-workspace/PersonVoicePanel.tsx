@@ -10,7 +10,9 @@ type VoiceEntry = {
   assertion_status?: string | null;
   assertion_kind?: string | null;
   review_after_days?: number | null;
-  latest_revision?: { revision_reason?: string | null; changed_at?: string | null } | null;
+  freshness_status?: string | null;
+  freshness_explanation?: string | null;
+  reviewed_at?: string | null;
   event_time_text?: string | null;
   recorded_at?: string | null;
   source_context?: { kind?: string; category?: string; source_kind?: string; contributor_label?: string; communication_method?: string | null; support_used?: string | null; support_provided?: string | null; record_kind?: string; decision_under_consideration?: string; decision_context?: string | null; participation?: string; person_expression?: string | null; outcome?: string; relationship_to_wishes?: string; rationale?: string | null; unresolved_questions?: string | null; assent_inferred?: boolean } | null;
@@ -59,24 +61,24 @@ function displayDate(value?: string | null): string {
 }
 
 function reviewWindowStatus(entry: VoiceEntry): string {
-  if (entry.assertion_status !== "accepted" && entry.assertion_status !== "caregiver_reviewed") {
-    return "This report has not been reviewed as a current care detail.";
+  if (entry.freshness_status === "not_reviewed") {
+    return "A caregiver has not reviewed this report as a current care detail.";
+  }
+  if (entry.freshness_status === "needs_confirmation") {
+    return "The review date has passed. Check this information before relying on it as current.";
+  }
+  if (entry.freshness_status === "historical") {
+    return "This is part of the care history, not a current care detail.";
   }
   const days = Number(entry.review_after_days || 0);
-  const latest = entry.latest_revision;
-  const reviewedAt = latest?.revision_reason === "Caregiver explicitly reviewed the source-attributed assertion"
-    ? latest.changed_at
-    : null;
-  if (!days || !reviewedAt) {
-    return "A caregiver has reviewed this report, but no current review window is established.";
+  if (entry.freshness_status === "within_review_window" && entry.reviewed_at && days > 0) {
+    const date = new Date(entry.reviewed_at);
+    if (!Number.isNaN(date.getTime())) {
+      const due = new Date(date.getTime() + days * 86400000);
+      return `Caregiver reviewed. Consider checking again by ${due.toLocaleDateString()}.`;
+    }
   }
-  const date = new Date(reviewedAt);
-  if (Number.isNaN(date.getTime())) return "The review date could not be checked.";
-  const due = new Date(date.getTime() + days * 86400000);
-  if (Date.now() > due.getTime()) {
-    return "The review window has passed. Check this information before relying on it as current.";
-  }
-  return `Caregiver reviewed. Consider checking again by ${due.toLocaleDateString()}.`;
+  return entry.freshness_explanation || "The review date could not be checked.";
 }
 
 export default function PersonVoicePanel({ personId }: { personId: string }) {
@@ -119,10 +121,18 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
     setError(null);
     try {
       const params = new URLSearchParams({ limit: String(PAGE_SIZE + 1), field_prefix: "persons_voice." });
-      const result = await getJSON(`/care-continuity/assertions/${encodeURIComponent(personId)}?${params.toString()}`);
+      const [result, freshnessResult] = await Promise.all([
+        getJSON(`/care-continuity/assertions/${encodeURIComponent(personId)}?${params.toString()}`),
+        getJSON(`/care-continuity/freshness/${encodeURIComponent(personId)}?limit=200`).catch(() => []),
+      ]);
       if (requestVersion.current !== version) return;
       const rows = Array.isArray(result) ? result as VoiceEntry[] : [];
-      const page = rows.slice(0, PAGE_SIZE);
+      const freshnessRows = Array.isArray(freshnessResult) ? freshnessResult as Array<{ assertion_id: string; status: string; explanation?: string; reviewed_at?: string | null }> : [];
+      const freshnessById = new Map(freshnessRows.map((item) => [item.assertion_id, item]));
+      const page = rows.slice(0, PAGE_SIZE).map((entry) => {
+        const freshness = freshnessById.get(entry.id);
+        return { ...entry, freshness_status: freshness?.status || null, freshness_explanation: freshness?.explanation || null, reviewed_at: freshness?.reviewed_at || null };
+      });
       setEntries(page);
       const last = page[page.length - 1];
       setHistoryCursor(last?.recorded_at ? { recorded_at: last.recorded_at, id: last.id } : null);
@@ -147,10 +157,18 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
         before_recorded_at: historyCursor.recorded_at,
         before_id: historyCursor.id,
       });
-      const result = await getJSON(`/care-continuity/assertions/${encodeURIComponent(personId)}?${params.toString()}`);
+      const [result, freshnessResult] = await Promise.all([
+        getJSON(`/care-continuity/assertions/${encodeURIComponent(personId)}?${params.toString()}`),
+        getJSON(`/care-continuity/freshness/${encodeURIComponent(personId)}?limit=200`).catch(() => []),
+      ]);
       if (requestVersion.current !== version) return;
       const rows = Array.isArray(result) ? result as VoiceEntry[] : [];
-      const page = rows.slice(0, PAGE_SIZE);
+      const freshnessRows = Array.isArray(freshnessResult) ? freshnessResult as Array<{ assertion_id: string; status: string; explanation?: string; reviewed_at?: string | null }> : [];
+      const freshnessById = new Map(freshnessRows.map((item) => [item.assertion_id, item]));
+      const page = rows.slice(0, PAGE_SIZE).map((entry) => {
+        const freshness = freshnessById.get(entry.id);
+        return { ...entry, freshness_status: freshness?.status || null, freshness_explanation: freshness?.explanation || null, reviewed_at: freshness?.reviewed_at || null };
+      });
       setEntries((current) => [...current, ...page]);
       const last = page[page.length - 1];
       setHistoryCursor(last?.recorded_at ? { recorded_at: last.recorded_at, id: last.id } : null);
