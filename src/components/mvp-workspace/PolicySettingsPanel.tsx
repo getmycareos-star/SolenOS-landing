@@ -216,8 +216,8 @@ export function PolicySettingsPanel(_props: Props = {}) {
           <h5>What may be shared</h5>
           <ul>
             <li>Feedback you choose to send through an improvement or testing option.</li>
-            <li>The type of feedback and any details you include, along with information needed to review it.</li>
-            <li>Some of the material you choose to send may be used to improve SolenOS, as explained in the Privacy Policy.</li>
+            <li>The feedback category, workflow, rating and any details you choose to include, along with information needed to review it.</li>
+            <li>Feedback may inform a proposed product improvement. It is reviewed before changes are made; it does not automatically change your Care Record or update an AI model.</li>
           </ul>
           <h5>What is not shared automatically</h5>
           <ul>
