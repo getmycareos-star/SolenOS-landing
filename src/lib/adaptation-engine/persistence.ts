@@ -62,7 +62,7 @@ export async function loadFamilyCapacitySummary(): Promise<FamilyCapacitySummary
 export type PersistedAdaptationEvent = {
   id: string;
   event_type: string;
-  source: "caregiver_report" | "explicit_preference";
+  source: "caregiver_report";
   event_data: Record<string, unknown>;
   occurred_at: string;
   recorded_at: string;
