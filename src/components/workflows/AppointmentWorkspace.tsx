@@ -189,6 +189,22 @@ type OutcomeDraft = {
   read_only: boolean
   updates_lcr: boolean
   sections: Record<string, Array<{ label?: string; text: string; epistemic_status?: string; source_type?: string }>>
+  healthcare_interaction?: {
+    type?: string
+    occurred_at?: string
+    provider?: string
+    facility?: string
+    summary?: string
+    recommendations?: Array<{ text: string; status?: string; follow_up_required?: boolean; next_action?: string }>
+    investigations?: Array<{ name: string; status?: string; result_summary?: string; next_action?: string }>
+    referrals?: Array<{ specialty_or_provider: string; status?: string; next_action?: string }>
+    discharge_instructions?: Array<{ text: string; follow_up_required?: boolean; next_action?: string }>
+    source_type: string
+    source_record_id: string
+    source_record_version: number
+    epistemic_status: string
+    independently_verified: boolean
+  } | null
   missing_information: string[]
   limitations: string[]
 }
@@ -1341,6 +1357,18 @@ export default function AppointmentWorkspace() {
           {outcome?.status === 'ready_for_review' && <div className="guided-outcome" aria-live="polite">
             <h5>Information to check</h5>
             {Object.entries(outcome.sections).filter(([, items]) => items.length).map(([key, items]) => <section key={key}><h6>Appointment details</h6>{items.map((item, index) => <p key={key + index}>{caregiverSourceText(item.text) || "Saved appointment information"}<small>{caregiverInformationLabel(item.epistemic_status) || 'Recorded information'} · {item.source_type === 'document' ? 'Document' : item.source_type === 'professional' ? 'Care professional' : 'Caregiver report'}</small></p>)}</section>)}
+            {outcome.healthcare_interaction && <section className="guided-healthcare-outcome" aria-label="Recorded healthcare interaction">
+              <h6>Healthcare interaction</h6>
+              <p>{caregiverStatusLabel(outcome.healthcare_interaction.type) || 'Healthcare visit'}{outcome.healthcare_interaction.occurred_at ? ' · ' + new Date(outcome.healthcare_interaction.occurred_at).toLocaleString() : ''}</p>
+              {outcome.healthcare_interaction.provider && <p>Provider: {caregiverSourceText(outcome.healthcare_interaction.provider) || 'Provider recorded'}</p>}
+              {outcome.healthcare_interaction.facility && <p>Facility: {caregiverSourceText(outcome.healthcare_interaction.facility) || 'Facility recorded'}</p>}
+              {outcome.healthcare_interaction.summary && <p>{caregiverSourceText(outcome.healthcare_interaction.summary) || 'Caregiver summary recorded'}</p>}
+              {outcome.healthcare_interaction.investigations?.map(item => <p key={'investigation:' + item.name}><strong>{caregiverSourceText(item.name) || 'Investigation'}</strong> · {caregiverStatusLabel(item.status) || 'Status not recorded'}{item.result_summary ? ' · ' + (caregiverSourceText(item.result_summary) || 'Result summary recorded') : ''}{item.next_action ? <small>Next step: {caregiverSourceText(item.next_action) || 'Next step recorded'}</small> : null}</p>)}
+              {outcome.healthcare_interaction.referrals?.map(item => <p key={'referral:' + item.specialty_or_provider}><strong>{caregiverSourceText(item.specialty_or_provider) || 'Referral'}</strong> · {caregiverStatusLabel(item.status) || 'Status not recorded'}{item.next_action ? <small>Next step: {caregiverSourceText(item.next_action) || 'Next step recorded'}</small> : null}</p>)}
+              {outcome.healthcare_interaction.recommendations?.map((item, index) => <p key={'recommendation:' + index}>{caregiverSourceText(item.text) || 'Recommendation recorded'}<small>{item.follow_up_required ? 'Follow-up marked as required' : 'No follow-up requirement recorded'}{item.next_action ? ' · ' + (caregiverSourceText(item.next_action) || 'Next step recorded') : ''}</small></p>)}
+              {outcome.healthcare_interaction.discharge_instructions?.map((item, index) => <p key={'discharge-instruction:' + index}>{caregiverSourceText(item.text) || 'Discharge instruction recorded'}<small>{item.follow_up_required ? 'Follow-up marked as required' : 'No follow-up requirement recorded'}{item.next_action ? ' · ' + (caregiverSourceText(item.next_action) || 'Next step recorded') : ''}</small></p>)}
+              <p className="guided-footnote">Saved in appointment notes · {caregiverInformationLabel(outcome.healthcare_interaction.epistemic_status) || 'Caregiver report'} · not independently verified</p>
+            </section>}
             {outcome.missing_information.length > 0 && <p className="guided-muted">Not recorded: {outcome.missing_information.join(', ')}.</p>}
             <p className="guided-footnote">This is a draft for you to review. It has not been confirmed by a healthcare professional, and your saved care record has not been changed.</p>
             {outcomeProposals.length === 0 && <div className="guided-actions">
