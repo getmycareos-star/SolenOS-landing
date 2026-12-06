@@ -218,25 +218,25 @@ export function MedicationContinuityPanel() {
 
   const updateReviewDraft = (
     medicationId: string,
+    defaults: { confirmed_status: string; confirmation_source: "prescriber" | "pharmacist"; confirmation_details: string },
     patch: Partial<{ confirmed_status: string; confirmation_source: "prescriber" | "pharmacist"; confirmation_details: string }>,
   ) => {
     setReviewDrafts((current) => ({
       ...current,
       [medicationId]: {
-        confirmed_status: current[medicationId]?.confirmed_status || "active",
-        confirmation_source: current[medicationId]?.confirmation_source || "prescriber",
-        confirmation_details: current[medicationId]?.confirmation_details || "",
+        ...defaults,
+        ...current[medicationId],
         ...patch,
       },
     }));
   };
 
-  const confirmMedicationChange = async (medicationId: string, questionId: string) => {
-    const draft = reviewDrafts[medicationId] || {
-      confirmed_status: "active",
-      confirmation_source: "prescriber" as const,
-      confirmation_details: "",
-    };
+  const confirmMedicationChange = async (
+    medicationId: string,
+    questionId: string,
+    defaults: { confirmed_status: string; confirmation_source: "prescriber" | "pharmacist"; confirmation_details: string },
+  ) => {
+    const draft = reviewDrafts[medicationId] || defaults;
     if (draft.confirmation_details.trim().length < 8) {
       setError("Add a short note about what the prescriber or pharmacist confirmed.");
       return;
@@ -325,7 +325,7 @@ export function MedicationContinuityPanel() {
                           Confirmed medication status
                           <select
                             value={draft.confirmed_status}
-                            onChange={(event) => updateReviewDraft(item.medication_id, { confirmed_status: event.target.value })}
+                            onChange={(event) => updateReviewDraft(item.medication_id, draft, { confirmed_status: event.target.value })}
                           >
                             <option value="active">Currently being taken</option>
                             <option value="discontinued">Discontinued</option>
@@ -338,7 +338,7 @@ export function MedicationContinuityPanel() {
                           Who confirmed this?
                           <select
                             value={draft.confirmation_source}
-                            onChange={(event) => updateReviewDraft(item.medication_id, { confirmation_source: event.target.value as "prescriber" | "pharmacist" })}
+                            onChange={(event) => updateReviewDraft(item.medication_id, draft, { confirmation_source: event.target.value as "prescriber" | "pharmacist" })}
                           >
                             <option value="prescriber">Prescribing professional</option>
                             <option value="pharmacist">Pharmacist</option>
@@ -348,7 +348,7 @@ export function MedicationContinuityPanel() {
                           What did they confirm?
                           <textarea
                             value={draft.confirmation_details}
-                            onChange={(event) => updateReviewDraft(item.medication_id, { confirmation_details: event.target.value })}
+                            onChange={(event) => updateReviewDraft(item.medication_id, draft, { confirmation_details: event.target.value })}
                             rows={3}
                             maxLength={1000}
                             placeholder="Add a short note about what they confirmed."
@@ -357,7 +357,7 @@ export function MedicationContinuityPanel() {
                         <button
                           type="button"
                           disabled={reviewingMedicationId === item.medication_id}
-                          onClick={() => void confirmMedicationChange(item.medication_id, question.question_id)}
+                          onClick={() => void confirmMedicationChange(item.medication_id, question.question_id, draft)}
                         >
                           {reviewingMedicationId === item.medication_id ? "Saving…" : "Save confirmed status"}
                         </button>
