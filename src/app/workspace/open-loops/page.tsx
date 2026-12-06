@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, AlertCircle, Clock3, FileText, MessageCircle, RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
 import { ApiResponseError, ensureAnonymousSession, getCaregiverId, getPersonId, getJSON, postJSON } from "@/api/client";
 import { caregiverInformationAreaLabel, caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText, caregiverStatusLabel } from "@/lib/caregiver-language";
+import { useCaregiverAdaptationPolicy } from "@/lib/adaptation-engine/use-adaptation-policy";
 
 type OpenLoop = {
   id: string;
@@ -361,6 +362,8 @@ function AttentionCard({ item, loops, onUpdate, onAction, onReviewDependency, on
 }
 
 export default function FollowUpsPage() {
+  const { policy, loading: adaptationLoading } = useCaregiverAdaptationPolicy();
+  const reduceNonUrgentSurface = !adaptationLoading && policy.level !== "standard";
   const [loops, setLoops] = useState<OpenLoop[]>([]);
   const [assessment, setAssessment] = useState<SituationAssessment | null>(null);
   const [historyById, setHistoryById] = useState<Record<string, LoopHistoryEvent[]>>({});
@@ -743,6 +746,10 @@ export default function FollowUpsPage() {
     }
   }
 
+  const visibleImportantToAddress = reduceNonUrgentSurface
+    ? categorized.importantToAddress.slice(0, policy.maxNonCriticalActions)
+    : categorized.importantToAddress;
+  const deferredImportantToAddress = categorized.importantToAddress.slice(visibleImportantToAddress.length);
   const allAttention = [...categorized.needsAttentionNow, ...categorized.importantToAddress, ...categorized.monitored, ...categorized.needsClarification];
   const linkedLoops = loops.filter((loop) =>
     !["closed", "cancelled"].includes(loop.status) || loop.dependency_review_required
@@ -784,12 +791,19 @@ export default function FollowUpsPage() {
       </section>
       <section className="followups-section">
         <div className="followups-section-heading"><div><h2>Important to address</h2><p>Important unresolved matters that were not marked for immediate attention.</p></div><span>{categorized.importantToAddress.length}</span></div>
-        {categorized.importantToAddress.map((item) => <AttentionCard key={decisionKey(item)} item={item} loops={loops} onUpdate={shareUpdate} onAction={recordAction} onReviewDependency={reviewDependency} onHistory={loadHistory} onCreate={createFollowUp} busy={busyId === item.record_id || busyId === item.source + ":" + item.record_id} history={loops.find((loop) => loop.id === item.record_id) ? historyById[item.record_id || ""] : undefined} occurrences={loops.find((loop) => loop.id === item.record_id) ? occurrencesById[item.record_id || ""] : undefined} />)}
+        {visibleImportantToAddress.map((item) => <AttentionCard key={decisionKey(item)} item={item} loops={loops} onUpdate={shareUpdate} onAction={recordAction} onReviewDependency={reviewDependency} onHistory={loadHistory} onCreate={createFollowUp} busy={busyId === item.record_id || busyId === item.source + ":" + item.record_id} history={loops.find((loop) => loop.id === item.record_id) ? historyById[item.record_id || ""] : undefined} occurrences={loops.find((loop) => loop.id === item.record_id) ? occurrencesById[item.record_id || ""] : undefined} />)}
+        {deferredImportantToAddress.length > 0 && <details className="followups-limitation">
+          <summary>Show {deferredImportantToAddress.length} more important matters</summary>
+          {deferredImportantToAddress.map((item) => <AttentionCard key={decisionKey(item)} item={item} loops={loops} onUpdate={shareUpdate} onAction={recordAction} onReviewDependency={reviewDependency} onHistory={loadHistory} onCreate={createFollowUp} busy={busyId === item.record_id || busyId === item.source + ":" + item.record_id} history={loops.find((loop) => loop.id === item.record_id) ? historyById[item.record_id || ""] : undefined} occurrences={loops.find((loop) => loop.id === item.record_id) ? occurrencesById[item.record_id || ""] : undefined} />)}
+        </details>}
         {categorized.importantToAddress.length === 0 && <p className="followups-empty-inline">{assessment?.care_attention ? "No separate important matters were marked in the latest review." : "We couldn’t check which matters are important to address just now."}</p>}
       </section>
       <section className="followups-section">
         <div className="followups-section-heading"><div><h2>Being monitored</h2><p>Things that can wait based on the information available.</p></div><span>{categorized.monitored.length}</span></div>
-        {categorized.monitored.map((item) => <AttentionCard key={decisionKey(item)} item={item} loops={loops} onUpdate={shareUpdate} onAction={recordAction} onReviewDependency={reviewDependency} onHistory={loadHistory} onCreate={createFollowUp} busy={busyId === item.record_id || busyId === item.source + ":" + item.record_id} history={item.record_id ? historyById[item.record_id] : undefined} occurrences={item.record_id ? occurrencesById[item.record_id] : undefined} />)}
+        {reduceNonUrgentSurface ? <details className="followups-limitation">
+          <summary>Show {categorized.monitored.length} monitored matters</summary>
+          {categorized.monitored.map((item) => <AttentionCard key={decisionKey(item)} item={item} loops={loops} onUpdate={shareUpdate} onAction={recordAction} onReviewDependency={reviewDependency} onHistory={loadHistory} onCreate={createFollowUp} busy={busyId === item.record_id || busyId === item.source + ":" + item.record_id} history={item.record_id ? historyById[item.record_id] : undefined} occurrences={item.record_id ? occurrencesById[item.record_id] : undefined} />)}
+        </details> : categorized.monitored.map((item) => <AttentionCard key={decisionKey(item)} item={item} loops={loops} onUpdate={shareUpdate} onAction={recordAction} onReviewDependency={reviewDependency} onHistory={loadHistory} onCreate={createFollowUp} busy={busyId === item.record_id || busyId === item.source + ":" + item.record_id} history={item.record_id ? historyById[item.record_id] : undefined} occurrences={item.record_id ? occurrencesById[item.record_id] : undefined} />)}
         {categorized.monitored.length === 0 && <p className="followups-empty-inline">{assessment?.care_attention ? "Nothing was marked for a check-in the last time we checked." : "We couldn’t check what can wait or needs a check-in just now. Your saved follow-ups are still shown below."}</p>}
       </section>
       <section className="followups-section">
