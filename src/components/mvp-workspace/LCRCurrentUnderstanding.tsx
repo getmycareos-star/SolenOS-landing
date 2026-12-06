@@ -584,6 +584,11 @@ type PersistedPattern = {
 type PersonUnderstandingRecord = {
   record_id?: string;
   source_type?: string;
+  title?: string | null;
+  lifecycle_status?: string | null;
+  outcome_status?: string | null;
+  decision_link_status?: string | null;
+  is_intended_outcome?: boolean | null;
   field?: string | null;
   claim_type?: string | null;
   information_visibility?: "private" | "shared" | string | null;
@@ -651,6 +656,13 @@ type PersonUnderstanding = {
     PersonUnderstandingDimension
   >>;
   personhood?: Record<string, PersonUnderstandingRecord[]>;
+  care_support_considerations?: {
+    decision_support_status: string;
+    recorded_decisions: PersonUnderstandingRecord[];
+    reported_outcomes: PersonUnderstandingRecord[];
+    follow_up_candidates: PersonUnderstandingRecord[];
+    interpretation_limit?: string;
+  };
   functional_ability_intelligence?: {
     status: string;
     history_complete?: boolean;
@@ -2194,6 +2206,61 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                 </p>
               </div>
             ) : null}
+            {projection.person_understanding.care_support_considerations && (
+              <div>
+                {(
+                  projection.person_understanding.care_support_considerations.recorded_decisions.length > 0 ||
+                  projection.person_understanding.care_support_considerations.reported_outcomes.length > 0 ||
+                  projection.person_understanding.care_support_considerations.follow_up_candidates.length > 0
+                ) && (
+                  <div>
+                    <h4>Decisions and what happened next</h4>
+                    {projection.person_understanding.care_support_considerations.decision_support_status !== "available" && (
+                      <p className="lcr-entry-status">
+                        Some decision or outcome history could not be checked. Missing information does not mean an action did not happen.
+                      </p>
+                    )}
+                    {projection.person_understanding.care_support_considerations.recorded_decisions.length > 0 && (
+                      <div className="lcr-current-fact">
+                        <strong>Decisions recorded</strong>
+                        {projection.person_understanding.care_support_considerations.recorded_decisions.slice(0, 3).map((record, index) => (
+                          <p key={record.record_id || "decision-" + index}>
+                            {caregiverSafeAssistantText(record.title || record.content || "") || "A decision was recorded."}
+                            {record.lifecycle_status === "proposed_or_unreviewed" ? " This decision still needs review." : ""}
+                            {record.outcome_status === "outcome_recorded" ? " A later outcome was recorded." : ""}
+                            {record.outcome_status === "no_outcome_recorded_in_complete_retrieval" ? " No outcome was found in the complete history that was checked." : ""}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+                    {projection.person_understanding.care_support_considerations.reported_outcomes.length > 0 && (
+                      <div className="lcr-current-fact">
+                        <strong>Reported outcomes</strong>
+                        {projection.person_understanding.care_support_considerations.reported_outcomes.slice(0, 3).map((record, index) => (
+                          <p key={record.record_id || "outcome-" + index}>
+                            {caregiverSafeAssistantText(record.content || "") || "An outcome was reported."}
+                            {record.decision_link_status === "verified_same_person" ? " Linked to a recorded decision." : " Not confirmed as linked to a recorded decision."}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+                    {projection.person_understanding.care_support_considerations.follow_up_candidates.length > 0 && (
+                      <div className="lcr-current-fact">
+                        <strong>Still to check</strong>
+                        {projection.person_understanding.care_support_considerations.follow_up_candidates.slice(0, 3).map((record, index) => (
+                          <p key={record.record_id || "follow-up-" + index}>
+                            {caregiverSafeAssistantText(record.content || "") || "A decision may need an outcome recorded."}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+                    <p className="lcr-footer-note">
+                      A recorded decision does not prove that an action happened. A reported outcome does not prove that the decision caused it.
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
             {projection.person_understanding.personhood && (
               <div>
                 <h4>What matters to them</h4>
