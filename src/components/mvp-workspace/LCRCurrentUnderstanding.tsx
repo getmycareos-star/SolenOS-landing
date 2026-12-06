@@ -2130,18 +2130,22 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                         </p>
                       )}
                       {profile.current && (
-                        <p>
-                          Most recent observation:
-                          {profile.current.demonstrated_ability_label
-                            ? " " + profile.current.demonstrated_ability_label
-                            : ""}
-                          {profile.current.assistance_required_label
-                            ? (profile.current.demonstrated_ability_label ? "; " : " ") + profile.current.assistance_required_label
-                            : ""}
-                          {!profile.current.demonstrated_ability_label && !profile.current.assistance_required_label
-                            ? " The level of help was not recorded."
-                            : ""}
-                        </p>
+                        <div>
+                          {profile.current.demonstrated_ability_label && (
+                            <p>Ability recorded: {profile.current.demonstrated_ability_label}</p>
+                          )}
+                          {profile.current.assistance_required_label && (
+                            <p>Help noted as needed: {profile.current.assistance_required_label}</p>
+                          )}
+                          {profile.current.assistance_received_label && (
+                            <p>Help recorded as received: {profile.current.assistance_received_label}</p>
+                          )}
+                          {!profile.current.demonstrated_ability_label &&
+                            !profile.current.assistance_required_label &&
+                            !profile.current.assistance_received_label && (
+                              <p>The level of help was not recorded.</p>
+                            )}
+                        </div>
                       )}
                       {profile.change === "increased_assistance" && (
                         <p className="lcr-entry-status">A later observation records more help being needed than the earliest observation.</p>
