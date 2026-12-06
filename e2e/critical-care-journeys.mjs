@@ -1103,8 +1103,6 @@ await record("01a dementia profile review window and observation persistence are
   await safetyIncidentCard.getByText(/Latest supervision report:.*continuous presence.*confirmed.*no concern reported/).waitFor({ timeout: 20_000 });
   await safetyIncidentCard.getByRole("button", { name: "Add follow-up" }).click();
   await page.getByLabel("What needs to happen?").fill("Confirm the agreed overnight check-in plan with the family.");
-  const followUpOwner = page.getByLabel("Who should take this step?");
-  await followUpOwner.selectOption({ index: 1 });
   await safetyIncidentCard.getByRole("button", { name: "Assign follow-up" }).click();
   await safetyIncidentCard.getByText(/awaiting acceptance/).waitFor({ timeout: 20_000 });
   await safetyIncidentCard.getByRole("button", { name: "Accept follow-up" }).click();
