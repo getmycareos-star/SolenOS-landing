@@ -63,6 +63,13 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
   const [supportUsed, setSupportUsed] = useState("");
   const [contributor, setContributor] = useState("");
   const [eventDate, setEventDate] = useState("");
+  const [decisionUnderConsideration, setDecisionUnderConsideration] = useState("");
+  const [decisionParticipation, setDecisionParticipation] = useState("unable_to_determine");
+  const [decisionOutcome, setDecisionOutcome] = useState("not_recorded");
+  const [decisionRelation, setDecisionRelation] = useState("not_assessed");
+  const [personExpression, setPersonExpression] = useState("");
+  const [decisionRationale, setDecisionRationale] = useState("");
+  const [unresolvedQuestions, setUnresolvedQuestions] = useState("");
   const [correcting, setCorrecting] = useState<VoiceEntry | null>(null);
   const [correctionReason, setCorrectionReason] = useState("");
   const [historyCursor, setHistoryCursor] = useState<{ recorded_at: string; id: string } | null>(null);
@@ -122,10 +129,17 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
 
   useEffect(() => { void load(); }, [load]);
 
-  const resetForm = () => { setContent(""); setContributor(""); setEventDate(""); setCorrectionReason(""); setCommunicationMethod("not_recorded"); setSupportUsed(""); setCorrecting(null); };
+  const resetForm = () => { setContent(""); setContributor(""); setEventDate(""); setCorrectionReason(""); setCommunicationMethod("not_recorded"); setSupportUsed(""); setDecisionUnderConsideration(""); setDecisionParticipation("unable_to_determine"); setDecisionOutcome("not_recorded"); setDecisionRelation("not_assessed"); setPersonExpression(""); setDecisionRationale(""); setUnresolvedQuestions(""); setCorrecting(null); };
   const save = async () => {
     const text = content.trim();
-    if (!text) { setError("Write what was expressed, observed or reported before saving."); return; }
+    if (category === "decision_participation" && decisionUnderConsideration.trim().length < 3) {
+      setError("Describe the care decision being considered.");
+      return;
+    }
+    if (category !== "decision_participation" && !text) {
+      setError("Write what was expressed, observed or reported before saving.");
+      return;
+    }
     if (correcting && correctionReason.trim().length < 8) {
       setError("Explain what needed correcting (at least 8 characters).");
       return;
@@ -134,9 +148,21 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
     try {
       if (correcting) {
         await postJSON(`/care-continuity/person-voice/${encodeURIComponent(correcting.id)}/corrections`, {
-          asserted_value: text,
+          asserted_value: category === "decision_participation"
+            ? `Decision considered: ${decisionUnderConsideration.trim()}. Participation: ${decisionParticipation.replaceAll("_", " ")}. Outcome: ${decisionOutcome.replaceAll("_", " ")}.`
+            : text,
           category,
           source_kind: sourceKind,
+          ...(category === "decision_participation" ? {
+            decision_under_consideration: decisionUnderConsideration.trim(),
+            decision_context: text || null,
+            participation: decisionParticipation,
+            person_expression: personExpression.trim() || null,
+            outcome: decisionOutcome,
+            relationship_to_wishes: decisionRelation,
+            rationale: decisionRationale.trim() || null,
+            unresolved_questions: unresolvedQuestions.trim() || null,
+          } : {}),
           contributor_label: contributor.trim() || null,
           communication_method: sourceKind === "direct_expression" && communicationMethod !== "not_recorded" ? communicationMethod : null,
           support_used: sourceKind === "direct_expression" ? supportUsed.trim() || null : null,
@@ -144,6 +170,22 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           correction_reason: correctionReason.trim(),
           expected_assertion_status: correcting.assertion_status || "reported",
           expected_asserted_value: correcting.asserted_value || correcting.source_text || "",
+        });
+      } else if (category === "decision_participation") {
+        await postJSON("/care-continuity/person-voice/decisions", {
+          decision_under_consideration: decisionUnderConsideration.trim(),
+          decision_context: text || null,
+          source_kind: sourceKind,
+          contributor_label: contributor.trim() || null,
+          participation: decisionParticipation,
+          person_expression: personExpression.trim() || null,
+          communication_method: sourceKind === "direct_expression" && communicationMethod !== "not_recorded" ? communicationMethod : null,
+          support_provided: sourceKind === "direct_expression" ? supportUsed.trim() || null : null,
+          outcome: decisionOutcome,
+          relationship_to_wishes: decisionRelation,
+          rationale: decisionRationale.trim() || null,
+          unresolved_questions: unresolvedQuestions.trim() || null,
+          event_time_text: eventDate || null,
         });
       } else {
         await postJSON("/care-continuity/assertions", {
@@ -174,6 +216,13 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
     setCategory((entry.source_context?.category as (typeof CATEGORIES)[number][0]) || "personal_preferences");
     setSourceKind((entry.source_context?.source_kind as (typeof SOURCES)[number][0]) || "caregiver_observation");
     setContributor(entry.source_context?.contributor_label || ""); setEventDate(entry.event_time_text || ""); setCorrectionReason("");
+    setDecisionUnderConsideration(entry.source_context?.decision_under_consideration || "");
+    setDecisionParticipation(entry.source_context?.participation || "unable_to_determine");
+    setDecisionOutcome(entry.source_context?.outcome || "not_recorded");
+    setDecisionRelation(entry.source_context?.relationship_to_wishes || "not_assessed");
+    setPersonExpression(entry.source_context?.person_expression || "");
+    setDecisionRationale(entry.source_context?.rationale || "");
+    setUnresolvedQuestions(entry.source_context?.unresolved_questions || "");
     setCommunicationMethod((entry.source_context?.communication_method as (typeof COMMUNICATION_METHODS)[number][0]) || "not_recorded");
     setSupportUsed(entry.source_context?.support_used || "");
     setError(null); setNotice(null);
@@ -195,7 +244,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
   return <section className="space-y-4" aria-label="Person’s Voice written record">
     <div className="space-y-2">
       <label className="block text-sm font-medium" htmlFor="person-voice-content">What would you like to record?</label>
-      <textarea id="person-voice-content" value={content} onChange={(event) => setContent(event.target.value)} rows={4} maxLength={5000} className="w-full rounded-lg border p-3" placeholder="For example: She prefers breakfast after getting dressed. She becomes uncomfortable when rushed." />
+      <textarea id="person-voice-content" value={content} onChange={(event) => setContent(event.target.value)} rows={4} maxLength={5000} className="w-full rounded-lg border p-3" placeholder={category === "decision_participation" ? "Optional context: what was happening and what support was available?" : "For example: She prefers breakfast after getting dressed. She becomes uncomfortable when rushed."} />
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">Category
           <select disabled={Boolean(correcting)} className="mt-1 w-full rounded-lg border p-2 disabled:opacity-60" value={category} onChange={(event) => setCategory(event.target.value as typeof category)}>
@@ -219,6 +268,49 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           <input className="mt-1 w-full rounded-lg border p-2" type="date" value={eventDate} onChange={(event) => setEventDate(event.target.value)} />
         </label>
       </div>
+      {category === "decision_participation" && <div className="grid gap-3 sm:grid-cols-2 rounded-lg border p-3">
+        <label className="block text-sm sm:col-span-2">What care decision was being considered?
+          <input className="mt-1 w-full rounded-lg border p-2" value={decisionUnderConsideration} onChange={(event) => setDecisionUnderConsideration(event.target.value)} maxLength={1000} placeholder="For example: Whether to change the morning routine" />
+        </label>
+        <label className="block text-sm">How did the person participate?
+          <select className="mt-1 w-full rounded-lg border p-2" value={decisionParticipation} onChange={(event) => setDecisionParticipation(event.target.value)}>
+            <option value="expressed_choice">Expressed a choice</option>
+            <option value="asked_questions">Asked questions</option>
+            <option value="shared_preference">Shared a preference</option>
+            <option value="declined">Declined to participate or declined the option</option>
+            <option value="no_response">No response was recorded</option>
+            <option value="not_involved">Was not involved</option>
+            <option value="unable_to_determine">Unable to determine</option>
+          </select>
+        </label>
+        <label className="block text-sm">What happened with the decision?
+          <select className="mt-1 w-full rounded-lg border p-2" value={decisionOutcome} onChange={(event) => setDecisionOutcome(event.target.value)}>
+            <option value="considering">Still being considered</option>
+            <option value="decided">A decision was made</option>
+            <option value="deferred">Decision deferred</option>
+            <option value="not_recorded">Not recorded</option>
+          </select>
+        </label>
+        <label className="block text-sm sm:col-span-2">How does the outcome relate to the person's expressed wishes?
+          <select className="mt-1 w-full rounded-lg border p-2" value={decisionRelation} onChange={(event) => setDecisionRelation(event.target.value)}>
+            <option value="not_assessed">Not assessed</option>
+            <option value="consistent">Consistent with expressed wishes</option>
+            <option value="partly_consistent">Partly consistent</option>
+            <option value="not_consistent">Not consistent</option>
+            <option value="unknown">Unknown</option>
+          </select>
+        </label>
+        <label className="block text-sm sm:col-span-2">What did the person communicate? <span className="font-normal text-muted-foreground">(only if their expression was clear)</span>
+          <textarea className="mt-1 w-full rounded-lg border p-2" rows={2} maxLength={2000} value={personExpression} onChange={(event) => setPersonExpression(event.target.value)} placeholder="Record their words or clearly communicated choice. Leave blank if none was established." />
+        </label>
+        <label className="block text-sm">Why was this outcome reached? <span className="font-normal text-muted-foreground">(optional)</span>
+          <textarea className="mt-1 w-full rounded-lg border p-2" rows={2} maxLength={2000} value={decisionRationale} onChange={(event) => setDecisionRationale(event.target.value)} />
+        </label>
+        <label className="block text-sm">What remains unresolved? <span className="font-normal text-muted-foreground">(optional)</span>
+          <textarea className="mt-1 w-full rounded-lg border p-2" rows={2} maxLength={2000} value={unresolvedQuestions} onChange={(event) => setUnresolvedQuestions(event.target.value)} />
+        </label>
+        <p className="text-xs text-muted-foreground sm:col-span-2">A recorded decision does not prove consent, agreement or decision-making capacity. Silence, no response or a gesture without an established meaning must not be treated as assent.</p>
+      </div>}
       {sourceKind === "direct_expression" && <div className="grid gap-3 sm:grid-cols-2 rounded-lg border p-3">
         <label className="block text-sm">How did the person communicate?
           <select className="mt-1 w-full rounded-lg border p-2" value={communicationMethod} onChange={(event) => setCommunicationMethod(event.target.value as typeof communicationMethod)}>
