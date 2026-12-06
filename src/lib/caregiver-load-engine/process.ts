@@ -1,7 +1,6 @@
 import type { HighSignalStressPatternResult } from "../caregiver-psychological-load/types";
 import type { InteractionLoadSignalResult } from "../interaction-load-signal/types";
 import {
-  evaluateLoadFirstMode,
   deriveActionReduction,
 } from "./action-reduction";
 import { computeBurnoutRisk } from "./burnout-risk";
