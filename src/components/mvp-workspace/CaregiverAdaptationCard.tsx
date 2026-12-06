@@ -229,7 +229,7 @@ export function CaregiverAdaptationCard() {
       {revisions.length > 1 && <details className="mobile-settings-hint">
         <summary>Previous support preferences</summary>
         <ul>
-          {revisions.filter((item) => item.version < profile.version).slice(0, 5).map((item) => (
+          {revisions.filter((item) => item.version < profile.version && item.change_source === "explicit_preference").slice(0, 5).map((item) => (
             <li key={item.version} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", marginTop: "0.5rem" }}>
               <span>Saved version {item.version}</span>
               <Button variant="secondary" disabled={loading || saving} onClick={() => void restore(item.version)}>Restore</Button>
