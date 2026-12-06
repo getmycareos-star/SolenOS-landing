@@ -1924,27 +1924,29 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
                 )}
               </div>
               
-              <div style={{ flex: 1 }}>
-                <label htmlFor="medication-dose" style={{ display: 'block', fontSize: 'calc(13px * var(--solenos-text-scale, 1))', fontWeight: '500', marginBottom: '4px' }}>Dose reported (optional)</label>
-                <p style={{ margin: "0 0 6px", color: "var(--text-secondary)", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
-                  Enter the amount you know was given. Medicine strength and prescribed instructions are recorded separately.
-                </p>
-                <input
-                  type="text"
-                  id="medication-dose"
-                  value={medicationForm.dose || ''}
-                  onChange={(e) => { setMedicationError(null); setMedicationFeedback(null); setMedicationForm(prev => ({ ...prev, dose: e.target.value || null })); }}
-                  placeholder="Only if known, e.g. 10 mg"
-                  style={{ 
-                    width: '100%', 
-                    padding: '10px 12px', 
-                    borderRadius: '6px', 
-                    border: '1px solid var(--border)', 
-                    background: 'var(--bg)', 
-                    fontSize: 'calc(14px * var(--solenos-text-scale, 1))' 
-                  }}
-                />
-              </div>
+              {(medicationForm.status === "" || medicationForm.status === "given" || medicationForm.status === "administered") && (
+                <div style={{ flex: 1 }}>
+                  <label htmlFor="medication-dose" style={{ display: 'block', fontSize: 'calc(13px * var(--solenos-text-scale, 1))', fontWeight: '500', marginBottom: '4px' }}>Dose reported (optional)</label>
+                  <p style={{ margin: "0 0 6px", color: "var(--text-secondary)", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
+                    Enter the amount you know was given. Medicine strength and prescribed instructions are recorded separately.
+                  </p>
+                  <input
+                    type="text"
+                    id="medication-dose"
+                    value={medicationForm.dose || ''}
+                    onChange={(e) => { setMedicationError(null); setMedicationFeedback(null); setMedicationForm(prev => ({ ...prev, dose: e.target.value || null })); }}
+                    placeholder="Only if known, e.g. 10 mg"
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      borderRadius: '6px',
+                      border: '1px solid var(--border)',
+                      background: 'var(--bg)',
+                      fontSize: 'calc(14px * var(--solenos-text-scale, 1))'
+                    }}
+                  />
+                </div>
+              )}
             </div>
             
             <div style={{ display: 'flex', gap: '16px' }}>
