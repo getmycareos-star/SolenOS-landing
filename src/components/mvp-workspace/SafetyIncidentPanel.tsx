@@ -26,6 +26,30 @@ type EvidenceOption = {
   id: string;
   label: string;
 };
+type SafetyFinding = {
+  category: string;
+  observation_count: number;
+  distinct_event_days: number;
+  recurrence_status: string;
+  caregiver_review_required: boolean;
+  records: Array<{
+    source_passage?: string | null;
+    observer_label?: string | null;
+    occurred_at?: string | null;
+    recorded_at?: string | null;
+    classification_status?: string;
+  }>;
+};
+type SafetyIntelligence = {
+  findings: SafetyFinding[];
+  domain_coverage?: {
+    coverage_status?: string;
+    domains_without_matching_records?: string[];
+    absence_of_records_means_safe?: boolean;
+  };
+  history?: { history_truncated?: boolean };
+  limitations?: string[];
+};
 type SafetyIncident = {
   id: string;
   category: string;
@@ -74,6 +98,8 @@ function formatWhen(value?: string | null): string {
 
 export default function SafetyIncidentPanel({ personId }: { personId: string }) {
   const [incidents, setIncidents] = useState<SafetyIncident[]>([]);
+  const [intelligence, setIntelligence] = useState<SafetyIntelligence | null>(null);
+  const [intelligenceError, setIntelligenceError] = useState("");
   const [category, setCategory] = useState<string>("fall_or_near_fall");
   const [summary, setSummary] = useState("");
   const [eventDate, setEventDate] = useState("");
@@ -113,6 +139,19 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
         throw new Error("Safety incident history could not be read.");
       }
       setIncidents(response.incidents as SafetyIncident[]);
+      try {
+        const projection = await getJSON(
+          `/safety/vulnerability-intelligence/${encodeURIComponent(personId)}?limit=2000`,
+        );
+        if (!projection || !Array.isArray(projection.findings)) {
+          throw new Error("The safety assessment response was incomplete.");
+        }
+        setIntelligence(projection as SafetyIntelligence);
+        setIntelligenceError("");
+      } catch {
+        setIntelligence(null);
+        setIntelligenceError("Saved safety reports could not all be checked. This is not a clear safety result.");
+      }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Safety information could not be loaded.");
     } finally {
@@ -304,6 +343,41 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
             {busy ? "Saving…" : "Save safety concern"}
           </button>
         </div>
+      </div>
+
+      <div className="mt-4 rounded-xl border border-[var(--border)] p-3">
+        <h4 className="text-sm font-semibold text-[var(--text)]">Patterns in saved care information</h4>
+        {intelligenceError ? <p role="alert" className="mt-2 text-sm text-amber-800">{intelligenceError}</p> : null}
+        {!intelligenceError && intelligence ? (
+          <>
+            {intelligence.findings.length === 0 ? (
+              <p className="mt-2 text-sm text-[var(--muted)]">No matching safety reports were found in the records checked. This does not mean no safety concerns exist.</p>
+            ) : (
+              <div className="mt-2 space-y-3">
+                {intelligence.findings.map((finding) => (
+                  <div key={finding.category} className="border-t border-[var(--border)] pt-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <strong className="text-sm text-[var(--text)]">{CATEGORIES.find(([value]) => value === finding.category)?.[1] || finding.category.replaceAll("_", " ")}</strong>
+                      <span className="text-xs text-[var(--muted)]">{finding.observation_count} saved report{finding.observation_count === 1 ? "" : "s"} · {finding.distinct_event_days} event day{finding.distinct_event_days === 1 ? "" : "s"}</span>
+                    </div>
+                    <p className="mt-1 text-xs text-[var(--muted)]">
+                      {finding.recurrence_status === "repeated_on_distinct_days" ? "Reports on more than one event day" : finding.recurrence_status === "single_observed_day" ? "Reports on one event day" : "Event dates are not known"}
+                      {finding.caregiver_review_required ? " · Caregiver review needed" : ""}
+                    </p>
+                    {finding.records.slice(-3).map((record, index) => (
+                      <div key={index} className="mt-2 rounded-lg bg-[var(--surface)] p-2 text-xs text-[var(--text)]">
+                        <p>{record.source_passage || "Source text not available"}</p>
+                        <p className="mt-1 text-[var(--muted)]">Reported by: {record.observer_label || "Not recorded"} · Event: {formatWhen(record.occurred_at)} · Saved: {formatWhen(record.recorded_at)}</p>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
+            {intelligence.history?.history_truncated ? <p className="mt-2 text-xs text-amber-800">Only part of the available history was checked. Earlier reports may not be shown here.</p> : null}
+          </>
+        ) : null}
+        <p className="mt-2 text-xs text-[var(--muted)]">These are source-matched reports, not a clinical risk score or prediction. No matching report does not establish that the person is safe.</p>
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-3">
