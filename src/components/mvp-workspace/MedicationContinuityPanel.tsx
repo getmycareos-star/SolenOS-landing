@@ -126,6 +126,7 @@ type MedicationIntelligence = {
       version_number?: number | null;
       updated_at?: string | null;
       reported_by_caregiver_id?: string | null;
+      entered_by?: string;
       fields: Array<{ field: string; reported_text: string }>;
       source_evidence_ids?: string[];
       linked_medication_assertions?: Array<{
@@ -633,7 +634,7 @@ export function MedicationContinuityPanel() {
                       <strong>{field.field === "medicationReconciliation" ? "Medication information" : field.field === "medicationQuestions" || field.field === "medication_questions" ? "Question to confirm" : field.field === "preparation_notes" ? "Appointment preparation note" : field.field === "clinicianFindings" ? "What was recorded about the visit" : field.field === "changes" ? "Reported change" : field.field === "instructions" ? "Recorded instructions" : field.field === "decisions" ? "Recorded decision" : "Unanswered question"}:</strong> {field.reported_text}
                     </p>
                   ))}
-                  <small>{record.source_type === "historical_appointment_workspace_revision" ? "Earlier saved appointment note" : record.source_type === "appointment_record" ? "Appointment record" : "Appointment workspace"}. {record.updated_at ? "Updated " + new Date(record.updated_at).toLocaleDateString() : "Date not recorded"}. These notes are not confirmed current medication instructions.</small>
+                  <small>{record.source_type === "historical_appointment_workspace_revision" ? "Earlier saved appointment note" : record.source_type === "appointment_record" ? "Appointment record" : "Appointment workspace"}. {record.updated_at ? "Updated " + new Date(record.updated_at).toLocaleDateString() : "Date not recorded"}. Added by {record.entered_by || "a caregiver"}. These notes are not confirmed current medication instructions.</small>
                   {(record.source_evidence_ids || []).length > 0 && (record.linked_medication_assertions || []).length === 0 && (
                     <p>No matching medication details are linked in this view yet. This does not mean the document contains no medication instructions.</p>
                   )}
