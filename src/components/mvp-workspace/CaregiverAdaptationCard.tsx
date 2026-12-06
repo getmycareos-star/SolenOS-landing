@@ -198,7 +198,7 @@ export function CaregiverAdaptationCard() {
       await recordAdaptationEvent({
         event_type: "adaptation_feedback",
         source: "caregiver_report",
-        event_data: { usefulness, effort_change: effortChange, workflow: "daily_care" },
+        event_data: { usefulness, effort_change: effortChange, workflow: "daily_care", adaptation_version: profile.version },
       });
       setOutcomes(await loadAdaptationOutcomeSummary());
       show("Your effort check-in was saved.", "success");
@@ -401,7 +401,7 @@ export function CaregiverAdaptationCard() {
       <Button onClick={() => void save()} disabled={loading || saving || Boolean(error)} loading={saving}>Save support preferences</Button>
       <div className="mobile-settings-hint">
         <strong>Is recording a daily update taking less effort?</strong>
-        <p>Compare with the effort it took before. This is your own report, not a clinical measure. You can check in again as your circumstances change.</p>
+        <p>Compare with the effort it took when you started using this update flow. This is your own report, linked to your current adaptation settings, not a clinical measure. You can check in again as your circumstances change.</p>
         <label className="mobile-settings-label">How does it feel now?
           <select className="mobile-settings-input" value={effortChange} disabled={loading || feedbackSaving} onChange={(event) => setEffortChange(event.target.value as typeof effortChange)}>
             <option value="much_less">Much less effort</option>
