@@ -192,6 +192,21 @@ type OutcomeDraft = {
   missing_information: string[]
   limitations: string[]
 }
+type HealthcareInvestigation = {
+  id: string; name: string; status: string; result_summary?: string; next_action?: string;
+  owner?: string; owner_role?: string; due_at?: string; evidence_ids?: string[];
+}
+type HealthcareReferral = {
+  id: string; specialty_or_provider: string; status: string; next_action?: string;
+  owner?: string; owner_role?: string; due_at?: string; evidence_ids?: string[];
+}
+type HealthcareInstruction = {
+  id: string; text: string; status?: string; follow_up_required?: boolean; next_action?: string;
+  owner?: string; owner_role?: string; due_at?: string; evidence_ids?: string[];
+}
+const newHealthcareItemId = (kind: string) =>
+  kind + '-' + (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2))
+
 type AppointmentSaveRetry = { signature: string; key: string }
 const newAppointmentSaveKey = () => `appointment-save-${typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`}`
 type OutcomeProposal = {
@@ -331,6 +346,16 @@ export default function AppointmentWorkspace() {
   const [recordedInstructions, setRecordedInstructions] = useState('')
   const [unansweredQuestions, setUnansweredQuestions] = useState('')
   const [followUps, setFollowUps] = useState('')
+  const [healthcareInteractionEnabled, setHealthcareInteractionEnabled] = useState(false)
+  const [healthcareType, setHealthcareType] = useState('consultation')
+  const [healthcareProvider, setHealthcareProvider] = useState('')
+  const [healthcareFacility, setHealthcareFacility] = useState('')
+  const [healthcareSummary, setHealthcareSummary] = useState('')
+  const [healthcareOccurredAt, setHealthcareOccurredAt] = useState('')
+  const [investigations, setInvestigations] = useState<HealthcareInvestigation[]>([])
+  const [referrals, setReferrals] = useState<HealthcareReferral[]>([])
+  const [recommendations, setRecommendations] = useState<HealthcareInstruction[]>([])
+  const [dischargeInstructions, setDischargeInstructions] = useState<HealthcareInstruction[]>([])
   const [attachedEvidenceIds, setAttachedEvidenceIds] = useState<string[]>([])
   const [documentBusy, setDocumentBusy] = useState(false)
   const [documentMessage, setDocumentMessage] = useState('')
@@ -343,6 +368,59 @@ export default function AppointmentWorkspace() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [reloadToken, setReloadToken] = useState(0)
+
+  const healthcareInteractionPayload = () => {
+    if (!healthcareInteractionEnabled) return undefined
+    const occurredAt = healthcareOccurredAt ? new Date(healthcareOccurredAt).toISOString() : undefined
+    return {
+      type: healthcareType,
+      provider: healthcareProvider.trim() || undefined,
+      facility: healthcareFacility.trim() || undefined,
+      summary: healthcareSummary.trim() || undefined,
+      occurred_at: occurredAt,
+      investigations: investigations.filter(item => item.name.trim()).map(item => ({
+        ...item, name: item.name.trim(), result_summary: item.result_summary?.trim() || undefined,
+        next_action: item.next_action?.trim() || undefined,
+      })),
+      referrals: referrals.filter(item => item.specialty_or_provider.trim()).map(item => ({
+        ...item, specialty_or_provider: item.specialty_or_provider.trim(), next_action: item.next_action?.trim() || undefined,
+      })),
+      recommendations: recommendations.filter(item => item.text.trim()).map(item => ({
+        ...item, text: item.text.trim(), next_action: item.next_action?.trim() || undefined,
+      })),
+      discharge_instructions: dischargeInstructions.filter(item => item.text.trim()).map(item => ({
+        ...item, text: item.text.trim(), next_action: item.next_action?.trim() || undefined,
+      })),
+    }
+  }
+
+  const restoreHealthcareInteraction = (payload?: Record<string, unknown>) => {
+    const raw = payload?.healthcareInteraction
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      setHealthcareInteractionEnabled(false)
+      setHealthcareType('consultation')
+      setHealthcareProvider('')
+      setHealthcareFacility('')
+      setHealthcareSummary('')
+      setHealthcareOccurredAt('')
+      setInvestigations([])
+      setReferrals([])
+      setRecommendations([])
+      setDischargeInstructions([])
+      return
+    }
+    const interaction = raw as Record<string, unknown>
+    setHealthcareInteractionEnabled(true)
+    setHealthcareType(typeof interaction.type === 'string' ? interaction.type : 'other')
+    setHealthcareProvider(typeof interaction.provider === 'string' ? interaction.provider : '')
+    setHealthcareFacility(typeof interaction.facility === 'string' ? interaction.facility : '')
+    setHealthcareSummary(typeof interaction.summary === 'string' ? interaction.summary : '')
+    setHealthcareOccurredAt(typeof interaction.occurred_at === 'string' ? interaction.occurred_at.slice(0, 16) : '')
+    setInvestigations(Array.isArray(interaction.investigations) ? interaction.investigations as HealthcareInvestigation[] : [])
+    setReferrals(Array.isArray(interaction.referrals) ? interaction.referrals as HealthcareReferral[] : [])
+    setRecommendations(Array.isArray(interaction.recommendations) ? interaction.recommendations as HealthcareInstruction[] : [])
+    setDischargeInstructions(Array.isArray(interaction.discharge_instructions) ? interaction.discharge_instructions as HealthcareInstruction[] : [])
+  }
 
   useEffect(() => {
     if (!open) return
@@ -362,6 +440,7 @@ export default function AppointmentWorkspace() {
     setRecordedInstructions('')
     setUnansweredQuestions('')
     setFollowUps('')
+    restoreHealthcareInteraction(undefined)
     setAttachedEvidenceIds([])
     setDocumentMessage('')
     setPendingDocumentEvidenceId('')
@@ -436,6 +515,7 @@ export default function AppointmentWorkspace() {
             setRecordedInstructions(typeof latest.payload?.instructions === 'string' ? latest.payload.instructions : '')
             setUnansweredQuestions(typeof latest.payload?.unanswered === 'string' ? latest.payload.unanswered : '')
             setFollowUps(appointmentFollowUpText(latest.payload))
+            restoreHealthcareInteraction(latest.payload)
             setAttachedEvidenceIds(Array.isArray(latest.payload?.attachedEvidenceIds) ? latest.payload.attachedEvidenceIds.filter((id): id is string => typeof id === 'string') : [])
             try {
               const draft = await getJSON('/appointment-workspaces/' + encodeURIComponent(latest.id) + '/outcome-draft') as OutcomeDraft
@@ -540,6 +620,7 @@ export default function AppointmentWorkspace() {
     setRecordedInstructions(typeof latest.payload?.instructions === 'string' ? latest.payload.instructions : '')
     setUnansweredQuestions(typeof latest.payload?.unanswered === 'string' ? latest.payload.unanswered : '')
     setFollowUps(appointmentFollowUpText(latest.payload))
+    restoreHealthcareInteraction(latest.payload)
     setAttachedEvidenceIds(Array.isArray(latest.payload?.attachedEvidenceIds) ? latest.payload.attachedEvidenceIds.filter((id): id is string => typeof id === 'string') : [])
 
     const [draftResult, proposalResult] = await Promise.allSettled([
