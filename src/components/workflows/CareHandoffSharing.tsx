@@ -242,6 +242,7 @@ function personVoiceCommunicationLabel(value?: string | null): string | null {
 
 function personVoiceCategoryLabel(value?: string | null): string {
   const labels: Record<string, string> = {
+    identity_individuality: "Identity and individuality",
     personal_preferences: "Personal preferences",
     expressed_wishes: "Expressed wishes",
     communication: "Communication",
