@@ -32,6 +32,7 @@ type SafetyFinding = {
   distinct_event_days: number;
   recurrence_status: string;
   caregiver_review_required: boolean;
+  records_truncated?: boolean;
   records: Array<{
     source_passage?: string | null;
     observer_label?: string | null;
@@ -88,6 +89,10 @@ function toIso(value: string): string | null {
   if (!value) return null;
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+function findingRecordsTruncated(intelligence: SafetyIntelligence): boolean {
+  return intelligence.findings.some((finding) => finding.records_truncated);
 }
 
 function formatWhen(value?: string | null): string {
@@ -374,6 +379,10 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 ))}
               </div>
             )}
+            {findingRecordsTruncated(intelligence) ? <p className="mt-2 text-xs text-amber-800">Some matching reports were omitted from this view.</p> : null}
+            {intelligence.domain_coverage?.domains_without_matching_records?.length ? (
+              <p className="mt-2 text-xs text-[var(--muted)]">No matching reports in the checked records for: {intelligence.domain_coverage.domains_without_matching_records.join(", ").replaceAll("_", " ")}. This is missing information, not proof of safety.</p>
+            ) : null}
             {intelligence.history?.history_truncated ? <p className="mt-2 text-xs text-amber-800">Only part of the available history was checked. Earlier reports may not be shown here.</p> : null}
           </>
         ) : null}
