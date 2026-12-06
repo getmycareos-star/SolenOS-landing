@@ -588,6 +588,7 @@ type PersonUnderstandingRecord = {
   information_visibility?: "private" | "shared" | string | null;
   is_promoted_to_shared?: boolean | null;
   content?: string | null;
+  reported_by?: string | null;
   epistemic_status?: string | null;
   event_time?: string | null;
   recorded_at?: string | null;
@@ -2104,6 +2105,9 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                           {record.information_visibility === "private" && (
                             <small>Private to the caregiver who added it</small>
                           )}
+                          {record.reported_by && <small>Reported by a caregiver</small>}
+                          {record.event_time && <small>When it happened: {formatWhen(record.event_time)}</small>}
+                          {record.recorded_at && <small>Saved: {formatWhen(record.recorded_at)}</small>}
                         </div>
                       ))}
                     </div>
