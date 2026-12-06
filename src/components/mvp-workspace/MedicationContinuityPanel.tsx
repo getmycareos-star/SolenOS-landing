@@ -481,7 +481,7 @@ export function MedicationContinuityPanel() {
               <p>These reports have not been matched to a saved medicine. Choose a record only when the medicine name is an exact match.</p>
               {unmatchedMedicationQuestions.map((question) => {
                 const reportedName = question.reported_medication_name || "";
-                const normalize = (value: string) => value.toLowerCase().trim().replace(/\\s+/g, " ");
+                const normalize = (value: string) => value.toLowerCase().trim().replace(/\s+/g, " ");
                 const exactMatches = medications.filter((item) => reportedName && item.name && normalize(item.name) === normalize(reportedName));
                 return (
                   <article key={question.question_id}>
