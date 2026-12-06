@@ -28,7 +28,7 @@ type SaveReceipt = {
   medicationContext: string | null;
 };
 
-export default function NaturalLanguageDailyUpdate() {
+export default function NaturalLanguageDailyUpdate({ adaptationVersion = 0 }: { adaptationVersion?: number }) {
   const [report, setReport] = useState("");
   const [requestKey, setRequestKey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -178,6 +178,7 @@ export default function NaturalLanguageDailyUpdate() {
       recordProductUsageEvent("workflow_started", "daily_care", {
         task_key: "record_daily_update",
         task_instance_id: instanceId,
+        adaptation_version: adaptationVersion,
         entry_point: "natural_language_update",
       });
     }
@@ -249,6 +250,7 @@ export default function NaturalLanguageDailyUpdate() {
         recordProductUsageEvent("workflow_completed", "daily_care", {
           task_key: "record_daily_update",
           task_instance_id: measuredTaskInstance.current,
+          adaptation_version: adaptationVersion,
         });
         measuredTaskInstance.current = null;
       }
