@@ -216,13 +216,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
         throw new Error("The selected care record does not match this session.");
       }
       setCurrentCaregiverId(session.caregiver?.id || "");
-      const response = await getJSON(
-        `/safety/incidents/${encodeURIComponent(personId)}?include_closed=true`,
-      );
-      if (!response || !Array.isArray(response.incidents)) {
-        throw new Error("Safety incident history could not be read.");
-      }
-      setIncidents(response.incidents as SafetyIncident[]);
+      let incidentHistoryLoaded = false;
       try {
         const projection = await getJSON(
           `/safety/vulnerability-intelligence/${encodeURIComponent(personId)}?limit=2000`,
@@ -232,9 +226,22 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
         }
         setIntelligence(projection as SafetyIntelligence);
         setIntelligenceError("");
+        if (Array.isArray(projection.incident_workflow?.incidents)) {
+          setIncidents(projection.incident_workflow.incidents as SafetyIncident[]);
+          incidentHistoryLoaded = true;
+        }
       } catch {
         setIntelligence(null);
         setIntelligenceError("Saved safety reports could not all be checked. This is not a clear safety result.");
+      }
+      if (!incidentHistoryLoaded) {
+        const response = await getJSON(
+          `/safety/incidents/${encodeURIComponent(personId)}?include_closed=true`,
+        );
+        if (!response || !Array.isArray(response.incidents)) {
+          throw new Error("Safety incident history could not be read.");
+        }
+        setIncidents(response.incidents as SafetyIncident[]);
       }
       try {
         const caregiverResponse = await getJSON(
