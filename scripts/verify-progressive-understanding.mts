@@ -3,6 +3,7 @@
  * Understanding must evolve across related observations — not restart per message.
  */
 
+import { buildProgressiveTurnCopy } from "../src/lib/progressive-understanding/turn-copy";
 import {
   PROGRESSIVE_UNDERSTANDING_CHAIN,
   PROGRESSIVE_UNDERSTANDING_IDENTITY,
@@ -29,7 +30,18 @@ function assert(cond: unknown, msg: string): asserts cond {
   if (!cond) throw new Error(msg);
 }
 
-console.log("=== SolenOS Progressive Understanding Engine ===\n");
+console.log("=== SolenOS Progressive Understanding Engine ===\n");const caregiverCopy = buildProgressiveTurnCopy({
+  relation: "updates_active",
+  stage: "synthesizing",
+  effect: "strengthens_pattern",
+  observationCount: 3,
+  whatChanged: "A new note was added.",
+  patternLabel: null,
+});
+assert(caregiverCopy.confirmation_title === "Update saved", "caregiver confirmation uses plain words");
+assert(caregiverCopy.confirmation_body === "Your latest note adds to the care information for today.", "caregiver confirmation explains what happened");
+assert(!/held|synthesizing|dimension|understanding updated|care situation updated/i.test(caregiverCopy.confirmation_title + " " + caregiverCopy.confirmation_body), "caregiver confirmation must not expose internal or abstract language");
+
 
 assert(PROGRESSIVE_UNDERSTANDING_IDENTITY.includes("Progressive Understanding"), "identity");
 assert(PROGRESSIVE_UNDERSTANDING_PURPOSE.includes("what changed"), "purpose");
@@ -79,7 +91,7 @@ const t2 = ingestActiveCareObservation({
   nowIso: "2026-07-16T14:05:00.000Z",
 });
 assert(t2.relation === "updates_active" || t2.relation === "adds_context", "obs2 updates");
-assert(/Care situation updated|Today's care situation updated|Updated today's care situation/i.test(t2.confirmation_title), "obs2 updated title");
+assert(/Update saved|Care situation updated|Today's care situation updated|Updated today's care situation/i.test(t2.confirmation_title), "obs2 updated title");
 assert(t2.what_changed_in_understanding != null, "obs2 has understanding delta");
 assert(/frustrat/i.test(t2.current_understanding.join(" ")), "obs2 still knows frustrated");
 assert(/sad/i.test(t2.current_understanding.join(" ")), "obs2 knows sad");
@@ -196,7 +208,7 @@ const view = buildLivingCareRecordResponse({
 });
 assert(view.what_changed_in_understanding != null, "LCR view surfaces understanding delta");
 assert(view.observation_count >= 3, "LCR observation count accumulates");
-assert(/Updated|clearer|changed/i.test(view.understanding_heading + view.care_event_added.title), "LCR not restart title");
+assert(/Update saved|Updated|clearer|changed/i.test(view.understanding_heading + view.care_event_added.title), "LCR not restart title");
 assert(p1.active_care_situation?.id === p3.active_care_situation?.id, "same ACS across progressive turns");
 console.log("✓ pipeline + LCR project progressive understanding");
 
