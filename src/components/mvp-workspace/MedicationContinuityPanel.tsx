@@ -157,7 +157,7 @@ const FIELD_LABELS: Record<string, string> = {
   route: "How it is taken",
   frequency: "How often",
   schedule: "Usual times",
-  prescriber: "Prescribing professional",
+  prescriber: "Doctor or other prescriber",
   effective_from: "Start date",
   effective_to: "End date",
   pharmacy: "Pharmacy",
@@ -190,7 +190,7 @@ export function MedicationContinuityPanel() {
       const result = await getJSON("/care-continuity/medications/intelligence") as MedicationIntelligence;
       setData(result);
     } catch {
-      setError("Medication information could not be loaded just now. Your saved care information has not been changed.");
+      setError("Medicine information could not be loaded just now. Your saved care information has not been changed.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -279,11 +279,11 @@ export function MedicationContinuityPanel() {
   ) => {
     const draft = reviewDrafts[draftKey] || defaults;
     if (!draft.confirmed_status) {
-      setError("Choose the medication status the prescriber or pharmacist confirmed.");
+      setError("Choose the medication status the doctor or pharmacist confirmed.");
       return;
     }
     if (draft.confirmation_details.trim().length < 8) {
-      setError("Add a short note about what the prescriber or pharmacist confirmed.");
+      setError("Add a short note about what the doctor or pharmacist confirmed.");
       return;
     }
     const missingFields = requiredFields.filter((field) => !draft.confirmed_instructions?.[field]?.trim());
@@ -308,7 +308,7 @@ export function MedicationContinuityPanel() {
           ),
         },
       );
-      setReviewSuccess("Medication information was updated as a caregiver-reported confirmation. SolenOS has not independently verified the prescription.");
+      setReviewSuccess("Medicine information was updated as a caregiver-reported confirmation. SolenOS has not independently verified the prescription.");
       setReviewDrafts((current) => {
         const next = { ...current };
         delete next[draftKey];
@@ -327,7 +327,7 @@ export function MedicationContinuityPanel() {
       <header className="medication-continuity-panel__header">
         <div>
           <p className="lcr-eyebrow">MEDICINES AND TREATMENT</p>
-          <h2 id="medication-continuity-heading">Medication information</h2>
+          <h2 id="medication-continuity-heading">Medicine information</h2>
           <p>See what has been recorded, what does not match and what still needs checking.</p>
         </div>
         <button type="button" onClick={() => void load(true)} disabled={loading || refreshing} aria-label="Refresh medication information">
@@ -349,15 +349,15 @@ export function MedicationContinuityPanel() {
               {medications.map((item) => (
                 <article key={item.medication_id} className="medication-continuity-panel__item">
                   <h3>{item.name || "Medicine name not recorded"}</h3>
-                  <p>{item.reported_status ? `Reported status: ${item.reported_status.replace(/_/g, " ")}` : "Current status needs confirmation"}</p>
-                  <p>{item.review_state === "caregiver_reviewed_report" ? "Checked by a caregiver" : item.review_state === "caregiver_review_expired_needs_confirmation" ? "This information is overdue for review" : item.review_state === "conflicting_instructions_need_confirmation" ? "Some instructions do not match" : "Includes information awaiting review"}</p>
+                  <p>{item.reported_status ? `Status reported: ${item.reported_status.replace(/_/g, " ")}` : "We still need to check whether this medicine is being taken"}</p>
+                  <p>{item.review_state === "caregiver_reviewed_report" ? "Checked by a caregiver" : item.review_state === "caregiver_review_expired_needs_confirmation" ? "This information is overdue for review" : item.review_state === "conflicting_instructions_need_confirmation" ? "The saved instructions are different" : "Includes information awaiting review"}</p>
                   {Object.values(item.field_review_timestamp_sources || {}).some((source) => source === "recorded_at_fallback" || source === "observed_at_fallback") && (
                     <small>For some details, the separate review date is not available. Timing is based on when the information was recorded or observed.</small>
                   )}
                   {Object.entries(item.reported_instructions || {}).map(([field, value]) => (
                     <p key={field}><strong>{FIELD_LABELS[field] || field}:</strong> {value}</p>
                   ))}
-                  {item.conflict_count > 0 && <p role="status">Different instructions are recorded. Please have the current instructions confirmed.</p>}
+                  {item.conflict_count > 0 && <p role="status">The saved instructions do not match. Please check the current instructions with the doctor or pharmacist.</p>}
                   {(() => {
                     const questions = treatmentQuestions.filter((entry) => entry.subject_id === item.medication_id);
                     if (questions.length === 0) return null;
@@ -380,21 +380,21 @@ export function MedicationContinuityPanel() {
                       route: "How it is taken",
                       frequency: "How often",
                       schedule: "Usual times",
-                      prescriber: "Prescribing professional",
+                      prescriber: "Doctor or other prescriber",
                       effective_from: "Start date",
                       effective_to: "End date",
                       pharmacy: "Pharmacy",
                     };
                     return (
                       <details key={question.question_id} className="medication-continuity-panel__section">
-                        <summary>Review this medication change</summary>
+                        <summary>Check this medicine change</summary>
                         <p>{question.question}</p>
-                        <p>Reported change: {(question.reported_change_kinds || []).map((value) => value.replace(/_/g, " ")).join(", ") || "not specified"}. Only use this after speaking with the prescriber or pharmacist. Choose what they confirmed. This records your report of that conversation; it does not independently verify a prescription.</p>
+                        <p>Reported change: {(question.reported_change_kinds || []).map((value) => value.replace(/_/g, " ")).join(", ") || "not specified"}. Use this only after speaking with the doctor or pharmacist. Choose what they told you. This saves what you told us about that conversation. SolenOS has not checked the prescription itself.</p>
                         {(question.source_fields || []).length > 0 && (
                           <small>Information being checked: {question.source_fields.map((field) => FIELD_LABELS[field] || field.replace(/_/g, " ")).join(", ")}.</small>
                         )}
                         <label>
-                          Confirmed medication status
+                          Status the doctor or pharmacist confirmed
                           <select
                             value={draft.confirmed_status}
                             onChange={(event) => updateReviewDraft(draftKey, draft, { confirmed_status: event.target.value })}
@@ -413,7 +413,7 @@ export function MedicationContinuityPanel() {
                             value={draft.confirmation_source}
                             onChange={(event) => updateReviewDraft(draftKey, draft, { confirmation_source: event.target.value as "prescriber" | "pharmacist" })}
                           >
-                            <option value="prescriber">Prescribing professional</option>
+                            <option value="prescriber">Doctor or other prescriber</option>
                             <option value="pharmacist">Pharmacist</option>
                           </select>
                         </label>
@@ -470,7 +470,7 @@ export function MedicationContinuityPanel() {
                       ))}
                     </details>
                   )}
-                  <small>Caregiver review does not mean a doctor or pharmacist has independently verified this information.</small>
+                  <small>A caregiver has checked this information. A doctor or pharmacist has not independently confirmed it.</small>
                 </article>
               ))}
             </div>
@@ -478,7 +478,7 @@ export function MedicationContinuityPanel() {
 
           {unmatchedMedicationQuestions.length > 0 && (
             <section className="medication-continuity-panel__section" aria-labelledby="unmatched-medication-reports-heading">
-              <h3 id="unmatched-medication-reports-heading">Medication changes not linked to a medicine record</h3>
+              <h3 id="unmatched-medication-reports-heading">Medicine changes not linked to a medicine record</h3>
               <p>These reports have not been matched to a saved medicine. Choose a record only when the medicine name is an exact match.</p>
               {unmatchedMedicationQuestions.map((question) => {
                 const reportedName = question.reported_medication_name || "";
@@ -543,7 +543,7 @@ export function MedicationContinuityPanel() {
               <h3 id="medication-conflicts-heading">Instructions that do not match</h3>
               {discrepancies.map((item, index) => (
                 <p key={item.medication_id + item.field + index}>
-                  <strong>{FIELD_LABELS[item.field] || item.field}:</strong> {item.reported_values.join(" / ")}. Please confirm which instruction is current with the prescribing professional or pharmacist.
+                  <strong>{FIELD_LABELS[item.field] || item.field}:</strong> {item.reported_values.join(" / ")}. Please confirm which instruction is current with the doctor or other prescriber or pharmacist.
                 </p>
               ))}
             </div>
@@ -563,75 +563,75 @@ export function MedicationContinuityPanel() {
 
           {given.length > 0 && (
             <div className="medication-continuity-panel__section">
-              <h3>Reported doses given</h3>
+              <h3>Doses reported as given</h3>
               {given.slice(0, 8).map((item, index) => <p key={index}>{medicationEventLabel(item, "A dose was reported as given.")}</p>)}
             </div>
           )}
 
           {missed.length > 0 && (
             <div className="medication-continuity-panel__section">
-              <h3>Reported doses not taken or given</h3>
+              <h3>Doses reported as not taken</h3>
               {missed.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "A dose was reported as not taken or given.")}</p>)}
             </div>
           )}
 
           {withheld.length > 0 && (
             <div className="medication-continuity-panel__section">
-              <h3>Reported doses withheld</h3>
+              <h3>Doses not given on purpose</h3>
               {withheld.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "A dose was reported as withheld.")} This is recorded separately from a missed dose.</p>)}
             </div>
           )}
 
           {refusals.length > 0 && (
             <div className="medication-continuity-panel__section">
-              <h3>Reported doses refused</h3>
+              <h3>Doses the person did not want to take</h3>
               {refusals.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "A dose was reported as refused.")}</p>)}
             </div>
           )}
 
           {uncertainAdministration.length > 0 && (
             <div className="medication-continuity-panel__section">
-              <h3>Administration not confirmed</h3>
+              <h3>Not sure whether the dose was taken</h3>
               {uncertainAdministration.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "The caregiver was unsure whether a dose was given.")}</p>)}
             </div>
           )}
 
           {scheduledDoses.length > 0 && (
             <div className="medication-continuity-panel__section">
-              <h3>Planned doses (not confirmed as given)</h3>
+              <h3>Planned doses (not confirmed as taken)</h3>
               {scheduledDoses.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "A dose was scheduled.")} A planned dose is not evidence that it was administered.</p>)}
             </div>
           )}
 
           {treatmentChanges.length > 0 && (
             <div className="medication-continuity-panel__section">
-              <h3>Reported treatment changes</h3>
-              {treatmentChanges.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "A treatment change was reported.")} Please confirm the current instructions with the prescribing professional or pharmacist.</p>)}
+              <h3>Reported changes to treatment</h3>
+              {treatmentChanges.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "A treatment change was reported.")} Please confirm the current instructions with the doctor or other prescriber or pharmacist.</p>)}
             </div>
           )}
 
           {sideEffects.length > 0 && (
             <div className="medication-continuity-panel__section">
-              <h3>Reported possible side effects</h3>
+              <h3>Possible side effects reported</h3>
               {sideEffects.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "A possible side effect was reported.")} A connection to a medicine has not been established.</p>)}
             </div>
           )}
 
           {availability.length > 0 && (
             <div className="medication-continuity-panel__section">
-              <h3>Medicine supply concerns reported</h3>
+              <h3>Problems getting this medicine</h3>
               {availability.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "A medicine supply concern was reported.")}</p>)}
             </div>
           )}
 
           {appointmentMedicationContext.length > 0 && (
             <div className="medication-continuity-panel__section">
-              <h3>Medication notes from appointments</h3>
+              <h3>Medicine notes from appointments</h3>
               {appointmentMedicationContext.slice(0, 12).map((record) => (
                 <article key={record.source_type + ":" + (record.revision_id || record.source_record_id)}>
                   {record.fields.map((field, index) => (
                     <p key={field.field + index}>
-                      <strong>{field.field === "medicationReconciliation" ? "Medication information" : field.field === "medicationQuestions" || field.field === "medication_questions" ? "Question to confirm" : field.field === "preparation_notes" ? "Appointment preparation note" : field.field === "clinicianFindings" ? "What was recorded about the visit" : field.field === "changes" ? "Reported change" : field.field === "instructions" ? "Recorded instructions" : field.field === "decisions" ? "Recorded decision" : "Unanswered question"}:</strong> {field.reported_text}
+                      <strong>{field.field === "medicationReconciliation" ? "Medicine information" : field.field === "medicationQuestions" || field.field === "medication_questions" ? "Question to confirm" : field.field === "preparation_notes" ? "Appointment preparation note" : field.field === "clinicianFindings" ? "What was recorded about the visit" : field.field === "changes" ? "Reported change" : field.field === "instructions" ? "Recorded instructions" : field.field === "decisions" ? "Recorded decision" : "Unanswered question"}:</strong> {field.reported_text}
                     </p>
                   ))}
                   <small>{record.source_type === "historical_appointment_workspace_revision" ? "Earlier saved appointment note" : record.source_type === "appointment_record" ? "Appointment record" : "Appointment workspace"}. {record.updated_at ? "Updated " + new Date(record.updated_at).toLocaleDateString() : "Date not recorded"}. Added by {record.entered_by || "a caregiver"}. These notes are not confirmed current medication instructions.</small>
