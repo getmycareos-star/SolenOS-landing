@@ -339,6 +339,14 @@ assert(
   "an unavailable urgent-symptom check must not be presented as a clear result",
 );
 
+assert(
+  /emergency_screen_status\?: "complete" \| "incomplete"/.test(api)
+    && /emergencyIncomplete = result\.emergency_screen_status === "incomplete"/.test(panel)
+    && /This is not a clear result/.test(panel)
+    && /contact local emergency services or seek urgent medical help/.test(panel),
+  "an incomplete CIDE emergency scan must reach caregivers as a plain-English warning, never as a clear result",
+);
+
 
 assert(
   /Supporting observations/.test(panel)
