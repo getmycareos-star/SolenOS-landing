@@ -81,6 +81,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const requestVersion = useRef(0);
+  const activePersonId = useRef(personId);
 
   const PAGE_SIZE = 50;
   const load = useCallback(async () => {
@@ -135,6 +136,8 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
   }, [personId, historyCursor, loadingMore]);
 
   useEffect(() => {
+    activePersonId.current = personId;
+    setSaving(false);
     setEntries([]);
     setHistoryCursor(null);
     setHasMoreEntries(false);
@@ -158,6 +161,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
 
   const resetForm = () => { setContent(""); setContributor(""); setEventDate(""); setCorrectionReason(""); setCommunicationMethod("not_recorded"); setSupportUsed(""); setDecisionUnderConsideration(""); setDecisionParticipation("unable_to_determine"); setDecisionOutcome("not_recorded"); setDecisionRelation("not_assessed"); setPersonExpression(""); setDecisionRationale(""); setUnresolvedQuestions(""); setCorrecting(null); };
   const save = async () => {
+    const scope = personId;
     const text = content.trim();
     if (category === "decision_participation" && decisionUnderConsideration.trim().length < 3) {
       setError("Describe the care decision being considered.");
@@ -229,14 +233,18 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           epistemic_state: sourceKind === "caregiver_interpretation" ? "uncertain" : "reported",
         });
       }
+      if (activePersonId.current !== scope) return;
       const wasCorrection = Boolean(correcting);
       resetForm();
       setNotice(wasCorrection ? "Correction saved. The earlier entry is now marked as superseded, with its history retained." : "Saved to Person’s Voice.");
       window.dispatchEvent(new Event("careRecordUpdated"));
       await load();
     } catch (err) {
+      if (activePersonId.current !== scope) return;
       setError(err instanceof Error ? err.message : "Person’s Voice could not be saved.");
-    } finally { setSaving(false); }
+    } finally {
+      if (activePersonId.current === scope) setSaving(false);
+    }
   };
   const beginCorrection = (entry: VoiceEntry) => {
     setCorrecting(entry); setContent(entry.asserted_value || entry.source_text || "");
@@ -255,6 +263,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
     setError(null); setNotice(null);
   };
   const withdraw = async (entry: VoiceEntry) => {
+    const scope = personId;
     const reason = (withdrawReasons[entry.id] || "").trim();
     if (reason.length < 8) { setError("Add a withdrawal reason of at least 8 characters."); return; }
     setSaving(true); setError(null);
@@ -262,10 +271,15 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
       await patchJSON(`/care-continuity/assertions/${encodeURIComponent(entry.id)}/status`, {
         assertion_status: "withdrawn", expected_assertion_status: entry.assertion_status || "reported", reason,
       });
+      if (activePersonId.current !== scope) return;
       setWithdrawReasons((current) => ({ ...current, [entry.id]: "" }));
       setNotice("Entry withdrawn. Its history is retained."); await load();
-    } catch (err) { setError(err instanceof Error ? err.message : "This entry could not be withdrawn."); }
-    finally { setSaving(false); }
+    } catch (err) {
+      if (activePersonId.current !== scope) return;
+      setError(err instanceof Error ? err.message : "This entry could not be withdrawn.");
+    } finally {
+      if (activePersonId.current === scope) setSaving(false);
+    }
   };
 
   return <section className="space-y-4" aria-label="Person’s Voice written record">
