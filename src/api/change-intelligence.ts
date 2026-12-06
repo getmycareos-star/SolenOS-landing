@@ -503,3 +503,79 @@ export async function getBehaviouralIntelligence(requestedPersonId?: string): Pr
   const personId = encodeURIComponent(requirePersonId(requestedPersonId));
   return await getJSON(`/change/behavioral-intelligence/${personId}`) as BehaviouralIntelligence;
 }
+
+
+export type CideDecisionClassification =
+  | "immediate_safety_concern"
+  | "prompt_professional_attention"
+  | "emerging_pattern"
+  | "clarification_required"
+  | "continue_monitoring"
+  | "positive_change"
+  | "conflicting_evidence";
+
+export type CideDecisionOutcome = {
+  id: string;
+  decision_id: string;
+  outcome_status: string;
+  observed_at: string | null;
+  description: string | null;
+  evidence_ids: string[];
+  source_event_ids: string[];
+  cide_event_type: string | null;
+  created_at: string;
+};
+
+export type CideDecision = {
+  id: string;
+  person_id: string;
+  title: string;
+  decision_text: string;
+  classification: CideDecisionClassification;
+  urgency: "immediate" | "prompt" | "routine" | "unknown" | string;
+  severity: string | null;
+  confidence: number | null;
+  recommended_action: string | null;
+  escalation_reason: string | null;
+  known_information: string[];
+  missing_information: string[];
+  conflicting_information: string[];
+  evidence_ids: string[];
+  source_snapshot: Record<string, unknown>;
+  created_at: string;
+  supersedes_decision_id: string | null;
+  outcomes: CideDecisionOutcome[];
+};
+
+export type CideOutcomeInput = {
+  idempotency_key: string;
+  event_type: "caregiver_response" | "action_planned" | "action_taken" | "professional_contacted" | "outcome_observed" | "decision_corrected";
+  outcome_status: "acknowledged" | "planned" | "completed" | "not_followed" | "unable_to_act" | "improved" | "worsened" | "unchanged" | "unknown" | "corrected";
+  description?: string;
+  evidence_ids?: string[];
+  source_event_ids?: string[];
+  observed_at?: string;
+};
+
+export async function listCideDecisions(requestedPersonId?: string): Promise<CideDecision[]> {
+  const personId = encodeURIComponent(requirePersonId(requestedPersonId));
+  const result = await getJSON(`/change/cide/${personId}/decisions?limit=100`) as { decisions?: CideDecision[] };
+  return Array.isArray(result.decisions) ? result.decisions : [];
+}
+
+export async function evaluateCideDecisions(requestedPersonId?: string): Promise<void> {
+  const personId = encodeURIComponent(requirePersonId(requestedPersonId));
+  await postJSON(`/change/cide/${personId}/evaluate`, {});
+}
+
+export async function recordCideDecisionOutcome(
+  decisionId: string,
+  input: CideOutcomeInput,
+  requestedPersonId?: string,
+): Promise<CideDecisionOutcome> {
+  const personId = encodeURIComponent(requirePersonId(requestedPersonId));
+  return await postJSON(
+    `/change/cide/${personId}/decisions/${encodeURIComponent(decisionId)}/outcomes`,
+    input,
+  ) as CideDecisionOutcome;
+}

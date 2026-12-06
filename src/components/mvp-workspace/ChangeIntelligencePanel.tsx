@@ -22,6 +22,11 @@ import {
   getSignificanceAssessmentReviews,
   createSignificanceAssessmentReview,
   type SignificanceAssessmentReviewHistory,
+  listCideDecisions,
+  evaluateCideDecisions,
+  recordCideDecisionOutcome,
+  type CideDecision,
+  type CideOutcomeInput,
 } from "@/api/change-intelligence";
 
 function caregiverReviewActionLabel(action: string): string {
@@ -82,11 +87,52 @@ function formatChangeEvidenceTime(source: {
   return missingEventTime ? `Event time not provided · Added ${formatted}` : `Happened ${formatted}`;
 }
 
+function cideClassificationLabel(classification: string): string {
+  switch (classification) {
+    case "immediate_safety_concern": return "Immediate safety concern";
+    case "prompt_professional_attention": return "Contact a healthcare professional";
+    case "emerging_pattern": return "A change may be emerging";
+    case "clarification_required": return "More information needed";
+    case "continue_monitoring": return "Continue monitoring";
+    case "positive_change": return "Positive change noticed";
+    case "conflicting_evidence": return "Reports do not agree";
+    default: return "Care finding";
+  }
+}
+
+function cideUrgencyLabel(urgency: string): string {
+  switch (urgency) {
+    case "immediate": return "Act now";
+    case "prompt": return "Prompt follow-up";
+    case "routine": return "Routine follow-up";
+    default: return "Timing not established";
+  }
+}
+
+function cideOutcomeLabel(outcome: string): string {
+  switch (outcome) {
+    case "acknowledged": return "Reviewed";
+    case "planned": return "Action planned";
+    case "completed": return "Action recorded";
+    case "not_followed": return "Action not taken";
+    case "unable_to_act": return "Not able to act yet";
+    case "improved": return "Improvement reported";
+    case "worsened": return "Worsening reported";
+    case "unchanged": return "No change reported";
+    case "corrected": return "Decision correction recorded";
+    default: return "Update recorded";
+  }
+}
+
 /** Shows persisted backend assessments only; it never infers a care pattern from UI text. */
 export function ChangeIntelligencePanel({ personId }: { personId: string }) {
   const personIdRef = useRef(personId);
   personIdRef.current = personId;
   const [changes, setChanges] = useState<PersistedChange[]>([]);
+  const [cideDecisions, setCideDecisions] = useState<CideDecision[]>([]);
+  const [cideLoading, setCideLoading] = useState(false);
+  const [cideError, setCideError] = useState<string | null>(null);
+  const [cideSavingIds, setCideSavingIds] = useState<string[]>([]);
   const [patterns, setPatterns] = useState<PersistedPattern[]>([]);
   const [situations, setSituations] = useState<PersistedSituation[]>([]);
   const [situationStates, setSituationStates] = useState<Record<string, SituationTrajectoryState>>({});
@@ -118,6 +164,52 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
   const [hasMorePatterns, setHasMorePatterns] = useState(false);
   const [loadingMoreChanges, setLoadingMoreChanges] = useState(false);
   const [loadingMorePatterns, setLoadingMorePatterns] = useState(false);
+  async function refreshCideDecisions(evaluate = false) {
+    setCideLoading(true);
+    setCideError(null);
+    try {
+      if (evaluate) await evaluateCideDecisions(personId);
+      const rows = await listCideDecisions(personId);
+      if (personIdRef.current === personId) setCideDecisions(rows);
+    } catch {
+      if (personIdRef.current === personId) {
+        setCideError("The latest care decisions could not be loaded. The saved care information has not been changed.");
+      }
+    } finally {
+      if (personIdRef.current === personId) setCideLoading(false);
+    }
+  }
+
+  async function saveCideOutcome(
+    decision: CideDecision,
+    eventType: CideOutcomeInput["event_type"],
+    outcomeStatus: CideOutcomeInput["outcome_status"],
+  ) {
+    if (cideSavingIds.includes(decision.id)) return;
+    setCideSavingIds((current) => [...current, decision.id]);
+    setCideError(null);
+    try {
+      const idempotencyKey = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `cide-${decision.id}-${eventType}-${Date.now()}`;
+      await recordCideDecisionOutcome(decision.id, {
+        idempotency_key: idempotencyKey,
+        event_type: eventType,
+        outcome_status: outcomeStatus,
+      }, personId);
+      if (personIdRef.current !== personId) return;
+      await refreshCideDecisions(false);
+    } catch {
+      if (personIdRef.current === personId) {
+        setCideError("That update could not be saved. The earlier decision and care information remain unchanged.");
+      }
+    } finally {
+      if (personIdRef.current === personId) {
+        setCideSavingIds((current) => current.filter((id) => id !== decision.id));
+      }
+    }
+  }
+
   async function changeStatus(changeId: string, status: "awaiting_confirmation" | "confirmed" | "rejected" | "inconclusive" | "resolved") {
     const reason = confirmationReasons[changeId]?.trim() ?? "";
     if (status !== "awaiting_confirmation" && !reason) {
@@ -152,6 +244,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
       if (personIdRef.current !== personId) return;
       setDetails((current) => ({ ...current, [changeId]: refreshedDetail }));
       setConfirmationReasons((current) => ({ ...current, [changeId]: "" }));
+      await refreshCideDecisions(true);
     } catch (reason: unknown) {
       if (personIdRef.current === personId) setDetailErrors((current) => ({ ...current, [changeId]: caregiverSafeErrorMessage() }));
     } finally {
@@ -300,6 +393,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
     setWarning(null);
     try {
       await reassessPersistedChangeIntelligence(personId);
+      await refreshCideDecisions(false);
       if (personIdRef.current !== personId) return;
       const [changeRows, patternRows, situationRows] = await Promise.all([
         listPersistedChanges(undefined, 100, 0, personId), listPersistedPatterns(undefined, 100, 0, personId), listPersistedSituations(personId),
@@ -390,6 +484,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
       });
       setSituationReasons((current) => ({ ...current, [situation.id]: "" }));
       setWarning(null);
+      await refreshCideDecisions(true);
     } catch {
       if (personIdRef.current === personId) setWarning("The care situation status could not be saved. The previous saved status remains in place.");
     } finally {
@@ -403,6 +498,10 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
     setError(null);
     setWarning(null);
     setChanges([]);
+    setCideDecisions([]);
+    setCideError(null);
+    setCideLoading(false);
+    setCideSavingIds([]);
     setPatterns([]);
     setSituations([]);
     setChangeOffset(0);
@@ -425,8 +524,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
     setSituationTransitioningIds([]);
     setSituationDetailLoadingIds([]);
     setLoadingMoreChanges(false);
-    setLoadingMorePatterns(false);
-    async function load() {
+    setLoadingMorePatterns(false);    async function load() {
       try {
         const [changeRows, patternRows, situationRows] = await Promise.all([
         listPersistedChanges(undefined, 100, 0, personId), listPersistedPatterns(undefined, 100, 0, personId), listPersistedSituations(personId),
@@ -435,6 +533,8 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
         setChanges(changeRows);
         setPatterns(patternRows);
         setSituations(situationRows);
+        await refreshCideDecisions(false);
+        if (!active) return;
         setSituationStates({});
         setSituationReasons({});
         setChangeOffset(0);
@@ -471,6 +571,8 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
         setChanges(changeRows);
         setPatterns(patternRows);
         setSituations(situationRows);
+        await refreshCideDecisions(false);
+        if (!active || personIdRef.current !== personId) return;
         setChangeOffset(0);
         setPatternOffset(0);
         setHasMoreChanges(changeRows.length === 100);
@@ -519,6 +621,74 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
         </button>
       </div>
       {loading ? <p role="status" className="panel-muted">Loading care changes…</p> : null}
+      {cideError ? <p role="alert" className="panel-muted">{cideError}</p> : null}
+      {cideLoading && cideDecisions.length === 0 ? <p role="status" className="panel-muted">Checking saved care information…</p> : null}
+      {cideDecisions.length > 0 ? (
+        <div className="space-y-3" aria-label="Care decisions">
+          <h3>What may need attention</h3>
+          {cideDecisions.map((decision) => {
+            const urgent = decision.classification === "immediate_safety_concern";
+            const saving = cideSavingIds.includes(decision.id);
+            return (
+              <article
+                key={decision.id}
+                className={urgent ? "rounded-lg border-2 border-red-700 bg-red-50 p-4 text-slate-950 space-y-3" : "rounded-lg border border-[var(--lcr-border)] p-4 space-y-3"}
+                role={urgent ? "alert" : "group"}
+                aria-live={urgent ? "assertive" : "polite"}
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <h4 className="font-semibold">{caregiverSafeAssistantText(decision.title) ?? "Care finding"}</h4>
+                  <span className="text-sm">{cideClassificationLabel(decision.classification)}</span>
+                  <span className="text-sm font-semibold">{cideUrgencyLabel(decision.urgency)}</span>
+                </div>
+                {decision.decision_text ? <p>{caregiverSafeChangeText(decision.decision_text) ?? "SolenOS found information that may need review."}</p> : null}
+                {decision.recommended_action ? (
+                  <p className={urgent ? "font-semibold" : ""}>
+                    {caregiverSafeChangeText(decision.recommended_action) ?? "Review the supporting care information before deciding what to do next."}
+                  </p>
+                ) : null}
+                {decision.escalation_reason ? <p className="text-sm">{caregiverSafeChangeText(decision.escalation_reason)}</p> : null}
+                {(decision.missing_information?.length || decision.conflicting_information?.length) ? (
+                  <details>
+                    <summary>What is still unknown</summary>
+                    {decision.missing_information?.length ? (
+                      <ul className="list-disc pl-5">
+                        {decision.missing_information.map((item, index) => <li key={decision.id + "-missing-" + index}>{caregiverSafeChangeText(item) ?? "More information is needed."}</li>)}
+                      </ul>
+                    ) : null}
+                    {decision.conflicting_information?.length ? (
+                      <ul className="list-disc pl-5">
+                        {decision.conflicting_information.map((item, index) => <li key={decision.id + "-conflict-" + index}>{caregiverSafeChangeText(item) ?? "Some reports do not agree."}</li>)}
+                      </ul>
+                    ) : null}
+                  </details>
+                ) : null}
+                {decision.outcomes?.length ? (
+                  <details>
+                    <summary>Earlier updates ({decision.outcomes.length})</summary>
+                    <ul className="space-y-2">
+                      {decision.outcomes.map((outcome) => (
+                        <li key={outcome.id}>
+                          <strong>{cideOutcomeLabel(outcome.outcome_status)}</strong>
+                          <p className="text-sm">{outcome.observed_at ? new Date(outcome.observed_at).toLocaleString() : new Date(outcome.created_at).toLocaleString()}</p>
+                          {outcome.description ? <p>{caregiverSafeChangeText(outcome.description) ?? "An update was recorded."}</p> : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : <p className="text-sm">No response or follow-up has been recorded yet.</p>}
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className="lcr-text-action" disabled={saving} onClick={() => void saveCideOutcome(decision, "caregiver_response", "acknowledged")}>I've reviewed this</button>
+                  <button type="button" className="lcr-text-action" disabled={saving} onClick={() => void saveCideOutcome(decision, "action_planned", "planned")}>We're planning to act</button>
+                  <button type="button" className="lcr-text-action" disabled={saving} onClick={() => void saveCideOutcome(decision, "action_taken", "completed")}>We've taken action</button>
+                </div>
+                <p className="text-xs">Based on saved care information. This is not a diagnosis, and SolenOS does not assume an action has happened until it is recorded.</p>
+              </article>
+            );
+          })}
+        </div>
+      ) : null}
+
       {warning ? <p role="status" className="panel-muted">{warning}</p> : null}
       {error ? (
         <p role="alert" className="panel-muted">

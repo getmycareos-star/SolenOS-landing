@@ -83,12 +83,36 @@ for (const [term, expected] of [
   assert(caregiverLanguage.includes(`${term}: "${expected}"`), `caregiver label for ${term} must preserve uncertainty`);
 }
 
+
+for (const [message, pattern] of [
+  ["CIDE decisions are loaded from the person-scoped backend API", /listCideDecisions\(personId\)/],
+  ["the panel displays operational care decisions from persisted records", /What may need attention/],
+  ["urgent findings are announced assertively", /role=\{urgent \? "alert" : "group"\}/],
+  ["urgent findings retain an immediate-action label", /case "immediate_safety_concern": return "Immediate safety concern"/],
+  ["the caregiver can record that a decision was reviewed", /caregiver_response", "acknowledged"/],
+  ["the caregiver can record a planned action", /action_planned", "planned"/],
+  ["the caregiver can record an action actually taken", /action_taken", "completed"/],
+  ["decision outcome history remains visible", /Earlier updates \(\{decision\.outcomes\.length\}\)/],
+  ["decision outcomes are written through the backend API", /recordCideDecisionOutcome\(decision\.id/],
+  ["decision results refresh after a saved care update without a second reconciliation", /refreshAfterSavedCareUpdate[\s\S]*?refreshCideDecisions\(false\)/],
+]) {
+  assert(pattern.test(panel), "Missing CIDE caregiver interface contract: " + message);
+}
+for (const [message, pattern] of [
+  ["CIDE decisions have a person-scoped list endpoint", /change\/cide\/\$\{personId\}\/decisions\?limit=100/],
+  ["CIDE evaluation uses the deterministic backend endpoint", /change\/cide\/\$\{personId\}\/evaluate/],
+  ["decision outcomes use the person-scoped backend endpoint", /change\/cide\/\$\{personId\}\/decisions\//],
+]) {
+  assert(pattern.test(api), "Missing CIDE API contract: " + message);
+}
+
 const initialLoadStart = panel.indexOf("useEffect(() => {");
 const initialLoadEnd = panel.indexOf("  return (", initialLoadStart);
 assert(initialLoadStart >= 0 && initialLoadEnd > initialLoadStart, "initial persisted assessment load must exist");
 const initialLoad = panel.slice(initialLoadStart, initialLoadEnd);
 assert(
-  !/reassessPersistedChangeIntelligence\(\)/.test(initialLoad),
+  !/reassessPersistedChangeIntelligence\(\)/.test(initialLoad)
+    && !/evaluateCideDecisions\(personId\)/.test(initialLoad),
   "opening the LCR must read persisted assessments without triggering a write/reassessment",
 );
 assert(
