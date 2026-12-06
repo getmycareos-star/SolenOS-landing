@@ -160,15 +160,15 @@ function frequencyLabel(row: ChangeRow): string {
 function observationSpanLabel(row: ChangeRow): string {
   const count = row.related_observation_count;
   const countLabel = count == null
-    ? "The number of linked observations is not available"
+    ? "The number of related reports or measurements is not available"
     : count === 1
-      ? "1 linked observation"
-      : count + " linked observations";
+      ? "1 related report or measurement"
+      : count + " related reports or measurements";
   const first = row.first_observed_at ? new Date(row.first_observed_at) : null;
   const last = row.last_observed_at ? new Date(row.last_observed_at) : null;
   const validFirst = first && !Number.isNaN(first.getTime()) ? first : null;
   const validLast = last && !Number.isNaN(last.getTime()) ? last : null;
-  if (!validFirst || !validLast) return countLabel + " · reliable observation dates are not available";
+  if (!validFirst || !validLast) return countLabel + " · dates for these reports are not available";
   const firstLabel = validFirst.toLocaleDateString();
   const lastLabel = validLast.toLocaleDateString();
   const span = firstLabel === lastLabel
