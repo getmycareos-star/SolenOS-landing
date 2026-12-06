@@ -243,6 +243,7 @@ console.log("PERSONAL_BASELINE_MONITORING_CONTRACT=PASS");
   assert.match(component, /There is no single direction of change/);
   assert.match(component, /Some ability to do this independently was recorded/);
   assert.match(component, /Observed by:/);
+  assert.match(component, /Compared using .* recorded observations in this retrieved sample/);
   assert.match(component, /Decisions and what happened next/);
   assert.match(component, /How they express choices/);
   assert.match(component, /How they communicated:/);
