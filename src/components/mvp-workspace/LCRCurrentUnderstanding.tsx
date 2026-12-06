@@ -13,6 +13,7 @@ import { RecordState } from "@/components/ui/RecordState";
 const CareContinuityIntegrityPanel = dynamic(() => import("@/components/CareContinuityIntegrityPanel"), { ssr: false, loading: () => <p role="status">Loading care information…</p> });
 const DementiaCareProfilePanel = dynamic(() => import("@/components/mvp-workspace/DementiaCareProfilePanel"), { ssr: false, loading: () => <p role="status">Loading care profile…</p> });
 const DementiaObservationPanel = dynamic(() => import("@/components/mvp-workspace/DementiaObservationPanel"), { ssr: false, loading: () => <p role="status">Loading observations…</p> });
+const SafetyIncidentPanel = dynamic(() => import("@/components/mvp-workspace/SafetyIncidentPanel"), { ssr: false, loading: () => <p role="status">Loading safety information…</p> });
 const EvidenceReviewPanel = dynamic(() => import("@/components/EvidenceReviewPanel"), { ssr: false, loading: () => <RecordState kind="loading" title="Loading your care information" /> });
 const ClaimAssessmentPanel = dynamic(() => import("@/components/ClaimAssessmentPanel"), { ssr: false, loading: () => <RecordState kind="loading" title="Loading your care information" /> });
 const ConflictResolutionPanel = dynamic(() => import("@/components/ConflictResolutionPanel"), { ssr: false, loading: () => <p role="status">Loading conflict review…</p> });
@@ -2719,6 +2720,11 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
         <summary>Dementia care profile and observations</summary>
         {dementiaProfileOpen ? <DementiaCareProfilePanel key={personId} personId={personId} pendingBaselineCandidates={pendingBaselineReviewItems} /> : null}
         {dementiaProfileOpen ? <DementiaObservationPanel key={personId} personId={personId} /> : null}
+      </details>
+
+      <details className="lcr-history-details">
+        <summary>Safety concerns and follow-up</summary>
+        <SafetyIncidentPanel key={personId} personId={personId} />
       </details>
 
             {(registeredActions.length > 0 || Boolean(registeredActionsError) || (assessment?.coverage.records_examined ?? 0) > 0) && (
