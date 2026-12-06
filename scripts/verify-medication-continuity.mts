@@ -29,7 +29,7 @@ assert.match(capture, /prescribed dose:/,
   "current medication choices must label the prescribed dose separately");
 assert.match(capture, /strength:/,
   "current medication choices must label product strength separately");
-for (const status of ["withheld", "running_low", "out_of_stock", "refill_requested", "pharmacy_unavailable"]) {
+for (const status of ["withheld", "running_low", "out_of_stock", "refill_requested", "pharmacy_unavailable", "possible_side_effect", "treatment_changed"]) {
   assert.match(capture, new RegExp(`<option value="${status}"`),
     `Daily Care must support the medication status ${status}`);
 }
