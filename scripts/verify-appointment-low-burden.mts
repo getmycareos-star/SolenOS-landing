@@ -156,3 +156,7 @@ assert.ok(component.includes('When did the result become available?') && compone
 assert.ok(component.includes('When was the referral issued?') && component.includes('When was it sent to the receiving provider?'), 'referral event times must preserve issue and transmission chronology');
 assert.ok(component.includes('result_received_at: item.result_received_at ? new Date(item.result_received_at).toISOString()'), 'investigation event times must persist as timezone-aware instants');
 assert.ok(component.includes('issued_at: item.issued_at ? new Date(item.issued_at).toISOString()'), 'referral event times must persist as timezone-aware instants');
+
+assert.ok(component.includes('Reason for admission (optional)') && component.includes('Where was the person discharged to? (optional)'), 'hospital transitions must capture the reason for admission and discharge destination');
+assert.ok(component.includes('admitted_at: admittedAt ? new Date(admittedAt).toISOString()') && component.includes('discharged_at: dischargedAt ? new Date(dischargedAt).toISOString()'), 'admission and discharge event times must persist');
+assert.ok(component.includes('Hospital stay details'), 'hospital transition details must remain visible in encounter review');
