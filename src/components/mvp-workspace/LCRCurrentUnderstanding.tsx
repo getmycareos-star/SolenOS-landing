@@ -2882,8 +2882,8 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
         && projection.caregiver_perspectives.history_complete === true
         && (projection.caregiver_perspectives.differences?.length ?? 0) > 0 && (
         <section className="lcr-current-fact" aria-labelledby="lcr-caregiver-perspectives-heading">
-          <h3 id="lcr-caregiver-perspectives-heading">Different caregiver perspectives</h3>
-          <p>Caregivers have shared different views about these topics. We keep each account separate rather than choosing which person is right.</p>
+          <h3 id="lcr-caregiver-perspectives-heading">Shared caregiver perspectives</h3>
+          <p>These are separate views shared by family caregivers. They may describe different times or circumstances, so we do not assume they conflict or choose which account is right.</p>
           <ul className="lcr-current-facts">
             {(projection.caregiver_perspectives.differences ?? []).slice(0, 2).map((difference, index) => (
               <li key={`${difference.claim_type}-${index}`}>
