@@ -872,39 +872,45 @@ export async function runAnalyzePipelineWithObservability(
     // The current session can continue with its validated in-memory state.
   }
 
-  const careProfileLayer = processCareProfileLayer({
-    telemetry_user_id: params.telemetry_user_id,
-    input: structuredInput.raw_input,
-    groundingContext: preReasoning.grounding_context,
-    governanceSettings,
-    inferenceAllowed: !(
-      governanceSettings?.privacyControl.disableInferenceEngine ??
-      DEFAULT_SOLENOS_SETTINGS.privacyControl.disableInferenceEngine
-    ),
-    initialState: persistedCareProfileState,
-    cacheInMemory: false,
-  });
+  const buildCareProfileLayer = (initialState: CareProfileState | null) =>
+    processCareProfileLayer({
+      telemetry_user_id: params.telemetry_user_id,
+      input: structuredInput.raw_input,
+      groundingContext: preReasoning.grounding_context,
+      governanceSettings,
+      inferenceAllowed: !(
+        governanceSettings?.privacyControl.disableInferenceEngine ??
+        DEFAULT_SOLENOS_SETTINGS.privacyControl.disableInferenceEngine
+      ),
+      initialState,
+      cacheInMemory: false,
+    });
 
-  const careProfileStateForPersistence: CareProfileState = {
-    ...careProfileLayer.state,
+  const toPersistedCareProfileState = (state: CareProfileState): CareProfileState => ({
+    ...state,
     userId: "__caregiver_scoped__",
-    history: careProfileLayer.state.history.slice(-100).map((entry) => ({
+    history: state.history.slice(-100).map((entry) => ({
       ...entry,
       reason: entry.reason.slice(0, 1000),
     })),
-    pendingConflicts: careProfileLayer.state.pendingConflicts.slice(-100),
+    pendingConflicts: state.pendingConflicts.slice(-100),
     inferenceSignalCounts: Object.fromEntries(
-      Object.entries(careProfileLayer.state.inferenceSignalCounts).slice(-100),
+      Object.entries(state.inferenceSignalCounts).slice(-100),
     ),
-  };
-  const existingCareProfileForComparison = persistedCareProfileState
-    ? { ...persistedCareProfileState, userId: "__caregiver_scoped__" }
-    : null;
+  });
+
   const canonicalCareProfile = (value: unknown) => JSON.stringify(value, (_key, current) =>
     current && typeof current === "object" && !Array.isArray(current)
       ? Object.fromEntries(Object.entries(current).sort(([left], [right]) => left.localeCompare(right)))
       : current,
   );
+
+  let careProfileLayer = buildCareProfileLayer(persistedCareProfileState);
+  let careProfileStateForPersistence = toPersistedCareProfileState(careProfileLayer.state);
+  let existingCareProfileForComparison = persistedCareProfileState
+    ? toPersistedCareProfileState(persistedCareProfileState)
+    : null;
+
   if (
     !existingCareProfileForComparison ||
     canonicalCareProfile(careProfileStateForPersistence) !== canonicalCareProfile(existingCareProfileForComparison)
@@ -914,9 +920,35 @@ export async function runAnalyzePipelineWithObservability(
         persistedCareProfileVersion,
         careProfileStateForPersistence,
       );
-    } catch {
-      // A concurrent update or temporary persistence failure must not block
-      // the caregiver's current request. The next request reloads server state.
+    } catch (error) {
+      const status = error && typeof error === "object" && "status" in error
+        ? (error as { status?: unknown }).status
+        : undefined;
+      if (status === 409) {
+        // Another request updated this caregiver's profile after our read.
+        // Re-run the same input against the fresh state, then retry once.
+        try {
+          const latest = await loadPersistedCareProfileState();
+          careProfileLayer = buildCareProfileLayer(latest.care_profile_state);
+          careProfileStateForPersistence = toPersistedCareProfileState(careProfileLayer.state);
+          existingCareProfileForComparison = latest.care_profile_state
+            ? toPersistedCareProfileState(latest.care_profile_state)
+            : null;
+          if (
+            !existingCareProfileForComparison ||
+            canonicalCareProfile(careProfileStateForPersistence) !== canonicalCareProfile(existingCareProfileForComparison)
+          ) {
+            await savePersistedCareProfileState(
+              latest.version,
+              careProfileStateForPersistence,
+            );
+          }
+        } catch {
+          // The request continues with its latest computed state. A later
+          // analysis reloads the authoritative profile before making changes.
+        }
+      }
+      // Other persistence failures must not block care capture or analysis.
     }
   }
   if (!careProfileLayer.guarantee.ok) {
