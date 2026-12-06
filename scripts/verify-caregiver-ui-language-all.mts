@@ -23,9 +23,9 @@ const caregiverCopySources = [
   "src/lib/document-intelligence/caregiver-translation.ts",
   "src/lib/voice/voice-controller/build-spoken-response.ts",
   "src/lib/mvp-workspace/caregiver-surface.ts",
-  "src/lib/early-access-trust.ts",
-  "src/lib/mvp-faq.ts",
-  "src/lib/trust-content.ts",
+  "src/lib/early-access-trust/index.ts",
+  "src/lib/mvp-faq/index.ts",
+  "src/lib/trust-content/index.ts",
   "src/lib/workspace-navigation.ts",
   "src/lib/greeting-orientation/orientation.ts",
 ];
