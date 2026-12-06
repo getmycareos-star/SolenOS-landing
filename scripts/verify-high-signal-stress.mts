@@ -51,6 +51,11 @@ assert(recipientOnlyStress.signals.sleepDisruption.detected, "recipient sleep fa
 assert(recipientOnlyStress.signals.uncertaintyOverload.detected, "uncertainty remains detectable");
 assert(recipientOnlyStress.acuteCaregiverBurnoutRiskState === false,
   "recipient care facts alone must not be labeled caregiver burnout");
+const recipientOnlyBoosts = highSignalStressMetricBoosts(recipientOnlyStress);
+assert(recipientOnlyBoosts.depletionFactorFloor === 0,
+  "recipient-only distress must not inflate caregiver depletion");
+assert(recipientOnlyBoosts.compositeScoreFloor === 0,
+  "recipient-only distress must not inflate caregiver load scores");
 
 const partial = detectHighSignalStressPattern({ userInput: partialInput });
 assert(partial.acuteCaregiverBurnoutRiskState === false, "partial input not acute");
@@ -92,7 +97,22 @@ assert(containment.engaged, "containment engaged on acute burnout");
 assert(containment.maxActions === CONTAINMENT_MAX_ACTIONS, "max 1 action");
 assert(containment.acuteBurnoutTriggered === true, "acuteBurnoutTriggered flag");
 assert(containment.suppressTaskExpansion, "suppress task expansion");
-console.log("✓ containment mode trigger");
+
+const inferredOnlyContainment = evaluateContainmentMode({
+  caregiverLoad: { ...baseLoad, score: 92, state: "CRITICAL" },
+  moralInjury: {
+    severity: "CRITICAL", indicators: ["inferred"], contributionToLoad: 0.9, explanation: "inferred only",
+  },
+  identityDrift: { driftLevel: "FRAGMENTED", signals: ["inferred"], explanation: "inferred only" },
+  emotionalContradictionLoops: [{
+    id: "inferred-loop", description: "inferred", triggersBehaviorChange: true,
+    severity: "HIGH", evidence: [],
+  }],
+  highSignalStress: recipientOnlyStress,
+});
+assert(inferredOnlyContainment.engaged === false,
+  "heuristic load and psychological signals cannot engage containment without caregiver-reported impact");
+console.log("✓ containment mode trigger and inference boundary");
 
 const layer = processCaregiverPsychologicalLoad({
   userInput: acuteInput,
