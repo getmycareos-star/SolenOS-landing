@@ -28,6 +28,7 @@ export type CoverageAssessment = {
   window_seconds: number;
   coverage_fraction: number | null;
   records: ObservationCoverageRecord[];
+  history_records: ObservationCoverageRecord[];
   limitations: string[];
 };
 
