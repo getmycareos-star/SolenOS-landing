@@ -281,7 +281,7 @@ try {
   await unmatchedSection.getByLabel("Choose the matching medicine record").selectOption(unmatchedMedication.payload.medication_id);
   await unmatchedSection.getByRole("button", { name: "Link this report" }).click();
   await ownerView.page.getByText(
-    "The report is linked to the medication record you selected. The reported change still needs professional confirmation.",
+    "The report is linked to the medicine record you chose. The reported change still needs to be checked with a doctor or pharmacist.",
     { exact: true },
   ).waitFor({ state: "visible", timeout: 30000 });
   const unmatchedCard = ownerView.page.locator(".medication-continuity-panel__item").filter({ hasText: unmatchedMedicationName });
