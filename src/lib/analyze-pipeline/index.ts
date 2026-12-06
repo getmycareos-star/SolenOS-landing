@@ -930,8 +930,10 @@ export async function runAnalyzePipelineWithObservability(
     : null;
 
   if (
-    !existingCareProfileForComparison ||
-    canonicalCareProfile(careProfileStateForPersistence) !== canonicalCareProfile(existingCareProfileForComparison)
+    careProfileLayer.guarantee.ok && (
+      !existingCareProfileForComparison ||
+      canonicalCareProfile(careProfileStateForPersistence) !== canonicalCareProfile(existingCareProfileForComparison)
+    )
   ) {
     try {
       await savePersistedCareProfileState(
@@ -953,8 +955,10 @@ export async function runAnalyzePipelineWithObservability(
             ? toPersistedCareProfileState(latest.care_profile_state)
             : null;
           if (
-            !existingCareProfileForComparison ||
-            canonicalCareProfile(careProfileStateForPersistence) !== canonicalCareProfile(existingCareProfileForComparison)
+            careProfileLayer.guarantee.ok && (
+              !existingCareProfileForComparison ||
+              canonicalCareProfile(careProfileStateForPersistence) !== canonicalCareProfile(existingCareProfileForComparison)
+            )
           ) {
             await savePersistedCareProfileState(
               latest.version,
