@@ -67,6 +67,8 @@ jobs:
 
       - name: Verify caregiver adaptation policy and safety invariants
         run: npm run verify:adaptation-engine
+      - name: Verify durable caregiver care-profile state
+        run: npm run verify:care-profile
 
       - name: Verify decision and outcome continuity
         run: npm run verify:continuity-core-tier1
