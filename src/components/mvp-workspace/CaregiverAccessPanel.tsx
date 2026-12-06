@@ -89,11 +89,21 @@ type DuplicateActionReviewItem = {
   status: string;
   resolution?: string | null;
 };
+type ResponsibilityCoverageAssessment = {
+  responsibility_id: string;
+  responsibility_type: string;
+  scope?: string | null;
+  caregiver_name?: string | null;
+  coverage_status: string;
+  explanation: string;
+};
 type MultiCaregiverSummary = {
   caregivers?: CaregiverNetworkMember[];
   active_responsibilities?: unknown[];
   active_handoffs?: unknown[];
   responsibility_gaps?: ResponsibilityGapReviewItem[];
+  coverage_gaps?: ResponsibilityCoverageAssessment[];
+  coverage_assessments?: ResponsibilityCoverageAssessment[];
   perspective_conflicts?: PerspectiveConflictReviewItem[];
   duplicate_actions?: DuplicateActionReviewItem[];
 };
@@ -1117,6 +1127,7 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
                   ["Assigned care tasks", networkSummary.active_responsibilities],
                   ["Care updates waiting to be accepted", networkSummary.active_handoffs],
                   ["Tasks no one has taken on yet", networkSummary.responsibility_gaps],
+                  ["Responsibilities needing confirmation", (networkSummary.coverage_assessments ?? []).filter((item) => !["covered", "scheduled"].includes(item.coverage_status))],
                   ["Different views to review", networkSummary.perspective_conflicts],
                   ["Tasks that may have been entered twice", networkSummary.duplicate_actions],
                 ].map(([label, items]) => (
@@ -1149,10 +1160,18 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
                 </section>
               )}
               {((networkSummary.responsibility_gaps?.length ?? 0) > 0
+                || (networkSummary.coverage_assessments?.some((item) => !["covered", "scheduled"].includes(item.coverage_status)) ?? false)
                 || (networkSummary.perspective_conflicts?.length ?? 0) > 0
                 || (networkSummary.duplicate_actions?.filter((item) => item.status === "potential_duplicate").length ?? 0) > 0) && (
                 <section style={{ display: "grid", gap: "0.75rem" }}>
                   <h4 className="mobile-settings-label" style={{ margin: 0 }}>Care tasks to review</h4>
+                  {networkSummary.coverage_assessments?.filter((item) => !["covered", "scheduled"].includes(item.coverage_status)).map((item) => (
+                    <div key={"coverage-" + item.responsibility_id} style={{ display: "grid", gap: "0.35rem", padding: "0.7rem", border: "1px solid var(--border, #d8ded8)", borderRadius: "9px" }}>
+                      <strong style={{ fontSize: "0.9rem" }}>Care task: {caregiverFieldLabel(item.responsibility_type)}</strong>
+                      <span className="mobile-settings-hint">{caregiverFieldLabel(item.scope) || caregiverSafeAssistantText(item.scope) || "No details about this task were recorded"}{item.caregiver_name ? " · " + caregiverSafeAssistantText(item.caregiver_name) : ""}</span>
+                      <span className="mobile-settings-hint">{item.coverage_status === "open" ? "No current caregiver is confirmed for this task." : item.coverage_status === "partially_covered" ? "The current support may not cover the whole task." : item.coverage_status === "needs_resolution" ? "The recorded owner or task is unclear." : "This caregiver has not confirmed the responsibility, or their availability is unknown."}</span>
+                    </div>
+                  ))}
                   {networkSummary.responsibility_gaps?.map((item) => (
                     <div key={item.id} style={{ display: "grid", gap: "0.5rem", padding: "0.7rem", border: "1px solid var(--border, #d8ded8)", borderRadius: "9px" }}>
                       <strong style={{ fontSize: "0.9rem" }}>Care task: {caregiverFieldLabel(item.type)}</strong>
