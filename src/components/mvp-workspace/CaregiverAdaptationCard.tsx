@@ -14,6 +14,8 @@ import {
   confirmFamilyAvailability,
   withdrawFamilyAvailability,
   recordWorkflowDurationBaseline,
+  loadAdaptationOutcomeSummary,
+  type AdaptationOutcomeSummary,
   loadAdaptationRevisions,
   restoreAdaptationRevision,
   type AdaptationBurdenReport,
@@ -52,6 +54,8 @@ export function CaregiverAdaptationCard() {
   const [availabilitySaving, setAvailabilitySaving] = useState(false);
   const [baselineMinutes, setBaselineMinutes] = useState("5");
   const [baselineSaving, setBaselineSaving] = useState(false);
+  const [effortChange, setEffortChange] = useState<"much_less" | "a_little_less" | "about_the_same" | "a_little_more" | "much_more" | "not_sure">("not_sure");
+  const [outcomes, setOutcomes] = useState<AdaptationOutcomeSummary | null>(null);
   const [revisions, setRevisions] = useState<PersistedAdaptationRevision[]>([]);
   const [feedback, setFeedback] = useState<"helpful" | "not_helpful" | "">("");
   const [feedbackSaving, setFeedbackSaving] = useState(false);
@@ -64,11 +68,12 @@ export function CaregiverAdaptationCard() {
     setError("");
     try {
       await ensureAnonymousSession();
-      const [saved, familySummary, history, availabilityReports] = await Promise.all([
+      const [saved, familySummary, history, availabilityReports, outcomeSummary] = await Promise.all([
         loadAdaptationProfile(),
         loadFamilyCapacitySummary().catch(() => null),
         loadAdaptationRevisions().catch(() => []),
         loadFamilyAvailabilityReports().catch(() => []),
+        loadAdaptationOutcomeSummary().catch(() => null),
       ]);
       setProfile(saved);
       const savedCapacity = saved.capacity_state.available_time;
@@ -80,6 +85,7 @@ export function CaregiverAdaptationCard() {
       setReminderTolerance(saved.preferences.reminder_tolerance ?? "standard");
       setFamily(familySummary);
       setFamilyAvailability(availabilityReports);
+      setOutcomes(outcomeSummary);
       setRevisions(history);
     } catch {
       setError("We couldn't load your support preferences. Check your connection and try again.");
@@ -176,6 +182,26 @@ export function CaregiverAdaptationCard() {
       show("Thank you. Your feedback was saved.", "success");
     } catch {
       show("Your feedback couldn't be saved. You can try again later.", "error");
+    } finally {
+      setFeedbackSaving(false);
+    }
+  };
+
+  const saveEffortCheckIn = async () => {
+    setFeedbackSaving(true);
+    try {
+      const usefulness = effortChange === "much_less" || effortChange === "a_little_less"
+        ? "helpful"
+        : effortChange === "not_sure" ? "uncertain" : "not_helpful";
+      await recordAdaptationEvent({
+        event_type: "adaptation_feedback",
+        source: "caregiver_report",
+        event_data: { usefulness, effort_change: effortChange, workflow: "daily_care" },
+      });
+      setOutcomes(await loadAdaptationOutcomeSummary());
+      show("Your effort check-in was saved.", "success");
+    } catch {
+      show("Your effort check-in couldn't be saved. Try again later.", "error");
     } finally {
       setFeedbackSaving(false);
     }
@@ -368,6 +394,22 @@ export function CaregiverAdaptationCard() {
         <p>{family.interpretation}</p>
       </div>}
       <Button onClick={() => void save()} disabled={loading || saving || Boolean(error)} loading={saving}>Save support preferences</Button>
+      <div className="mobile-settings-hint">
+        <strong>Is recording a daily update taking less effort?</strong>
+        <p>Compare with the effort it took before. This is your own report, not a clinical measure. You can check in again as your circumstances change.</p>
+        <label className="mobile-settings-label">How does it feel now?
+          <select className="mobile-settings-input" value={effortChange} disabled={loading || feedbackSaving} onChange={(event) => setEffortChange(event.target.value as typeof effortChange)}>
+            <option value="much_less">Much less effort</option>
+            <option value="a_little_less">A little less effort</option>
+            <option value="about_the_same">About the same</option>
+            <option value="a_little_more">A little more effort</option>
+            <option value="much_more">Much more effort</option>
+            <option value="not_sure">I'm not sure</option>
+          </select>
+        </label>
+        <Button variant="secondary" disabled={loading || feedbackSaving} loading={feedbackSaving} onClick={() => void saveEffortCheckIn()}>Save effort check-in</Button>
+        {outcomes && <p>Effort check-ins recorded in the last 90 days: {outcomes.effort_observations_90d}. These reports show what caregivers say; they do not prove that SolenOS caused a change.</p>}
+      </div>
       <div className="mobile-settings-hint">
         <strong>Is SolenOS making things easier to manage?</strong>
         <p>This is optional. Your answer helps us understand whether these changes are useful.</p>
