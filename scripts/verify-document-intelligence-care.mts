@@ -188,6 +188,24 @@ if (!containsMedicationTranslation) {
 }
 
 const allCaregiverTranslations = buildCaregiverTranslation(dischargeJourney, 30).join(" ").toLowerCase();
+const awkwardCaregiverPhrases = [
+  "care timeline",
+  "care record stays complete",
+  "add it to planning",
+  "medical event is mentioned",
+  "a restriction is stated",
+  "a recommended action is stated",
+];
+for (const phrase of awkwardCaregiverPhrases) {
+  if (allCaregiverTranslations.includes(phrase)) {
+    throw new Error(`caregiver wording must not sound like internal instructions: ${phrase}`);
+  }
+}
+for (const plainPhrase of ["the document mentions a hospital visit", "the document says the person left the hospital", "the document recommends a follow-up"]) {
+  if (!allCaregiverTranslations.includes(plainPhrase)) {
+    throw new Error(`caregiver wording must explain document details naturally: ${plainPhrase}`);
+  }
+}
 for (const jargon of ["prescriber", "dosage", "frequency mentioned", "provider instruction", "hospital discharge"]) {
   if (allCaregiverTranslations.includes(jargon)) {
     throw new Error(`caregiver document wording must avoid unexplained medical or internal terms: ${jargon}`);
