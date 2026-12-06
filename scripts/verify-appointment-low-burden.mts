@@ -143,3 +143,8 @@ assert.ok(component.includes('discharge_instructions') && component.includes('ho
 assert.ok(component.includes('follow_up_required') && component.includes('Who is expected to take the next step?'), 'explicit responsibility and follow-up intent must be capturable without default assignment');
 assert.ok(component.includes('restoreHealthcareInteraction(latest.payload)'), 'structured healthcare details must survive refresh and reopening');
 assert.ok(component.includes('A result being available does not mean it has been reviewed'), 'the caregiver interface must not conflate result availability with review');
+
+assert.ok(component.includes('Questions that still need an answer'), 'unresolved consultation questions must be capturable in the appointment workflow');
+assert.ok(component.includes('intended_answerer_label') && component.includes('awaiting_response') && component.includes('unable_to_confirm'), 'unresolved questions must retain answerer context and distinguish waiting from unknown outcomes');
+assert.ok(component.includes('healthcareQuestions.filter(item => item.question.trim())'), 'structured unresolved questions must persist with the appointment workspace');
+assert.ok(component.includes('healthcare_interaction.questions?.map'), 'saved unresolved questions must be visible in outcome review');
