@@ -160,6 +160,17 @@ export function highSignalStressMetricBoosts(result: HighSignalStressPatternResu
   compositeScoreFloor: number;
   conflictLoadFloor: number;
 } {
+  // Recipient distress and care complexity may remain safety/context signals,
+  // but they must not be converted into caregiver depletion or capacity scores.
+  if (!result.caregiverImpactReported) {
+    return {
+      uncertaintyLoadFloor: 0,
+      depletionFactorFloor: 0,
+      emotionalBiasFloor: 0,
+      compositeScoreFloor: 0,
+      conflictLoadFloor: result.safetyStressEnvironmentFlag ? 55 : 0,
+    };
+  }
   let uncertaintyLoadFloor = 0;
   let depletionFactorFloor = 0;
   let emotionalBiasFloor = 0;
