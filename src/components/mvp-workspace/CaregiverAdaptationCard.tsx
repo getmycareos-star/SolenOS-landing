@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { HeartHandshake } from "lucide-react";
 import { ensureAnonymousSession } from "@/api/client";
 import { Button } from "@/components/ui/Button";
@@ -42,7 +42,7 @@ export function CaregiverAdaptationCard() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
@@ -65,9 +65,9 @@ export function CaregiverAdaptationCard() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(); }, [load]);
 
   const restore = async (version: number) => {
     setSaving(true);
