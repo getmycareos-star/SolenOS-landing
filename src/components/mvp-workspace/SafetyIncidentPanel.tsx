@@ -358,8 +358,8 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
       );
       const options: EvidenceOption[] = [];
       if (Array.isArray(rows)) {
-        for (const row of rows as Array<{ id?: string; asserted_value?: string; source_text?: string; assertion_status?: string; epistemic_state?: string; evidence_ids?: string[] }>) {
-          if (!["accepted", "caregiver_reviewed"].includes(row.assertion_status || "") || !["reported", "observed", "verified"].includes(row.epistemic_state || "") || !Array.isArray(row.evidence_ids)) continue;
+        for (const row of rows as Array<{ id?: string; asserted_value?: string; source_text?: string; assertion_status?: string; epistemic_state?: string; field?: string; subject_type?: string; evidence_ids?: string[] }>) {
+          if (!["accepted", "caregiver_reviewed"].includes(row.assertion_status || "") || !["reported", "observed", "verified"].includes(row.epistemic_state || "") || !["care_observation", "hazard_mitigation"].includes(row.field || "") || !["person", "environment", "home", "safety"].includes(row.subject_type || "") || !Array.isArray(row.evidence_ids)) continue;
           const label = (row.asserted_value || row.source_text || "Saved care information").trim();
           for (const id of row.evidence_ids) {
             if (typeof id === "string" && id && !options.some((item) => item.id === id)) {
