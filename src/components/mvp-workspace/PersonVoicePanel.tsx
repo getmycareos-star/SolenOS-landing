@@ -178,9 +178,14 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
         before_recorded_at: historyCursor.recorded_at,
         before_id: historyCursor.id,
       });
+      const freshnessParams = new URLSearchParams({
+        limit: String(PAGE_SIZE + 1),
+        before_recorded_at: historyCursor.recorded_at,
+        before_id: historyCursor.id,
+      });
       const [result, freshnessResult] = await Promise.all([
         getJSON(`/care-continuity/assertions/${encodeURIComponent(personId)}?${params.toString()}`),
-        getJSON(`/care-continuity/freshness/${encodeURIComponent(personId)}?limit=200`).catch(() => []),
+        getJSON(`/care-continuity/freshness/${encodeURIComponent(personId)}?${freshnessParams.toString()}`).catch(() => []),
       ]);
       if (requestVersion.current !== version) return;
       const rows = Array.isArray(result) ? result as VoiceEntry[] : [];
