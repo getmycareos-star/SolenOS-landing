@@ -6446,3 +6446,25 @@ html:not([data-solenos-theme="dark"]) [role="button"][style*="var(--trust)"]:hov
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.product-learning-history {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border, #e4e9e3);
+}
+.product-learning-history-content {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.product-learning-history-item {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--border, #e4e9e3);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+}
+.product-learning-history-item p {
+  margin: 0;
+}
