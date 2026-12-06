@@ -13,6 +13,7 @@ const settingsPage = fs.readFileSync("src/app/workspace/settings/page.tsx", "utf
 assert.ok(client.includes("export function recordProductUsageEvent"), "workflow event capture must be exported");
 assert.ok(client.includes('normalized.includes("/learning/")'), "learning writes must not recursively emit API-write telemetry");
 assert.ok(client.includes("idempotency_key: idempotencyKey"), "usage events must have stable per-event idempotency keys");
+assert.ok(client.includes("if (res.status === 204) return null;"), "successful feedback withdrawal must handle an empty 204 response");
 assert.ok(client.includes('event_name: successful ? "api_write_succeeded" : "api_write_failed"'), "API outcomes must distinguish success and failure");
 assert.ok(client.includes('event_name: eventName'), "explicit workflow events must retain their allowlisted event type");
 
