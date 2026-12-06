@@ -711,12 +711,14 @@ type CurrentCareProjection = {
     decision_count?: number;
     outcome_count?: number;
     unlinked_outcome_count?: number;
-    follow_up_candidates?: Array<{
-      decision_id: string;
-      title?: string | null;
-      reason: string;
-      caregiver_action: string;
-    }>;
+    decisions: PersonUnderstandingRecord[];
+    outcomes: PersonUnderstandingRecord[];
+    follow_up_candidates: PersonUnderstandingRecord[];
+    source_coverage?: {
+      decisions?: string;
+      decision_outcomes?: string;
+      outcome_history_complete?: boolean;
+    };
     interpretation_limit?: string;
   };
   relationship_understanding?: {
@@ -2207,24 +2209,24 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                 </p>
               </div>
             ) : null}
-            {projection.person_understanding.care_support_considerations && (
+            {projection.decision_support && (
               <div>
                 {(
-                  projection.person_understanding.care_support_considerations.recorded_decisions.length > 0 ||
-                  projection.person_understanding.care_support_considerations.reported_outcomes.length > 0 ||
-                  projection.person_understanding.care_support_considerations.follow_up_candidates.length > 0
+                  projection.decision_support.decisions.length > 0 ||
+                  projection.decision_support.outcomes.length > 0 ||
+                  projection.decision_support.follow_up_candidates.length > 0
                 ) && (
                   <div>
                     <h4>Decisions and what happened next</h4>
-                    {projection.person_understanding.care_support_considerations.decision_support_status !== "available" && (
+                    {(projection.decision_support.status !== "available" || projection.decision_support.history_complete !== true) && (
                       <p className="lcr-entry-status">
                         Some decision or outcome history could not be checked. Missing information does not mean an action did not happen.
                       </p>
                     )}
-                    {projection.person_understanding.care_support_considerations.recorded_decisions.length > 0 && (
+                    {projection.decision_support.decisions.length > 0 && (
                       <div className="lcr-current-fact">
                         <strong>Decisions recorded</strong>
-                        {projection.person_understanding.care_support_considerations.recorded_decisions.slice(0, 3).map((record, index) => (
+                        {projection.decision_support.decisions.slice(0, 3).map((record, index) => (
                           <p key={record.record_id || "decision-" + index}>
                             {caregiverSafeAssistantText(record.title || record.content || "") || "A decision was recorded."}
                             {record.lifecycle_status === "proposed_or_unreviewed" ? " This decision still needs review." : ""}
@@ -2236,10 +2238,10 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                         ))}
                       </div>
                     )}
-                    {projection.person_understanding.care_support_considerations.reported_outcomes.length > 0 && (
+                    {projection.decision_support.outcomes.length > 0 && (
                       <div className="lcr-current-fact">
                         <strong>Reported outcomes</strong>
-                        {projection.person_understanding.care_support_considerations.reported_outcomes.slice(0, 3).map((record, index) => (
+                        {projection.decision_support.outcomes.slice(0, 3).map((record, index) => (
                           <p key={record.record_id || "outcome-" + index}>
                             {caregiverSafeAssistantText(record.content || "") || "An outcome was reported."}
                             {record.decision_link_status === "verified_same_person" ? " Linked to a recorded decision." : " Not confirmed as linked to a recorded decision."}
@@ -2247,10 +2249,10 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                         ))}
                       </div>
                     )}
-                    {projection.person_understanding.care_support_considerations.follow_up_candidates.length > 0 && (
+                    {projection.decision_support.follow_up_candidates.length > 0 && (
                       <div className="lcr-current-fact">
                         <strong>Still to check</strong>
-                        {projection.person_understanding.care_support_considerations.follow_up_candidates.slice(0, 3).map((record, index) => (
+                        {projection.decision_support.follow_up_candidates.slice(0, 3).map((record, index) => (
                           <div key={record.record_id || "follow-up-" + index}>
                             <p>{caregiverSafeAssistantText(record.content || "") || "A decision may need an outcome recorded."}</p>
                             {record.caregiver_action && (
