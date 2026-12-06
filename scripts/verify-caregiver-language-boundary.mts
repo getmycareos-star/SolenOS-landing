@@ -25,10 +25,10 @@ assert.equal(caregiverStatusLabel("verified"), "Checked against another note or 
 assert.equal(caregiverStatusLabel("uncertain"), "Not sure yet");
 assert.equal(caregiverStatusLabel("unresolved"), "Still needs attention");
 
-const caregiverAccessPanel = readFileSync("src/components/mvp-workspace/CaregiverAccessPanel.tsx", "utf8");
-assert.match(caregiverAccessPanel, /Responsibilities needing confirmation/, "coverage uncertainty must be visible in plain caregiver language");
-assert.match(caregiverAccessPanel, /No current caregiver is confirmed for this task/, "uncovered responsibilities must not be hidden behind technical status codes");
-assert.match(caregiverAccessPanel, /This caregiver has not confirmed the responsibility/, "unconfirmed responsibility must not be presented as accepted coverage");
+const coveragePanel = readFileSync("src/components/mvp-workspace/CaregiverAccessPanel.tsx", "utf8");
+assert.match(coveragePanel, /Responsibilities needing confirmation/, "coverage uncertainty must be visible in plain caregiver language");
+assert.match(coveragePanel, /No current caregiver is confirmed for this task/, "uncovered responsibilities must not be hidden behind technical status codes");
+assert.match(coveragePanel, /This caregiver has not confirmed the responsibility/, "unconfirmed responsibility must not be presented as accepted coverage");
 
 assert.equal(caregiverStatusLabel("in_progress"), "In progress");
 assert.equal(caregiverStatusLabel("waiting_for_information"), "Waiting for information");
