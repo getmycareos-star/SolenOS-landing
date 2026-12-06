@@ -19,6 +19,9 @@ import {
   type SituationTrajectoryState,
   transitionChangeConfirmation,
   transitionSituationState,
+  getSignificanceAssessmentReviews,
+  createSignificanceAssessmentReview,
+  type SignificanceAssessmentReviewHistory,
 } from "@/api/change-intelligence";
 
 function caregiverChangeLabel(change: PersistedChange): string {
@@ -93,6 +96,11 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
   const [details, setDetails] = useState<Record<string, ChangeDetail>>({});
   const [detailErrors, setDetailErrors] = useState<Record<string, string>>({});
   const [confirmationReasons, setConfirmationReasons] = useState<Record<string, string>>({});
+  const [significanceReviewHistory, setSignificanceReviewHistory] = useState<Record<string, SignificanceAssessmentReviewHistory>>({});
+  const [significanceReviewReasons, setSignificanceReviewReasons] = useState<Record<string, string>>({});
+  const [significanceCorrections, setSignificanceCorrections] = useState<Record<string, string>>({});
+  const [significanceReviewErrors, setSignificanceReviewErrors] = useState<Record<string, string>>({});
+  const [significanceReviewSavingIds, setSignificanceReviewSavingIds] = useState<string[]>([]);
   const [transitioningIds, setTransitioningIds] = useState<string[]>([]);
   const [changeOffset, setChangeOffset] = useState(0);
   const [patternOffset, setPatternOffset] = useState(0);
@@ -172,12 +180,67 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
       const detail = await getPersistedChangeDetail(changeId, personId);
       if (personIdRef.current !== personId) return;
       setDetails((current) => ({ ...current, [changeId]: detail }));
+      if (detail.significance_assessment?.id) {
+        const reviewHistory = await getSignificanceAssessmentReviews(detail.significance_assessment.id, personId);
+        if (personIdRef.current !== personId) return;
+        setSignificanceReviewHistory((current) => ({ ...current, [changeId]: reviewHistory }));
+      }
     } catch (reason: unknown) {
       if (personIdRef.current !== personId) return;
       setDetailErrors((current) => ({
         ...current,
         [changeId]: caregiverSafeErrorMessage(),
       }));
+    }
+  }
+
+  async function saveSignificanceReview(
+    changeId: string,
+    action: "acknowledge" | "dispute" | "correct" | "follow_up",
+  ) {
+    const detail = details[changeId];
+    const assessmentId = detail?.significance_assessment?.id;
+    const reason = (significanceReviewReasons[changeId] ?? "").trim();
+    const corrected = (significanceCorrections[changeId] ?? "").trim();
+    const history = significanceReviewHistory[changeId];
+    if (!assessmentId || !history) {
+      setSignificanceReviewErrors((current) => ({ ...current, [changeId]: "The assessment review history is unavailable. Reload the evidence before continuing." }));
+      return;
+    }
+    if (reason.length < 8) {
+      setSignificanceReviewErrors((current) => ({ ...current, [changeId]: "Please explain your review in at least eight characters." }));
+      return;
+    }
+    if (action === "correct" && corrected.length < 3) {
+      setSignificanceReviewErrors((current) => ({ ...current, [changeId]: "Enter the corrected interpretation before saving." }));
+      return;
+    }
+    setSignificanceReviewSavingIds((current) => [...current, changeId]);
+    setSignificanceReviewErrors((current) => { const next = { ...current }; delete next[changeId]; return next; });
+    try {
+      await createSignificanceAssessmentReview(assessmentId, {
+        action,
+        reason,
+        ...(action === "correct" ? { corrected_interpretation: corrected } : {}),
+        evidence_ids: detail.significance_assessment?.supporting_lcr_record_ids ?? [],
+        expected_previous_review_id: history.reviews.length
+          ? history.reviews[history.reviews.length - 1].id
+          : null,
+      }, personId);
+      if (personIdRef.current !== personId) return;
+      const refreshed = await getSignificanceAssessmentReviews(assessmentId, personId);
+      if (personIdRef.current !== personId) return;
+      setSignificanceReviewHistory((current) => ({ ...current, [changeId]: refreshed }));
+      setSignificanceReviewReasons((current) => ({ ...current, [changeId]: "" }));
+      setSignificanceCorrections((current) => ({ ...current, [changeId]: "" }));
+    } catch {
+      if (personIdRef.current === personId) {
+        setSignificanceReviewErrors((current) => ({ ...current, [changeId]: "The assessment review could not be saved. The generated finding has not been changed." }));
+      }
+    } finally {
+      if (personIdRef.current === personId) {
+        setSignificanceReviewSavingIds((current) => current.filter((id) => id !== changeId));
+      }
     }
   }
 
@@ -556,6 +619,58 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
                         <strong>Review history</strong>
                         <ul>{details[change.id].confirmation_history.map((entry) => <li key={entry.id}>{caregiverStatusLabel(entry.previous_status) ?? "Previous review"} → {caregiverStatusLabel(entry.new_status) ?? "Updated review"}: {caregiverSourceText(entry.reason) ?? "No explanation recorded"} ({new Date(entry.created_at).toLocaleString()})</li>)}</ul>
                       </div>
+                    ) : null}
+                    {details[change.id].significance_assessment?.id ? (
+                      <section className="mt-4 rounded-lg border p-3 space-y-3" aria-label="Care significance assessment review">
+                        <div>
+                          <strong>Review SolenOS’s assessment</strong>
+                          <p className="panel-muted">This records your view of the generated finding. It does not change the original care records or turn an interpretation into a confirmed fact.</p>
+                        </div>
+                        {significanceReviewHistory[change.id] ? (
+                          <>
+                            <p className="panel-muted">Assessment review: {significanceReviewHistory[change.id].review_status.replaceAll("_", " ")}</p>
+                            {significanceReviewHistory[change.id].reviews.map((review) => (
+                              <article key={review.id} className="border-t pt-2">
+                                <strong>{review.action.replaceAll("_", " ")}</strong>
+                                <p>{caregiverSourceText(review.reason) ?? "No explanation recorded."}</p>
+                                {review.corrected_interpretation ? <p>{caregiverSourceText(review.corrected_interpretation)}</p> : null}
+                                <p className="panel-muted">{new Date(review.created_at).toLocaleString()}</p>
+                              </article>
+                            ))}
+                            {significanceReviewHistory[change.id].review_history_truncated ? <p className="panel-muted">Earlier review history is not fully displayed.</p> : null}
+                          </>
+                        ) : <p className="panel-muted">Loading assessment review history…</p>}
+                        {significanceReviewHistory[change.id]?.assessment_active ? (
+                          <>
+                            <label>
+                              <span>What should SolenOS know about this assessment?</span>
+                              <textarea
+                                rows={2}
+                                maxLength={2000}
+                                value={significanceReviewReasons[change.id] ?? ""}
+                                onChange={(event) => setSignificanceReviewReasons((current) => ({ ...current, [change.id]: event.target.value }))}
+                              />
+                            </label>
+                            <label>
+                              <span>Corrected interpretation (only when correcting)</span>
+                              <textarea
+                                rows={2}
+                                maxLength={3000}
+                                value={significanceCorrections[change.id] ?? ""}
+                                onChange={(event) => setSignificanceCorrections((current) => ({ ...current, [change.id]: event.target.value }))}
+                              />
+                            </label>
+                            <div className="lcr-inline-actions">
+                              <button type="button" disabled={significanceReviewSavingIds.includes(change.id)} onClick={() => void saveSignificanceReview(change.id, "acknowledge")}>I have reviewed this</button>
+                              <button type="button" disabled={significanceReviewSavingIds.includes(change.id)} onClick={() => void saveSignificanceReview(change.id, "dispute")}>I disagree</button>
+                              <button type="button" disabled={significanceReviewSavingIds.includes(change.id)} onClick={() => void saveSignificanceReview(change.id, "follow_up")}>Needs follow-up</button>
+                              <button type="button" disabled={significanceReviewSavingIds.includes(change.id)} onClick={() => void saveSignificanceReview(change.id, "correct")}>Save correction</button>
+                            </div>
+                            {significanceReviewSavingIds.includes(change.id) ? <p role="status" className="panel-muted">Saving your assessment review…</p> : null}
+                          </>
+                        ) : <p className="panel-muted">This assessment is historical. Its review history is preserved, but a superseded assessment cannot receive new decisions.</p>}
+                        {significanceReviewErrors[change.id] ? <p role="alert" className="panel-muted">{significanceReviewErrors[change.id]}</p> : null}
+                      </section>
                     ) : null}
                   </div>
                 ) : null}
