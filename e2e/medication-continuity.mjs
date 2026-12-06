@@ -107,6 +107,46 @@ async function createAppointmentMedicationQuestion(identity, reportText, key, ex
   return question;
 }
 
+async function recordAdministrationAndSupplyReports(identity, medication) {
+  const saved = await request("/api/v1/daily/log", {
+    token: identity.token,
+    method: "POST",
+    body: {
+      person_id: identity.personId,
+      caregiver_id: identity.caregiverId,
+      capture_kind: "medicine",
+      capture_idempotency_key: `browser-administration-supply-${suffix}`,
+      medications: [
+        { medication_id: medication.medicationId, medication_name: medication.medicationName, status: "given", dose: "5 mg", note: "Caregiver reports the morning dose was given." },
+        { medication_id: medication.medicationId, medication_name: medication.medicationName, status: "missed", dose: "5 mg", note: "The evening dose was not taken." },
+        { medication_id: medication.medicationId, medication_name: medication.medicationName, status: "withheld", dose: "5 mg", note: "The dose was withheld while the caregiver sought professional advice." },
+        { medication_id: medication.medicationId, medication_name: medication.medicationName, status: "refused", dose: "5 mg", note: "The person declined the dose." },
+        { medication_id: medication.medicationId, medication_name: medication.medicationName, status: "uncertain", dose: "5 mg", note: "The caregiver is unsure whether the dose was taken." },
+        { medication_id: medication.medicationId, medication_name: medication.medicationName, status: "scheduled", scheduled_for: new Date(Date.now() + 60 * 60 * 1000).toISOString(), note: "An upcoming dose is planned." },
+        { medication_id: medication.medicationId, medication_name: medication.medicationName, status: "out_of_stock", note: "The household has no supply left." },
+        { medication_id: medication.medicationId, medication_name: medication.medicationName, status: "running_low", note: "Only two doses remain in the supply." },
+        { medication_id: medication.medicationId, medication_name: medication.medicationName, status: "refill_requested", note: "A refill request was submitted to the pharmacy." },
+        { medication_id: medication.medicationId, medication_name: medication.medicationName, status: "pharmacy_unavailable", note: "The pharmacy reports that this medicine is unavailable." },
+      ],
+      vitals: [],
+      scales: [],
+      notes: "",
+    },
+  });
+  assert.equal(saved.status, 200, JSON.stringify(saved.payload));
+  const intelligence = await request("/api/v1/care-continuity/medications/intelligence", {
+    token: identity.token,
+  });
+  assert.equal(intelligence.status, 200, JSON.stringify(intelligence.payload));
+  assert.equal(intelligence.payload.counts.reported_given_doses, 1);
+  assert.equal(intelligence.payload.counts.reported_missed_or_not_taken_doses, 1);
+  assert.equal(intelligence.payload.counts.reported_withheld_doses, 1);
+  assert.equal(intelligence.payload.counts.reported_refusals, 1);
+  assert.equal(intelligence.payload.counts.reported_uncertain_administration, 1);
+  assert.equal(intelligence.payload.counts.scheduled_doses_not_confirmed_as_given, 1);
+  assert.equal(intelligence.payload.counts.reported_availability_issues, 4);
+}
+
 async function createUnmatchedMedicationReport(identity, medicationName) {
   const saved = await request("/api/v1/daily/log", {
     token: identity.token,
@@ -173,6 +213,7 @@ try {
   const owner = await createReviewedMedication("Medication continuity E2E owner", ownerMedication);
   const other = await createReviewedMedication("Medication continuity E2E other", otherMedication);
   const doseMedication = await addReviewedMedication(owner.token, ownerDoseMedication);
+  await recordAdministrationAndSupplyReports(owner, owner);
   const unmatchedMedicationName = `SolenOS E2E unmatched medicine ${suffix}`;
   const unmatchedQuestion = await createUnmatchedMedicationReport(owner, unmatchedMedicationName);
   const unmatchedMedication = await request("/api/v1/care-continuity/medications", {
@@ -196,6 +237,15 @@ try {
   const ownerView = await openCareInformation(owner);
   const stopCard = ownerView.page.locator(".medication-continuity-panel__item").filter({ hasText: ownerMedication });
   await stopCard.getByRole("heading", { name: ownerMedication }).waitFor({ state: "visible", timeout: 30000 });
+  await ownerView.page.getByRole("heading", { name: "Reported doses given" }).waitFor({ state: "visible", timeout: 30000 });
+  await ownerView.page.getByRole("heading", { name: "Reported doses not taken or given" }).waitFor({ state: "visible", timeout: 30000 });
+  await ownerView.page.getByRole("heading", { name: "Reported doses withheld" }).waitFor({ state: "visible", timeout: 30000 });
+  await ownerView.page.getByRole("heading", { name: "Reported doses refused" }).waitFor({ state: "visible", timeout: 30000 });
+  await ownerView.page.getByRole("heading", { name: "Administration not confirmed" }).waitFor({ state: "visible", timeout: 30000 });
+  await ownerView.page.getByRole("heading", { name: "Planned doses (not confirmed as given)" }).waitFor({ state: "visible", timeout: 30000 });
+  await ownerView.page.getByRole("heading", { name: "Medicine supply concerns reported" }).waitFor({ state: "visible", timeout: 30000 });
+  await ownerView.page.getByText("Only two doses remain in the supply.", { exact: false }).waitFor({ state: "visible", timeout: 30000 });
+  await ownerView.page.getByText("The pharmacy reports that this medicine is unavailable.", { exact: false }).waitFor({ state: "visible", timeout: 30000 });
   await stopCard.getByText("Review this medication change", { exact: true }).click();
   await stopCard.getByLabel("Confirmed medication status").selectOption("discontinued");
   await stopCard.getByLabel("Who confirmed this?").selectOption("prescriber");
