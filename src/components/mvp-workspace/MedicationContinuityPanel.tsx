@@ -8,7 +8,7 @@ import { ensureAnonymousSession, getJSON } from "@/api/client";
 function medicationEventLabel(item: { title?: string; medication_name?: string | null; reported_status?: string; note?: string | null }, fallback: string) {
   const details = [
     item.medication_name,
-    item.reported_status?.replaceAll("_", " "),
+    item.reported_status?.replace(/_/g, " "),
     item.note,
   ].filter((value): value is string => Boolean(value && value.trim()));
   return details.join(" — ") || item.title || fallback;
