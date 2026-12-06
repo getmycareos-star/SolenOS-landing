@@ -563,9 +563,19 @@ export async function listCideDecisions(requestedPersonId?: string): Promise<Cid
   return Array.isArray(result.decisions) ? result.decisions : [];
 }
 
-export async function evaluateCideDecisions(requestedPersonId?: string): Promise<void> {
+export type CideEvaluationResult = {
+  status: "complete" | "partial" | string;
+  source_scan_truncated: boolean;
+  source_scan_counts?: Record<string, number>;
+  limitations?: string[];
+  candidate_count?: number;
+  created_count?: number;
+  existing_count?: number;
+};
+
+export async function evaluateCideDecisions(requestedPersonId?: string): Promise<CideEvaluationResult> {
   const personId = encodeURIComponent(requirePersonId(requestedPersonId));
-  await postJSON(`/change/cide/${personId}/evaluate`, {});
+  return await postJSON(`/change/cide/${personId}/evaluate`, {}) as CideEvaluationResult;
 }
 
 export async function recordCideDecisionOutcome(

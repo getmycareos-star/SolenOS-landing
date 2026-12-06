@@ -370,3 +370,11 @@ assert(
     && /cideIdempotencyKeysRef\.current\.delete\(retryKey\)/.test(panel),
   "a retry after a lost response must reuse the same outcome idempotency key",
 );
+
+
+assert(
+  /source_scan_truncated/.test(panel)
+    && /could not review every saved care record/.test(panel)
+    && /Promise<CideEvaluationResult>/.test(api),
+  "a partial source scan must be disclosed instead of being presented as a complete review",
+);

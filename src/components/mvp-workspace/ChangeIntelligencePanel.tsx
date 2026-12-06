@@ -132,6 +132,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
   const [cideDecisions, setCideDecisions] = useState<CideDecision[]>([]);
   const [cideLoading, setCideLoading] = useState(false);
   const [cideError, setCideError] = useState<string | null>(null);
+  const [cidePartialWarning, setCidePartialWarning] = useState(false);
   const [cideSavingIds, setCideSavingIds] = useState<string[]>([]);
   const cideIdempotencyKeysRef = useRef<Map<string, string>>(new Map());
   const [patterns, setPatterns] = useState<PersistedPattern[]>([]);
@@ -169,9 +170,16 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
     setCideLoading(true);
     setCideError(null);
     try {
-      if (evaluate) await evaluateCideDecisions(personId);
+      let partial = false;
+      if (evaluate) {
+        const result = await evaluateCideDecisions(personId);
+        partial = result.status === "partial" || result.source_scan_truncated === true;
+      }
       const rows = await listCideDecisions(personId);
-      if (personIdRef.current === personId) setCideDecisions(rows);
+      if (personIdRef.current === personId) {
+        setCideDecisions(rows);
+        setCidePartialWarning(partial || rows.some((item) => item.source_snapshot?.source_scan_truncated === true));
+      }
     } catch {
       if (personIdRef.current === personId) {
         setCideError("The latest care decisions could not be loaded. The saved care information has not been changed.");
@@ -507,6 +515,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
     setChanges([]);
     setCideDecisions([]);
     setCideError(null);
+    setCidePartialWarning(false);
     setCideLoading(false);
     setCideSavingIds([]);
     setPatterns([]);
@@ -641,6 +650,9 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
       </div>
       {loading ? <p role="status" className="panel-muted">Loading care changes…</p> : null}
       {cideError ? <p role="alert" className="panel-muted">{cideError}</p> : null}
+      {cidePartialWarning ? (
+        <p role="status" className="panel-muted">SolenOS could not review every saved care record in this check. The findings shown may not include everything.</p>
+      ) : null}
       {cideLoading && cideDecisions.length === 0 ? <p role="status" className="panel-muted">Checking saved care information…</p> : null}
       {cideDecisions.length > 0 ? (
         <div className="space-y-3" aria-label="Care decisions">
