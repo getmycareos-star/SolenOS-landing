@@ -162,6 +162,7 @@ export function toHighSignalStressLayerPayload(
     sleepDisruptionRisk: result.sleepDisruptionRisk,
     uncertaintyIndex: result.uncertaintyIndex,
     safetyStressEnvironmentFlag: result.safetyStressEnvironmentFlag,
+    caregiverImpactReported: result.caregiverImpactReported,
     acuteCaregiverBurnoutRiskState: result.acuteCaregiverBurnoutRiskState,
     containmentModeEngaged: containmentEngaged,
     groundingMessage: result.groundingMessage,
