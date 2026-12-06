@@ -90,6 +90,9 @@ export async function loadAdaptationEvents(): Promise<PersistedAdaptationEvent[]
 
 export type AdaptationOutcomeSummary = {
   window_days: 30;
+  workflow_activity: Record<string, Record<string, number>>;
+  workflow_activity_consent: "active" | "not_enabled";
+  time_saved_measurement: "not_available";
   caregiver_reported_feedback_count: number;
   caregiver_reported_helpful: number;
   caregiver_reported_not_helpful: number;
