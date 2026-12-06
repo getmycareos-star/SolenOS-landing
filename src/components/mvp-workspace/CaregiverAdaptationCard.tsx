@@ -354,8 +354,10 @@ export function CaregiverAdaptationCard() {
         <Button variant="secondary" disabled={loading || baselineSaving} loading={baselineSaving} onClick={() => void saveDurationBaseline()}>Save my starting estimate</Button>
         {outcomes?.duration_comparisons.filter((item) => item.workflow === "daily_care" && item.task_key === "record_daily_update" && item.adaptation_version === profile.version).map((item) => <p key={item.task_key}>Your starting estimate: {Math.round(item.baseline_seconds / 60)} minutes. Under adaptation version {item.adaptation_version}, median elapsed time across {item.observed_sample_count} completed updates: {Math.round(item.observed_median_seconds / 60)} minutes. Difference: {item.difference_seconds >= 0 ? "shorter by " : "longer by "}{(Math.abs(item.difference_seconds) / 60).toFixed(1)} minutes. This is an elapsed-time comparison, not a measure of active work or proof of time saved.</p>)}
       </details>
-      <div className="mobile-settings-hint" aria-label="Share your availability with family">
-        <strong>Let your care team know what help you can offer</strong>
+      <details className="mobile-settings-hint" aria-label="Share your availability with family">
+        <summary><strong>Share your availability with family</strong></summary>
+        <div>
+        <p>Let your care team know what help you can offer. Only you can confirm your availability. It expires after 7 days unless you confirm again.</p>
         <p>Only you can confirm your availability. This is not an assignment, and it expires after 7 days unless you confirm again.</p>
         <label className="mobile-settings-label">Your availability
           <select className="mobile-settings-input" value={availabilityStatus} disabled={loading || availabilitySaving} onChange={(event) => setAvailabilityStatus(event.target.value as typeof availabilityStatus)}>
@@ -392,7 +394,8 @@ export function CaregiverAdaptationCard() {
             {" · "}{item.support_scope.replaceAll("_", " ")}
           </li>)}
         </ul>}
-      </div>
+        </div>
+      </details>
       {family && <div className="mobile-settings-hint" aria-live="polite">
         <strong>Care team overview</strong>
         <p>{family.caregiver_count} caregivers are listed. Availability: {family.availability.available} available, {family.availability.limited} limited, {family.availability.unavailable} unavailable, {family.availability.unknown} unknown. Willingness: {family.willingness.willing} willing, {family.willingness.not_willing} not willing, {family.willingness.unknown} unknown.</p>
@@ -400,8 +403,9 @@ export function CaregiverAdaptationCard() {
         <p>{family.interpretation}</p>
       </div>}
       <Button onClick={() => void save()} disabled={loading || saving || Boolean(error)} loading={saving}>Save support preferences</Button>
-      <div className="mobile-settings-hint">
-        <strong>Is recording a daily update taking less effort?</strong>
+      <details className="mobile-settings-hint">
+        <summary><strong>Is recording a daily update taking less effort?</strong></summary>
+        <div>
         <p>Compare with the effort it took when you started using this update flow. This is your own report, linked to your current adaptation settings, not a clinical measure. You can check in again as your circumstances change.</p>
         <label className="mobile-settings-label">How does it feel now?
           <select className="mobile-settings-input" value={effortChange} disabled={loading || feedbackSaving} onChange={(event) => setEffortChange(event.target.value as typeof effortChange)}>
@@ -416,7 +420,8 @@ export function CaregiverAdaptationCard() {
         <Button variant="secondary" disabled={loading || feedbackSaving} loading={feedbackSaving} onClick={() => void saveEffortCheckIn()}>Save effort check-in</Button>
         {outcomes && <p>Effort check-ins in the last 90 days: {outcomes.effort_observations_90d}. Less effort: {(outcomes.effort_change_distribution_90d.much_less || 0) + (outcomes.effort_change_distribution_90d.a_little_less || 0)}. About the same: {outcomes.effort_change_distribution_90d.about_the_same || 0}. More effort: {(outcomes.effort_change_distribution_90d.a_little_more || 0) + (outcomes.effort_change_distribution_90d.much_more || 0)}. These are caregiver reports, not proof that SolenOS caused a change.</p>}
         {outcomes && <p>For your current settings version ({profile.version}): less effort {((outcomes.effort_change_by_adaptation_version_90d[String(profile.version)]?.much_less || 0) + (outcomes.effort_change_by_adaptation_version_90d[String(profile.version)]?.a_little_less || 0))}, about the same {outcomes.effort_change_by_adaptation_version_90d[String(profile.version)]?.about_the_same || 0}, more effort {((outcomes.effort_change_by_adaptation_version_90d[String(profile.version)]?.a_little_more || 0) + (outcomes.effort_change_by_adaptation_version_90d[String(profile.version)]?.much_more || 0))}.</p>}
-      </div>
+        </div>
+      </details>
       <div className="mobile-settings-hint">
         <strong>Is SolenOS making things easier to manage?</strong>
         <p>This is optional. Your answer helps us understand whether these changes are useful.</p>
