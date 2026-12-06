@@ -60,6 +60,27 @@ function displayDate(value?: string | null): string {
   return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleString();
 }
 
+function voiceStatusLabel(status?: string | null): string {
+  switch (status) {
+    case "accepted":
+    case "caregiver_reviewed":
+      return "Caregiver reviewed";
+    case "reported":
+      return "Not reviewed yet";
+    case "review_required":
+      return "Needs review";
+    case "rejected":
+      return "Not added to current care information";
+    case "superseded":
+      return "Replaced by a correction";
+    case "withdrawn":
+    case "retracted":
+      return "Withdrawn";
+    default:
+      return "Status unavailable";
+  }
+}
+
 function reviewWindowStatus(entry: VoiceEntry): string {
   if (entry.freshness_status === "not_reviewed") {
     return "A caregiver has not reviewed this report as a current care detail.";
@@ -488,7 +509,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           const canCorrect = ["reported", "review_required", "accepted", "caregiver_reviewed"].includes(status);
           const canWithdraw = ["reported", "accepted", "caregiver_reviewed"].includes(status);
           return <article key={entry.id} className="rounded-lg border p-3 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-sm">{categoryLabel}</strong><span className="text-xs">{status === "accepted" || status === "caregiver_reviewed" ? "Caregiver reviewed" : status.replaceAll("_", " ")}</span></div>
+            <div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-sm">{categoryLabel}</strong><span className="text-xs">{voiceStatusLabel(status)}</span></div>
             {entry.assertion_kind === "current_state" && <p className="text-xs text-muted-foreground">{reviewWindowStatus(entry)}</p>}
             <p className="whitespace-pre-wrap text-sm">{entry.asserted_value || entry.source_text}</p>
             {context.record_kind === "care_decision_participation" && <div className="rounded-md bg-muted/40 p-3 text-xs space-y-1">
