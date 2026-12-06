@@ -105,8 +105,8 @@ const inferredOnlyContainment = evaluateContainmentMode({
   },
   identityDrift: { driftLevel: "FRAGMENTED", signals: ["inferred"], explanation: "inferred only" },
   emotionalContradictionLoops: [{
-    id: "inferred-loop", description: "inferred", triggersBehaviorChange: true,
-    severity: "HIGH", evidence: [],
+    id: "inferred-loop", category: "obligation_vs_burnout",
+    summary: "inferred", triggersBehaviorChange: true, severity: "HIGH",
   }],
   highSignalStress: recipientOnlyStress,
 });
