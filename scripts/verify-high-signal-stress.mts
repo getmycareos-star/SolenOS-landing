@@ -15,6 +15,7 @@ import {
   processCaregiverPsychologicalLoad,
   shapeContainmentOutput,
   toHighSignalStressLayerPayload,
+  toCaregiverPsychologicalLoadPayload,
 } from "../src/lib/caregiver-psychological-load";
 
 function assert(cond: unknown, msg: string): asserts cond {
@@ -122,6 +123,9 @@ const layer = processCaregiverPsychologicalLoad({
 assert(layer.guarantee.ok, `layer guarantee: ${layer.guarantee.violations.join(", ")}`);
 assert(layer.containmentMode.engaged, "process layer containment");
 assert(layer.emotionalValidation !== null, "emotional validation");
+const psychologicalPayload = toCaregiverPsychologicalLoadPayload(layer);
+assert(psychologicalPayload.caregiverImpactReported === true,
+  "psychological payload preserves explicit caregiver-impact provenance");
 assert(
   layer.emotionalValidation!.message === ACUTE_BURNOUT_GROUNDING_MESSAGE,
   "acute grounding validation",
