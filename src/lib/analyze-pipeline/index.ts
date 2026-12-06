@@ -900,9 +900,14 @@ export async function runAnalyzePipelineWithObservability(
   const existingCareProfileForComparison = persistedCareProfileState
     ? { ...persistedCareProfileState, userId: "__caregiver_scoped__" }
     : null;
+  const canonicalCareProfile = (value: unknown) => JSON.stringify(value, (_key, current) =>
+    current && typeof current === "object" && !Array.isArray(current)
+      ? Object.fromEntries(Object.entries(current).sort(([left], [right]) => left.localeCompare(right)))
+      : current,
+  );
   if (
     !existingCareProfileForComparison ||
-    JSON.stringify(careProfileStateForPersistence) !== JSON.stringify(existingCareProfileForComparison)
+    canonicalCareProfile(careProfileStateForPersistence) !== canonicalCareProfile(existingCareProfileForComparison)
   ) {
     try {
       await savePersistedCareProfileState(
