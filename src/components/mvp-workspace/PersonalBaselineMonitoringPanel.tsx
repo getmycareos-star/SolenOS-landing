@@ -361,6 +361,8 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
               <li key={row.id}>
                 <strong>{readableState(row.previous_state)} → {readableState(row.current_state)}</strong>
                 <span>{subjectLabel(row)} · {changeStatusLabel(row)} · {frequencyLabel(row)}</span>
+                <span>{observationSpanLabel(row)}</span>
+                {reportedTimingLabel(row.reported_timing) && <span>{reportedTimingLabel(row.reported_timing)}</span>}
                 <span>{dateRange(row.comparison_window_start, row.comparison_window_end)}</span>
               </li>
             ))}
