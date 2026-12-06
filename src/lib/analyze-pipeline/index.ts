@@ -121,7 +121,12 @@ import {
   processCareProfileLayer,
   toCareProfileLayerPayload,
   type CareProfileLayerPayload,
+  type CareProfileState,
 } from "../care-profile";
+import {
+  loadPersistedCareProfileState,
+  savePersistedCareProfileState,
+} from "../adaptation-engine/persistence";
 import {
   applyCareContextBehaviorWeighting,
   applyCareContextGovernanceWeighting,
@@ -854,7 +859,19 @@ export async function runAnalyzePipelineWithObservability(
     ),
   };
 
-  // Step 7b: CARE PROFILE LAYER — after memory/context, before emotional/time/priority weighting
+  // Step 7b: CARE PROFILE LAYER — restore the authenticated caregiver's
+  // versioned state from PostgreSQL before applying this input's signals.
+  let persistedCareProfileVersion = 0;
+  let persistedCareProfileState: CareProfileState | null = null;
+  try {
+    const persisted = await loadPersistedCareProfileState();
+    persistedCareProfileVersion = persisted.version;
+    persistedCareProfileState = persisted.care_profile_state;
+  } catch {
+    // Personalization persistence must not block care capture or analysis.
+    // The current session can continue with its validated in-memory state.
+  }
+
   const careProfileLayer = processCareProfileLayer({
     telemetry_user_id: params.telemetry_user_id,
     input: structuredInput.raw_input,
@@ -864,7 +881,30 @@ export async function runAnalyzePipelineWithObservability(
       governanceSettings?.privacyControl.disableInferenceEngine ??
       DEFAULT_SOLENOS_SETTINGS.privacyControl.disableInferenceEngine
     ),
+    initialState: persistedCareProfileState,
   });
+
+  const careProfileStateForPersistence = {
+    ...careProfileLayer.state,
+    userId: "__caregiver_scoped__",
+  };
+  const existingCareProfileForComparison = persistedCareProfileState
+    ? { ...persistedCareProfileState, userId: "__caregiver_scoped__" }
+    : null;
+  if (
+    !existingCareProfileForComparison ||
+    JSON.stringify(careProfileStateForPersistence) !== JSON.stringify(existingCareProfileForComparison)
+  ) {
+    try {
+      await savePersistedCareProfileState(
+        persistedCareProfileVersion,
+        careProfileStateForPersistence,
+      );
+    } catch {
+      // A concurrent update or temporary persistence failure must not block
+      // the caregiver's current request. The next request reloads server state.
+    }
+  }
   if (!careProfileLayer.guarantee.ok) {
     console.warn(
       "[analyze-pipeline] care profile guarantee violations:",
