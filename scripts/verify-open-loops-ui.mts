@@ -122,6 +122,7 @@ assert.match(appointmentWorkspace, /if \(item\.status === 'Done'[\s\S]*?const ex
 assert.match(appointmentWorkspace, /const staleFollowUp = error instanceof ApiResponseError[\s\S]*?changed after it was shown[\s\S]*?Refresh the care record/, "stale appointment follow-up conflicts must tell the caregiver to refresh and review");
 
 assert.match(page, /function lifecycleNextStepLabel/, "every follow-up state must map to a plain next step");
+assert.equal((page.match(/<AttentionCard/g) ?? []).length, (page.match(/onReviewDependency=\{reviewDependency\}/g) ?? []).length, "every caregiver follow-up category must wire the dependency review action");
 assert.match(page, /const linkedLoops = loops\.filter\(\(loop\) =>[\s\S]*?loop\.dependency_review_required/, "completed matters awaiting dependency review must remain visible in Needs attention");
 assert.match(page, /Next step: \{lifecycleNextStepLabel\(loop\)\}/, "follow-up cards must display the next step beside the current status");
 assert.match(page, /No action is needed unless new information changes this/, "resolved follow-ups must not create unnecessary work");
