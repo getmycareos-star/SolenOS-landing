@@ -24,6 +24,7 @@ type FollowUp = {
   created_by_caregiver_id?: string | null;
   due_at?: string | null;
   status_note?: string | null;
+  related_supervision_review_id?: string | null;
   assignment_note?: string | null;
   owner_access_status?: string;
 };
@@ -683,10 +684,32 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
           const hasOpenFollowUps = (incident.follow_ups || []).some(
             (item) => !["completed", "cancelled"].includes(item.status),
           );
-          const canResolve = !integrityBlocked && !hasOpenFollowUps && (incident.category !== "environmental_hazard" || (
-            incident.hazard_mitigation?.status === "verified_complete"
-            && incident.source_review_state === "linked_sources_current"
-          ));
+          const supervisionGapReviews = supervision.filter(
+            (item) => item.coverage_status === "gap" || item.left_alone_outcome === "unsafe_situation_reported",
+          );
+          const completedLinkedReviewIds = new Set(
+            (incident.follow_ups || [])
+              .filter((item) => item.status === "completed" && item.related_supervision_review_id)
+              .map((item) => item.related_supervision_review_id as string),
+          );
+          const hasUnaddressedSupervisionGaps = supervisionGapReviews.some(
+            (item) => !item.review_id || !completedLinkedReviewIds.has(item.review_id),
+          );
+          const hasSupervisionVariance = Boolean(
+            intelligence?.downstream_review_signals?.supervision_report_variances?.some(
+              (item) => item.incident_id === incident.id,
+            ),
+          );
+          const hasStaleSources = incident.source_review_state === "review_required";
+          const canResolve = !integrityBlocked
+            && !hasOpenFollowUps
+            && !hasUnaddressedSupervisionGaps
+            && !hasSupervisionVariance
+            && !hasStaleSources
+            && (incident.category !== "environmental_hazard" || (
+              incident.hazard_mitigation?.status === "verified_complete"
+              && incident.source_review_state === "linked_sources_current"
+            ));
           return (
             <article key={incident.id} className="rounded-xl border border-[var(--border)] p-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -700,6 +723,8 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
               {incident.journal_integrity_status === "review_required" ? <p role="alert" className="mt-2 text-xs text-amber-800">Part of this safety history could not be read reliably. {incident.journal_integrity_warning_count || 0} journal issue(s) were found. Do not rely on this record as complete.</p> : null}
               {incident.source_review_state === "review_required" ? <p className="mt-2 text-xs text-amber-800">Some linked information needs to be checked again before it can support a current conclusion.</p> : null}
               {hasOpenFollowUps && !closed ? <p className="mt-2 text-xs text-[var(--muted)]">Complete or cancel open follow-ups before resolving this concern.</p> : null}
+              {hasUnaddressedSupervisionGaps && !closed ? <p className="mt-2 text-xs text-[var(--muted)]">Each reported supervision gap needs a completed follow-up linked to that specific report before this concern can be resolved.</p> : null}
+              {hasSupervisionVariance && !closed ? <p className="mt-2 text-xs text-amber-800">Caregiver reports differ for an overlapping supervision period. Correct or reconcile the reports before resolving this concern.</p> : null}
               {incident.category === "environmental_hazard" ? (
                 <div className="mt-2">
                   <p className="text-xs text-[var(--muted)]">Hazard mitigation: {incident.hazard_mitigation?.status?.replaceAll("_", " ") || "not recorded"}. A reported fix is not the same as a checked fix.</p>
