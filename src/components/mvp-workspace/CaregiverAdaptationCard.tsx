@@ -239,7 +239,7 @@ export function CaregiverAdaptationCard() {
       </details>}
       {family && <div className="mobile-settings-hint" aria-live="polite">
         <strong>Care team overview</strong>
-        <p>{family.caregiver_count} caregiver profile(s) listed. {family.responsibilities.explicitly_accepted} responsibilities are explicitly accepted; {family.responsibilities.pending_confirmation} still need confirmation; {family.responsibilities.identified_gaps} identified gaps.</p>
+        <p>{family.caregiver_count} caregiver profile(s) listed. {family.responsibilities.explicitly_accepted} responsibilities are explicitly accepted; {family.responsibilities.pending_confirmation} still need confirmation; {family.responsibilities.identified_gaps} identified gaps; {family.responsibilities.ambiguous_or_conflicting} unclear or conflicting responsibilities.</p>
         <p>{family.interpretation}</p>
       </div>}
       <Button onClick={() => void save()} disabled={loading || saving || Boolean(error)} loading={saving}>Save support preferences</Button>
