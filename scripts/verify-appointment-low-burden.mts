@@ -148,3 +148,6 @@ assert.ok(component.includes('Questions that still need an answer'), 'unresolved
 assert.ok(component.includes('intended_answerer_label') && component.includes('awaiting_response') && component.includes('unable_to_confirm'), 'unresolved questions must retain answerer context and distinguish waiting from unknown outcomes');
 assert.ok(component.includes('healthcareQuestions.filter(item => item.question.trim())'), 'structured unresolved questions must persist with the appointment workspace');
 assert.ok(component.includes('healthcare_interaction.questions?.map'), 'saved unresolved questions must be visible in outcome review');
+
+assert.ok(component.includes('Who is responsible for following this up?'), 'question follow-up ownership must be separate from the person expected to answer');
+assert.ok(component.includes('Follow-up owner:'), 'the saved outcome must display the assigned follow-up owner');
