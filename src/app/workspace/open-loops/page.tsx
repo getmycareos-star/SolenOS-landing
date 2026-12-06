@@ -36,6 +36,9 @@ type OpenLoop = {
   appointment_workspace_id?: string | null;
   owner_label?: string | null;
   cancellation_reason?: string | null;
+  linked_evidence?: Array<{ evidence_id: string; state: string }>;
+  source_review_state?: string;
+  requires_source_review?: boolean;
 };
 
 type AttentionDecision = {
@@ -283,6 +286,7 @@ function AttentionCard({ item, loops, onUpdate, onAction, onReviewDependency, on
       <span>Who is following up: {loop?.owner_label ? caregiverSafeAssistantText(loop.owner_label) || "Not recorded" : "No one is assigned yet"}</span>
       <span>Status: {lifecycleLabel(loop)}</span>
       <span>Next step: {lifecycleNextStepLabel(loop)}</span>
+      {loop?.requires_source_review && <span role="status">A linked note or document is missing or withdrawn. Check the original source before relying on this follow-up.</span>}
       <span>Last updated: {loop?.updated_at ? dateLabel(loop.updated_at) : "Not available yet"}</span>
       {item.due_at && <span>Due: {dateLabel(item.due_at)}</span>}
       {item.evidence_status && <span>What we know so far: {caregiverStatusLabel(item.evidence_status) || "Not confirmed"}</span>}
@@ -316,6 +320,7 @@ function AttentionCard({ item, loops, onUpdate, onAction, onReviewDependency, on
       {(item.records || []).map((record) => <p key={record.source + ":" + record.record_id}><strong>{caregiverSourceText(record.title) || "Related care record"}</strong><br />{caregiverInformationAreaLabel(record.source) || "Care information"} · Recorded {dateLabel(record.recorded_at || record.occurred_at)}</p>)}
       {loop?.appointment_id && <p><strong>Related appointment</strong><br />This follow-up is connected to a saved appointment and its history.</p>}
       <p><strong>Related notes and documents</strong><br />{uniqueEvidenceIds(item).length ? `${uniqueEvidenceIds(item).length} related ${uniqueEvidenceIds(item).length === 1 ? "note or document" : "notes or documents"}` : "No notes or documents are linked here."}</p>
+      {loop?.linked_evidence?.length ? <section><strong>Source status</strong><ul>{loop.linked_evidence.map(source => <li key={source.evidence_id}>{source.state === "retired_or_withdrawn" ? "Withdrawn or deleted source" : source.state === "missing_or_not_accessible" ? "Source missing or unavailable" : "Source status: " + (caregiverStatusLabel(source.state) || "Not confirmed")}</li>)}</ul><p>Historical follow-up notes remain saved. A missing or withdrawn source must not be treated as current support.</p></section> : null}
       {item.review_at && <p><strong>{new Date(item.review_at).getTime() <= Date.now() ? "Check-in requested" : "Next check-in"}</strong><br />{dateLabel(item.review_at)}</p>}
       {history && <section className="followup-history"><strong>Previous updates</strong>{history.length === 0 ? <p>No previous updates are available.</p> : <ol>{history.map((event) => <li key={event.id}>{statusLabel(event.event_type)} · {dateLabel(event.created_at)}{event.evidence?.length ? " · " + event.evidence.length + " saved note(s) or document(s)" : ""}</li>)}</ol>}</section>}
       {occurrences && occurrences.length > 0 && <section className="followup-history"><strong>Happened more than once</strong><ol>{occurrences.map((item) => <li key={item.id}>{caregiverInformationAreaLabel(item.source_type) || "Care event"} · {dateLabel(item.occurred_at)}</li>)}</ol></section>}
