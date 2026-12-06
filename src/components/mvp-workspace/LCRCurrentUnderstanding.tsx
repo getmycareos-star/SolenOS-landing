@@ -2348,6 +2348,8 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                           Still unclear: {questions.map((item) => caregiverSafeAssistantText(item)).join("; ")}
                         </p>
                       )}
+                      {record.information_visibility === "shared" && <small>Shared with the care team</small>}
+                      {record.information_visibility === "private" && <small>Private to the caregiver who added it</small>}
                       {record.reported_by && <small>Reported by a caregiver</small>}
                       {record.event_time && <small>When it happened: {formatWhen(record.event_time)}</small>}
                       {record.recorded_at && <small>Saved: {formatWhen(record.recorded_at)}</small>}
