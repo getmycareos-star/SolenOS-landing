@@ -290,6 +290,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
   // Medication form state
   const [medicationForm, setMedicationForm] = useState<{
     medication_name: string;
+    medication_id: string | null;
     status: string;
     dose: string | null;
     scheduled_for: string | null;
@@ -298,6 +299,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
     note: string | null;
   }>({
     medication_name: '',
+    medication_id: null,
     status: '',
     dose: null,
     scheduled_for: null,
@@ -654,6 +656,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
       // Reset medication form
       setMedicationForm({
         medication_name: '',
+        medication_id: null,
         status: '',
         dose: null,
         scheduled_for: null,
@@ -1299,6 +1302,11 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
               other: "Something else",
               refused: "Refused",
               missed: "Missed",
+              withheld: "Withheld",
+              running_low: "Running low",
+              out_of_stock: "No supply available",
+              refill_requested: "Refill requested",
+              pharmacy_unavailable: "Pharmacy could not supply it",
             } as Record<string, string>)[med.status] || caregiverStatusLabel(med.status) || "Status not available"}
           </span>
         </div>
@@ -1794,7 +1802,8 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
                       setMedicationForm((current) => ({
                         ...current,
                         medication_name: selected.name,
-                        dose: selected.dose ?? current.dose,
+                        medication_id: selected.medication_id,
+                        dose: current.dose,
                       }));
                     }
                   }}
@@ -1828,7 +1837,8 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
                       setMedicationForm((current) => ({
                         ...current,
                         medication_name: selected.name,
-                        dose: selected.dose ?? current.dose,
+                        medication_id: null,
+                        dose: current.dose,
                       }));
                     }
                   }}
@@ -1852,7 +1862,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
                 id="capture-medication-name"
                 type="text"
                 value={medicationForm.medication_name}
-                onChange={(e) => { setMedicationError(null); setMedicationFeedback(null); setMedicationForm(prev => ({ ...prev, medication_name: e.target.value })); }}
+                onChange={(e) => { setMedicationError(null); setMedicationFeedback(null); setMedicationForm(prev => ({ ...prev, medication_name: e.target.value, medication_id: e.target.value === prev.medication_name ? prev.medication_id : null })); }}
                 placeholder="Enter medication name"
                 style={{ 
                   width: '100%', 
@@ -1895,9 +1905,14 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
                   <option value="given">Given</option>
                   <option value="refused">Refused</option>
                   <option value="missed">Missed</option>
+                  <option value="withheld">Withheld after a decision to hold it</option>
                   <option value="not_given">Not given (reason unknown)</option>
                   <option value="uncertain">Not sure</option>
                   <option value="scheduled">Scheduled (not confirmed as given)</option>
+                  <option value="running_low">Running low</option>
+                  <option value="out_of_stock">No supply available</option>
+                  <option value="refill_requested">Refill requested</option>
+                  <option value="pharmacy_unavailable">Pharmacy could not supply it</option>
                   <option value="other">Something else</option>
                 </select>
                 {medicationForm.status === "scheduled" && (
@@ -1908,7 +1923,10 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
               </div>
               
               <div style={{ flex: 1 }}>
-                <label htmlFor="medication-dose" style={{ display: 'block', fontSize: 'calc(13px * var(--solenos-text-scale, 1))', fontWeight: '500', marginBottom: '4px' }}>Dose or strength (optional)</label>
+                <label htmlFor="medication-dose" style={{ display: 'block', fontSize: 'calc(13px * var(--solenos-text-scale, 1))', fontWeight: '500', marginBottom: '4px' }}>Dose reported (optional)</label>
+                <p style={{ margin: "0 0 6px", color: "var(--text-secondary)", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
+                  Enter the amount you know was given. Medicine strength and prescribed instructions are recorded separately.
+                </p>
                 <input
                   type="text"
                   id="medication-dose"
