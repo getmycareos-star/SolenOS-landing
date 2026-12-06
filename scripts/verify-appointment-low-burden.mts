@@ -151,3 +151,8 @@ assert.ok(component.includes('healthcare_interaction.questions?.map'), 'saved un
 
 assert.ok(component.includes('Who is responsible for following this up?'), 'question follow-up ownership must be separate from the person expected to answer');
 assert.ok(component.includes('Follow-up owner:'), 'the saved outcome must display the assigned follow-up owner');
+
+assert.ok(component.includes('When did the result become available?') && component.includes('When was the result reported as reviewed?'), 'investigation event times must distinguish result arrival from reported review');
+assert.ok(component.includes('When was the referral issued?') && component.includes('When was it sent to the receiving provider?'), 'referral event times must preserve issue and transmission chronology');
+assert.ok(component.includes('result_received_at: item.result_received_at ? new Date(item.result_received_at).toISOString()'), 'investigation event times must persist as timezone-aware instants');
+assert.ok(component.includes('issued_at: item.issued_at ? new Date(item.issued_at).toISOString()'), 'referral event times must persist as timezone-aware instants');
