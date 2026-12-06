@@ -666,7 +666,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
           ) : null}
           {(intelligence.downstream_review_signals?.supervision_report_variances?.length || 0) > 0 ? (
             <div className="mt-3 border-t border-[var(--border)] pt-2 text-xs text-amber-800">
-              <p>Caregivers gave different reports for {(intelligence.downstream_review_signals?.supervision_report_variances?.length || 0)} comparable supervision period(s). Review both accounts; SolenOS has not chosen one as correct.</p>
+              <p>Reports differ for {(intelligence.downstream_review_signals?.supervision_report_variances?.length || 0)} comparable supervision period(s). Review both accounts; SolenOS has not chosen one as correct.</p>
               {intelligence.downstream_review_signals?.supervision_report_variances?.map((variance, index) => (
                 <p key={variance.review_ids?.join("-") || index} className="mt-1">
                   {variance.overlap_start === variance.overlap_end
