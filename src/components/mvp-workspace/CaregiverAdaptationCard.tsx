@@ -226,7 +226,7 @@ export function CaregiverAdaptationCard() {
           <option value="high">A lot</option>
         </select>}
       </label>
-      {revisions.length > 1 && <details className="mobile-settings-hint">
+      {revisions.some((item) => item.version < profile.version && item.change_source === "explicit_preference") && <details className="mobile-settings-hint">
         <summary>Previous support preferences</summary>
         <ul>
           {revisions.filter((item) => item.version < profile.version && item.change_source === "explicit_preference").slice(0, 5).map((item) => (
