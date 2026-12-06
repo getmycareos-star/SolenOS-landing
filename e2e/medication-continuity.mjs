@@ -147,7 +147,7 @@ try {
   await ownerView.page.getByLabel("What did they confirm?").fill(
     "The prescriber confirmed this medicine was discontinued at the appointment.",
   );
-  await ownerView.page.getByRole("button", { name: "Save confirmed status" }).click();
+  await ownerView.page.getByRole("button", { name: "Save confirmed information" }).click();
   await ownerView.page.getByText(
     "The medication status was updated as a caregiver-reported confirmation. SolenOS has not independently verified the prescription.",
     { exact: true },
