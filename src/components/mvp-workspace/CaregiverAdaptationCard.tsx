@@ -123,6 +123,7 @@ export function CaregiverAdaptationCard() {
           reminder_tolerance: reminderTolerance,
         },
         capacity_state: { ...profile.capacity_state, available_time: capacity, self_reported: true },
+        ...(burdenSource ? { burden_report: { source: burdenSource, intensity: burdenIntensity } } : {}),
       });
       setProfile(next);
       setRevisions(await loadAdaptationRevisions().catch(() => revisions));
