@@ -41,7 +41,7 @@ const SOURCES = [
   ["caregiver_observation", "I observed this"],
   ["caregiver_interpretation", "This is my interpretation"],
   ["third_party_report", "Someone else reported this"],
-  ["professional_documented_assessment", "A professional documented this"],
+  ["professional_documented_assessment", "A caregiver is reporting professional documentation"],
 ] as const;
 const COMMUNICATION_METHODS = [
   ["spoken", "Spoken words"],
