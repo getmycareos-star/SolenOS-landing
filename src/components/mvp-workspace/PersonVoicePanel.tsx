@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getJSON, postJSON, patchJSON } from "@/api/client";
 
 type VoiceEntry = {
@@ -80,15 +80,18 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const requestVersion = useRef(0);
 
   const PAGE_SIZE = 50;
   const load = useCallback(async () => {
     if (!personId) return;
+    const version = ++requestVersion.current;
     setLoading(true);
     setError(null);
     try {
       const params = new URLSearchParams({ limit: String(PAGE_SIZE + 1), field_prefix: "persons_voice." });
       const result = await getJSON(`/care-continuity/assertions/${encodeURIComponent(personId)}?${params.toString()}`);
+      if (requestVersion.current !== version) return;
       const rows = Array.isArray(result) ? result as VoiceEntry[] : [];
       const page = rows.slice(0, PAGE_SIZE);
       setEntries(page);
@@ -96,14 +99,16 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
       setHistoryCursor(last?.recorded_at ? { recorded_at: last.recorded_at, id: last.id } : null);
       setHasMoreEntries(rows.length > PAGE_SIZE);
     } catch (err) {
+      if (requestVersion.current !== version) return;
       setError(err instanceof Error ? err.message : "Person’s Voice could not be loaded.");
     } finally {
-      setLoading(false);
+      if (requestVersion.current === version) setLoading(false);
     }
   }, [personId]);
 
   const loadMore = useCallback(async () => {
     if (!personId || !historyCursor || loadingMore) return;
+    const version = requestVersion.current;
     setLoadingMore(true);
     setError(null);
     try {
@@ -114,6 +119,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
         before_id: historyCursor.id,
       });
       const result = await getJSON(`/care-continuity/assertions/${encodeURIComponent(personId)}?${params.toString()}`);
+      if (requestVersion.current !== version) return;
       const rows = Array.isArray(result) ? result as VoiceEntry[] : [];
       const page = rows.slice(0, PAGE_SIZE);
       setEntries((current) => [...current, ...page]);
@@ -121,13 +127,34 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
       setHistoryCursor(last?.recorded_at ? { recorded_at: last.recorded_at, id: last.id } : null);
       setHasMoreEntries(rows.length > PAGE_SIZE);
     } catch (err) {
+      if (requestVersion.current !== version) return;
       setError(err instanceof Error ? err.message : "Older Person’s Voice entries could not be loaded.");
     } finally {
-      setLoadingMore(false);
+      if (requestVersion.current === version) setLoadingMore(false);
     }
   }, [personId, historyCursor, loadingMore]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    setEntries([]);
+    setHistoryCursor(null);
+    setHasMoreEntries(false);
+    setLoadingMore(false);
+    setWithdrawReasons({});
+    setContent("");
+    setCorrecting(null);
+    setCorrectionReason("");
+    setDecisionUnderConsideration("");
+    setDecisionParticipation("unable_to_determine");
+    setDecisionOutcome("not_recorded");
+    setDecisionRelation("not_assessed");
+    setPersonExpression("");
+    setDecisionRationale("");
+    setUnresolvedQuestions("");
+    setError(null);
+    setNotice(null);
+    void load();
+    return () => { requestVersion.current += 1; };
+  }, [load]);
 
   const resetForm = () => { setContent(""); setContributor(""); setEventDate(""); setCorrectionReason(""); setCommunicationMethod("not_recorded"); setSupportUsed(""); setDecisionUnderConsideration(""); setDecisionParticipation("unable_to_determine"); setDecisionOutcome("not_recorded"); setDecisionRelation("not_assessed"); setPersonExpression(""); setDecisionRationale(""); setUnresolvedQuestions(""); setCorrecting(null); };
   const save = async () => {
