@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { caregiverStatusLabel } from "@/lib/caregiver-language";
 import { getJSON, postJSON, patchJSON } from "@/api/client";
 
 type VoiceEntry = {
@@ -520,11 +521,11 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
             <p className="whitespace-pre-wrap text-sm">{entry.asserted_value || entry.source_text}</p>
             {context.record_kind === "care_decision_participation" && <div className="rounded-md bg-muted/40 p-3 text-xs space-y-1">
               <p><strong>Decision considered:</strong> {context.decision_under_consideration || "Not recorded"}</p>
-              <p><strong>Participation:</strong> {(context.participation || "not recorded").replaceAll("_", " ")}</p>
+              <p><strong>How the person took part:</strong> {caregiverStatusLabel(context.participation || "not_recorded")}</p>
               {context.person_expression && <p><strong>Person's expression:</strong> {context.person_expression}</p>}
               {(context.support_provided || context.support_used) && <p><strong>Communication support:</strong> {context.support_provided || context.support_used}</p>}
-              <p><strong>Outcome:</strong> {(context.outcome || "not recorded").replaceAll("_", " ")}</p>
-              <p><strong>Relationship to wishes:</strong> {(context.relationship_to_wishes || "not assessed").replaceAll("_", " ")}</p>
+              <p><strong>What happened with the decision:</strong> {caregiverStatusLabel(context.outcome || "not_recorded")}</p>
+              <p><strong>How this relates to what the person wants:</strong> {caregiverStatusLabel(context.relationship_to_wishes || "not_assessed")}</p>
               {context.decision_context && <p><strong>Context:</strong> {context.decision_context}</p>}
               {context.rationale && <p><strong>Rationale:</strong> {context.rationale}</p>}
               {context.unresolved_questions && <p><strong>Unresolved:</strong> {context.unresolved_questions}</p>}
