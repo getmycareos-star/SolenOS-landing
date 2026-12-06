@@ -181,6 +181,14 @@ try {
   await doseCard.getByRole("button", { name: "Save confirmed information" }).click();
   await doseCard.getByText("Dose:", { exact: false }).waitFor({ state: "visible", timeout: 30000 });
   await doseCard.getByText("10 mg once daily", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
+
+  // A full reload must reconstruct both medication changes from PostgreSQL,
+  // not from component state left over after the save response.
+  await ownerView.page.reload({ waitUntil: "domcontentloaded" });
+  await ownerView.page.getByRole("heading", { name: "Medication information" }).waitFor({ state: "visible", timeout: 30000 });
+  await ownerView.page.getByText("Reported status: discontinued", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
+  await ownerView.page.getByText("10 mg once daily", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
+
   assert.equal(await ownerView.page.getByText("Review this medication change", { exact: true }).count(), 0,
     "completed medication reviews must leave the unresolved review queue");
   assert.ok(stopQuestion.question.includes(ownerMedication));
