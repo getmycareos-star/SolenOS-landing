@@ -27,7 +27,7 @@ import {
 function caregiverChangeLabel(change: PersistedChange): string {
   // A first appearance in an incomplete history is not proof of a new onset.
   if (change.change_type === "emergence" && change.baseline_coverage_status !== "covered") {
-    return "First observed";
+    return "First mentioned in the notes we have";
   }
   if (
     ["cessation", "disappearance"].includes(change.change_type) &&
@@ -52,10 +52,10 @@ function caregiverChangeLabel(change: PersistedChange): string {
 }
 
 function formatWindow(start: string | null, end: string | null): string {
-  if (!start || !end) return "Comparison window not recorded";
+  if (!start || !end) return "Time period not recorded";
   const left = new Date(start);
   const right = new Date(end);
-  if (Number.isNaN(left.getTime()) || Number.isNaN(right.getTime())) return "Comparison window unavailable";
+  if (Number.isNaN(left.getTime()) || Number.isNaN(right.getTime())) return "Dates are not available";
   return `${left.toLocaleDateString()} – ${right.toLocaleDateString()}`;
 }
 
@@ -204,7 +204,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
     const corrected = (significanceCorrections[changeId] ?? "").trim();
     const history = significanceReviewHistory[changeId];
     if (!assessmentId || !history) {
-      setSignificanceReviewErrors((current) => ({ ...current, [changeId]: "The assessment review history is unavailable. Reload the evidence before continuing." }));
+      setSignificanceReviewErrors((current) => ({ ...current, [changeId]: "We couldn’t load your earlier reviews. Refresh this page before continuing." }));
       return;
     }
     if (reason.length < 8) {
@@ -212,7 +212,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
       return;
     }
     if (action === "correct" && corrected.length < 3) {
-      setSignificanceReviewErrors((current) => ({ ...current, [changeId]: "Enter the corrected interpretation before saving." }));
+      setSignificanceReviewErrors((current) => ({ ...current, [changeId]: "Enter your corrected explanation before saving." }));
       return;
     }
     setSignificanceReviewSavingIds((current) => [...current, changeId]);
@@ -626,14 +626,14 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
                       </div>
                     ) : null}
                     {details[change.id].significance_assessment?.id ? (
-                      <section className="mt-4 rounded-lg border p-3 space-y-3" aria-label="Care significance assessment review">
+                      <section className="mt-4 rounded-lg border p-3 space-y-3" aria-label="Review why this change may matter">
                         <div>
-                          <strong>Review SolenOS’s assessment</strong>
-                          <p className="panel-muted">This records your view of the generated finding. It does not change the original care records or turn an interpretation into a confirmed fact.</p>
+                          <strong>Review why this change may matter</strong>
+                          <p className="panel-muted">This saves your feedback about why this change may matter. It does not change the original care notes or make a suggestion a confirmed fact.</p>
                         </div>
                         {significanceReviewHistory[change.id] ? (
                           <>
-                            <p className="panel-muted">Assessment review: {significanceReviewHistory[change.id].review_status.replaceAll("_", " ")}</p>
+                            <p className="panel-muted">Your last review: {significanceReviewHistory[change.id].review_status.replaceAll("_", " ")}</p>
                             {significanceReviewHistory[change.id].reviews.map((review) => (
                               <article key={review.id} className="border-t pt-2">
                                 <strong>{review.action.replaceAll("_", " ")}</strong>
@@ -657,7 +657,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
                               />
                             </label>
                             <label>
-                              <span>Corrected interpretation (only when correcting)</span>
+                              <span>Your corrected explanation (only if you are correcting it)</span>
                               <textarea
                                 rows={2}
                                 maxLength={3000}
@@ -671,9 +671,9 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
                               <button type="button" disabled={significanceReviewSavingIds.includes(change.id)} onClick={() => void saveSignificanceReview(change.id, "follow_up")}>Needs follow-up</button>
                               <button type="button" disabled={significanceReviewSavingIds.includes(change.id)} onClick={() => void saveSignificanceReview(change.id, "correct")}>Save correction</button>
                             </div>
-                            {significanceReviewSavingIds.includes(change.id) ? <p role="status" className="panel-muted">Saving your assessment review…</p> : null}
+                            {significanceReviewSavingIds.includes(change.id) ? <p role="status" className="panel-muted">Saving your review…</p> : null}
                           </>
-                        ) : <p className="panel-muted">This assessment is historical. Its review history is preserved, but a superseded assessment cannot receive new decisions.</p>}
+                        ) : <p className="panel-muted">This is an earlier review. You can still read it, but you cannot add a new review because a newer version has replaced it.</p>}
                         {significanceReviewErrors[change.id] ? <p role="alert" className="panel-muted">{significanceReviewErrors[change.id]}</p> : null}
                       </section>
                     ) : null}
