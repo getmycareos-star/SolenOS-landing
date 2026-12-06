@@ -467,6 +467,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
                     <option value="365">In 1 year</option>
                   </select>
                 </label>
+                <p className="text-xs text-muted-foreground">This sets a review window. It does not delete or automatically expire the entry, and it does not prove the information remains true.</p>
                 <button type="button" disabled={saving} onClick={() => void markReviewed(entry)} className="rounded border px-3 py-1 text-xs disabled:opacity-50">Mark as reviewed</button>
               </>}
               {canWithdraw && <>
