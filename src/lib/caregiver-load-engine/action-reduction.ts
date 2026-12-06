@@ -1,7 +1,5 @@
 import {
   ACTION_REDUCTION_LIMITS,
-  LOAD_FIRST_EMOTIONAL_SCORE_THRESHOLD,
-  LOAD_FIRST_MIN_SIGNAL_CATEGORIES,
   LOAD_FIRST_MINIMAL_ACTION,
   LOAD_FIRST_SAFE_TO_IGNORE,
 } from "./contract-constants";
@@ -62,20 +60,12 @@ export function deriveActionReduction(params: DeriveActionReductionParams): Acti
   };
 }
 
+/** @deprecated Heuristic scores must not trigger caregiver adaptation. */
 export function evaluateLoadFirstMode(
-  scores: LoadScores,
-  burnoutProbability: number,
-  matchedFamilyCount: number,
+  _scores: LoadScores,
+  _burnoutProbability: number,
+  _matchedFamilyCount: number,
 ): boolean {
-  if (matchedFamilyCount >= LOAD_FIRST_MIN_SIGNAL_CATEGORIES) return true;
-  if (scores.emotionalLoadScore >= LOAD_FIRST_EMOTIONAL_SCORE_THRESHOLD) return true;
-  if (burnoutProbability >= 0.48) return true;
-  if (
-    scores.emotionalLoadScore >= 35 &&
-    (scores.sleepRiskScore >= 35 || scores.uncertaintyIndex >= 0.35)
-  ) {
-    return true;
-  }
   return false;
 }
 
