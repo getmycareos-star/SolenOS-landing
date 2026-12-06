@@ -13,6 +13,7 @@ import NaturalLanguageDailyUpdate from "@/components/workflows/NaturalLanguageDa
 import DailyCareOfflineQueueNotice from "@/components/workflows/DailyCareOfflineQueueNotice";
 import DailyCarePhotoCapture from "@/components/workflows/DailyCarePhotoCapture";
 import DailyCareRecentDocuments from "@/components/workflows/DailyCareRecentDocuments";
+import { useCaregiverAdaptationPolicy } from "@/lib/adaptation-engine/use-adaptation-policy";
 
 type StructuredCaptureMode = "medicine" | "measurement" | "note";
 type CaptureMode = "update" | "photo" | "checkin";
@@ -39,6 +40,12 @@ const captureOptions: Array<{
 export default function DailyCarePage() {
   const router = useRouter();
   useEffect(() => { recordProductUsageEvent("workflow_started", "daily_care", { entry_point: "workspace_daily_care" }); }, []);
+  const { policy } = useCaregiverAdaptationPolicy();
+  const visibleCaptureOptions = policy.maxNonCriticalActions <= 1
+    ? captureOptions.filter((option) => option.value === "update")
+    : policy.suppressNonEssentialPrompts
+      ? captureOptions.filter((option) => option.value !== "checkin")
+      : captureOptions;
   const [captureMode, setCaptureMode] = useState<CaptureMode | null>(null);
   const [structuredMode, setStructuredMode] = useState<StructuredCaptureMode | null>(null);
 
@@ -75,10 +82,11 @@ export default function DailyCarePage() {
       <section aria-labelledby="daily-care-capture-title" className="daily-care-context-panel add-update-capture-panel">
         <h2 id="daily-care-capture-title">What would you like to add?</h2>
         <p className="daily-care-muted">Choose the easiest way. You can add more information later.</p>
+        {policy.level !== "standard" && <p className="daily-care-muted">We’ll keep the choices simple. You can still add a medical document above.</p>}
 
         {!captureMode ? (
           <div role="group" aria-label="Choose how you want to add care information" className="daily-care-capture-options">
-            {captureOptions.map((option) => {
+            {visibleCaptureOptions.map((option) => {
               const Icon = option.icon;
               return (
                 <button
@@ -123,7 +131,7 @@ export default function DailyCarePage() {
                 ) : (
                   <>
                     <NaturalLanguageDailyUpdate />
-                    <details className="daily-care-structured-options">
+                    {!policy.suppressNonEssentialPrompts && <details className="daily-care-structured-options">
                       <summary>Prefer a structured entry?</summary>
                       <p className="daily-care-muted">Use a short form if you would rather record a medication, measurement or note.</p>
                       <div role="group" aria-label="Choose a structured care entry" className="daily-care-capture-options">
