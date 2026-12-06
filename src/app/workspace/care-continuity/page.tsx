@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { BrandLoading } from "@/components/brand";
 import { useWorkspace } from "@/lib/workspace-context";
 import { LCRCurrentUnderstanding } from "@/components/mvp-workspace/LCRCurrentUnderstanding";
+import { MedicationContinuityPanel } from "@/components/mvp-workspace/MedicationContinuityPanel";
+import "@/components/mvp-workspace/medication-continuity-panel.css";
 import { CARE_INFORMATION_NAVIGATION } from "@/lib/workspace-navigation";
 
 function formatLastUpdated(iso: string): string | null {
@@ -121,6 +123,7 @@ function WorkspacePageInner() {
           </button>
         </section>
 
+        <MedicationContinuityPanel />
         <LCRCurrentUnderstanding />
 
 
