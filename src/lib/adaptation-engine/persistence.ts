@@ -119,6 +119,20 @@ export async function loadAdaptationEvents(): Promise<PersistedAdaptationEvent[]
   return Array.isArray(response.items) ? response.items : [];
 }
 
+export type WorkflowDurationBaselineInput = {
+  workflow: "daily_care" | "documents" | "companion" | "lcr" | "appointments" | "handoffs" | "onboarding" | "settings";
+  task_key: string;
+  baseline_seconds: number;
+  baseline_method: "caregiver_estimate" | "timed_observation";
+  sample_count: number;
+};
+
+export async function recordWorkflowDurationBaseline(
+  input: WorkflowDurationBaselineInput,
+): Promise<{ id: string }> {
+  return await postJSON("/caregiver/adaptation/duration-baselines", input) as { id: string };
+}
+
 export type AdaptationOutcomeSummary = {
   window_days: 30;
   workflow_activity: Record<string, Record<string, number>>;
