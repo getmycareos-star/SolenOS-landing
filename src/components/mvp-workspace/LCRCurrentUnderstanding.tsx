@@ -2195,6 +2195,9 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                       {profile.change === "no_change_observed" && (
                         <p className="lcr-entry-status">The recorded level of help was the same in these observations.</p>
                       )}
+                      {profile.change === "variable_assistance" && (
+                        <p className="lcr-entry-status">The recorded level of help varied across observations. There is no single direction of change.</p>
+                      )}
                       {profile.change !== "increased_assistance" &&
                         profile.change !== "reduced_assistance" &&
                         profile.change !== "no_change_observed" && (
