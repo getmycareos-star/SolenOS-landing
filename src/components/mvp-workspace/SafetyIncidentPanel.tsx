@@ -365,7 +365,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
       setFollowUpFor(null);
       setFollowUpStep("");
       setFollowUpDue("");
-      setNotice("Follow-up assigned. The receiving caregiver must accept it before work begins.");
+      setNotice("Follow-up assigned. The caregiver must open this Care Record and accept it before work begins; no automatic handoff is sent.");
       await load();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "The follow-up could not be saved.");
@@ -648,7 +648,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                   <label className="grid gap-1 text-xs text-[var(--muted)]">Due time (optional)
                     <input type="datetime-local" value={followUpDue} onChange={(event) => setFollowUpDue(event.target.value)} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]" />
                   </label>
-                  <p className="text-xs text-[var(--muted)]">The receiving caregiver must accept this follow-up before it is treated as theirs. SolenOS does not assume availability or send a handoff automatically.</p>
+                  <p className="text-xs text-[var(--muted)]">The assigned caregiver must open this Care Record and accept before work begins. SolenOS does not assume availability or send an automatic handoff.</p>
                   <div className="flex flex-wrap gap-2">
                     <button type="button" disabled={busy || !followUpAssignee || !followUpStep.trim()} onClick={() => void recordFollowUp(incident.id)} className="rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-medium text-white">Assign follow-up</button>
                     <button type="button" disabled={busy} onClick={() => setFollowUpFor(null)} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs">Cancel</button>
