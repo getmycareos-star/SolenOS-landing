@@ -98,6 +98,8 @@ type SafetyIntelligence = {
     supervision_report_variances?: Array<{
       incident_id: string;
       status: string;
+      comparison_basis?: string;
+      review_ids?: string[];
       overlap_start?: string;
       overlap_end?: string;
     }>;
@@ -663,9 +665,16 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
             </div>
           ) : null}
           {(intelligence.downstream_review_signals?.supervision_report_variances?.length || 0) > 0 ? (
-            <p className="mt-3 border-t border-[var(--border)] pt-2 text-xs text-amber-800">
-              Caregivers gave different reports for {(intelligence.downstream_review_signals?.supervision_report_variances?.length || 0)} overlapping supervision period(s). Review both accounts; SolenOS has not chosen one as correct.
-            </p>
+            <div className="mt-3 border-t border-[var(--border)] pt-2 text-xs text-amber-800">
+              <p>Caregivers gave different reports for {(intelligence.downstream_review_signals?.supervision_report_variances?.length || 0)} comparable supervision period(s). Review both accounts; SolenOS has not chosen one as correct.</p>
+              {intelligence.downstream_review_signals?.supervision_report_variances?.map((variance, index) => (
+                <p key={variance.review_ids?.join("-") || index} className="mt-1">
+                  {variance.overlap_start === variance.overlap_end
+                    ? `Reported date: ${variance.overlap_start}`
+                    : `Period: ${formatWhen(variance.overlap_start)} to ${formatWhen(variance.overlap_end)}`}
+                </p>
+              ))}
+            </div>
           ) : null}
         </div>
       ) : null}
