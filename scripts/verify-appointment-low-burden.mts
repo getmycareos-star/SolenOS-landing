@@ -167,3 +167,5 @@ assert.ok(component.includes('Target date (optional)'), 'recommendations and dis
 assert.ok(component.includes('Caregiver response not recorded'), 'recommendation acceptance must not be inferred when no response was recorded');
 
 assert.ok(component.includes("item.owner ? ' · Owner: '") && component.includes("item.due_at ? ' · Target: '"), 'investigation and referral follow-through owners and target dates must be visible in outcome review');
+
+assert.ok(component.includes("status: typeof item.status === 'string' ? item.status : 'unknown'"), 'older saved healthcare records must reopen with an explicit unknown status rather than an uncontrolled select');
