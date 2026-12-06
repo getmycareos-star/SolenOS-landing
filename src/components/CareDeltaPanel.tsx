@@ -158,12 +158,12 @@ export default function CareDeltaPanel({ personId }: { personId: string }) {
           {row.source_reference_status === 'not_matched' && <p role="note" style={{ fontSize: 11, color: 'var(--text-secondary)', margin: '5px 0 0' }}>We could not find the note or document behind this finding. Do not rely on it yet.</p>}
           {Array.isArray(row.source_record_refs) && row.source_record_refs.length > 0 && (
             <div style={{ borderTop: '1px solid var(--border)', marginTop: 7, paddingTop: 7 }}>
-              <strong style={{ fontSize: 11 }}>Saved information behind this finding</strong>
+              <strong style={{ fontSize: 11 }}>Notes and documents behind this possible change</strong>
               {row.source_record_refs.map((reference: Record<string, any>, referenceIndex: number) => (
                 <div key={(reference.record_type || 'source') + '-' + referenceIndex} style={{ marginTop: 6 }}>
                   <p style={{ fontSize: 11, margin: 0, fontWeight: 600 }}>{caregiverSafeGeneratedText(String(reference.label || '')) || (reference.record_type === 'care_event' ? 'Care update' : reference.record_type === 'evidence' ? 'Original note or document' : 'Care record detail')}</p>
-                  {(reference.time_provenance === "server_recorded_at" || reference.time_provenance === "entry_time_defaulted") ? <p style={{ fontSize: 11, color: 'var(--text-secondary)', margin: '3px 0 0' }}>When it happened: Not provided</p> : reference.occurred_at && <p style={{ fontSize: 11, color: 'var(--text-secondary)', margin: '3px 0 0' }}>When it happened: {new Date(reference.occurred_at).toLocaleString()}</p>}
-                  {reference.recorded_at && <p style={{ fontSize: 11, color: 'var(--text-secondary)', margin: '3px 0 0' }}>When it was recorded: {new Date(reference.recorded_at).toLocaleString()}</p>}
+                  {(reference.time_provenance === "server_recorded_at" || reference.time_provenance === "entry_time_defaulted") ? <p style={{ fontSize: 11, color: 'var(--text-secondary)', margin: '3px 0 0' }}>Date it happened: Not provided</p> : reference.occurred_at && <p style={{ fontSize: 11, color: 'var(--text-secondary)', margin: '3px 0 0' }}>When it happened: {new Date(reference.occurred_at).toLocaleString()}</p>}
+                  {reference.recorded_at && <p style={{ fontSize: 11, color: 'var(--text-secondary)', margin: '3px 0 0' }}>When this note was added: {new Date(reference.recorded_at).toLocaleString()}</p>}
                   {reference.reported_by && <p style={{ fontSize: 11, color: 'var(--text-secondary)', margin: '3px 0 0' }}>Reported by: {caregiverSourceText(String(reference.reported_by)) || 'Not recorded'}</p>}
                   {reference.entered_by && <p style={{ fontSize: 11, color: 'var(--text-secondary)', margin: '3px 0 0' }}>Recorded by: {caregiverSourceText(String(reference.entered_by)) || 'Not recorded'}</p>}
                   {reference.source_excerpt && <blockquote style={{ fontSize: 11, lineHeight: 1.5, margin: '5px 0 0', paddingLeft: 8, borderLeft: '2px solid var(--border)' }} >{caregiverSourceText(String(reference.source_excerpt)) || 'Original wording not available'}</blockquote>}
@@ -241,12 +241,12 @@ export default function CareDeltaPanel({ personId }: { personId: string }) {
                 ? 'Some saved information supports this comparison, but parts remain uncertain and need review.'
                 : result.interpretation_evaluation.overall_status === 'no_change_detected'
                   ? 'The available records did not establish a meaningful change for this update.'
-                  : 'There is not enough verified information to establish a care change.'
-          : 'The linked records and comparison checks support the possible changes listed below. This is not a medical conclusion.'}
+                  : 'We do not have enough checked information to say whether care has changed.'
+          : 'The notes we found support these possible changes. This is not a medical conclusion.'}
       </p>
       {result.interpretation_evaluation && <p role="status" style={{ fontSize: 11, lineHeight: 1.5, color: 'var(--text-secondary)' }}>
         {result.interpretation_evaluation.overall_status === 'supported'
-          ? 'The linked records and comparison checks support these possible changes. This is not a medical conclusion.'
+          ? 'The notes we found support these possible changes. This is not a medical conclusion.'
           : result.interpretation_evaluation.overall_status === 'conflicting'
             ? 'The saved reports disagree. Both accounts are kept separate; SolenOS does not choose which one is correct.'
             : result.interpretation_evaluation.overall_status === 'stale_evidence'
@@ -255,14 +255,14 @@ export default function CareDeltaPanel({ personId }: { personId: string }) {
                 ? 'Some information supports this comparison, but parts remain uncertain. Review the linked records before relying on it.'
                 : result.interpretation_evaluation.overall_status === 'no_change_detected'
                   ? 'The available records did not establish a meaningful change for this update.'
-                  : 'There is not enough verified information to present a care change as established.'}
+                  : 'We do not have enough checked information to say that care has changed.'}
       </p>}
       {result.claim_provenance?.coverage === 'some_findings_unmatched' && <p role="note" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>We could not find the notes or documents behind some of these possible changes. Check them before relying on them.</p>}
       {result.claim_provenance?.coverage === 'all_findings_linked' && <p role="status" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Each finding is linked to the words in a saved note or document. This does not prove the information is medically correct or came from a different report.</p>}
-      {!result.interpretation_evaluation && <p role="note" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>This saved comparison predates the current reliability check. Its generated findings are not shown as current care information.</p>}
+      {!result.interpretation_evaluation && <p role="note" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>This comparison was saved before the latest checks were added. We are not showing its suggestions as current care information.</p>}
       {result.claim_provenance?.claims?.some((claim) => claim.claim_type === 'summary' && claim.support_status === 'matched_exact_source_wording') && (
         <section style={{ borderTop: '1px solid var(--border)', paddingTop: 9, marginTop: 9 }}>
-          <h4 style={{ fontSize: 13, margin: '0 0 7px' }}>Check the summary against saved information</h4>
+          <h4 style={{ fontSize: 13, margin: '0 0 7px' }}>Check this summary against your saved notes</h4>
           {result.claim_provenance?.claims?.filter((claim) => claim.claim_type === 'summary' && claim.support_status === 'matched_exact_source_wording').map((claim) => (
             <article key={claim.claim_id} style={{ marginBottom: 8 }}>
               <p style={{ fontSize: 12, margin: '0 0 4px' }}>{caregiverSafeGeneratedText(claim.text) || 'Summary wording is not available.'}</p>
@@ -282,7 +282,7 @@ export default function CareDeltaPanel({ personId }: { personId: string }) {
           </p>
           {item.interpretation_uncertainty_justification && item.interpretation_status !== 'supported' && <p role="note" style={{ color: 'var(--text-secondary)', margin: '3px 0 0' }}>{caregiverSafeGeneratedText(String(item.interpretation_uncertainty_justification)) || 'This comparison needs review.'}</p>}
         </article>)}
-        {result.computed_changes.some((item) => item.interpretation_caregiver_visible === false) && <p role="note" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Some possible changes were withheld because the evidence was missing, unsupported or out of date.</p>}
+        {result.computed_changes.some((item) => item.interpretation_caregiver_visible === false) && <p role="note" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>We are not showing some possible changes because the notes were missing, did not support them, or may be out of date.</p>}
       </section> : null}
       {renderRows('Medicine changes to review', result.medications)}
       {renderRows('Conditions and status changes', result.conditions)}
@@ -293,7 +293,7 @@ export default function CareDeltaPanel({ personId }: { personId: string }) {
       {renderRows('Missing information and next questions', result.clinical_gaps)}
       {/* Model-generated clinician summaries are withheld until they have their own evidence evaluation. */}
       <p style={{ fontSize: 10, color: 'var(--text-secondary)', marginTop: 10 }}>
-        {result.provenance?.persisted ? 'This comparison was saved with its supporting care information.' : 'This comparison was not saved.'} Review conflicting or uncertain information before treating it as current.
+        {result.provenance?.persisted ? 'This comparison was saved with the notes that support it.' : 'This comparison was not saved.'} Review conflicting or uncertain information before treating it as current.
       </p>
     </div>}
   </section>
