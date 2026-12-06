@@ -614,6 +614,22 @@ type CurrentCareProjection = {
     status?: string;
     history_complete?: boolean;
     active_relationship_count?: number;
+    active_relationships?: Array<{
+      relationship_id: string;
+      relationship_type: string;
+      source_endpoint?: {
+        label?: string;
+        description?: string | null;
+        event_time?: string | null;
+        recorded_time?: string | null;
+      } | null;
+      target_endpoint?: {
+        label?: string;
+        description?: string | null;
+        event_time?: string | null;
+        recorded_time?: string | null;
+      } | null;
+    }>;
     interpretation_limit?: string;
   };
   source_coverage?: Record<string, {
@@ -2333,6 +2349,42 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
           </ul>
           {(projection.decision_support.follow_up_candidates.length > 2) && (
             <p className="lcr-entry-status">More decisions may need an outcome update. Review the full care history before relying on this summary.</p>
+          )}
+        </section>
+      )}
+
+      {projection?.relationship_understanding?.status === "available"
+        && projection.relationship_understanding.history_complete === true
+        && (projection.relationship_understanding.active_relationships?.length ?? 0) > 0 && (
+        <section className="lcr-current-fact" aria-labelledby="lcr-related-care-heading">
+          <h3 id="lcr-related-care-heading">Related care information</h3>
+          <p>These links show how saved care details were connected. They do not show that one event caused another.</p>
+          <ul className="lcr-current-facts">
+            {(projection.relationship_understanding?.active_relationships ?? []).slice(0, 3).map((relationship) => (
+              <li key={relationship.relationship_id}>
+                <strong>
+                  {caregiverSafeAssistantText(relationship.source_endpoint?.label) || "Saved care detail"}
+                  {" · "}
+                  {caregiverSafeAssistantText(relationship.target_endpoint?.label) || "Related care detail"}
+                </strong>
+                <p>
+                  {relationship.relationship_type === "supports" ? "The saved record links these details as supporting information."
+                    : relationship.relationship_type === "contradicts" ? "The saved record links these details as conflicting information."
+                    : relationship.relationship_type === "corrects" ? "The saved record links these details as a correction."
+                    : relationship.relationship_type === "duplicate_observation_of" ? "The saved record marks these as reports of the same observation."
+                    : "The saved record links these details."}
+                </p>
+                {relationship.source_endpoint?.description && (
+                  <small>{caregiverSafeAssistantText(relationship.source_endpoint.description)}</small>
+                )}
+                {relationship.target_endpoint?.description && (
+                  <small>{caregiverSafeAssistantText(relationship.target_endpoint.description)}</small>
+                )}
+              </li>
+            ))}
+          </ul>
+          {(projection.relationship_understanding.active_relationships?.length ?? 0) > 3 && (
+            <p className="lcr-entry-status">More related care details are available in the full care history.</p>
           )}
         </section>
       )}
