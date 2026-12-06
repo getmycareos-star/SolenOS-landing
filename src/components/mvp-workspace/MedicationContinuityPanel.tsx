@@ -27,6 +27,8 @@ type MedicationIntelligence = {
     reason: string;
   }>;
   reported_missed_or_not_taken_doses?: Array<{ title: string; occurred_at?: string | null }>;
+  reported_withheld_doses?: Array<{ title: string; occurred_at?: string | null }>;
+  reported_treatment_changes?: Array<{ title: string; occurred_at?: string | null; requires_confirmation: true }>;
   reported_possible_side_effects?: Array<{ title: string; occurred_at?: string | null; causation_established: false }>;
   reported_availability_issues?: Array<{ title: string; occurred_at?: string | null }>;
   source_coverage?: {
@@ -88,6 +90,8 @@ export function MedicationContinuityPanel() {
   const discrepancies = data?.discrepancies || [];
   const gaps = data?.information_gaps || [];
   const missed = data?.reported_missed_or_not_taken_doses || [];
+  const withheld = data?.reported_withheld_doses || [];
+  const treatmentChanges = data?.reported_treatment_changes || [];
   const sideEffects = data?.reported_possible_side_effects || [];
   const availability = data?.reported_availability_issues || [];
   const partial = Boolean(data?.source_coverage?.assertions_may_be_truncated || data?.source_coverage?.events_may_be_truncated);
@@ -118,7 +122,7 @@ export function MedicationContinuityPanel() {
               {medications.map((item) => (
                 <article key={item.medication_id} className="medication-continuity-panel__item">
                   <h3>{item.name || "Medicine name not recorded"}</h3>
-                  <p>{item.review_state === "caregiver_reviewed_report" ? "Checked by a caregiver" : "Includes information awaiting review"}</p>
+                  <p>{item.review_state === "caregiver_reviewed_report" ? "Checked by a caregiver" : item.review_state === "caregiver_review_expired_needs_confirmation" ? "This information is overdue for review" : item.review_state === "conflicting_instructions_need_confirmation" ? "Some instructions do not match" : "Includes information awaiting review"}</p>
                   {Object.entries(item.reported_instructions || {}).map(([field, value]) => (
                     <p key={field}><strong>{FIELD_LABELS[field] || field}:</strong> {value}</p>
                   ))}
@@ -156,6 +160,20 @@ export function MedicationContinuityPanel() {
             <div className="medication-continuity-panel__section">
               <h3>Reported doses not taken or given</h3>
               {missed.slice(0, 5).map((item, index) => <p key={index}>{item.title || "A dose was reported as not taken or given."}</p>)}
+            </div>
+          )}
+
+          {withheld.length > 0 && (
+            <div className="medication-continuity-panel__section">
+              <h3>Reported doses withheld</h3>
+              {withheld.slice(0, 5).map((item, index) => <p key={index}>{item.title || "A dose was reported as withheld."} This is recorded separately from a missed dose.</p>)}
+            </div>
+          )}
+
+          {treatmentChanges.length > 0 && (
+            <div className="medication-continuity-panel__section">
+              <h3>Reported treatment changes</h3>
+              {treatmentChanges.slice(0, 5).map((item, index) => <p key={index}>{item.title || "A treatment change was reported."} Please confirm the current instructions with the prescribing professional or pharmacist.</p>)}
             </div>
           )}
 
