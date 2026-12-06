@@ -181,6 +181,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
   const [followUpStep, setFollowUpStep] = useState("");
   const [followUpAssignee, setFollowUpAssignee] = useState("");
   const [followUpDue, setFollowUpDue] = useState("");
+  const [followUpRelatedReviewId, setFollowUpRelatedReviewId] = useState("");
   const [followUpNotes, setFollowUpNotes] = useState<Record<string, string>>({});
   const [reassignTo, setReassignTo] = useState<Record<string, string>>({});
   const [reassignNote, setReassignNote] = useState<Record<string, string>>({});
@@ -424,12 +425,14 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
         action: "record_follow_up",
         next_step: followUpStep.trim(),
         assigned_to: followUpAssignee,
+        related_supervision_review_id: followUpRelatedReviewId || null,
         due_at: toIso(followUpDue),
         evidence_ids: [],
       });
       setFollowUpFor(null);
       setFollowUpStep("");
       setFollowUpDue("");
+      setFollowUpRelatedReviewId("");
       setNotice("Follow-up assigned. The caregiver must open this Care Record and accept it before work begins; no automatic handoff is sent.");
       await load();
     } catch (caught) {
@@ -765,7 +768,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 ) : null}
                 {closed && !integrityBlocked ? <button type="button" disabled={busy} onClick={() => void changeStatus(incident, "open")} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Reopen</button> : null}
                 {!closed ? <button type="button" disabled={busy} onClick={() => reviewFor === incident.id ? setReviewFor(null) : openNewSupervisionReview(incident.id)} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add supervision review</button> : null}
-                {actionable && !followUpAccessError && caregivers.length > 0 ? <button type="button" disabled={busy} onClick={() => { setFollowUpFor(followUpFor === incident.id ? null : incident.id); setFollowUpAssignee(currentCaregiverId); }} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add follow-up</button> : null}
+                {actionable && !followUpAccessError && caregivers.length > 0 ? <button type="button" disabled={busy} onClick={() => { setFollowUpFor(followUpFor === incident.id ? null : incident.id); setFollowUpAssignee(currentCaregiverId); const gapReview = [...supervision].reverse().find((item) => item.coverage_status === "gap" || item.left_alone_outcome === "unsafe_situation_reported"); setFollowUpRelatedReviewId(gapReview?.review_id || latest?.review_id || ""); }} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add follow-up</button> : null}
               </div>
               {actionable && canResolve ? (
                 <label className="mt-2 grid gap-1 text-xs text-[var(--muted)]">
@@ -785,6 +788,14 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                       {caregivers.map((caregiver) => <option key={caregiver.id} value={caregiver.id}>{caregiver.name} {caregiver.relationship ? `· ${caregiver.relationship}` : ""}</option>)}
                     </select>
                   </label>
+                  {supervision.some((item) => item.coverage_status === "gap" || item.left_alone_outcome === "unsafe_situation_reported") ? (
+                    <label className="grid gap-1 text-xs text-[var(--muted)]">Which supervision report does this step address?
+                      <select value={followUpRelatedReviewId} onChange={(event) => setFollowUpRelatedReviewId(event.target.value)} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]">
+                        <option value="">Choose the report this step addresses</option>
+                        {supervision.filter((item) => item.review_id && (item.coverage_status === "gap" || item.left_alone_outcome === "unsafe_situation_reported")).map((item) => <option key={item.review_id} value={item.review_id}>{item.coverage_status.replaceAll("_", " ")} · {item.left_alone_outcome.replaceAll("_", " ")} · {formatWhen(item.recorded_at)}</option>)}
+                      </select>
+                    </label>
+                  ) : null}
                   <label className="grid gap-1 text-xs text-[var(--muted)]">Due time (optional)
                     <input type="datetime-local" value={followUpDue} onChange={(event) => setFollowUpDue(event.target.value)} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]" />
                   </label>
