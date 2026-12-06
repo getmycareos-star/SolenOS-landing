@@ -676,9 +676,9 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                           </div>
                         ) : null}
                         {actionable && assignedToMe && followUp.status === "blocked" ? <button type="button" disabled={busy} onClick={() => void updateFollowUp(incident.id, followUp, "in_progress")} className="mt-2 rounded-lg border border-[var(--border)] px-2 py-1">Resume</button> : null}
-                        {actionable && followUp.owner_access_status === "inactive_or_ineligible" && !["completed", "cancelled"].includes(followUp.status) ? (
+                        {actionable && ["inactive_or_ineligible", "unassigned"].includes(followUp.owner_access_status || "") && !["completed", "cancelled"].includes(followUp.status) ? (
                           <div className="mt-2 grid gap-2">
-                            <p className="text-amber-800">This caregiver no longer has the access needed to accept this follow-up.</p>
+                            <p className="text-amber-800">{followUp.owner_access_status === "unassigned" ? "No caregiver is assigned to this follow-up yet." : "This caregiver no longer has the access needed to accept this follow-up."}</p>
                             <label className="grid gap-1">Choose a new caregiver
                               <select value={reassignTo[followUp.follow_up_id] || ""} onChange={(event) => setReassignTo((current) => ({ ...current, [followUp.follow_up_id]: event.target.value }))} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs">
                                 <option value="">Choose a caregiver</option>
