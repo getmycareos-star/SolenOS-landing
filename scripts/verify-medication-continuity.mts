@@ -35,6 +35,18 @@ assert.match(panel, /Entered by/,
   "medication reports must show caregiver attribution");
 assert.match(panel, /Where this information came from/,
   "medication instructions must expose source lineage and timestamps");
+assert.match(panel, /Reported status:/,
+  "caregivers must see the recorded medication status in plain English");
+assert.match(panel, /Review this medication change/,
+  "pending medication changes must have a dedicated caregiver review path");
+assert.match(panel, /What did they confirm\?/,
+  "medication review must capture what the prescriber or pharmacist confirmed");
+assert.match(panel, /Save confirmed status/,
+  "the medication review must have an explicit save action");
+assert.match(panel, /not independently verified/,
+  "caregiver confirmation must not be presented as independent clinical verification");
+assert.match(panel, /postJSON/,
+  "medication review must use the authenticated API client");
 assert.match(panel, /Recorded:/,
   "medication reports must distinguish record time from event time");
 assert.match(panel, /Scheduled for/,
