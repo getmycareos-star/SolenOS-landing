@@ -291,7 +291,7 @@ export default function DementiaCareProfilePanel({
           assertion_status: "accepted",
           expected_assertion_status: typeof savedRecord.assertion_status === "string" ? savedRecord.assertion_status : "reported",
           ...(typeof savedRecord.asserted_value === "string" ? { expected_asserted_value: savedRecord.asserted_value } : {}),
-          expected_review_after_days: typeof savedRecord.review_after_days === "number" ? savedRecord.review_after_days : null,
+          expected_review_after_days: typeof savedRecord.review_after_days === "number" ? savedRecord.review_after_days : selectedReviewDays,
           review_after_days: selectedReviewDays,
         });
         window.dispatchEvent(new Event("careRecordUpdated"));
