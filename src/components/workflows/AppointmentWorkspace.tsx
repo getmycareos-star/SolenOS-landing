@@ -211,10 +211,12 @@ type OutcomeDraft = {
 }
 type HealthcareInvestigation = {
   id: string; name: string; status: string; result_summary?: string; next_action?: string;
+  ordered_at?: string; collected_at?: string; result_received_at?: string; reviewed_at?: string;
   owner?: string; owner_role?: string; due_at?: string; evidence_ids?: string[];
 }
 type HealthcareReferral = {
   id: string; specialty_or_provider: string; status: string; next_action?: string;
+  issued_at?: string; sent_at?: string; completed_at?: string;
   owner?: string; owner_role?: string; due_at?: string; evidence_ids?: string[];
 }
 type HealthcareInstruction = {
@@ -415,13 +417,20 @@ export default function AppointmentWorkspace() {
       investigations: investigations.filter(item => item.name.trim()).map(item => ({
         ...item, name: item.name.trim(), result_summary: item.result_summary?.trim() || undefined,
         next_action: item.next_action?.trim() || undefined,
+        ordered_at: item.ordered_at ? new Date(item.ordered_at).toISOString() : undefined,
+        collected_at: item.collected_at ? new Date(item.collected_at).toISOString() : undefined,
+        result_received_at: item.result_received_at ? new Date(item.result_received_at).toISOString() : undefined,
+        reviewed_at: item.reviewed_at ? new Date(item.reviewed_at).toISOString() : undefined,
         due_at: item.due_at ? new Date(item.due_at + 'T12:00:00').toISOString() : undefined,
-        timezone: item.due_at ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined,
+        timezone: item.due_at || item.ordered_at || item.collected_at || item.result_received_at || item.reviewed_at ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined,
       })),
       referrals: referrals.filter(item => item.specialty_or_provider.trim()).map(item => ({
         ...item, specialty_or_provider: item.specialty_or_provider.trim(), next_action: item.next_action?.trim() || undefined,
+        issued_at: item.issued_at ? new Date(item.issued_at).toISOString() : undefined,
+        sent_at: item.sent_at ? new Date(item.sent_at).toISOString() : undefined,
+        completed_at: item.completed_at ? new Date(item.completed_at).toISOString() : undefined,
         due_at: item.due_at ? new Date(item.due_at + 'T12:00:00').toISOString() : undefined,
-        timezone: item.due_at ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined,
+        timezone: item.due_at || item.issued_at || item.sent_at || item.completed_at ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined,
       })),
       recommendations: recommendations.filter(item => item.text.trim()).map(item => ({
         ...item, text: item.text.trim(), next_action: item.next_action?.trim() || undefined,
@@ -470,8 +479,21 @@ export default function AppointmentWorkspace() {
       const value = item && typeof item === 'object' ? item as Record<string, unknown> : {}
       return { ...value, due_at: typeof value.due_at === 'string' ? localDateInput(value.due_at) : undefined }
     }) : []
-    setInvestigations(restoreDueDates(interaction.investigations) as HealthcareInvestigation[])
-    setReferrals(restoreDueDates(interaction.referrals) as HealthcareReferral[])
+    const restoreEventTimes = (items: unknown) => Array.isArray(items) ? items.map(item => {
+      const value = item && typeof item === 'object' ? item as Record<string, unknown> : {}
+      return {
+        ...value,
+        ordered_at: typeof value.ordered_at === 'string' ? localDateTimeInput(value.ordered_at) : undefined,
+        collected_at: typeof value.collected_at === 'string' ? localDateTimeInput(value.collected_at) : undefined,
+        result_received_at: typeof value.result_received_at === 'string' ? localDateTimeInput(value.result_received_at) : undefined,
+        reviewed_at: typeof value.reviewed_at === 'string' ? localDateTimeInput(value.reviewed_at) : undefined,
+        issued_at: typeof value.issued_at === 'string' ? localDateTimeInput(value.issued_at) : undefined,
+        sent_at: typeof value.sent_at === 'string' ? localDateTimeInput(value.sent_at) : undefined,
+        completed_at: typeof value.completed_at === 'string' ? localDateTimeInput(value.completed_at) : undefined,
+      }
+    }) : []
+    setInvestigations(restoreEventTimes(restoreDueDates(interaction.investigations)) as HealthcareInvestigation[])
+    setReferrals(restoreEventTimes(restoreDueDates(interaction.referrals)) as HealthcareReferral[])
     setRecommendations(restoreDueDates(interaction.recommendations) as HealthcareInstruction[])
     setDischargeInstructions(restoreDueDates(interaction.discharge_instructions) as HealthcareInstruction[])
     setHealthcareQuestions(restoreDueDates(interaction.questions) as HealthcareQuestion[])
