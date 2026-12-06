@@ -126,7 +126,7 @@ export function CaregiverAdaptationCard() {
       let eventWriteFailed = false;
       if (capacity !== profile.capacity_state.available_time) {
         const capacityValue = capacity === "very_limited" ? "very_limited" :
-          capacity === "limited" ? "limited" : capacity === "unknown" ? "unknown" : "normal";
+          capacity === "limited" || capacity === "some" ? "limited" : capacity === "unknown" ? "unknown" : "normal";
         try {
           await recordAdaptationEvent({
             event_type: "capacity_check_in",
