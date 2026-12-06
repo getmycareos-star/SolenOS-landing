@@ -2082,7 +2082,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                       <small>
                         {dimension.status === "partial" ? "At least " : ""}
                         {dimension.evidence_record_count} saved care detail{dimension.evidence_record_count === 1 ? "" : "s"} in the information retrieved.
-                        These counts describe saved reports, not how often the person was observed.
+                        These counts describe saved details, not how often the person was observed.
                       </small>
                     )}
                     {dimension.personal_baselines.slice(0, 1).map((baseline) => (
