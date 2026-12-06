@@ -227,6 +227,20 @@ const isolatedAnonymousLayer = processCareProfileLayer({
 if (isolatedAnonymousLayer.state.profile.workloadIntensity !== "MEDIUM") {
   throw new Error("anonymous caregiver state must not leak through a process-global profile map");
 }
+processCareProfileLayer({
+  telemetry_user_id: "shared-cache-test",
+  input: "no new care profile signal",
+  initialState: persistedSeed,
+  cacheInMemory: false,
+});
+const cacheBypassed = processCareProfileLayer({
+  telemetry_user_id: "shared-cache-test",
+  input: "no new care profile signal",
+  cacheInMemory: false,
+});
+if (cacheBypassed.state.profile.workloadIntensity !== "MEDIUM") {
+  throw new Error("pipeline cache bypass must not reuse another caregiver's in-memory profile");
+}
 console.log("✓ persisted care-profile bootstrap and anonymous isolation");
 
 
