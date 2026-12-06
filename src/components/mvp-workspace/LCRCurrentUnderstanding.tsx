@@ -585,6 +585,8 @@ type PersonUnderstandingRecord = {
   source_type?: string;
   field?: string | null;
   claim_type?: string | null;
+  information_visibility?: "private" | "shared" | string | null;
+  is_promoted_to_shared?: boolean | null;
   content?: string | null;
   epistemic_status?: string | null;
   event_time?: string | null;
@@ -2094,9 +2096,15 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                     <div key={key} className="lcr-current-fact">
                       <strong>{label}</strong>
                       {records.slice(0, 3).map((record, index) => (
-                        <p key={record.record_id || key + index}>
-                          {caregiverSafeAssistantText(record.content || "") || "A personal detail has been saved."}
-                        </p>
+                        <div key={record.record_id || key + index}>
+                          <p>{caregiverSafeAssistantText(record.content || "") || "A personal detail has been saved."}</p>
+                          {record.information_visibility === "shared" && (
+                            <small>Shared with the care team</small>
+                          )}
+                          {record.information_visibility === "private" && (
+                            <small>Private to the caregiver who added it</small>
+                          )}
+                        </div>
                       ))}
                     </div>
                   );
