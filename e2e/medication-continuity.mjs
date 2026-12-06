@@ -149,7 +149,7 @@ try {
   );
   await ownerView.page.getByRole("button", { name: "Save confirmed information" }).click();
   await ownerView.page.getByText(
-    "The medication status was updated as a caregiver-reported confirmation. SolenOS has not independently verified the prescription.",
+    "Medication information was updated as a caregiver-reported confirmation. SolenOS has not independently verified the prescription.",
     { exact: true },
   ).waitFor({ state: "visible", timeout: 30000 });
   await ownerView.page.getByText("Reported status: discontinued", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
