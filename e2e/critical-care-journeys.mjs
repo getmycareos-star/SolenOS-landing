@@ -1111,6 +1111,19 @@ await record("01a dementia profile review window and observation persistence are
   await safetyIncidentCard.getByRole("button", { name: "Complete" }).click();
   await safetyIncidentCard.getByText(/completed/).waitFor({ timeout: 20_000 });
 
+  const hazardSummary = `UI home hazard ${randomUUID()}`;
+  await page.getByLabel("What happened or what felt unsafe?").selectOption("environmental_hazard");
+  await page.getByLabel("Describe what happened").fill(hazardSummary);
+  await page.getByRole("button", { name: "Save safety concern" }).click();
+  const hazardIncidentCard = page.locator("article").filter({ hasText: hazardSummary });
+  await hazardIncidentCard.waitFor({ state: "visible", timeout: 20_000 });
+  await hazardIncidentCard.getByRole("button", { name: "Record hazard update" }).click();
+  await page.getByLabel("Change or action").fill("The loose rug was removed; a follow-up check is still needed.");
+  await page.getByLabel("Progress").selectOption("reported_complete");
+  await hazardIncidentCard.getByRole("button", { name: "Save hazard update" }).click();
+  await hazardIncidentCard.getByText(/Hazard mitigation: reported complete/).waitFor({ timeout: 20_000 });
+  await expect(hazardIncidentCard.getByRole("button", { name: "Resolve" })).toHaveCount(0);
+
   await page.getByText("Personal care and preferences", { exact: true }).click();
   const hydrationStatus = page.getByLabel("Usual fluid intake and help with drinking status");
   await hydrationStatus.waitFor({ state: "visible", timeout: 10_000 });
