@@ -801,7 +801,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                   </label>
                   <p className="text-xs text-[var(--muted)]">The assigned caregiver must open this Care Record and accept before work begins. SolenOS does not assume availability or send an automatic handoff.</p>
                   <div className="flex flex-wrap gap-2">
-                    <button type="button" disabled={busy || !followUpAssignee || !followUpStep.trim()} onClick={() => void recordFollowUp(incident.id)} className="rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-medium text-white">Assign follow-up</button>
+                    <button type="button" disabled={busy || !followUpAssignee || !followUpStep.trim() || (supervision.some((item) => item.coverage_status === "gap" || item.left_alone_outcome === "unsafe_situation_reported") && !followUpRelatedReviewId)} onClick={() => void recordFollowUp(incident.id)} className="rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-medium text-white">Assign follow-up</button>
                     <button type="button" disabled={busy} onClick={() => setFollowUpFor(null)} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs">Cancel</button>
                   </div>
                 </div>
