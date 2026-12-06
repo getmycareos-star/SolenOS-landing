@@ -196,6 +196,7 @@ export default function CareContinuityIntegrityPanel({
         expected_review_after_days: assertion.review_after_days ?? null,
         updated_by_caregiver_id: getCaregiverId() || undefined,
         review_after_days: assertion.review_after_days ?? undefined,
+        force_review: true,
       })
       setNotice('Marked as reviewed. This does not mean a healthcare professional has confirmed it.')
       await load()
