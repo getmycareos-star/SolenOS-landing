@@ -565,7 +565,9 @@ export async function listCideDecisions(requestedPersonId?: string): Promise<Cid
 
 export type CideEvaluationResult = {
   status: "complete" | "partial" | string;
+  emergency_screen_status?: "complete" | "incomplete" | string;
   source_scan_truncated: boolean;
+  interpretation?: string;
   source_scan_counts?: Record<string, number>;
   limitations?: string[];
   candidate_count?: number;
