@@ -14,7 +14,7 @@ export type PersistedAdaptationProfile = {
 export type AdaptationEventInput = {
   event_type: "capacity_check_in" | "burden_source_reported" | "support_changed" |
     "responsibility_changed" | "adaptation_feedback" | "recovery_reported" | "profile_corrected";
-  source?: "caregiver_report" | "explicit_preference" | "product_observation";
+  source?: "caregiver_report";
   event_data: Record<string, unknown>;
   occurred_at?: string;
 };
@@ -23,13 +23,22 @@ export async function loadAdaptationProfile(): Promise<PersistedAdaptationProfil
   return await getJSON("/caregiver/adaptation") as PersistedAdaptationProfile;
 }
 
+export type AdaptationBurdenReport = {
+  source: "night_supervision" | "medication" | "appointments" | "administration" |
+    "family_coordination" | "employment" | "physical_care" | "emotional_strain" | "other";
+  intensity: "low" | "moderate" | "high";
+};
+
 export async function saveAdaptationProfile(
-  profile: Omit<PersistedAdaptationProfile, "updated_at" | "adaptation_state">,
+  profile: Omit<PersistedAdaptationProfile, "updated_at" | "adaptation_state"> & {
+    burden_report?: AdaptationBurdenReport;
+  },
 ): Promise<PersistedAdaptationProfile> {
   return await putJSON("/caregiver/adaptation", {
     expected_version: profile.version,
     preferences: profile.preferences,
     capacity_state: profile.capacity_state,
+    ...(profile.burden_report ? { burden_report: profile.burden_report } : {}),
   }) as PersistedAdaptationProfile;
 }
 
