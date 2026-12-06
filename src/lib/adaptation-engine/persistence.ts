@@ -11,8 +11,7 @@ export type PersistedAdaptationProfile = {
 
 export type AdaptationEventInput = {
   event_type: "capacity_check_in" | "burden_source_reported" | "support_changed" |
-    "responsibility_changed" | "adaptation_feedback" | "workflow_abandoned" |
-    "workflow_completed" | "recovery_reported" | "profile_corrected";
+    "responsibility_changed" | "adaptation_feedback" | "recovery_reported" | "profile_corrected";
   source?: "caregiver_report" | "explicit_preference" | "product_observation";
   event_data: Record<string, unknown>;
   occurred_at?: string;
@@ -36,4 +35,26 @@ export async function recordAdaptationEvent(event: AdaptationEventInput): Promis
   return await postJSON("/caregiver/adaptation/events", event) as {
     id: string; event_type: string; recorded_at: string;
   };
+}
+
+export type FamilyCapacitySummary = {
+  caregiver_count: number;
+  availability: {
+    available: number;
+    limited: number;
+    unavailable: number;
+    unknown: number;
+  };
+  responsibilities: {
+    explicitly_accepted: number;
+    pending_confirmation: number;
+    unassigned: number;
+    identified_gaps: number;
+    by_type: Record<string, number>;
+  };
+  interpretation: string;
+};
+
+export async function loadFamilyCapacitySummary(): Promise<FamilyCapacitySummary> {
+  return await getJSON("/caregiver/adaptation/family-capacity") as FamilyCapacitySummary;
 }
