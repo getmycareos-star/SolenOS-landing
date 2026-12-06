@@ -1168,7 +1168,7 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
                   {networkSummary.coverage_assessments?.filter((item) => !["covered", "scheduled"].includes(item.coverage_status)).map((item) => (
                     <div key={"coverage-" + item.responsibility_id} style={{ display: "grid", gap: "0.35rem", padding: "0.7rem", border: "1px solid var(--border, #d8ded8)", borderRadius: "9px" }}>
                       <strong style={{ fontSize: "0.9rem" }}>Care task: {caregiverFieldLabel(item.responsibility_type)}</strong>
-                      <span className="mobile-settings-hint">{caregiverFieldLabel(item.scope) || caregiverSafeAssistantText(item.scope) || "No details about this task were recorded"}{item.caregiver_name ? " · " + caregiverSafeAssistantText(item.caregiver_name) : ""}</span>
+                      <span className="mobile-settings-hint">{caregiverFieldLabel(item.scope ?? "") || caregiverSafeAssistantText(item.scope ?? "") || "No details about this task were recorded"}{item.caregiver_name ? " · " + caregiverSafeAssistantText(item.caregiver_name ?? "") : ""}</span>
                       <span className="mobile-settings-hint">{item.coverage_status === "open" ? "No current caregiver is confirmed for this task." : item.coverage_status === "partially_covered" ? "The current support may not cover the whole task." : item.coverage_status === "needs_resolution" ? "The recorded owner or task is unclear." : "This caregiver has not confirmed the responsibility, or their availability is unknown."}</span>
                     </div>
                   ))}
