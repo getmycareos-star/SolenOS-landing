@@ -50,6 +50,8 @@ export type FamilyCapacitySummary = {
     pending_confirmation: number;
     unassigned: number;
     identified_gaps: number;
+    rejected: number;
+    ambiguous_or_conflicting: number;
     by_type: Record<string, number>;
   };
   interpretation: string;
