@@ -21,6 +21,21 @@ import type {
   CaregiverState,
 } from "./types";
 
+/**
+ * Adaptation is triggered only by an explicit first-person caregiver report.
+ * Care complexity, recipient symptoms, repetition, or missing information alone
+ * are not evidence that this caregiver is overwhelmed or has low capacity.
+ */
+export function hasExplicitCaregiverLoadReport(rawInput: string): boolean {
+  const text = rawInput.normalize("NFKC").toLowerCase();
+  const explicitPhrases = [
+    /\b(?:i am|i'm|i feel|i've been|i have been)\b.{0,80}\b(?:overwhelmed|exhausted|burned out|burnt out|at my limit|unable to cope|struggling to cope|sleepless|not coping)\b/i,
+    /\b(?:i can't|i cannot|i can no longer)\s+(?:cope|manage|keep going|do this anymore|handle this)\b/i,
+    /\b(?:i haven't slept|i have not slept|i need a break|i need help|i am running on empty|i'm running on empty)\b/i,
+  ];
+  return explicitPhrases.some((pattern) => pattern.test(text));
+}
+
 export type ProcessCaregiverLoadEngineParams = {
   rawInput: string;
   highSignalStress?: HighSignalStressPatternResult;
@@ -36,8 +51,9 @@ export function buildCaregiverState(params: ProcessCaregiverLoadEngineParams): C
     dependencyLoadScore: scores.dependencyLoadScore,
   });
 
+  const caregiverReportedOverload = hasExplicitCaregiverLoadReport(params.rawInput);
   const acuteBurnoutTriggered =
-    params.highSignalStress?.acuteCaregiverBurnoutRiskState === true;
+    caregiverReportedOverload && params.highSignalStress?.acuteCaregiverBurnoutRiskState === true;
 
   const burnout = computeBurnoutRisk({
     scores,
@@ -47,11 +63,7 @@ export function buildCaregiverState(params: ProcessCaregiverLoadEngineParams): C
   });
 
   const primaryContributors = buildPrimaryContributors(scores);
-  const loadFirstMode = evaluateLoadFirstMode(
-    scores,
-    burnout.probability,
-    signals.matchedFamilies.length,
-  );
+  const loadFirstMode = caregiverReportedOverload;
 
   const burdenStatements = buildBurdenMessages({
     scores,
@@ -66,8 +78,8 @@ export function buildCaregiverState(params: ProcessCaregiverLoadEngineParams): C
     loadFirstMode,
     burnoutProbability: burnout.probability,
     acuteBurnoutTriggered,
-    interactionLoadDetected: params.interactionLoadLayer?.detected,
-    sleepProtectionEngaged: params.interactionLoadLayer?.sleepProtectionMode.engaged,
+    interactionLoadDetected: caregiverReportedOverload && params.interactionLoadLayer?.detected,
+    sleepProtectionEngaged: caregiverReportedOverload && params.interactionLoadLayer?.sleepProtectionMode.engaged,
   });
 
   return {
@@ -95,7 +107,8 @@ function toLoadInterpretation(state: CaregiverState): CaregiverLoadEngineLoadInt
 }
 
 /**
- * Master product module — early pipeline pass after input classification.
+ * Master product module — early pass. Heuristic load signals are descriptive only;
+ * action reduction requires an explicit first-person caregiver report.
  */
 export function processCaregiverLoadEngine(
   params: ProcessCaregiverLoadEngineParams,
