@@ -87,5 +87,8 @@ export function toLoadInterpretationLayerPayload(
 export function formatLoadInterpretationObservation(
   interpretation: LoadInterpretation,
 ): string {
-  return `OBSERVATION: LOAD_INTERPRETATION score=${interpretation.emotionalLoadScore} loadFirst=${interpretation.loadFirstMode} sleep=${interpretation.sleepRisk.toFixed(2)} uncertainty=${interpretation.uncertaintyIndex.toFixed(2)} burnout=${interpretation.burnoutProbability.toFixed(2)}`;
+  const burnoutSignal = interpretation.burnoutProbability === null
+    ? "not_assessed"
+    : interpretation.burnoutProbability.toFixed(2);
+  return `OBSERVATION: LOAD_INTERPRETATION score=${interpretation.emotionalLoadScore} loadFirst=${interpretation.loadFirstMode} sleep=${interpretation.sleepRisk.toFixed(2)} uncertainty=${interpretation.uncertaintyIndex.toFixed(2)} burnout_signal=${burnoutSignal}`;
 }
