@@ -55,6 +55,9 @@ type MedicationIntelligence = {
     assertions_may_be_truncated?: boolean;
     events_may_be_truncated?: boolean;
   };
+  question_coverage?: {
+    may_be_truncated?: boolean;
+  };
   limitations?: string[];
 };
 
@@ -118,7 +121,7 @@ export function MedicationContinuityPanel() {
   const sideEffects = data?.reported_possible_side_effects || [];
   const availability = data?.reported_availability_issues || [];
   const treatmentQuestions = data?.unresolved_treatment_questions || [];
-  const partial = Boolean(data?.source_coverage?.assertions_may_be_truncated || data?.source_coverage?.events_may_be_truncated);
+  const partial = Boolean(data?.source_coverage?.assertions_may_be_truncated || data?.source_coverage?.events_may_be_truncated || data?.question_coverage?.may_be_truncated);
 
   return (
     <section className="lcr-current-fact medication-continuity-panel" aria-labelledby="medication-continuity-heading">
