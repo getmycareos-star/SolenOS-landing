@@ -601,13 +601,13 @@ export function caregiverSafeApiErrorMessage(status: number, error?: unknown): s
   }
 
   switch (status) {
-    case 401: return "Your session has expired. Please sign in again.";
+    case 401: return "Your session has ended. Refresh the page and try again.";
     case 403: return "You don't have permission to view this information.";
     case 404: return "We couldn't find that information.";
     case 409: return "This information has changed. Refresh and review the latest details before trying again.";
     case 422: return "Please check the information and try again.";
     case 429: return "Please wait a moment and try again.";
-    case 503: return "This service is temporarily unavailable. Please try again shortly.";
+    case 503: return "SolenOS is not available right now. Please try again shortly.";
     default: return status >= 500
       ? "We couldn't complete that request right now. Please try again."
       : "We couldn't complete that request. Please try again.";
