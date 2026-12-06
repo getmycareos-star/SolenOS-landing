@@ -204,7 +204,9 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
       }
     } catch {
       if (personIdRef.current === personId) {
-        setCideError("The latest care decisions could not be loaded. The saved care information has not been changed.");
+        setCideError(evaluate
+          ? "SolenOS could not complete this care review. This is not a clear result. If you think the person may be in immediate danger, contact local emergency services or seek urgent medical help. Earlier saved decisions remain available."
+          : "The latest care decisions could not be loaded. The saved care information has not been changed.");
       }
     } finally {
       if (personIdRef.current === personId) setCideLoading(false);
