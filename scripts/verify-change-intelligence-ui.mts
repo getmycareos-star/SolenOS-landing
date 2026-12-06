@@ -353,3 +353,13 @@ assert(
     && /caregiver_response", "unable_to_act"/.test(panel),
   "caregivers must be able to record when a recommended action could not be taken",
 );
+
+
+assert(
+  /What happened next\?/.test(panel)
+    && /outcome_observed", "improved"/.test(panel)
+    && /outcome_observed", "worsened"/.test(panel)
+    && /outcome_observed", "unchanged"/.test(panel)
+    && /does not prove what caused the change/.test(panel),
+  "CIDE must record subsequent outcomes without claiming that an action caused them",
+);
