@@ -90,3 +90,30 @@ export type AdaptationOutcomeSummary = {
 export async function loadAdaptationOutcomeSummary(): Promise<AdaptationOutcomeSummary> {
   return await getJSON("/caregiver/adaptation/outcomes") as AdaptationOutcomeSummary;
 }
+
+export type PersistedAdaptationRevision = {
+  version: number;
+  snapshot: {
+    preferences: AdaptationPreferences;
+    capacity_state: Record<string, unknown>;
+  };
+  change_source: "explicit_preference" | "restore";
+  created_at: string;
+};
+
+export async function loadAdaptationRevisions(): Promise<PersistedAdaptationRevision[]> {
+  const response = await getJSON("/caregiver/adaptation/revisions?limit=10") as {
+    items?: PersistedAdaptationRevision[];
+  };
+  return Array.isArray(response.items) ? response.items : [];
+}
+
+export async function restoreAdaptationRevision(
+  version: number,
+  expectedVersion: number,
+): Promise<PersistedAdaptationProfile> {
+  return await postJSON(
+    `/caregiver/adaptation/revisions/${version}/restore`,
+    { expected_version: expectedVersion },
+  ) as PersistedAdaptationProfile;
+}
