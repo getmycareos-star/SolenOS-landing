@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getCaregiverId, getPersonId, getJSON } from "@/api/client";
+import { getCaregiverId, getPersonId, getJSON, recordProductUsageEvent } from "@/api/client";
 import { caregiverSafeAssistantText, caregiverSafeErrorMessage, caregiverSourceText } from "@/lib/caregiver-language";
 import { sendQueuedCareWrite } from "@/lib/offline-sync/send-queued-care-write";
 import {
@@ -39,6 +39,24 @@ export default function NaturalLanguageDailyUpdate() {
   const [attentionCount, setAttentionCount] = useState(0);
   const [syncNotice, setSyncNotice] = useState("");
   const pendingQueueId = useRef<string | null>(null);
+  const measuredTaskInstance = useRef<string | null>(null);
+
+  useEffect(() => {
+    const instanceId = crypto.randomUUID();
+    measuredTaskInstance.current = instanceId;
+    recordProductUsageEvent("workflow_started", "daily_care", {
+      task_key: "record_daily_update",
+      task_instance_id: instanceId,
+      entry_point: "natural_language_update",
+    });
+    return () => {
+      if (measuredTaskInstance.current === instanceId) {
+        recordProductUsageEvent("workflow_abandoned", "daily_care", {
+          stage: "natural_language_update",
+        });
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const jobId = receipt?.jobId;
@@ -233,6 +251,14 @@ export default function NaturalLanguageDailyUpdate() {
 
       if (response.success !== true || typeof response.id !== "string" || !response.id.trim()) {
         throw new Error("Your update could not be confirmed as saved. Please try again.");
+      }
+
+      if (measuredTaskInstance.current) {
+        recordProductUsageEvent("workflow_completed", "daily_care", {
+          task_key: "record_daily_update",
+          task_instance_id: measuredTaskInstance.current,
+        });
+        measuredTaskInstance.current = null;
       }
 
       const medicationMentioned = /\b(medication|medicine|dose|dosage|prescription)\b/i.test(report);
