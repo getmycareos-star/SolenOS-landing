@@ -235,5 +235,11 @@ console.log("PERSONAL_BASELINE_MONITORING_CONTRACT=PASS");
   assert.match(component, /Reported by a caregiver/);
   assert.match(component, /When it happened:/);
   assert.match(component, /Saved:/);
+  assert.match(component, /Recorded help with everyday activities/);
+  assert.match(component, /Ability recorded:/);
+  assert.match(component, /Help noted as needed:/);
+  assert.match(component, /Help recorded as received:/);
+  assert.match(component, /not a confirmed usual ability/);
+  assert.match(component, /An activity that was not observed remains unknown/);
   assert.match(component, /dimension\.status === "unknown"/);
 }
