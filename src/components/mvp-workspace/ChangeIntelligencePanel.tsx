@@ -109,6 +109,21 @@ function cideUrgencyLabel(urgency: string): string {
   }
 }
 
+function cideSafetyStatusSummary(decision: CideDecision): string | null {
+  if (decision.classification !== "immediate_safety_concern") return null;
+  const latest = decision.outcomes
+    ?.filter((item) => item.cide_event_type === "safety_status_checked")
+    .slice(-1)[0];
+  if (!latest) return "The person's current status has not been confirmed in SolenOS.";
+  switch (latest.outcome_status) {
+    case "happening_now": return "You reported that this is happening now.";
+    case "not_happening_now": return "You reported that this is no longer happening. Seek urgent medical advice about what happened.";
+    case "emergency_services_contacted": return "You reported that emergency services have been contacted. Follow their instructions.";
+    case "unknown": return "You reported that the person's current status is not known.";
+    default: return "The person's current status has not been confirmed in SolenOS.";
+  }
+}
+
 function cideOutcomeLabel(outcome: string): string {
   switch (outcome) {
     case "acknowledged": return "Reviewed";
@@ -684,6 +699,9 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
                   <p className={urgent ? "font-semibold" : ""}>
                     {caregiverSafeChangeText(decision.recommended_action) ?? "Review the supporting care information before deciding what to do next."}
                   </p>
+                ) : null}
+                {cideSafetyStatusSummary(decision) ? (
+                  <p role="status" className="text-sm font-medium">{cideSafetyStatusSummary(decision)}</p>
                 ) : null}
                 {decision.escalation_reason ? <p className="text-sm">{caregiverSafeChangeText(decision.escalation_reason)}</p> : null}
                 {supportingRecords.length > 0 ? (

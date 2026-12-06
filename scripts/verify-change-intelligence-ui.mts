@@ -388,3 +388,12 @@ assert(
     && /safety_status_checked", "unknown"/.test(panel),
   "caregivers must be able to record whether a potential emergency symptom is current, has passed, emergency services were contacted, or status is unknown",
 );
+
+
+assert(
+  /function cideSafetyStatusSummary/.test(panel)
+    && /You reported that this is happening now/.test(panel)
+    && /You reported that this is no longer happening/.test(panel)
+    && /The person's current status has not been confirmed in SolenOS/.test(panel),
+  "the latest caregiver-reported safety status must be visible without opening the decision history",
+);
