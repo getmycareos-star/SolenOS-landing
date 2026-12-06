@@ -179,3 +179,6 @@ assert.ok(component.includes("if (recordResult.status === 'fulfilled') setRecord
 assert.ok(component.includes('Link a supporting document (optional)'), 'each healthcare item must be able to link its own supporting document');
 assert.ok(component.includes('selectedEvidenceIds || []') && component.includes('evidence_ids } : entry'), 'item-level evidence selections must persist with the corresponding investigation, referral, recommendation, instruction or question');
 assert.ok(component.includes('A document is source material; it does not by itself verify the summary above'), 'linking a document must not be presented as clinical verification');
+
+assert.ok(component.includes('Supporting document: '), 'outcome review must identify the source document linked to a healthcare item');
+assert.ok(component.includes('healthcareEvidenceSummary(item.evidence_ids)'), 'supporting document provenance must be shown for every healthcare item type');
