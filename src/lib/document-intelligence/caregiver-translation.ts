@@ -18,27 +18,27 @@ function medicationTranslation(med: MedicationInfo): string {
   parts.push(`${med.name} is mentioned in this document.`);
   switch (med.status) {
     case "new":
-      parts.push("The document marks it as new. This does not confirm the current instructions; check with the prescriber or pharmacist before changing the care routine.");
+      parts.push("The document marks it as new. This does not confirm the current instructions; check with the person who prescribed it or a pharmacist before changing how it is given.");
       break;
     case "discontinued":
-      parts.push("The document says it was discontinued. This does not confirm the current instructions; check with the prescriber or pharmacist before changing the care routine.");
+      parts.push("The document says it was stopped. This does not confirm the current instructions; check with the prescriber or pharmacist before changing the care routine.");
       break;
     case "dosage_changed":
-      parts.push("The document shows a dosage change. The current amount is not verified here; check with the prescriber or pharmacist before changing the care routine.");
+      parts.push("The document shows a change in the dose. The current amount is not verified here; check with the prescriber or pharmacist before changing the care routine.");
       break;
     case "continuing":
-      parts.push("It appears to be a continuing medication.");
+      parts.push("The document suggests this medicine is still being used.");
       break;
     default:
       parts.push("Its current status is not stated clearly in this document.");
   }
-  if (med.dose) parts.push(`Dose mentioned: ${med.dose}.`);
-  if (med.frequency) parts.push(`Frequency mentioned: ${med.frequency}.`);
+  if (med.dose) parts.push(`Dose listed: ${med.dose}.`);
+  if (med.frequency) parts.push(`How often it is taken: ${med.frequency}.`);
   if (med.duplicateDose) {
-    parts.push("A possible duplicate dose is reported. This document does not establish what should be taken next; contact the prescriber or pharmacist promptly for instructions.");
+    parts.push("A possible extra or repeated dose is reported. This document does not say what should happen next. Contact the person who prescribed it or a pharmacist promptly for instructions.");
   }
   if (med.missedDose) {
-    parts.push("A missed dose is reported. This document does not establish whether a make-up dose is appropriate; ask the prescriber or pharmacist for instructions.");
+    parts.push("A missed dose is reported. This document does not say whether another dose should be taken. Ask the person who prescribed it or a pharmacist what to do.");
   }
   if (med.refillProblem) {
     parts.push("A refill problem is mentioned — resolve it before the medication runs out.");
@@ -47,10 +47,10 @@ function medicationTranslation(med: MedicationInfo): string {
     parts.push("The instructions are unclear in this document. Check the original prescription or ask the prescriber or pharmacist before relying on a dose or schedule.");
   }
   if (med.uncertainty) {
-    parts.push("The current medication details are not established here. The name, dose, or purpose needs confirmation from the prescription, prescriber, or pharmacist.");
+    parts.push("This document does not confirm the current medicine details. Check the name, dose, and reason for taking it against the prescription or with the person who prescribed it or a pharmacist.");
   }
   if (med.refill) parts.push("A refill is mentioned — plan to handle it before it runs out.");
-  if (med.concern) parts.push("A concern (such as a side effect or interaction) is mentioned — worth noting.");
+  if (med.concern) parts.push("A concern is mentioned, such as a side effect or a problem when medicines are taken together. Keep this note and ask a healthcare professional if you are unsure what it means.");
   return parts.join(" ");
 }
 
@@ -59,13 +59,13 @@ function eventTranslation(event: MedicalEvent): string {
     case "hospital_visit":
       return `A hospital visit is mentioned${event.date ? ` on ${event.date}` : ""}. Add it to the care timeline so the care record stays complete.`;
     case "discharge":
-      return `A hospital discharge is mentioned${event.date ? ` on ${event.date}` : ""}. Note any follow-up listed after discharge.`;
+      return `The person leaving hospital is mentioned${event.date ? ` on ${event.date}` : ""}. Check whether the document lists any next steps.`;
     case "diagnosis":
       return `A diagnosis is mentioned${event.date ? ` on ${event.date}` : ""}. Record it as stated — SolenOS does not confirm diagnoses.`;
     case "procedure":
-      return `A procedure is mentioned${event.date ? ` on ${event.date}` : ""}. Add it to the care timeline.`;
+      return `A medical procedure is mentioned${event.date ? ` on ${event.date}` : ""}. Add it to the care history.`;
 case "provider_instruction":
-      return `A provider instruction is mentioned. Capture it as a care instruction.`;
+      return `The document includes an instruction from a healthcare professional. Save the instruction so it is easy to find.`;
     default:
       return `A medical event is mentioned${event.date ? ` on ${event.date}` : ""} — add it to the care record.`;
   }
@@ -79,7 +79,7 @@ function appointmentTranslation(appointment: AppointmentInfo): string {
     case "recommended_follow_up":
       return `A follow-up is recommended${when}${who}. Add it to planning and prepare for it.${prep}`;
     case "specialist_referral":
-      return `A specialist referral is mentioned${when}${who}. Consider scheduling and gathering relevant notes/symptoms to share.${prep}`;
+      return `The document mentions a referral to a specialist${when}${who}. Check whether an appointment needs to be arranged. Gather any notes or symptoms the specialist may need.${prep}`;
     case "upcoming_visit":
       return `An upcoming visit is mentioned${when}${who}. Add it to planning.${prep}`;
     case "deadline":
@@ -104,9 +104,9 @@ function instructionTranslation(instruction: CareInstruction): string {
     case "recommended_action":
       return `A recommended action is stated: ${instruction.description}`;
 case "provider_instruction":
-      return `A provider instruction is stated: ${instruction.description}`;
+      return `A healthcare professional gave this instruction: ${instruction.description}`;
     default:
-      return `A care instruction is stated: ${instruction.description}`;
+      return `The document includes this care instruction: ${instruction.description}`;
   }
 }
 
