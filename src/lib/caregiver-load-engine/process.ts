@@ -83,6 +83,7 @@ export function buildCaregiverState(params: ProcessCaregiverLoadEngineParams): C
   });
 
   return {
+    caregiverImpactReported: caregiverReportedOverload,
     scores,
     burnout,
     loadFirstMode,
@@ -98,7 +99,7 @@ function toLoadInterpretation(state: CaregiverState): CaregiverLoadEngineLoadInt
   return {
     emotionalLoadScore: state.scores.emotionalLoadScore,
     sleepRisk: state.scores.sleepRiskScore / 100,
-    burnoutProbability: state.burnout.probability,
+    burnoutProbability: null,
     uncertaintyIndex: state.scores.uncertaintyIndex,
     primaryContributors: [...state.primaryContributors],
     burdenSummary: buildBurdenSummary(state.burdenStatements),
@@ -134,9 +135,10 @@ export function toCaregiverLoadEngineLayerPayload(
     sleepRiskScore: state.scores.sleepRiskScore,
     uncertaintyIndex: state.scores.uncertaintyIndex,
     dependencyLoadScore: state.scores.dependencyLoadScore,
-    burnoutProbability: state.burnout.probability,
-    burnoutTrend: state.burnout.trend,
-    burnoutTier: state.burnout.tier,
+    caregiverImpactReported: state.caregiverImpactReported,
+    burnoutProbability: null,
+    burnoutTrend: null,
+    burnoutTier: null,
     acuteBurnoutTriggered: state.burnout.acuteTriggered,
     loadFirstMode: state.loadFirstMode,
     burdenSummary: loadInterpretation.burdenSummary,
@@ -150,5 +152,5 @@ export function formatCaregiverLoadEngineObservation(
   result: CaregiverLoadEngineResult,
 ): string {
   const s = result.state.scores;
-  return `OBSERVATION: CAREGIVER_LOAD_ENGINE emotional=${s.emotionalLoadScore} cognitive=${s.cognitiveLoadScore} sleep=${s.sleepRiskScore} uncertainty=${s.uncertaintyIndex.toFixed(2)} dependency=${s.dependencyLoadScore} burnout=${result.state.burnout.probability.toFixed(2)} loadFirst=${result.state.loadFirstMode}`;
+  return `OBSERVATION: CAREGIVER_LOAD_ENGINE caregiver_reported_impact=${result.state.caregiverImpactReported} emotional_signal=${s.emotionalLoadScore} cognitive_signal=${s.cognitiveLoadScore} sleep_signal=${s.sleepRiskScore} uncertainty_signal=${s.uncertaintyIndex.toFixed(2)} dependency_signal=${s.dependencyLoadScore} loadFirst=${result.state.loadFirstMode}`;
 }
