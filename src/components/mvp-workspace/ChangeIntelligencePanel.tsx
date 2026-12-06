@@ -151,6 +151,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
   const [cideLoading, setCideLoading] = useState(false);
   const [cideError, setCideError] = useState<string | null>(null);
   const [cidePartialWarning, setCidePartialWarning] = useState(false);
+  const [cideEmergencyWarning, setCideEmergencyWarning] = useState(false);
   const [cideSavingIds, setCideSavingIds] = useState<string[]>([]);
   const cideIdempotencyKeysRef = useRef<Map<string, string>>(new Map());
   const [patterns, setPatterns] = useState<PersistedPattern[]>([]);
@@ -189,14 +190,17 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
     setCideError(null);
     try {
       let partial = false;
+      let emergencyIncomplete = false;
       if (evaluate) {
         const result = await evaluateCideDecisions(personId);
         partial = result.status === "partial" || result.source_scan_truncated === true;
+        emergencyIncomplete = result.emergency_screen_status === "incomplete";
       }
       const rows = await listCideDecisions(personId);
       if (personIdRef.current === personId) {
         setCideDecisions(rows);
-        setCidePartialWarning(partial || rows.some((item) => item.source_snapshot?.source_scan_truncated === true));
+        setCidePartialWarning(partial || emergencyIncomplete || rows.some((item) => item.source_snapshot?.source_scan_truncated === true));
+        setCideEmergencyWarning(emergencyIncomplete);
       }
     } catch {
       if (personIdRef.current === personId) {
@@ -668,7 +672,10 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
       </div>
       {loading ? <p role="status" className="panel-muted">Loading care changes…</p> : null}
       {cideError ? <p role="alert" className="panel-muted">{cideError}</p> : null}
-      {cidePartialWarning ? (
+      {cideEmergencyWarning ? (
+        <p role="alert" className="panel-muted">SolenOS could not check every saved care record for urgent warning signs. This is not a clear result. Do not wait for SolenOS if you think the person may be in immediate danger; contact local emergency services or seek urgent medical help.</p>
+      ) : null}
+      {cidePartialWarning && !cideEmergencyWarning ? (
         <p role="status" className="panel-muted">SolenOS could not review every saved care record in this check. The findings shown may not include everything.</p>
       ) : null}
       {cideLoading && cideDecisions.length === 0 ? <p role="status" className="panel-muted">Checking saved care information…</p> : null}
