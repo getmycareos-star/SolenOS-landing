@@ -36,8 +36,8 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     id: "what-is-solenos",
     question: "What is SolenOS?",
     paragraphs: [
-      "SolenOS helps caregivers organize important information about someone's care journey and understand changes over time.",
-      "It helps bring together observations, notes, documents, and updates into a clearer picture of what is happening.",
+      "SolenOS helps caregivers keep important care information together and notice changes over time.",
+      "It brings together notes, documents, and updates so you can see what is happening.",
       "SolenOS is designed to help caregivers understand:",
     ],
     bullets: [
@@ -54,7 +54,7 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     paragraphs: [
       "No.",
       "SolenOS is not a replacement for doctors, nurses, healthcare professionals, or emergency services.",
-      "SolenOS helps organize information and support caregiver understanding.",
+      "SolenOS helps keep care information together so caregivers can make sense of it.",
       "Medical decisions should always involve appropriate healthcare professionals.",
     ],
   },
@@ -64,7 +64,7 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     paragraphs: [
       "No.",
       "SolenOS does not diagnose conditions, prescribe treatments, or determine medical decisions.",
-      "It helps organize the care story and highlight information that may be useful to discuss with healthcare professionals.",
+      "It helps keep care information together and point out details you may want to discuss with a healthcare professional.",
     ],
   },
   {
@@ -72,7 +72,7 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     question: "Why is SolenOS an early version?",
     paragraphs: [
       "Caregiving situations are complex.",
-      "Understanding someone's care journey requires context, history, and real-world experience.",
+      "To understand someone's care, we need details from different times and the knowledge of people who know them.",
       "This early version helps us learn how technology can better support caregivers.",
       "As an early user, your feedback helps improve how SolenOS understands real caregiving situations.",
     ],
@@ -82,7 +82,7 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     question: "Can SolenOS misunderstand information?",
     paragraphs: [
       "Yes. SolenOS is still learning.",
-      "Sometimes it may miss important context, misunderstand part of a situation, need more information, or use wording that can be improved.",
+      "It may miss an important detail, misunderstand a note, need more information, or explain something poorly.",
       "If something does not look correct, tell us. Your corrections help improve SolenOS.",
     ],
   },
@@ -90,7 +90,7 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     id: "why-use-early",
     question: "Why should I use SolenOS if it is still improving?",
     paragraphs: [
-      "Even in this early stage, SolenOS can help organize scattered care information and make it easier to see important events, changes over time, unanswered questions, and information that may need clarification.",
+      "Even in this early stage, SolenOS can bring scattered care information together and make it easier to see important events, changes, questions that still need answers, and details that need checking.",
       "The goal is not to replace human judgment.",
       "The goal is to reduce the burden of trying to remember everything alone.",
     ],
@@ -115,16 +115,16 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     id: "upload-document",
     question: "What happens when I upload a document?",
     paragraphs: [
-      "SolenOS uses uploaded information as part of the Care Record.",
-      "The goal is not simply to summarize documents.",
-      "The goal is to understand whether the information represents a new event, a change, a decision, an outcome, or something that needs clarification.",
+      "SolenOS reads information from your document and suggests details for your Care Record. Review each suggestion before adding it.",
+      "The goal is not just to shorten a document.",
+      "It looks for events, changes, decisions, results, and details that need checking. Review the suggestions because SolenOS may get something wrong.",
     ],
   },
   {
     id: "stores-information",
     question: "Does SolenOS store my information?",
     paragraphs: [
-      "SolenOS stores information you provide to help build your Care Record.",
+      "SolenOS saves the details you share in your Care Record.",
       "Please only upload information you are comfortable storing.",
       "For more details, see the Privacy Policy and Terms of Service.",
     ],
@@ -145,7 +145,7 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     question: "What should I do if SolenOS gets something wrong?",
     paragraphs: [
       "Tell us. Feedback is one of the most important parts of improving SolenOS.",
-      "You can report incorrect understanding, missing context, confusing explanations, or things you expected SolenOS to notice.",
+      "You can tell us what was wrong, what detail was missing, what was hard to understand, or what you expected SolenOS to notice.",
     ],
   },
   {
@@ -153,7 +153,7 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     question: "Who is SolenOS designed for?",
     paragraphs: [
       "SolenOS is designed for family caregivers supporting someone through changing care needs.",
-      "Dementia caregiving is one important starting point because it represents many of the challenges SolenOS is designed to understand: changing situations, uncertainty, coordination, and long-term care journeys.",
+      "Dementia care is an important starting point because it involves many challenges SolenOS is being built to support: changing needs, unanswered questions, sharing information, and decisions over time.",
     ],
   },
   {
@@ -162,7 +162,7 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     paragraphs: [
       "No.",
       "SolenOS is not a replacement for official medical records.",
-      "It is designed to help caregivers organize their own understanding of the care journey.",
+      "It helps caregivers keep the information they have about someone's care in one place.",
     ],
   },
   {
@@ -171,16 +171,16 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     paragraphs: [
       "Use it with real caregiving situations.",
       "Tell us what was helpful, what was confusing, what SolenOS misunderstood, and what you expected it to understand.",
-      "Your feedback helps shape the Care Reality Engine.",
+      "Your feedback helps us improve SolenOS.",
     ],
   },
   {
     id: "vs-notes-app",
     question: "How is SolenOS different from a notes app?",
     paragraphs: [
-      "A notes app stores information. SolenOS is designed to help organize the meaning behind the information.",
-      "Instead of only storing a note, SolenOS aims to help organize what happened, what changed, what decisions followed, what is still unclear, and what connects to previous events.",
-      "The goal is to maintain an evolving understanding of the care journey.",
+      "A notes app stores what you write. SolenOS helps bring notes together and show how they relate to each other.",
+      "SolenOS aims to show what happened, what changed, what decisions followed, what still needs checking, and how new details relate to earlier notes.",
+      "The goal is to build a clearer picture of someone's care over time.",
     ],
   },
   {
@@ -188,8 +188,8 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     question: "How is SolenOS different from a chatbot?",
     paragraphs: [
       "SolenOS is not designed to simply answer questions.",
-      "A chatbot responds to conversations. SolenOS focuses on building a Care Record over time.",
-      "Each interaction should help improve understanding of events, changes, decisions, outcomes, and unknowns.",
+      "A chatbot replies to messages. SolenOS keeps care information together so you can look back at what happened over time.",
+      "Each update can add to the picture of what happened, what changed, what decisions were made, what happened next, and what still needs checking.",
       "The goal is continuity, not just conversation.",
     ],
   },
@@ -198,19 +198,19 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     question: "Does SolenOS understand my family member completely?",
     paragraphs: [
       "No. Every person's care journey is unique.",
-      "SolenOS can only understand the information provided and the context available.",
+      "SolenOS can only use the information you share and the details it has available.",
       "It may need more information to understand a situation better.",
-      "A clearer understanding develops over time as more relevant information is added.",
+      "The picture may become clearer as useful information is added over time.",
     ],
   },
   {
     id: "why-ask-questions",
     question: "Why does SolenOS sometimes ask questions?",
     paragraphs: [
-      "Questions help reduce uncertainty.",
-      "SolenOS does not ask questions because it needs more conversation.",
-      "It asks questions when missing information could change understanding.",
-      "The goal is better understanding, not collecting unnecessary information.",
+      "Questions help fill in details that are missing.",
+      "SolenOS does not ask questions just to keep you talking.",
+      "It asks when a missing detail could change what it thinks happened.",
+      "The goal is to make the picture clearer, not to ask you for details that are not needed.",
     ],
   },
   {
@@ -220,7 +220,7 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
       "No.",
       "SolenOS does not make decisions on behalf of caregivers.",
       "Care decisions involve personal values, family circumstances, and healthcare professionals.",
-      "SolenOS helps organize information so caregivers can make more informed decisions.",
+      "SolenOS helps keep information together so caregivers can discuss choices with family members and healthcare professionals.",
     ],
   },
   {
@@ -238,7 +238,7 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     question: "What if SolenOS misses something important?",
     paragraphs: [
       "Tell us. Early versions improve through real caregiver feedback.",
-      "If SolenOS misses context, your correction helps us understand what information mattered, what relationships were important, and what the system should learn to recognize.",
+      "If SolenOS misses an important detail, your correction helps us improve what it notices and how it explains things.",
     ],
   },
   {
@@ -246,17 +246,17 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     question: "Should I trust every SolenOS response?",
     paragraphs: [
       "No AI system should be trusted without judgment.",
-      "Always review information and consider the context of your own situation.",
-      "SolenOS is designed to support understanding, not replace your own knowledge or professional guidance.",
+      "Always check what SolenOS says against what you know and the original notes.",
+      "SolenOS is meant to help you organize information. It does not replace what you know or advice from a healthcare professional.",
     ],
   },
   {
     id: "why-show-uncertainty",
-    question: "Why does SolenOS show uncertainty?",
+    question: "Why does SolenOS show what it does not know?",
     paragraphs: [
-      "Because uncertainty is part of real caregiving.",
-      "Sometimes families know a medication changed, but not whether it caused a later change.",
-      "SolenOS should show what is known, what is possible, and what remains unclear rather than pretending to know more.",
+      "Because families do not always have every detail.",
+      "For example, a family may know a medicine changed but not whether that change caused something that happened later.",
+      "SolenOS should show what was reported, what may be true, and what still needs checking instead of pretending to know.",
     ],
   },
   {
@@ -264,7 +264,7 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     question: "What happens to information I enter?",
     paragraphs: [
       "Information you provide helps create your Care Record.",
-      "SolenOS uses this information to organize your care journey and understand changes over time.",
+      "SolenOS uses these details to keep care information together and show how things change over time.",
       "You should only provide information you are comfortable storing.",
     ],
   },
@@ -295,8 +295,8 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     id: "upload-everything",
     question: "Should I upload everything?",
     paragraphs: [
-      "No. More information does not always mean better understanding.",
-      "SolenOS is designed to focus on information that changes understanding of the care situation — for example new symptoms, changes in ability, decisions, hospital visits, medication changes, and changes in support needs.",
+      "No. Adding more details does not always make the picture clearer.",
+      "SolenOS focuses on details that may change the picture of someone's care — such as new symptoms, changes in what they can do, decisions, hospital visits, medicine changes, and changes in the help they need.",
     ],
   },
   {
@@ -312,7 +312,7 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     question: "Why does SolenOS need my feedback?",
     paragraphs: [
       "Because caregiving situations are difficult for technology to understand.",
-      "Your feedback helps improve what information matters, how changes are recognized, how uncertainty is represented, and how caregivers want information presented.",
+      "Your feedback helps us improve what details we notice, how we describe changes, how we show what is not clear yet, and how information is presented.",
     ],
   },
   {
@@ -320,15 +320,15 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     question: "Who created SolenOS?",
     paragraphs: [
       "SolenOS was created to help address a common challenge in caregiving:",
-      "Families often carry important knowledge about someone's care journey, but that knowledge can become scattered across documents, conversations, and memories.",
-      "SolenOS is being developed to help preserve and organize that understanding over time.",
+      "Families often know a great deal about someone's care, but those details can be spread across documents, conversations, and memories.",
+      "SolenOS is being built to keep those details together over time.",
     ],
   },
   {
     id: "only-dementia",
     question: "Is SolenOS only for dementia caregivers?",
     paragraphs: [
-      "Dementia caregiving is an important starting point because it demonstrates many complex care challenges: changing needs, uncertainty, long-term decisions, and coordination between family and professionals.",
+      "Dementia care is an important starting point because it brings together many challenges: changing needs, unanswered questions, decisions over time, and coordination between family members and professionals.",
       "However, SolenOS is designed around changing care journeys more broadly.",
     ],
   },
@@ -344,7 +344,7 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     id: "why-family-caregivers",
     question: "Why is SolenOS starting with family caregivers?",
     paragraphs: [
-      "Family caregivers often become the people who hold together history, observations, decisions, daily changes, and important context.",
+      "Family caregivers often keep track of a person's history, what they notice, decisions, daily changes, and important details.",
       "SolenOS is designed to support that invisible coordination work.",
     ],
   },
@@ -352,7 +352,7 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     id: "long-term-goal",
     question: "What is the long-term goal of SolenOS?",
     paragraphs: [
-      "The goal is to build a system that helps families maintain an accurate understanding of a person's evolving care reality.",
+      "The goal is to help families keep an accurate picture of how a person's care changes over time.",
       "Not just what information exists — but what changed, why it changed, what happened afterward, and what remains uncertain.",
     ],
   },
@@ -361,8 +361,8 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     question: "How does SolenOS understand information?",
     paragraphs: [
       "SolenOS does not simply summarize what you provide.",
-      "It tries to organize information into parts of a care journey: what happened, what changed, what decisions were made, what is known, what is unclear, and what may need attention.",
-      "SolenOS is designed to help organize understanding, not create certainty where information is missing.",
+      "It brings information together so families can see what happened, what changed, what decisions were made, what is known, what still needs checking, and what may need attention.",
+      "SolenOS is designed to keep information organized, not pretend to know details that are missing.",
     ],
   },
   {
@@ -370,8 +370,8 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     question: "Why doesn't SolenOS always give an answer?",
     paragraphs: [
       "Real caregiving situations are often uncertain.",
-      "Sometimes the most helpful thing is not an answer, but understanding what is known and what still needs clarification.",
-      "Showing uncertainty helps prevent incorrect assumptions.",
+      "Sometimes the most helpful thing is to show what is known and what still needs checking.",
+      "Showing what is not known helps prevent wrong assumptions.",
     ],
   },
   {
@@ -379,7 +379,7 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     question: "What should I expect when I first use SolenOS?",
     paragraphs: [
       "Because SolenOS is an early version, your first experience may vary.",
-      "You may notice some situations are understood clearly, some responses may need additional context, some information may need to be corrected, and some features are still being developed.",
+      "Some details may be clear, while others may need more information or a correction. Some parts of SolenOS are still being built.",
       "The value of SolenOS improves as it learns from real caregiving experiences.",
     ],
   },
@@ -396,7 +396,7 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     question: "Can I correct SolenOS?",
     paragraphs: [
       "Yes. Correction is an important part of improving SolenOS.",
-      "If something is incorrect, you can tell us what was misunderstood, what context was missing, and what SolenOS should have noticed.",
+      "If something is wrong, tell us what we misunderstood, what detail was missing, and what SolenOS should have noticed.",
       "Caregiver knowledge is essential because families often know details that are not visible in documents.",
     ],
   },
@@ -423,8 +423,8 @@ export const MVP_FAQ_ITEMS: readonly MvpFaqItem[] = [
     id: "who-not-for",
     question: "Who is SolenOS not designed for?",
     paragraphs: [
-      "SolenOS is not designed to provide emergency assistance, diagnose health conditions, replace medical professionals, or make urgent medical decisions.",
-      "It is designed to help organize and understand ongoing care situations.",
+      "SolenOS cannot handle emergencies, diagnose health conditions, replace healthcare professionals, or make urgent medical decisions.",
+      "It helps keep information about ongoing care together.",
     ],
   },
   {
@@ -475,7 +475,7 @@ export const CURRENT_CAPABILITIES = {
     ],
   },
   closing:
-    "Your feedback helps improve how SolenOS organizes care information and understands real caregiver experiences.",
+    "Your feedback helps us improve how SolenOS brings care information together and supports family caregivers.",
 } as const;
 
 export const GLOBAL_FEEDBACK_OPTIONS = [
