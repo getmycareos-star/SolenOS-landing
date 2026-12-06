@@ -244,6 +244,11 @@ try {
   await ownerView.page.getByRole("heading", { name: "Administration not confirmed" }).waitFor({ state: "visible", timeout: 30000 });
   await ownerView.page.getByRole("heading", { name: "Planned doses (not confirmed as given)" }).waitFor({ state: "visible", timeout: 30000 });
   await ownerView.page.getByRole("heading", { name: "Medicine supply concerns reported" }).waitFor({ state: "visible", timeout: 30000 });
+  const appointmentNotes = ownerView.page.locator(".medication-continuity-panel__section").filter({
+    has: ownerView.page.getByRole("heading", { name: "Medication notes from appointments" }),
+  });
+  await appointmentNotes.getByText("Added by Medication continuity E2E owner", { exact: false }).first().waitFor({ state: "visible", timeout: 30000 });
+  await appointmentNotes.getByText("The prescriber discontinued", { exact: false }).first().waitFor({ state: "visible", timeout: 30000 });
   await ownerView.page.getByText("Only two doses remain in the supply.", { exact: false }).waitFor({ state: "visible", timeout: 30000 });
   await ownerView.page.getByText("The pharmacy reports that this medicine is unavailable.", { exact: false }).waitFor({ state: "visible", timeout: 30000 });
   await stopCard.getByText("Review this medication change", { exact: true }).click();
