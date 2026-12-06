@@ -58,10 +58,12 @@ function CideUrgentSafetyNotice({ response }: { response: SituationResponse }) {
   const eventKey = [...new Set(eventIds)].sort().join("|");
   const evidenceKey = [...new Set(evidenceIds)].sort().join("|");
   const [decision, setDecision] = useState<CideDecision | null>(null);
+  const [screeningUnavailable, setScreeningUnavailable] = useState(false);
 
   useEffect(() => {
     let active = true;
     setDecision(null);
+    setScreeningUnavailable(false);
     if (receipt.ok !== true || (!eventKey && !evidenceKey)) {
       return () => { active = false; };
     }
@@ -84,13 +86,23 @@ function CideUrgentSafetyNotice({ response }: { response: SituationResponse }) {
         });
         if (matching) setDecision(matching);
       } catch {
-        // Failure to load the advisory layer must not change the saved care entry.
+        // Failure to load the advisory layer must not change the saved care entry,
+        // but the caregiver must not mistake an unavailable check for a clear result.
+        if (active) setScreeningUnavailable(true);
       }
     }
     void loadUrgentDecision();
     return () => { active = false; };
   }, [receipt.ok, eventKey, evidenceKey]);
 
+  if (!decision && screeningUnavailable) {
+    return (
+      <section className="workspace-status-warning" role="status" aria-live="polite" aria-label="Emergency screening unavailable">
+        <h3>We could not check this update for urgent warning signs</h3>
+        <p>If it describes sudden confusion, new weakness on one side, difficulty breathing, or another immediate danger, contact local emergency services now. Do not wait for SolenOS to finish checking.</p>
+      </section>
+    );
+  }
   if (!decision) return null;
   return (
     <section className="workspace-status-warning" role="alert" aria-live="assertive" aria-label="Immediate safety guidance">

@@ -331,3 +331,10 @@ assert(
     && /item\.evidence_ids\.some/.test(situationResponse),
   "immediate safety guidance must match the saved event or its evidence, not an unrelated decision for the same person",
 );
+
+
+assert(
+  /We could not check this update for urgent warning signs/.test(situationResponse)
+    && /Do not wait for SolenOS to finish checking/.test(situationResponse),
+  "an unavailable urgent-symptom check must not be presented as a clear result",
+);

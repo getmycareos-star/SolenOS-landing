@@ -147,3 +147,26 @@ describe("immediate safety guidance from saved CIDE decisions", () => {
     expect(screen.getByText(/Do not wait for further AI analysis/i)).toBeTruthy();
   });
 });
+
+
+  it("does not treat an unavailable safety check as a clear result", async () => {
+    jest.mocked(listCideDecisions).mockRejectedValueOnce(new Error("decision service unavailable"));
+    const response = {
+      ok: true,
+      care_event_id: "event-screen-failure",
+      active_care_situation: undefined,
+      active_care_situation_turn: undefined,
+    } as unknown as SituationResponse;
+
+    render(
+      <SituationResponsePanel
+        response={response}
+        rawInput="A new care update was saved."
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("status", { name: "Emergency screening unavailable" })).toBeTruthy();
+    });
+    expect(screen.getByText(/Do not wait for SolenOS to finish checking/i)).toBeTruthy();
+  });
