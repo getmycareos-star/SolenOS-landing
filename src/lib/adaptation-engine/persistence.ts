@@ -1,0 +1,39 @@
+import { getJSON, postJSON, putJSON } from "@/api/client";
+import type { AdaptationPreferences } from "./index";
+
+export type PersistedAdaptationProfile = {
+  version: number;
+  preferences: AdaptationPreferences;
+  capacity_state: Record<string, unknown>;
+  adaptation_state: Record<string, unknown>;
+  updated_at: string | null;
+};
+
+export type AdaptationEventInput = {
+  event_type: "capacity_check_in" | "burden_source_reported" | "support_changed" |
+    "responsibility_changed" | "adaptation_feedback" | "workflow_abandoned" |
+    "workflow_completed" | "recovery_reported" | "profile_corrected";
+  source?: "caregiver_report" | "explicit_preference" | "product_observation";
+  event_data: Record<string, unknown>;
+  occurred_at?: string;
+};
+
+export async function loadAdaptationProfile(): Promise<PersistedAdaptationProfile> {
+  return await getJSON("/caregiver/adaptation") as PersistedAdaptationProfile;
+}
+
+export async function saveAdaptationProfile(
+  profile: Omit<PersistedAdaptationProfile, "updated_at" | "adaptation_state">,
+): Promise<PersistedAdaptationProfile> {
+  return await putJSON("/caregiver/adaptation", {
+    expected_version: profile.version,
+    preferences: profile.preferences,
+    capacity_state: profile.capacity_state,
+  }) as PersistedAdaptationProfile;
+}
+
+export async function recordAdaptationEvent(event: AdaptationEventInput): Promise<{ id: string; event_type: string; recorded_at: string }> {
+  return await postJSON("/caregiver/adaptation/events", event) as {
+    id: string; event_type: string; recorded_at: string;
+  };
+}
