@@ -33,6 +33,8 @@ assert.match(panel, /not confirmed current medication instructions/,
   "appointment notes must not be presented as verified current prescriptions");
 assert.match(panel, /Entered by/,
   "medication reports must show caregiver attribution");
+assert.match(panel, /Where this information came from/,
+  "medication instructions must expose source lineage and timestamps");
 assert.match(panel, /Recorded:/,
   "medication reports must distinguish record time from event time");
 assert.match(panel, /Scheduled for/,
