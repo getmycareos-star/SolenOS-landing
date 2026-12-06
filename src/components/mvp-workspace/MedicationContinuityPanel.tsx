@@ -43,6 +43,14 @@ type MedicationIntelligence = {
   reported_treatment_changes?: Array<{ title: string; occurred_at?: string | null; requires_confirmation: true; medication_name?: string | null; reported_status?: string; note?: string | null }>;
   reported_possible_side_effects?: Array<{ title: string; occurred_at?: string | null; causation_established: false; medication_name?: string | null; reported_status?: string; note?: string | null }>;
   reported_availability_issues?: Array<{ title: string; occurred_at?: string | null; medication_name?: string | null; reported_status?: string; note?: string | null }>;
+  unresolved_treatment_questions?: Array<{
+    question_id: string;
+    question: string;
+    intended_answerer_label?: string | null;
+    priority?: string;
+    asked_at?: string | null;
+    status: string;
+  }>;
   source_coverage?: {
     assertions_may_be_truncated?: boolean;
     events_may_be_truncated?: boolean;
@@ -109,6 +117,7 @@ export function MedicationContinuityPanel() {
   const treatmentChanges = data?.reported_treatment_changes || [];
   const sideEffects = data?.reported_possible_side_effects || [];
   const availability = data?.reported_availability_issues || [];
+  const treatmentQuestions = data?.unresolved_treatment_questions || [];
   const partial = Boolean(data?.source_coverage?.assertions_may_be_truncated || data?.source_coverage?.events_may_be_truncated);
 
   return (
@@ -224,6 +233,18 @@ export function MedicationContinuityPanel() {
             <div className="medication-continuity-panel__section">
               <h3>Medicine supply concerns reported</h3>
               {availability.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "A medicine supply concern was reported.")}</p>)}
+            </div>
+          )}
+
+          {treatmentQuestions.length > 0 && (
+            <div className="medication-continuity-panel__section">
+              <h3>Medication questions still to confirm</h3>
+              {treatmentQuestions.slice(0, 8).map((item) => (
+                <article key={item.question_id}>
+                  <p>{item.question}</p>
+                  <small>{item.intended_answerer_label || "Prescribing healthcare professional or pharmacist"}</small>
+                </article>
+              ))}
             </div>
           )}
 
