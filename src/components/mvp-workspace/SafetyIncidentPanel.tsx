@@ -47,6 +47,36 @@ type SafetyFinding = {
 };
 type SafetyIntelligence = {
   findings: SafetyFinding[];
+  incident_workflow?: {
+    active_incident_count?: number;
+    unresolved_incident_count?: number;
+    monitoring_incident_count?: number;
+  };
+  downstream_review_signals?: {
+    adaptation_review_candidates?: Array<{
+      incident_id: string;
+      category: string;
+      reason?: string;
+      reported_supervision_gaps?: Array<{ coverage_status?: string; left_alone_outcome?: string }>;
+    }>;
+    coordination_follow_up_candidates?: Array<{
+      incident_id: string;
+      open_follow_up_count?: number;
+      awaiting_follow_up_acceptance_count?: number;
+      blocked_follow_up_count?: number;
+      unassigned_follow_up_count?: number;
+      ineligible_follow_up_owner_count?: number;
+      follow_up_owner_reassignment_required?: boolean;
+      supervision_coverage_review_required?: boolean;
+      journal_integrity_status?: string;
+    }>;
+    supervision_report_variances?: Array<{
+      incident_id: string;
+      status: string;
+      overlap_start?: string;
+      overlap_end?: string;
+    }>;
+  };
   domain_coverage?: {
     coverage_status?: string;
     domains_without_matching_records?: string[];
@@ -530,6 +560,50 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
 
       {followUpAccessError ? <p className="mt-2 text-xs text-[var(--muted)]">{followUpAccessError}</p> : null}
       {!followUpAccessError && caregivers.length === 0 ? <p className="mt-2 text-xs text-[var(--muted)]">No caregiver is available to receive a follow-up yet. Add or link a caregiver before assigning safety work.</p> : null}
+      {!intelligenceError && intelligence?.incident_workflow ? (
+        <div className="mt-3 rounded-xl border border-[var(--border)] p-3">
+          <h4 className="text-sm font-semibold text-[var(--text)]">Incident follow-through</h4>
+          <p className="mt-1 text-xs text-[var(--muted)]">
+            {intelligence.incident_workflow.active_incident_count || 0} active · {intelligence.incident_workflow.unresolved_incident_count || 0} needing review or a next step · {intelligence.incident_workflow.monitoring_incident_count || 0} being monitored
+          </p>
+          {(intelligence.downstream_review_signals?.adaptation_review_candidates?.length || 0) > 0 ? (
+            <div className="mt-3 border-t border-[var(--border)] pt-2">
+              <strong className="text-sm text-[var(--text)]">Support needs to review</strong>
+              <p className="mt-1 text-xs text-[var(--muted)]">These reports may affect the type or amount of support needed. A caregiver must review them; no care plan is changed automatically.</p>
+              {intelligence.downstream_review_signals?.adaptation_review_candidates?.map((candidate) => (
+                <p key={candidate.incident_id} className="mt-1 text-xs text-[var(--text)]">
+                  {CATEGORIES.find(([value]) => value === candidate.category)?.[1] || "Safety concern"}
+                  {candidate.reported_supervision_gaps?.length ? ` · ${candidate.reported_supervision_gaps.length} reported supervision gap(s)` : ""}
+                </p>
+              ))}
+            </div>
+          ) : null}
+          {(intelligence.downstream_review_signals?.coordination_follow_up_candidates || []).some((item) => (
+            (item.open_follow_up_count || 0) > 0 || item.follow_up_owner_reassignment_required || item.supervision_coverage_review_required
+          )) ? (
+            <div className="mt-3 border-t border-[var(--border)] pt-2">
+              <strong className="text-sm text-[var(--text)]">Coordination still needed</strong>
+              {(intelligence.downstream_review_signals?.coordination_follow_up_candidates || []).filter((item) => (
+                (item.open_follow_up_count || 0) > 0 || item.follow_up_owner_reassignment_required || item.supervision_coverage_review_required
+              )).map((item) => (
+                <p key={item.incident_id} className="mt-1 text-xs text-[var(--text)]">
+                  {item.open_follow_up_count || 0} open follow-up(s)
+                  {item.awaiting_follow_up_acceptance_count ? ` · ${item.awaiting_follow_up_acceptance_count} awaiting acceptance` : ""}
+                  {item.blocked_follow_up_count ? ` · ${item.blocked_follow_up_count} blocked` : ""}
+                  {item.follow_up_owner_reassignment_required ? " · owner access needs review" : ""}
+                  {item.supervision_coverage_review_required ? " · supervision coverage needs review" : ""}
+                </p>
+              ))}
+            </div>
+          ) : null}
+          {(intelligence.downstream_review_signals?.supervision_report_variances?.length || 0) > 0 ? (
+            <p className="mt-3 border-t border-[var(--border)] pt-2 text-xs text-amber-800">
+              Caregivers gave different reports for {(intelligence.downstream_review_signals?.supervision_report_variances?.length || 0)} overlapping supervision period(s). Review both accounts; SolenOS has not chosen one as correct.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="mt-4 flex items-center justify-between gap-3">
         <h4 className="text-sm font-semibold text-[var(--text)]">Saved safety concerns</h4>
         <button type="button" className="text-sm font-medium text-[var(--accent)] underline underline-offset-2" onClick={() => void load()} disabled={loading || busy}>Refresh</button>
