@@ -11,20 +11,20 @@ export const EARLY_ACCESS_BADGE = "Early Access";
 export const RESEARCH_PREVIEW_CONSENT_KEY = "solenos_research_preview_ack_v1";
 
 export const RESEARCH_PREVIEW_SECTION = {
-  title: "SolenOS Research Preview",
+  title: "SolenOS Early Version",
   lead:
-    "You are using an early version of SolenOS designed to understand how technology can better support family caregivers.",
+    "You are using an early version of SolenOS. We are working to make it more useful for family caregivers.",
   complexity:
-    "Caregiving situations are complex. Every person's care journey is different, and understanding someone's situation requires context, history, and human judgment.",
+    "Every person's care is different. To understand what is happening, SolenOS needs the details shared over time and the judgment of the people involved.",
   mayNotice: [
-    "incomplete features",
-    "imperfect wording",
-    "situations where SolenOS does not fully understand the context yet",
-    "responses that may need correction or additional information",
-    "areas where the experience is still being improved",
+    "features that are not ready yet",
+    "wording that may be unclear",
+    "times when SolenOS may miss part of the story",
+    "suggestions that need checking or more information",
+    "parts of the app that are still changing",
   ],
   feedback:
-    "SolenOS is learning from real caregiving situations. Your feedback helps improve how SolenOS organizes information, identifies changes, and understands what matters in a person's care journey.",
+    "Your feedback helps us improve how SolenOS brings care notes together, notices changes, and shows what may need attention.",
   ackLabel: "I understand this is an early version.",
 } as const;
 
@@ -43,40 +43,40 @@ export const WHY_SOLENOS_EXISTS_SHORT = {
   body: [
     "Caregiving often involves scattered information, changing situations, and difficult decisions.",
     "Important details can get lost between conversations, documents, appointments, and everyday responsibilities.",
-    "SolenOS is being built to help caregivers organize care information over time — what happened, what changed, what is known, and what still needs attention.",
+    "SolenOS is being built to help caregivers bring care information together over time — what happened, what changed, what is known, and what still needs attention.",
   ],
 } as const;
 
 export const WHAT_SOLENOS_DOES = {
   title: "What SolenOS does",
   items: [
-    "organize care information",
-    "connect notes, documents, observations, and updates",
-    "identify important events",
-    "understand changes over time",
-    "see what information is known",
-    "identify what information is missing",
+    "bring care information together",
+    "bring notes, documents, and updates together",
+    "point out important events",
+    "show how things change over time",
+    "show what we know",
+    "show what is still missing",
   ],
 } as const;
 
 export const WHAT_SOLENOS_DOES_NOT = {
   title: "What SolenOS does not do",
   items: [
-    "diagnose medical conditions",
+    "diagnose health conditions",
     "replace healthcare professionals",
     "make medical decisions",
     "provide emergency guidance",
-    "guarantee every interpretation is correct",
+    "guarantee every suggestion is right",
   ],
   closing:
-    "SolenOS supports understanding and organization. It does not replace professional healthcare.",
+    "SolenOS helps organize care information. It does not replace medical care.",
 } as const;
 
 export const YOUR_INFORMATION_SECTION = {
   title: "Your Information",
   body: [
-    "SolenOS uses the information you provide to help organize and understand the care situation.",
-    "Your information is used to create your personal Care Record.",
+    "SolenOS uses the details you share to keep care information organized.",
+    "The details you share are saved in your Care Record.",
     "We encourage you to only upload information you are comfortable storing in SolenOS.",
     "You remain responsible for reviewing information and deciding what actions to take.",
   ],
@@ -98,42 +98,42 @@ export const QUESTIONS_EXPECTATION_SECTION = {
   title: "Understanding Takes Context",
   body: [
     "Care situations change over time.",
-    "Sometimes SolenOS may ask questions because important context is missing.",
-    "Questions help identify what changed, when it changed, and what information is still unclear.",
+    "SolenOS may ask a question when an important detail is missing.",
+    "Your answers can help explain what changed, when it happened, and what still needs checking.",
   ],
 } as const;
 
 export const MEDICAL_DISCLAIMER_SHORT =
-  "SolenOS helps organize information and support caregiver understanding. It is not a replacement for medical professionals, healthcare advice, or emergency services.";
+  "SolenOS helps keep care information organized. It does not replace medical advice, healthcare professionals, or emergency help.";
 
 export const EMERGENCY_BOUNDARY =
-  "If you believe there is an emergency or immediate safety concern, contact appropriate emergency services or healthcare professionals.";
+  "If someone may be in immediate danger or needs urgent medical help, contact local emergency services or a healthcare professional.";
 
 export const UPLOAD_PRIVACY_NOTICE =
   "Your uploads may contain sensitive care information. Please only upload information you are comfortable storing in SolenOS.";
 
 export const IN_APP_IMPROVING_NOTICE =
-  "SolenOS is continuously improving how it understands real caregiving situations. If something seems incorrect or important context is missing, your feedback helps improve the system.";
+  "We are improving how SolenOS brings care information together and notices changes. If something seems wrong or an important detail is missing, please tell us.";
 
 export const EARLY_USER_STATUS = {
   title: "Early Access User",
-  body: "You are among the first caregivers helping shape SolenOS. Your feedback helps us understand what caregivers need most, where SolenOS misunderstands, and how the Care Reality Engine should improve.",
+  body: "You are among the first caregivers helping shape SolenOS. Your feedback helps us learn what is useful, what is confusing, and what needs to work better.",
 } as const;
 
 export const CONTINUING_AGREEMENT =
   "By continuing to use SolenOS, you agree to our Terms of Service and Privacy Policy.";
 
 export const FEEDBACK_INVITE =
-  "Your feedback is one of the most important parts of improving SolenOS. If something feels unclear, incorrect, or missing, please tell us.";
+  "Your feedback helps us improve SolenOS. If something is unclear, wrong, or missing, please tell us.";
 
 export const UNDERSTANDING_FEEDBACK_QUESTION =
-  "Did SolenOS understand this situation clearly?";
+  "Was this explanation clear and correct?";
 
 export const UNDERSTANDING_MISUNDERSTAND_OPTIONS = [
   "Missing important information",
-  "Incorrect understanding",
-  "Wrong priority",
-  "Confusing explanation",
+  "This is not what happened",
+  "This seems more or less important than it should",
+  "The explanation was hard to understand",
   "Other",
 ] as const;
 
