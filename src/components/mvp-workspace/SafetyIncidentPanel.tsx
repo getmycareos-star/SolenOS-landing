@@ -767,7 +767,11 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
               {hasSupervisionVariance && !closed ? <p className="mt-2 text-xs text-amber-800">Caregiver reports differ for an overlapping supervision period. Correct or reconcile the reports before resolving this concern.</p> : null}
               {incident.category === "environmental_hazard" ? (
                 <div className="mt-2">
-                  <p className="text-xs text-[var(--muted)]">Hazard mitigation: {incident.hazard_mitigation?.status?.replaceAll("_", " ") || "not recorded"}. A reported fix is not the same as a checked fix.</p>
+                  <p className="text-xs text-[var(--muted)]">
+                    {incident.hazard_mitigation?.status === "verified_complete" && incident.source_review_state === "review_required"
+                      ? "Previously marked verified; linked care information now needs review before relying on that result."
+                      : `Hazard mitigation: ${incident.hazard_mitigation?.status?.replaceAll("_", " ") || "not recorded"}.`} A reported fix is not the same as a checked fix.
+                  </p>
                   {actionable ? <button type="button" disabled={busy} onClick={() => void openMitigation(incident.id)} className="mt-2 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Record hazard update</button> : null}
                 </div>
               ) : null}
