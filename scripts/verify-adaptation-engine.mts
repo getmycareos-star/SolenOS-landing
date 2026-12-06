@@ -146,6 +146,29 @@ assert(adaptationCardSource.includes("How has your sleep been?"),
 assert(adaptationCardSource.includes("How much help is available from other people?"),
   "support availability is optional and caregiver-reported");
 
+assert(adaptationCardSource.includes("Confirm my availability for 7 days"),
+  "family availability requires an explicit, expiring caregiver confirmation");
+assert(adaptationCardSource.includes("withdrawFamilyAvailability"),
+  "caregivers can withdraw their own availability reports");
+assert(adaptationCardSource.includes("recordWorkflowDurationBaseline"),
+  "task duration baselines are caregiver-entered rather than inferred");
+assert(adaptationCardSource.includes("Save effort check-in"),
+  "longitudinal effort evidence is caregiver-reported");
+
+const naturalLanguageUpdateSource = fs.readFileSync("src/components/workflows/NaturalLanguageDailyUpdate.tsx", "utf8");
+assert(naturalLanguageUpdateSource.includes('recordProductUsageEvent("workflow_started", "daily_care"'),
+  "Daily Care task timing starts when the caregiver begins an update");
+assert(naturalLanguageUpdateSource.includes('recordProductUsageEvent("workflow_completed", "daily_care"'),
+  "Daily Care task timing completes only after a confirmed save");
+assert(naturalLanguageUpdateSource.includes("adaptation_version: measuredTaskAdaptationVersion.current"),
+  "task timing is attributed to the adaptation version active at task start");
+
+const documentReviewSource = fs.readFileSync("src/components/DocumentIntelligenceReview.tsx", "utf8");
+assert(documentReviewSource.includes("See which pages need attention"),
+  "optional document page diagnostics are collapsed by default");
+assert(documentReviewSource.includes("documentExtractionIsComplete(analysis)"),
+  "document extraction completeness remains a prerequisite for evidence review");
+
 const dailyCareSource = fs.readFileSync("src/app/workspace/daily-care/page.tsx", "utf8");
 assert(dailyCareSource.includes("useCaregiverAdaptationPolicy"),
   "Daily Care uses the shared adaptation policy");
