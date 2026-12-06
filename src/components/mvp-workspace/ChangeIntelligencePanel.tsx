@@ -120,6 +120,9 @@ function cideOutcomeLabel(outcome: string): string {
     case "worsened": return "Worsening reported";
     case "unchanged": return "No change reported";
     case "corrected": return "Decision correction recorded";
+    case "happening_now": return "You reported this is happening now";
+    case "not_happening_now": return "You reported this is no longer happening";
+    case "emergency_services_contacted": return "You reported that emergency services were contacted";
     default: return "Update recorded";
   }
 }
@@ -757,6 +760,18 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
                     </ul>
                   </details>
                 ) : <p className="text-sm">No response or follow-up has been recorded yet.</p>}
+                {decision.classification === "immediate_safety_concern" ? (
+                  <details>
+                    <summary>Update the person's current safety status</summary>
+                    <p className="text-sm">This records what you know now. It does not replace emergency guidance or professional medical advice.</p>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" className="lcr-text-action" disabled={saving} onClick={() => void saveCideOutcome(decision, "safety_status_checked", "happening_now")}>This is happening now</button>
+                      <button type="button" className="lcr-text-action" disabled={saving} onClick={() => void saveCideOutcome(decision, "safety_status_checked", "not_happening_now")}>This is no longer happening</button>
+                      <button type="button" className="lcr-text-action" disabled={saving} onClick={() => void saveCideOutcome(decision, "safety_status_checked", "emergency_services_contacted")}>Emergency services have been contacted</button>
+                      <button type="button" className="lcr-text-action" disabled={saving} onClick={() => void saveCideOutcome(decision, "safety_status_checked", "unknown")}>I'm not sure</button>
+                    </div>
+                  </details>
+                ) : null}
                 <div className="flex flex-wrap gap-2">
                   <button type="button" className="lcr-text-action" disabled={saving} onClick={() => void saveCideOutcome(decision, "caregiver_response", "acknowledged")}>I've reviewed this</button>
                   <button type="button" className="lcr-text-action" disabled={saving} onClick={() => void saveCideOutcome(decision, "action_planned", "planned")}>We're planning to act</button>

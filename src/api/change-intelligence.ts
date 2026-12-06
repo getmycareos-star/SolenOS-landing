@@ -550,7 +550,7 @@ export type CideDecision = {
 export type CideOutcomeInput = {
   idempotency_key: string;
   event_type: "caregiver_response" | "action_planned" | "action_taken" | "professional_contacted" | "outcome_observed" | "decision_corrected";
-  outcome_status: "acknowledged" | "planned" | "completed" | "not_followed" | "unable_to_act" | "improved" | "worsened" | "unchanged" | "unknown" | "corrected";
+  outcome_status: "acknowledged" | "planned" | "completed" | "not_followed" | "unable_to_act" | "improved" | "worsened" | "unchanged" | "unknown" | "corrected" | "happening_now" | "not_happening_now" | "emergency_services_contacted";
   description?: string;
   evidence_ids?: string[];
   source_event_ids?: string[];

@@ -378,3 +378,13 @@ assert(
     && /Promise<CideEvaluationResult>/.test(api),
   "a partial source scan must be disclosed instead of being presented as a complete review",
 );
+
+
+assert(
+  /Update the person's current safety status/.test(panel)
+    && /safety_status_checked", "happening_now"/.test(panel)
+    && /safety_status_checked", "not_happening_now"/.test(panel)
+    && /safety_status_checked", "emergency_services_contacted"/.test(panel)
+    && /safety_status_checked", "unknown"/.test(panel),
+  "caregivers must be able to record whether a potential emergency symptom is current, has passed, emergency services were contacted, or status is unknown",
+);
