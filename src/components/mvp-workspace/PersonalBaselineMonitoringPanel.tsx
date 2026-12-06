@@ -424,9 +424,6 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
       {data.changes_truncated && (
         <p role="note">This view shows only some recent comparisons. Earlier changes are in Care history.</p>
       )}
-      {knownDomains.size === 0 && (
-        <p>There are not enough dated care notes to compare changes yet. This does not mean nothing has changed.</p>
-      )}
       <p className="personal-baseline-monitoring__note">A recorded change is not a diagnosis. The dates show the time covered by the notes we have; they do not prove exactly when a change began. We only describe a change as sudden or gradual when the notes say so. Sudden or severe symptoms may need prompt medical or emergency help, even when there are few earlier notes.</p>
     </section>
   );
