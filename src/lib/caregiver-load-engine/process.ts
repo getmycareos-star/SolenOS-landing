@@ -31,6 +31,7 @@ export function hasExplicitCaregiverLoadReport(rawInput: string): boolean {
     /\b(?:i am|i'm|i feel|i've been|i have been)\b.{0,80}\b(?:overwhelmed|exhausted|burned out|burnt out|at my limit|unable to cope|struggling to cope|sleepless|not coping)\b/i,
     /\b(?:i can't|i cannot|i can no longer)\s+(?:cope|manage|keep going|do this anymore|handle this)\b/i,
     /\b(?:i haven't slept|i have not slept|i need a break|i need help|i am running on empty|i'm running on empty)\b/i,
+    /\b(?:stop asking|too many questions|this is too much|i've already said|i already told you|please stop)\b/i,
   ];
   return explicitPhrases.some((pattern) => pattern.test(text));
 }
