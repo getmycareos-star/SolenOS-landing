@@ -5,13 +5,37 @@ import Link from "next/link";
 import { RefreshCw } from "lucide-react";
 import { ensureAnonymousSession, getJSON } from "@/api/client";
 
-function medicationEventLabel(item: { title?: string; medication_name?: string | null; reported_status?: string; note?: string | null }, fallback: string) {
+type MedicationEventReport = {
+  title: string;
+  occurred_at?: string | null;
+  recorded_at?: string | null;
+  event_time_precision?: string;
+  reported_by?: string;
+  medication_name?: string | null;
+  reported_status?: string;
+  note?: string | null;
+};
+
+function medicationEventLabel(item: MedicationEventReport, fallback: string) {
   const details = [
     item.medication_name,
     item.reported_status?.replace(/_/g, " "),
     item.note,
   ].filter((value): value is string => Boolean(value && value.trim()));
-  return details.join(" — ") || item.title || fallback;
+  const eventDate = item.occurred_at && item.event_time_precision && item.event_time_precision !== "unknown"
+    ? new Date(item.occurred_at)
+    : item.recorded_at ? new Date(item.recorded_at) : null;
+  const validDate = eventDate && !Number.isNaN(eventDate.getTime()) ? eventDate : null;
+  const dateLabel = validDate
+    ? item.occurred_at && item.event_time_precision !== "unknown"
+      ? `When: ${item.event_time_precision === "day" ? validDate.toLocaleDateString() : validDate.toLocaleString()}`
+      : `Recorded: ${validDate.toLocaleString()}`
+    : null;
+  return [
+    details.join(" — ") || item.title || fallback,
+    item.reported_by ? `Reported by ${item.reported_by}` : "Caregiver report",
+    dateLabel,
+  ].filter(Boolean).join(" · ");
 }
 
 type MedicationIntelligence = {
@@ -35,13 +59,13 @@ type MedicationIntelligence = {
     field: string;
     reason: string;
   }>;
-  reported_missed_or_not_taken_doses?: Array<{ title: string; occurred_at?: string | null; medication_name?: string | null; reported_status?: string; note?: string | null }>;
+  reported_missed_or_not_taken_doses?: Array<MedicationEventReport>;
   reported_withheld_doses?: Array<{ title: string; occurred_at?: string | null; medication_name?: string | null; reported_status?: string; note?: string | null }>;
   reported_refusals?: Array<{ title: string; occurred_at?: string | null; medication_name?: string | null; reported_status?: string; note?: string | null }>;
   reported_uncertain_administration?: Array<{ title: string; occurred_at?: string | null; medication_name?: string | null; reported_status?: string; note?: string | null }>;
   scheduled_doses_not_confirmed_as_given?: Array<{ title: string; occurred_at?: string | null; medication_name?: string | null; reported_status?: string; note?: string | null }>;
-  reported_treatment_changes?: Array<{ title: string; occurred_at?: string | null; requires_confirmation: true; medication_name?: string | null; reported_status?: string; note?: string | null }>;
-  reported_possible_side_effects?: Array<{ title: string; occurred_at?: string | null; causation_established: false; medication_name?: string | null; reported_status?: string; note?: string | null }>;
+  reported_treatment_changes?: Array<MedicationEventReport & { requires_confirmation: true }>;
+  reported_possible_side_effects?: Array<MedicationEventReport & { causation_established: false }>;
   reported_availability_issues?: Array<{ title: string; occurred_at?: string | null; medication_name?: string | null; reported_status?: string; note?: string | null }>;
   unresolved_treatment_questions?: Array<{
     question_id: string;
