@@ -135,7 +135,11 @@ function dateRange(start?: string | null, end?: string | null): string {
 
 function readableState(value?: string | null): string {
   if (!value?.trim()) return "Not recorded";
-  return caregiverStatusLabel(value.trim()) ?? "Not clearly described";
+  const text = value.trim();
+  const knownLabel = caregiverStatusLabel(text);
+  if (knownLabel) return knownLabel;
+  if (text.includes("_") || text.includes("{") || text.includes("}")) return "Not clearly described";
+  return text.slice(0, 180);
 }
 
 function frequencyLabel(row: ChangeRow): string {
