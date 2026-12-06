@@ -58,6 +58,11 @@ function isSafetyStressEnvironment(
   return hostile;
 }
 
+function hasExplicitCaregiverImpact(input: string): boolean {
+  return /\b(?:i(?:'m| am| have| haven't| have not| feel| can't| cannot| don't| do not)|my)\b.{0,100}\b(?:overwhelmed|exhausted|sleepless|sleep|no rest|no sleep|can't cope|cannot cope|can't manage|cannot manage|at my limit|afraid|scared|worried|uncertain|unpredictable|breaking me|running on empty)\b/i.test(input)
+    || /\b(?:i haven't slept|i have not slept|i need a break|i need help|i can't do this anymore|i cannot do this anymore)\b/i.test(input);
+}
+
 function buildExplanation(
   emotional: readonly string[],
   sleep: readonly string[],
@@ -87,8 +92,8 @@ export type DetectHighSignalStressParams = {
 };
 
 /**
- * Detect caregiver distress from unstructured text — emotional threat, sleep deprivation,
- * uncertainty overload. NOT a task or medical information problem.
+ * Detect reported caregiver impact from unstructured text. A care-recipient
+ * problem list alone must never be classified as caregiver burnout.
  */
 export function detectHighSignalStressPattern(
   params: DetectHighSignalStressParams,
@@ -109,7 +114,8 @@ export function detectHighSignalStressPattern(
   const hasUncertaintyOverload = uncertaintyIndicators.length > 0;
 
   const acuteCaregiverBurnoutRiskState: AcuteCaregiverBurnoutRiskState =
-    hasEmotionalHarm && hasSleepDisruption && hasUncertaintyOverload;
+    hasEmotionalHarm && hasSleepDisruption && hasUncertaintyOverload &&
+    hasExplicitCaregiverImpact(input);
 
   const groundingMessage = acuteCaregiverBurnoutRiskState
     ? ACUTE_BURNOUT_GROUNDING_MESSAGE
