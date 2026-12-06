@@ -133,6 +133,7 @@ assert(
 console.log("✓ processCaregiverPsychologicalLoad integration");
 
 const payload = toHighSignalStressLayerPayload(acute, true);
+assert(payload.caregiverImpactReported, "payload explicit caregiver-impact flag");
 assert(payload.acuteCaregiverBurnoutRiskState, "payload acute flag");
 assert(payload.containmentModeEngaged, "payload containment");
 console.log("✓ layer payload");
