@@ -28,6 +28,8 @@ type FollowUp = {
   related_supervision_review_id?: string | null;
   assignment_note?: string | null;
   owner_access_status?: string;
+  source_review_state?: string;
+  linked_evidence?: Array<{ evidence_id: string; state: string }>;
 };
 type CaregiverOption = { id: string; name: string; relationship?: string | null };
 type EvidenceOption = {
@@ -793,9 +795,10 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                         <p className="font-medium">{followUp.next_step}</p>
                         <p className="mt-1 text-[var(--muted)]">Assigned to {ownerName} · {followUp.status.replaceAll("_", " ")}{followUp.due_at ? ` · Due ${formatWhen(followUp.due_at)}` : ""}</p>
                         {followUp.status_note ? <p className="mt-1">{followUp.status_note}</p> : null}
-                        {actionable && assignedToMe && followUp.status === "awaiting_acceptance" ? <button type="button" disabled={busy} onClick={() => void updateFollowUp(incident.id, followUp, "accepted")} className="mt-2 rounded-lg border border-[var(--border)] px-2 py-1">Accept follow-up</button> : null}
-                        {actionable && assignedToMe && followUp.status === "accepted" ? <button type="button" disabled={busy} onClick={() => void updateFollowUp(incident.id, followUp, "in_progress")} className="mt-2 rounded-lg border border-[var(--border)] px-2 py-1">Start</button> : null}
-                        {actionable && assignedToMe && ["accepted", "in_progress"].includes(followUp.status) ? (
+                        {followUp.source_review_state === "review_required" ? <p role="status" className="mt-2 text-amber-800">The information supporting this step needs to be checked again. It cannot be accepted, started or completed until its source is current.</p> : null}
+                        {actionable && assignedToMe && followUp.source_review_state !== "review_required" && followUp.status === "awaiting_acceptance" ? <button type="button" disabled={busy} onClick={() => void updateFollowUp(incident.id, followUp, "accepted")} className="mt-2 rounded-lg border border-[var(--border)] px-2 py-1">Accept follow-up</button> : null}
+                        {actionable && assignedToMe && followUp.source_review_state !== "review_required" && followUp.status === "accepted" ? <button type="button" disabled={busy} onClick={() => void updateFollowUp(incident.id, followUp, "in_progress")} className="mt-2 rounded-lg border border-[var(--border)] px-2 py-1">Start</button> : null}
+                        {actionable && assignedToMe && followUp.source_review_state !== "review_required" && ["accepted", "in_progress"].includes(followUp.status) ? (
                           <div className="mt-2 grid gap-2">
                             <input value={followUpNotes[followUp.follow_up_id] || ""} onChange={(event) => setFollowUpNotes((current) => ({ ...current, [followUp.follow_up_id]: event.target.value }))} maxLength={2000} placeholder="What happened? Add a note to complete or block this step." className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs" />
                             <div className="flex flex-wrap gap-2">
