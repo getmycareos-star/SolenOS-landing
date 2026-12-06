@@ -58,3 +58,19 @@ export type FamilyCapacitySummary = {
 export async function loadFamilyCapacitySummary(): Promise<FamilyCapacitySummary> {
   return await getJSON("/caregiver/adaptation/family-capacity") as FamilyCapacitySummary;
 }
+
+export type PersistedAdaptationEvent = {
+  id: string;
+  event_type: string;
+  source: "caregiver_report" | "explicit_preference";
+  event_data: Record<string, unknown>;
+  occurred_at: string;
+  recorded_at: string;
+};
+
+export async function loadAdaptationEvents(): Promise<PersistedAdaptationEvent[]> {
+  const response = await getJSON("/caregiver/adaptation/events?limit=50") as {
+    items?: PersistedAdaptationEvent[];
+  };
+  return Array.isArray(response.items) ? response.items : [];
+}
