@@ -48,8 +48,8 @@ export function CaregiverAdaptationCard() {
   const [burdenIntensity, setBurdenIntensity] = useState<"low" | "moderate" | "high">("moderate");
   const [family, setFamily] = useState<FamilyCapacitySummary | null>(null);
   const [familyAvailability, setFamilyAvailability] = useState<FamilyAvailabilityReport[]>([]);
-  const [availabilityStatus, setAvailabilityStatus] = useState<"available" | "limited" | "unavailable">("limited");
-  const [willingnessStatus, setWillingnessStatus] = useState<"willing" | "not_willing">("willing");
+  const [availabilityStatus, setAvailabilityStatus] = useState<"available" | "limited" | "unavailable" | "">("");
+  const [willingnessStatus, setWillingnessStatus] = useState<"willing" | "not_willing" | "">("");
   const [availabilityScope, setAvailabilityScope] = useState<FamilyAvailabilityReport["support_scope"]>("general");
   const [availabilitySaving, setAvailabilitySaving] = useState(false);
   const [baselineMinutes, setBaselineMinutes] = useState("5");
@@ -118,6 +118,7 @@ export function CaregiverAdaptationCard() {
   };
 
   const saveAvailability = async () => {
+    if (!availabilityStatus || !willingnessStatus) return;
     setAvailabilitySaving(true);
     try {
       await confirmFamilyAvailability({
@@ -356,6 +357,7 @@ export function CaregiverAdaptationCard() {
         <p>Only you can confirm your availability. This is not an assignment, and it expires after 7 days unless you confirm again.</p>
         <label className="mobile-settings-label">Your availability
           <select className="mobile-settings-input" value={availabilityStatus} disabled={loading || availabilitySaving} onChange={(event) => setAvailabilityStatus(event.target.value as typeof availabilityStatus)}>
+            <option value="">Choose availability</option>
             <option value="available">Available</option>
             <option value="limited">Available with limits</option>
             <option value="unavailable">Not available right now</option>
@@ -363,6 +365,7 @@ export function CaregiverAdaptationCard() {
         </label>
         <label className="mobile-settings-label">Are you willing to help with this?
           <select className="mobile-settings-input" value={willingnessStatus} disabled={loading || availabilitySaving} onChange={(event) => setWillingnessStatus(event.target.value as typeof willingnessStatus)}>
+            <option value="">Choose willingness</option>
             <option value="willing">Yes, I am willing</option>
             <option value="not_willing">No, I cannot take this on</option>
           </select>
@@ -379,7 +382,7 @@ export function CaregiverAdaptationCard() {
             <option value="other">Other help</option>
           </select>
         </label>
-        <Button variant="secondary" disabled={loading || availabilitySaving} loading={availabilitySaving} onClick={() => void saveAvailability()}>Confirm my availability for 7 days</Button>
+        <Button variant="secondary" disabled={loading || availabilitySaving || !availabilityStatus || !willingnessStatus} loading={availabilitySaving} onClick={() => void saveAvailability()}>Confirm my availability for 7 days</Button>
         {familyAvailability.some((item) => item.is_current && item.is_mine) && <Button variant="secondary" disabled={availabilitySaving} onClick={() => void withdrawAvailability()}>Withdraw my confirmation</Button>}
         {familyAvailability.length > 0 && <ul>
           {familyAvailability.slice(0, 6).map((item, index) => <li key={item.caregiver_id + "-" + item.support_scope + "-" + index}>
