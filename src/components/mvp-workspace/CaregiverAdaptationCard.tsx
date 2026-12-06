@@ -352,7 +352,7 @@ export function CaregiverAdaptationCard() {
           </select>
         </label>
         <Button variant="secondary" disabled={loading || baselineSaving} loading={baselineSaving} onClick={() => void saveDurationBaseline()}>Save my starting estimate</Button>
-        {outcomes?.duration_comparisons.filter((item) => item.workflow === "daily_care" && item.task_key === "record_daily_update").map((item) => <p key={item.task_key}>Your starting estimate: {Math.round(item.baseline_seconds / 60)} minutes. Median elapsed time across {item.observed_sample_count} completed updates: {Math.round(item.observed_median_seconds / 60)} minutes. Difference: {item.difference_seconds >= 0 ? "shorter by " : "longer by "}{Math.abs(Math.round(item.difference_seconds / 60))} minutes. This is an elapsed-time comparison, not a measure of active work or proof of time saved.</p>)}
+        {outcomes?.duration_comparisons.filter((item) => item.workflow === "daily_care" && item.task_key === "record_daily_update" && item.adaptation_version === profile.version).map((item) => <p key={item.task_key}>Your starting estimate: {Math.round(item.baseline_seconds / 60)} minutes. Under adaptation version {item.adaptation_version}, median elapsed time across {item.observed_sample_count} completed updates: {Math.round(item.observed_median_seconds / 60)} minutes. Difference: {item.difference_seconds >= 0 ? "shorter by " : "longer by "}{(Math.abs(item.difference_seconds) / 60).toFixed(1)} minutes. This is an elapsed-time comparison, not a measure of active work or proof of time saved.</p>)}
       </details>
       <div className="mobile-settings-hint" aria-label="Share your availability with family">
         <strong>Let your care team know what help you can offer</strong>
