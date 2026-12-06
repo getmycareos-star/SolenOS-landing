@@ -66,6 +66,26 @@ const burdenThenRecovery = buildAdaptationPolicy({
   ],
 });
 assert.equal(burdenThenRecovery.level, "standard", "a later capacity report must supersede an older burden report");
+
+const burdenThenUnknown = buildAdaptationPolicy({
+  now,
+  signals: [
+    {
+      kind: "burden_source_reported",
+      occurredAt: "2026-12-01T12:00:00.000Z",
+      source: "caregiver_report",
+      data: { source: "night_supervision", intensity: "high" },
+    },
+    {
+      kind: "capacity_check_in",
+      occurredAt: "2026-12-05T12:00:00.000Z",
+      source: "caregiver_report",
+      data: { capacity: "unknown" },
+    },
+  ],
+});
+assert.equal(burdenThenUnknown.level, "simplified",
+  "choosing not to report current capacity must not be treated as recovery");
 assert.equal(mayDeferAdaptationItem({ priority: "normal" }), true);
 assert.equal(mayDeferAdaptationItem({ priority: "critical" }), false);
 assert.equal(mayDeferAdaptationItem({ priority: "high" }), false);
