@@ -1083,7 +1083,7 @@ await record("01a dementia profile review window and observation persistence are
   assert.equal(latestProfile?.assertion_status, "accepted");
   assert.equal(latestProfile?.is_baseline, false, "an unknown update must not create a replacement baseline");
 
-  await page.getByText("Safety concerns and follow-up", { exact: true }).click();
+  await page.getByText("Safety concerns and follow-up", { exact: true }).first().click();
   const safetyConcernSummary = `UI safety concern ${randomUUID()}`;
   await page.getByLabel("What happened or what felt unsafe?").selectOption("supervision_or_left_alone");
   await page.getByLabel("Describe what happened").fill(safetyConcernSummary);
