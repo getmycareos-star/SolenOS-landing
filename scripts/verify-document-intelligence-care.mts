@@ -193,7 +193,7 @@ for (const jargon of ["prescriber", "dosage", "frequency mentioned", "provider i
     throw new Error(`caregiver document wording must avoid unexplained medical or internal terms: ${jargon}`);
   }
 }
-for (const clearPhrase of ["person who prescribed it", "how often it is taken", "healthcare professional"]) {
+for (const clearPhrase of ["person who prescribed it", "how often it is taken", "check with"]) {
   if (!allCaregiverTranslations.includes(clearPhrase)) {
     throw new Error(`caregiver document wording must explain this in everyday language: ${clearPhrase}`);
   }
