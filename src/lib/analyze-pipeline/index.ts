@@ -882,6 +882,7 @@ export async function runAnalyzePipelineWithObservability(
       DEFAULT_SOLENOS_SETTINGS.privacyControl.disableInferenceEngine
     ),
     initialState: persistedCareProfileState,
+    cacheInMemory: false,
   });
 
   const careProfileStateForPersistence = {
