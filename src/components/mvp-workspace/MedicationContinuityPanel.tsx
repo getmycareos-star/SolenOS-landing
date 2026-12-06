@@ -49,6 +49,7 @@ type MedicationIntelligence = {
     reported_status: string | null;
     reported_instructions: Record<string, string>;
     review_state: string;
+    field_review_timestamp_sources?: Record<string, string>;
     conflict_count: number;
   }>;
   discrepancies?: Array<{
@@ -179,6 +180,9 @@ export function MedicationContinuityPanel() {
                 <article key={item.medication_id} className="medication-continuity-panel__item">
                   <h3>{item.name || "Medicine name not recorded"}</h3>
                   <p>{item.review_state === "caregiver_reviewed_report" ? "Checked by a caregiver" : item.review_state === "caregiver_review_expired_needs_confirmation" ? "This information is overdue for review" : item.review_state === "conflicting_instructions_need_confirmation" ? "Some instructions do not match" : "Includes information awaiting review"}</p>
+                  {Object.values(item.field_review_timestamp_sources || {}).some((source) => source === "recorded_at_fallback" || source === "observed_at_fallback") && (
+                    <small>For some details, the separate review date is not available. Timing is based on when the information was recorded or observed.</small>
+                  )}
                   {Object.entries(item.reported_instructions || {}).map(([field, value]) => (
                     <p key={field}><strong>{FIELD_LABELS[field] || field}:</strong> {value}</p>
                   ))}
