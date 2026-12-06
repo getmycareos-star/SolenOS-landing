@@ -157,6 +157,7 @@ export type AdaptationOutcomeSummary = {
   }>;
   effort_observations_90d: number;
   effort_change_distribution_90d: Record<string, number>;
+  effort_change_by_adaptation_version_90d: Record<string, Record<string, number>>;
   effort_observations: Array<{ workflow: string | null; effort_change: string; reported_at: string; adaptation_version: number | null }>;
   effort_observations_truncated: boolean;
   caregiver_reported_feedback_count: number;
