@@ -242,5 +242,7 @@ console.log("PERSONAL_BASELINE_MONITORING_CONTRACT=PASS");
   assert.match(component, /Observed by:/);
   assert.match(component, /not a confirmed usual ability/);
   assert.match(component, /An activity that was not observed remains unknown/);
+  assert.match(component, /substantial change in the recorded level of help needs human review/);
+  assert.match(component, /clinical urgency has not been assessed/);
   assert.match(component, /dimension\.status === "unknown"/);
 }
