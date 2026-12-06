@@ -415,6 +415,7 @@ export function CaregiverAdaptationCard() {
         </label>
         <Button variant="secondary" disabled={loading || feedbackSaving} loading={feedbackSaving} onClick={() => void saveEffortCheckIn()}>Save effort check-in</Button>
         {outcomes && <p>Effort check-ins in the last 90 days: {outcomes.effort_observations_90d}. Less effort: {(outcomes.effort_change_distribution_90d.much_less || 0) + (outcomes.effort_change_distribution_90d.a_little_less || 0)}. About the same: {outcomes.effort_change_distribution_90d.about_the_same || 0}. More effort: {(outcomes.effort_change_distribution_90d.a_little_more || 0) + (outcomes.effort_change_distribution_90d.much_more || 0)}. These are caregiver reports, not proof that SolenOS caused a change.</p>}
+        {outcomes && <p>For your current settings version ({profile.version}): less effort {((outcomes.effort_change_by_adaptation_version_90d[String(profile.version)]?.much_less || 0) + (outcomes.effort_change_by_adaptation_version_90d[String(profile.version)]?.a_little_less || 0))}, about the same {outcomes.effort_change_by_adaptation_version_90d[String(profile.version)]?.about_the_same || 0}, more effort {((outcomes.effort_change_by_adaptation_version_90d[String(profile.version)]?.a_little_more || 0) + (outcomes.effort_change_by_adaptation_version_90d[String(profile.version)]?.much_more || 0))}.</p>}
       </div>
       <div className="mobile-settings-hint">
         <strong>Is SolenOS making things easier to manage?</strong>
