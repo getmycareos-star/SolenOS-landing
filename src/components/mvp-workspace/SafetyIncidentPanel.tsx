@@ -620,7 +620,10 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
           const closed = ["resolved", "dismissed"].includes(incident.status);
           const integrityBlocked = incident.journal_integrity_status === "review_required";
           const actionable = !closed && !integrityBlocked;
-          const canResolve = !integrityBlocked && (incident.category !== "environmental_hazard" || (
+          const hasOpenFollowUps = (incident.follow_ups || []).some(
+            (item) => !["completed", "cancelled"].includes(item.status),
+          );
+          const canResolve = !integrityBlocked && !hasOpenFollowUps && (incident.category !== "environmental_hazard" || (
             incident.hazard_mitigation?.status === "verified_complete"
             && incident.source_review_state === "linked_sources_current"
           ));
@@ -636,6 +639,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
               </div>
               {incident.journal_integrity_status === "review_required" ? <p role="alert" className="mt-2 text-xs text-amber-800">Part of this safety history could not be read reliably. {incident.journal_integrity_warning_count || 0} journal issue(s) were found. Do not rely on this record as complete.</p> : null}
               {incident.source_review_state === "review_required" ? <p className="mt-2 text-xs text-amber-800">Some linked information needs to be checked again before it can support a current conclusion.</p> : null}
+              {hasOpenFollowUps && !closed ? <p className="mt-2 text-xs text-[var(--muted)]">Complete or cancel open follow-ups before resolving this concern.</p> : null}
               {incident.category === "environmental_hazard" ? (
                 <div className="mt-2">
                   <p className="text-xs text-[var(--muted)]">Hazard mitigation: {incident.hazard_mitigation?.status?.replaceAll("_", " ") || "not recorded"}. A reported fix is not the same as a checked fix.</p>
