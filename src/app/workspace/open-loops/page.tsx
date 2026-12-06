@@ -15,6 +15,7 @@ type OpenLoop = {
   status: string;
   dependency_blocked?: boolean;
   dependency_review_required?: boolean;
+  blocking_prerequisites?: Array<{ id: string; title: string; status: string; dependency_review_required?: boolean }>;
   outcome_status: string;
   priority: string;
   priority_reasons: string[];
@@ -202,6 +203,10 @@ function lifecycleLabel(loop: OpenLoop | undefined): string {
 function lifecycleNextStepLabel(loop: OpenLoop | undefined): string {
   if (!loop) return "Check the saved information before deciding what to do next.";
   if (loop.dependency_review_required) return "Check whether this completed step is still valid before another care step relies on it.";
+  if (loop.blocking_prerequisites?.length) {
+    const firstBlocker = caregiverSourceText(loop.blocking_prerequisites[0].title) || "another care matter";
+    return "Wait until " + firstBlocker + " is confirmed complete before continuing.";
+  }
   const status = lifecycleLabel(loop);
   if (status === "Resolved") return "No action is needed unless new information changes this.";
   if (status === "No longer relevant") return "No further action is needed unless the situation changes.";
@@ -288,6 +293,13 @@ function AttentionCard({ item, loops, onUpdate, onAction, onReviewDependency, on
     </div>
     {expanded && <div className="followup-detail">
       <p><strong>{item.category === "can_wait_with_documented_basis" ? "Why this is being monitored" : item.category === "needs_clarification" ? "What still needs checking" : "Why this needs attention"}</strong><br />{reasonLines.length ? reasonLines.join("; ") : reasonCandidates.length ? "Some explanation could not be shown clearly. Check the saved care information before relying on it." : "The reason is not clear from the saved information yet."}</p>
+      {loop?.blocking_prerequisites && loop.blocking_prerequisites.length > 0 && <section>
+        <strong>What needs to happen first</strong>
+        <ul>{loop.blocking_prerequisites.map((blocker) => <li key={blocker.id}>
+          {caregiverSourceText(blocker.title) || "Another care matter"}
+          {blocker.dependency_review_required ? " — its completion needs to be checked" : blocker.status === "cancelled" ? " — it was cancelled, not completed" : " — not yet confirmed complete"}
+        </li>)}</ul>
+      </section>}
       {(item.category === "needs_clarification" || missingInformationCandidates.length > 0) && (
         <section>
           <strong>What information is missing</strong>
