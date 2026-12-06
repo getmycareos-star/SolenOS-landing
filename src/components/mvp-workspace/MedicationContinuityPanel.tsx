@@ -306,11 +306,7 @@ export function MedicationContinuityPanel() {
                   {item.conflict_count > 0 && <p role="status">Different instructions are recorded. Please have the current instructions confirmed.</p>}
                   {(() => {
                     const question = treatmentQuestions.find((entry) => entry.subject_id === item.medication_id);
-                    if (!question) return null;
-                    const reportedStatus = item.assertion_sources?.find(
-                      (entry) => entry.field === "medication_status" && entry.assertion_status === "reported" && entry.asserted_value,
-                    )?.asserted_value;
-                    const draft = reviewDrafts[item.medication_id] || {
+                    if (!question) return null;                    const draft = reviewDrafts[item.medication_id] || {
                       // Never preselect a medication status. The caregiver
                       // must explicitly choose what the professional confirmed.
                       confirmed_status: "",
