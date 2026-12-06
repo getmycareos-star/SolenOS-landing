@@ -1278,6 +1278,21 @@ export default function AppointmentWorkspace() {
               <label className="guided-capture-label">Short summary (optional)
                 <textarea value={healthcareSummary} onChange={event => { setHealthcareInteractionEnabled(true); setHealthcareSummary(event.target.value) }} rows={2} placeholder="What happened, in your own words?" />
               </label>
+              {(healthcareType === 'hospital_admission' || healthcareType === 'hospital_discharge') && <section className="guided-optional-capture" aria-label="Hospital stay details">
+                <h5>Hospital stay</h5>
+                <label className="guided-capture-label">Reason for admission (optional)
+                  <textarea rows={2} value={admissionReason} onChange={event => { setHealthcareInteractionEnabled(true); setAdmissionReason(event.target.value) }} placeholder="What reason was given for the admission?" />
+                </label>
+                <label className="guided-capture-label">Date and time admitted (optional)
+                  <input type="datetime-local" value={admittedAt} onChange={event => { setHealthcareInteractionEnabled(true); setAdmittedAt(event.target.value) }} />
+                </label>
+                <label className="guided-capture-label">Date and time discharged (optional)
+                  <input type="datetime-local" value={dischargedAt} onChange={event => { setHealthcareInteractionEnabled(true); setDischargedAt(event.target.value) }} />
+                </label>
+                <label className="guided-capture-label">Where was the person discharged to? (optional)
+                  <input value={dischargeDestination} onChange={event => { setHealthcareInteractionEnabled(true); setDischargeDestination(event.target.value) }} placeholder="Home, rehabilitation facility, another hospital…" />
+                </label>
+              </section>}
 
               <section className="guided-optional-capture" aria-label="Investigations and results">
                 <h5>Tests and results</h5>
