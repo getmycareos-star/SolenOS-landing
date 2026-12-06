@@ -22,6 +22,23 @@ type PreparationBrief = {
   open_loops?: Array<{ source_id: string; appointment_id?: string | null; source_workspace_id?: string | null; title: string; description?: string | null; status: string; priority?: string | null; owner_label?: string | null; deadline_at?: string | null; source_type?: string | null; interpretation_limit?: string }>
   prior_decisions?: Array<{ id: string; title?: string | null; decision_text?: string | null; decision_status?: string | null; decided_at?: string | null; context?: string | null }>
   decision_outcomes?: Array<{ id: string; decision_id?: string | null; outcome_status?: string | null; description?: string | null; observed_at?: string | null }>
+  care_intelligence_decisions?: {
+    status: string
+    source_scan_truncated?: boolean
+    interpretation_limit?: string
+    decisions?: Array<{
+      classification: string
+      urgency: string
+      title: string
+      finding: string
+      recommended_action: string
+      escalation_reason?: string
+      known_information?: string[]
+      missing_information?: string[]
+      conflicting_information?: string[]
+      supporting_source_count?: number
+    }>
+  }
   assertions?: Array<{
     source_id: string
     field: string
@@ -871,6 +888,42 @@ export default function AppointmentWorkspace() {
                       {item.source_evidence_id && appointmentId && <button type="button" className="guided-secondary" disabled={documentBusy || attachedEvidenceIds.includes(item.source_evidence_id)} onClick={() => void linkDocumentToAppointment(item.source_evidence_id!, item.filename || 'Care document')}>{documentBusy ? 'Adding…' : 'Add to this appointment'}</button>}
                     </li>)}</ul></section> : null}
                     {brief.prior_decisions?.length ? <section><h6>Previous care decisions</h6><ul>{brief.prior_decisions.slice(0, 2).map(item => <li key={item.id}><strong>{caregiverSourceText(item.title) || "Decision recorded"}</strong>{item.decision_text && <p>{caregiverSourceText(item.decision_text)}</p>}<small>{caregiverStatusLabel(item.decision_status || "recorded") || "Recorded"}{item.decided_at ? ` · ${new Date(item.decided_at).toLocaleDateString()}` : ""}</small></li>)}</ul></section> : null}
+                    {brief.care_intelligence_decisions?.decisions?.length ? (
+                      <section>
+                        <h6>Care concerns and changes to discuss</h6>
+                        {brief.care_intelligence_decisions.source_scan_truncated ? <p>We could not review every saved care record for this summary. The information below may not include everything.</p> : null}
+                        <ul>
+                          {brief.care_intelligence_decisions.decisions.slice(0, 3).map((item, index) => {
+                            const statusLabel = item.urgency === "immediate"
+                              ? "Needs immediate attention"
+                              : item.urgency === "prompt"
+                                ? "Discuss with a healthcare professional"
+                                : item.classification === "positive_change"
+                                  ? "Positive change noticed"
+                                  : item.classification === "clarification_required"
+                                    ? "More information is needed"
+                                    : item.classification === "conflicting_evidence"
+                                      ? "Reports do not agree"
+                                      : item.classification === "emerging_pattern"
+                                        ? "A possible pattern is emerging"
+                                        : "Continue monitoring";
+                            return (
+                              <li key={item.classification + "-" + index}>
+                                <strong>{caregiverSourceText(item.title) || statusLabel}</strong>
+                                <small>{statusLabel}</small>
+                                <p>{caregiverSourceText(item.finding)}</p>
+                                <p>{caregiverSourceText(item.recommended_action)}</p>
+                                {item.known_information?.length ? <p>What is known: {item.known_information.slice(0, 2).map(caregiverSourceText).filter(Boolean).join(" ")}</p> : null}
+                                {item.missing_information?.length ? <p>Still to understand: {item.missing_information.slice(0, 2).map(caregiverSourceText).filter(Boolean).join(" ")}</p> : null}
+                                {item.conflicting_information?.length ? <p>Reports that differ: {item.conflicting_information.slice(0, 2).map(caregiverSourceText).filter(Boolean).join(" ")}</p> : null}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </section>
+                    ) : brief.care_intelligence_decisions?.status === "unavailable" ? (
+                      <section><h6>Care decision review</h6><p>We could not check the latest care decisions for this visit summary. This does not mean there are no concerns.</p></section>
+                    ) : null}
                     {brief.decision_outcomes?.length ? <section><h6>What happened after those decisions</h6><ul>{brief.decision_outcomes.slice(0, 2).map(item => <li key={item.id}><p>{caregiverSourceText(item.description) || "An outcome was recorded."}</p><small>{caregiverStatusLabel(item.outcome_status || "recorded") || "Outcome recorded"}{item.observed_at ? ` · ${new Date(item.observed_at).toLocaleDateString()}` : ""}</small></li>)}</ul></section> : null}
                   </div>}
               <details className="appointment-source-review">

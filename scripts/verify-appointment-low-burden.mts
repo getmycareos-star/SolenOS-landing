@@ -129,3 +129,8 @@ assert.ok(appointmentsPage.includes('addEventListener("personIdChanged", resetAp
 assert.ok(component.includes("await ensureAnonymousSession()\n        if (cancelled) return\n        const [briefResult, workspaceResult]"), "a cancelled appointment load must stop before requesting the next caregiver's appointment data");
 assert.ok(component.includes("const generated = await postJSON('/appointment-workspaces/ensure-upcoming', {}) as { workspace?: WorkspaceRecord | null }\n              if (cancelled) return"), "a stale appointment load must not continue auto-creating or attaching a workspace after the care session changes");
 
+
+
+assert.ok(component.includes("care_intelligence_decisions"), "appointment preparation must receive current CIDE decisions");
+assert.ok(component.includes("Care concerns and changes to discuss"), "the visit summary must surface CIDE findings and next steps");
+assert.ok(component.includes("source_scan_truncated") && component.includes("This does not mean there are no concerns"), "incomplete or unavailable decision context must not be presented as a clear result");
