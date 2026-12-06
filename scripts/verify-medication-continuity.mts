@@ -31,6 +31,12 @@ assert.match(panel, /Medication notes from appointments/,
   "appointment medication context must be visible separately from current instructions");
 assert.match(panel, /not confirmed current medication instructions/,
   "appointment notes must not be presented as verified current prescriptions");
+assert.match(panel, /Related medicine information from the same document/,
+  "appointment notes must show only medication assertions linked by the same persisted evidence");
+assert.match(panel, /Earlier saved appointment note/,
+  "historical appointment workspace revisions must remain visibly historical");
+assert.match(panel, /do not confirm that the instructions are current or correct/,
+  "evidence linkage must not be presented as clinical verification");
 assert.match(panel, /Entered by/,
   "medication reports must show caregiver attribution");
 assert.match(panel, /Where this information came from/,
