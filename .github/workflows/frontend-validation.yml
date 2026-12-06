@@ -129,8 +129,12 @@ jobs:
           echo "BACKEND_SHA=$BACKEND_SHA" >> "$GITHUB_ENV"
           echo "Frontend candidate: $GITHUB_SHA"
           echo "Backend candidate: $BACKEND_SHA"
-      - name: Type-check and production build
-        run: npm run typecheck && npm run build
+      - name: Type-check frontend
+        run: npm run typecheck
+      - name: Verify caregiver adaptation policy and safety invariants
+        run: npm run verify:adaptation-engine
+      - name: Build production frontend
+        run: npm run build
       - name: Verify document intake, review and incomplete-page safeguards
         run: npm run verify:document-scan-processing && npm run verify:document-review-history && npm run verify:document-session-sync && npm run verify:companion-home
       - name: Validate critical caregiver E2E test syntax
