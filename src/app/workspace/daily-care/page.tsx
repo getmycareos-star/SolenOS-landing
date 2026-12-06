@@ -40,8 +40,8 @@ const captureOptions: Array<{
 export default function DailyCarePage() {
   const router = useRouter();
   useEffect(() => { recordProductUsageEvent("workflow_started", "daily_care", { entry_point: "workspace_daily_care" }); }, []);
-  const { policy } = useCaregiverAdaptationPolicy();
-  const visibleCaptureOptions = policy.maxNonCriticalActions <= 1
+  const { policy, loading: adaptationLoading } = useCaregiverAdaptationPolicy();
+  const visibleCaptureOptions = adaptationLoading || policy.maxNonCriticalActions <= 1
     ? captureOptions.filter((option) => option.value === "update")
     : policy.suppressNonEssentialPrompts
       ? captureOptions.filter((option) => option.value !== "checkin")
