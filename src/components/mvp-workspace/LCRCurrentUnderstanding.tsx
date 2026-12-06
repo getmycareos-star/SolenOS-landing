@@ -2081,7 +2081,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                     {dimension.evidence_record_count > 0 && (
                       <small>
                         {dimension.status === "partial" ? "At least " : ""}
-                        {dimension.evidence_record_count} saved care report{dimension.evidence_record_count === 1 ? "" : "s"} in the information retrieved.
+                        {dimension.evidence_record_count} saved care detail{dimension.evidence_record_count === 1 ? "" : "s"} in the information retrieved.
                         These counts describe saved reports, not how often the person was observed.
                       </small>
                     )}
@@ -2180,7 +2180,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                         <small>Saved: {formatWhen(profile.current.recorded_at)}</small>
                       )}
                       {!!profile.evidence_ids?.length && (
-                        <small>Linked to {profile.evidence_ids.length} saved care detail{profile.evidence_ids.length === 1 ? "" : "s"}</small>
+                        <small>Supported by {profile.evidence_ids.length} saved care detail{profile.evidence_ids.length === 1 ? "" : "s"}</small>
                       )}
                     </li>
                   ))}
