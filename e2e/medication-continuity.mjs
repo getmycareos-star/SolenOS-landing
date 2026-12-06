@@ -202,7 +202,7 @@ async function openCareInformation(identity) {
     await route.fulfill({ status: upstream.status(), headers: upstream.headers(), body });
   });
   await page.goto(new URL("/workspace/care-continuity", frontend).toString(), { waitUntil: "domcontentloaded" });
-  await page.getByRole("heading", { name: "Medication information" }).waitFor({ state: "visible", timeout: 30000 });
+  await page.getByRole("heading", { name: "Medicine information" }).waitFor({ state: "visible", timeout: 30000 });
   return { context, page };
 }
 
@@ -237,36 +237,36 @@ try {
   const ownerView = await openCareInformation(owner);
   const stopCard = ownerView.page.locator(".medication-continuity-panel__item").filter({ hasText: ownerMedication });
   await stopCard.getByRole("heading", { name: ownerMedication }).waitFor({ state: "visible", timeout: 30000 });
-  await ownerView.page.getByRole("heading", { name: "Reported doses given" }).waitFor({ state: "visible", timeout: 30000 });
-  await ownerView.page.getByRole("heading", { name: "Reported doses not taken or given" }).waitFor({ state: "visible", timeout: 30000 });
-  await ownerView.page.getByRole("heading", { name: "Reported doses withheld" }).waitFor({ state: "visible", timeout: 30000 });
-  await ownerView.page.getByRole("heading", { name: "Reported doses refused" }).waitFor({ state: "visible", timeout: 30000 });
-  await ownerView.page.getByRole("heading", { name: "Administration not confirmed" }).waitFor({ state: "visible", timeout: 30000 });
-  await ownerView.page.getByRole("heading", { name: "Planned doses (not confirmed as given)" }).waitFor({ state: "visible", timeout: 30000 });
-  await ownerView.page.getByRole("heading", { name: "Medicine supply concerns reported" }).waitFor({ state: "visible", timeout: 30000 });
+  await ownerView.page.getByRole("heading", { name: "Doses reported as given" }).waitFor({ state: "visible", timeout: 30000 });
+  await ownerView.page.getByRole("heading", { name: "Doses reported as not taken" }).waitFor({ state: "visible", timeout: 30000 });
+  await ownerView.page.getByRole("heading", { name: "Doses not given on purpose" }).waitFor({ state: "visible", timeout: 30000 });
+  await ownerView.page.getByRole("heading", { name: "Doses the person did not want to take" }).waitFor({ state: "visible", timeout: 30000 });
+  await ownerView.page.getByRole("heading", { name: "Not sure whether the dose was taken" }).waitFor({ state: "visible", timeout: 30000 });
+  await ownerView.page.getByRole("heading", { name: "Planned doses (not confirmed as taken)" }).waitFor({ state: "visible", timeout: 30000 });
+  await ownerView.page.getByRole("heading", { name: "Problems getting this medicine" }).waitFor({ state: "visible", timeout: 30000 });
   const appointmentNotes = ownerView.page.locator(".medication-continuity-panel__section").filter({
-    has: ownerView.page.getByRole("heading", { name: "Medication notes from appointments" }),
+    has: ownerView.page.getByRole("heading", { name: "Medicine notes from appointments" }),
   });
   await appointmentNotes.getByText("Added by Medication continuity E2E owner", { exact: false }).first().waitFor({ state: "visible", timeout: 30000 });
   await appointmentNotes.getByText("The prescriber discontinued", { exact: false }).first().waitFor({ state: "visible", timeout: 30000 });
   await ownerView.page.getByText("Only two doses remain in the supply.", { exact: false }).waitFor({ state: "visible", timeout: 30000 });
   await ownerView.page.getByText("The pharmacy reports that this medicine is unavailable.", { exact: false }).waitFor({ state: "visible", timeout: 30000 });
-  await stopCard.getByText("Review this medication change", { exact: true }).click();
-  await stopCard.getByLabel("Confirmed medication status").selectOption("discontinued");
+  await stopCard.getByText("Check this medicine change", { exact: true }).click();
+  await stopCard.getByLabel("Status the doctor or pharmacist confirmed").selectOption("discontinued");
   await stopCard.getByLabel("Who confirmed this?").selectOption("prescriber");
   await stopCard.getByLabel("What did they confirm?").fill(
     "The prescriber confirmed this medicine was discontinued at the appointment.",
   );
   await stopCard.getByRole("button", { name: "Save confirmed information" }).click();
   await ownerView.page.getByText(
-    "Medication information was updated as a caregiver-reported confirmation. SolenOS has not independently verified the prescription.",
+    "Your update was saved. It records what you said the doctor or pharmacist confirmed. SolenOS has not checked the prescription itself.",
     { exact: true },
   ).waitFor({ state: "visible", timeout: 30000 });
   await stopCard.getByText("Reported status: discontinued", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
 
   const doseCard = ownerView.page.locator(".medication-continuity-panel__item").filter({ hasText: ownerDoseMedication });
-  await doseCard.getByText("Review this medication change", { exact: true }).click();
-  await doseCard.getByLabel("Confirmed medication status").selectOption("active");
+  await doseCard.getByText("Check this medicine change", { exact: true }).click();
+  await doseCard.getByLabel("Status the doctor or pharmacist confirmed").selectOption("active");
   await doseCard.getByLabel("Who confirmed this?").selectOption("prescriber");
   await doseCard.getByLabel("New dose (required)").fill("10 mg once daily");
   await doseCard.getByLabel("What did they confirm?").fill(
@@ -276,7 +276,7 @@ try {
   await doseCard.getByText("Dose:", { exact: false }).waitFor({ state: "visible", timeout: 30000 });
   await doseCard.getByText("10 mg once daily", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
 
-  const unmatchedSection = ownerView.page.getByRole("region", { name: "Medication changes not linked to a medicine record" });
+  const unmatchedSection = ownerView.page.getByRole("region", { name: "Medicine changes not linked to a medicine record" });
   await unmatchedSection.getByText(unmatchedMedicationName, { exact: true }).waitFor({ state: "visible", timeout: 30000 });
   await unmatchedSection.getByLabel("Choose the matching medicine record").selectOption(unmatchedMedication.payload.medication_id);
   await unmatchedSection.getByRole("button", { name: "Link this report" }).click();
@@ -285,8 +285,8 @@ try {
     { exact: true },
   ).waitFor({ state: "visible", timeout: 30000 });
   const unmatchedCard = ownerView.page.locator(".medication-continuity-panel__item").filter({ hasText: unmatchedMedicationName });
-  await unmatchedCard.getByText("Review this medication change", { exact: true }).click();
-  await unmatchedCard.getByLabel("Confirmed medication status").selectOption("discontinued");
+  await unmatchedCard.getByText("Check this medicine change", { exact: true }).click();
+  await unmatchedCard.getByLabel("Status the doctor or pharmacist confirmed").selectOption("discontinued");
   await unmatchedCard.getByLabel("Who confirmed this?").selectOption("prescriber");
   await unmatchedCard.getByLabel("What did they confirm?").fill(
     "The prescriber confirmed this medicine was discontinued in the discharge plan.",
@@ -297,11 +297,11 @@ try {
   // A full reload must reconstruct the medication changes from PostgreSQL,
   // not from component state left over after the save response.
   await ownerView.page.reload({ waitUntil: "domcontentloaded" });
-  await ownerView.page.getByRole("heading", { name: "Medication information" }).waitFor({ state: "visible", timeout: 30000 });
+  await ownerView.page.getByRole("heading", { name: "Medicine information" }).waitFor({ state: "visible", timeout: 30000 });
   await ownerView.page.getByText("Reported status: discontinued", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
   await ownerView.page.getByText("10 mg once daily", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
 
-  assert.equal(await ownerView.page.getByText("Review this medication change", { exact: true }).count(), 0,
+  assert.equal(await ownerView.page.getByText("Check this medicine change", { exact: true }).count(), 0,
     "completed medication reviews must leave the unresolved review queue");
   assert.ok(stopQuestion.question.includes(ownerMedication));
   assert.ok(doseQuestion.question.includes(ownerDoseMedication));
@@ -316,7 +316,7 @@ try {
     "a second caregiver session must not see the first person's medication");
   assert.equal(await otherView.page.getByRole("heading", { name: ownerDoseMedication }).count(), 0,
     "a second caregiver session must not see another person's medication changes");
-  assert.equal(await otherView.page.getByText("Review this medication change", { exact: true }).count(), 0,
+  assert.equal(await otherView.page.getByText("Check this medicine change", { exact: true }).count(), 0,
     "a second caregiver session must not see another person's medication review question");
   await otherView.context.close();
 
