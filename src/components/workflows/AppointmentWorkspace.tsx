@@ -199,6 +199,7 @@ type OutcomeDraft = {
     investigations?: Array<{ name: string; status?: string; result_summary?: string; next_action?: string }>
     referrals?: Array<{ specialty_or_provider: string; status?: string; next_action?: string }>
     discharge_instructions?: Array<{ text: string; follow_up_required?: boolean; next_action?: string }>
+    questions?: Array<{ question: string; status?: string; intended_answerer_role?: string; intended_answerer_label?: string; next_action?: string }>
     source_type: string
     source_record_id: string
     source_record_version: number
@@ -219,6 +220,11 @@ type HealthcareReferral = {
 type HealthcareInstruction = {
   id: string; text: string; status?: string; follow_up_required?: boolean; next_action?: string;
   owner?: string; owner_role?: string; due_at?: string; evidence_ids?: string[];
+}
+type HealthcareQuestion = {
+  id: string; question: string; status: string; intended_answerer_role?: string;
+  intended_answerer_label?: string; next_action?: string; due_at?: string; timezone?: string;
+  evidence_ids?: string[];
 }
 const newHealthcareItemId = (kind: string) =>
   kind + '-' + (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2))
@@ -383,6 +389,7 @@ export default function AppointmentWorkspace() {
   const [referrals, setReferrals] = useState<HealthcareReferral[]>([])
   const [recommendations, setRecommendations] = useState<HealthcareInstruction[]>([])
   const [dischargeInstructions, setDischargeInstructions] = useState<HealthcareInstruction[]>([])
+  const [healthcareQuestions, setHealthcareQuestions] = useState<HealthcareQuestion[]>([])
   const [attachedEvidenceIds, setAttachedEvidenceIds] = useState<string[]>([])
   const [documentBusy, setDocumentBusy] = useState(false)
   const [documentMessage, setDocumentMessage] = useState('')
@@ -426,6 +433,11 @@ export default function AppointmentWorkspace() {
         due_at: item.due_at ? new Date(item.due_at + 'T12:00:00').toISOString() : undefined,
         timezone: item.due_at ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined,
       })),
+      questions: healthcareQuestions.filter(item => item.question.trim()).map(item => ({
+        ...item, question: item.question.trim(), next_action: item.next_action?.trim() || undefined,
+        due_at: item.due_at ? new Date(item.due_at + 'T12:00:00').toISOString() : undefined,
+        timezone: item.due_at ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined,
+      })),
     }
   }
 
@@ -442,6 +454,7 @@ export default function AppointmentWorkspace() {
       setReferrals([])
       setRecommendations([])
       setDischargeInstructions([])
+      setHealthcareQuestions([])
       return
     }
     const interaction = raw as Record<string, unknown>
@@ -460,6 +473,7 @@ export default function AppointmentWorkspace() {
     setReferrals(restoreDueDates<HealthcareReferral>(interaction.referrals))
     setRecommendations(restoreDueDates<HealthcareInstruction>(interaction.recommendations))
     setDischargeInstructions(restoreDueDates<HealthcareInstruction>(interaction.discharge_instructions))
+    setHealthcareQuestions(restoreDueDates<HealthcareQuestion>(interaction.questions))
   }
 
   useEffect(() => {
@@ -1292,6 +1306,36 @@ export default function AppointmentWorkspace() {
                 <button type="button" className="guided-secondary" onClick={() => { setHealthcareInteractionEnabled(true); setReferrals(current => [...current, { id: newHealthcareItemId('referral'), specialty_or_provider: '', status: 'unknown' }]) }}>Add a referral</button>
               </section>
 
+
+              <section className="guided-optional-capture" aria-label="Questions that still need an answer">
+                <h5>Questions that still need an answer</h5>
+                {healthcareQuestions.map((item, index) => <div className="guided-optional-capture" key={item.id}>
+                  <label className="guided-capture-label">Question
+                    <textarea rows={2} value={item.question} onChange={event => { setHealthcareInteractionEnabled(true); setHealthcareQuestions(current => current.map((entry, i) => i === index ? { ...entry, question: event.target.value } : entry)) }} placeholder="What did the family still need to ask?" />
+                  </label>
+                  <label className="guided-capture-label">Status
+                    <select value={item.status} onChange={event => { setHealthcareInteractionEnabled(true); setHealthcareQuestions(current => current.map((entry, i) => i === index ? { ...entry, status: event.target.value } : entry)) }}>
+                      <option value="open">Still needs an answer</option>
+                      <option value="awaiting_response">Waiting for a response</option>
+                      <option value="answered">Answer reported</option>
+                      <option value="unable_to_confirm">Could not confirm</option>
+                      <option value="withdrawn">No longer relevant</option>
+                      <option value="unknown">Not sure</option>
+                    </select>
+                  </label>
+                  <label className="guided-capture-label">Who may be able to answer? (optional)
+                    <input value={item.intended_answerer_label || ''} onChange={event => { setHealthcareInteractionEnabled(true); setHealthcareQuestions(current => current.map((entry, i) => i === index ? { ...entry, intended_answerer_label: event.target.value } : entry)) }} placeholder="Clinic, professional or family member" />
+                  </label>
+                  <label className="guided-capture-label">Next step, if known (optional)
+                    <input value={item.next_action || ''} onChange={event => { setHealthcareInteractionEnabled(true); setHealthcareQuestions(current => current.map((entry, i) => i === index ? { ...entry, next_action: event.target.value } : entry)) }} placeholder="What should happen next?" />
+                  </label>
+                  <label className="guided-capture-label">Target date (optional)
+                    <input type="date" value={item.due_at || ''} onChange={event => { setHealthcareInteractionEnabled(true); setHealthcareQuestions(current => current.map((entry, i) => i === index ? { ...entry, due_at: event.target.value } : entry)) }} />
+                  </label>
+                  <button type="button" className="guided-secondary" onClick={() => { setHealthcareInteractionEnabled(true); setHealthcareQuestions(current => current.filter((_, i) => i !== index)) }}>Remove question</button>
+                </div>)}
+                <button type="button" className="guided-secondary" onClick={() => { setHealthcareInteractionEnabled(true); setHealthcareQuestions(current => [...current, { id: newHealthcareItemId('question'), question: '', status: 'open' }]) }}>Add an unanswered question</button>
+              </section>
               <section className="guided-optional-capture" aria-label="Clinical recommendations">
                 <h5>Recommendations and discharge instructions</h5>
                 {recommendations.map((item, index) => <div className="guided-optional-capture" key={item.id}>
@@ -1367,6 +1411,7 @@ export default function AppointmentWorkspace() {
               {outcome.healthcare_interaction.referrals?.map((item, index) => <p key={'referral:' + index}><strong>{caregiverSourceText(item.specialty_or_provider) || 'Referral'}</strong> · {caregiverStatusLabel(item.status) || 'Status not recorded'}{item.next_action ? <small>Next step: {caregiverSourceText(item.next_action) || 'Next step recorded'}</small> : null}</p>)}
               {outcome.healthcare_interaction.recommendations?.map((item, index) => <p key={'recommendation:' + index}>{caregiverSourceText(item.text) || 'Recommendation recorded'}<small>{item.follow_up_required ? 'Follow-up marked as required' : 'No follow-up requirement recorded'}{item.next_action ? ' · ' + (caregiverSourceText(item.next_action) || 'Next step recorded') : ''}</small></p>)}
               {outcome.healthcare_interaction.discharge_instructions?.map((item, index) => <p key={'discharge-instruction:' + index}>{caregiverSourceText(item.text) || 'Discharge instruction recorded'}<small>{item.follow_up_required ? 'Follow-up marked as required' : 'No follow-up requirement recorded'}{item.next_action ? ' · ' + (caregiverSourceText(item.next_action) || 'Next step recorded') : ''}</small></p>)}
+              {outcome.healthcare_interaction.questions?.map((item, index) => <p key={'question:' + index}>{caregiverSourceText(item.question) || 'Question recorded'}<small>{caregiverStatusLabel(item.status) || 'Status not recorded'}{item.intended_answerer_label ? ' · Answerer: ' + (caregiverSourceText(item.intended_answerer_label) || 'Not recorded') : ''}{item.next_action ? ' · ' + (caregiverSourceText(item.next_action) || 'Next step recorded') : ''}</small></p>)}
               <p className="guided-footnote">Saved in appointment notes · {caregiverInformationLabel(outcome.healthcare_interaction.epistemic_status) || 'Caregiver report'} · not independently verified</p>
             </section>}
             {outcome.missing_information.length > 0 && <p className="guided-muted">Not recorded: {outcome.missing_information.join(', ')}.</p>}
