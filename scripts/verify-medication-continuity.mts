@@ -45,6 +45,14 @@ assert.match(panel, /Reported status:/,
   "caregivers must see the recorded medication status in plain English");
 assert.match(panel, /Review this medication change/,
   "pending medication changes must have a dedicated caregiver review path");
+assert.match(panel, /unmatchedMedicationQuestions/,
+  "unmatched medication reports must remain visible rather than disappearing from the medication list");
+assert.match(panel, /Link this report/,
+  "caregivers must be able to explicitly link an unmatched report to a medication record");
+assert.match(panel, /questions\.map/,
+  "multiple open change questions for one medication must each remain reviewable");
+assert.match(panel, /draftKey/,
+  "each medication change question must keep an independent review draft");
 assert.match(panel, /What did they confirm\?/,
   "medication review must capture what the prescriber or pharmacist confirmed");
 assert.match(panel, /Save confirmed information/,
