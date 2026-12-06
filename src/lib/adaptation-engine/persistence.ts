@@ -56,6 +56,11 @@ export type FamilyCapacitySummary = {
     unavailable: number;
     unknown: number;
   };
+  willingness: {
+    willing: number;
+    not_willing: number;
+    unknown: number;
+  };
   responsibilities: {
     explicitly_accepted: number;
     pending_confirmation: number;
