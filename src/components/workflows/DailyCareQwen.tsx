@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { getPersonId, postJSON } from "@/api/client";
+import { getPersonId, postJSON, recordProductUsageEvent } from "@/api/client";
 import { caregiverSourceText, caregiverSafeErrorMessage, caregiverSafeGeneratedText, caregiverStatusLabel } from "@/lib/caregiver-language";
 
 type SourceRecord = {
@@ -115,6 +115,11 @@ export default function DailyCareQwen() {
           corrected_value: decision === "correct" ? correctedValue : undefined,
         },
       )) as { proposal: Proposal; written_to_lcr: boolean; message: string };
+      recordProductUsageEvent(
+        decision === "accept" ? "ai_suggestion_accepted" : decision === "correct" ? "ai_suggestion_corrected" : "ai_suggestion_rejected",
+        "daily_care",
+        { stage: "proposal_review", ...(decision === "correct" ? { correction_kind: "caregiver_correction" } : {}) },
+      );
       setResult((current) => {
         if (!current) return current;
         const proposals = [...current.proposals];
