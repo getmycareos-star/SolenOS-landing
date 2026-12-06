@@ -24,6 +24,16 @@ import {
   type SignificanceAssessmentReviewHistory,
 } from "@/api/change-intelligence";
 
+function caregiverReviewActionLabel(action: string): string {
+  switch (action) {
+    case "acknowledge": return "You reviewed this";
+    case "dispute": return "You disagreed";
+    case "correct": return "You suggested a correction";
+    case "follow_up": return "You asked for follow-up";
+    default: return "Review saved";
+  }
+}
+
 function caregiverChangeLabel(change: PersistedChange): string {
   // A first appearance in an incomplete history is not proof of a new onset.
   if (change.change_type === "emergence" && change.baseline_coverage_status !== "covered") {
@@ -633,10 +643,10 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
                         </div>
                         {significanceReviewHistory[change.id] ? (
                           <>
-                            <p className="panel-muted">Your last review: {significanceReviewHistory[change.id].review_status.replaceAll("_", " ")}</p>
+                            <p className="panel-muted">Your last review: {caregiverStatusLabel(significanceReviewHistory[change.id].review_status) ?? "Review saved"}</p>
                             {significanceReviewHistory[change.id].reviews.map((review) => (
                               <article key={review.id} className="border-t pt-2">
-                                <strong>{review.action.replaceAll("_", " ")}</strong>
+                                <strong>{caregiverReviewActionLabel(review.action)}</strong>
                                 <p>{caregiverSourceText(review.reason) ?? "No explanation recorded."}</p>
                                 {review.corrected_interpretation ? <p>{caregiverSourceText(review.corrected_interpretation)}</p> : null}
                                 <p className="panel-muted">{new Date(review.created_at).toLocaleString()}</p>
