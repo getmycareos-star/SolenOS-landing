@@ -488,10 +488,13 @@ export function MedicationContinuityPanel() {
                 <article key={record.source_type + ":" + (record.revision_id || record.source_record_id)}>
                   {record.fields.map((field, index) => (
                     <p key={field.field + index}>
-                      <strong>{field.field === "medicationReconciliation" ? "Medication information" : field.field === "medicationQuestions" ? "Question to confirm" : field.field === "clinicianFindings" ? "What was recorded about the visit" : field.field === "changes" ? "Reported change" : field.field === "instructions" ? "Recorded instructions" : field.field === "decisions" ? "Recorded decision" : "Unanswered question"}:</strong> {field.reported_text}
+                      <strong>{field.field === "medicationReconciliation" ? "Medication information" : field.field === "medicationQuestions" || field.field === "medication_questions" ? "Question to confirm" : field.field === "preparation_notes" ? "Appointment preparation note" : field.field === "clinicianFindings" ? "What was recorded about the visit" : field.field === "changes" ? "Reported change" : field.field === "instructions" ? "Recorded instructions" : field.field === "decisions" ? "Recorded decision" : "Unanswered question"}:</strong> {field.reported_text}
                     </p>
                   ))}
                   <small>{record.source_type === "historical_appointment_workspace_revision" ? "Earlier saved appointment note" : record.source_type === "appointment_record" ? "Appointment record" : "Appointment workspace"}. {record.updated_at ? "Updated " + new Date(record.updated_at).toLocaleDateString() : "Date not recorded"}. These notes are not confirmed current medication instructions.</small>
+                  {(record.source_evidence_ids || []).length > 0 && (record.linked_medication_assertions || []).length === 0 && (
+                    <p>No medication details from this linked document have been added to the care record yet. This does not mean the document contains no medication instructions.</p>
+                  )}
                   {(record.linked_medication_assertions || []).length > 0 && (
                     <details>
                       <summary>Related medicine information from the same document</summary>
