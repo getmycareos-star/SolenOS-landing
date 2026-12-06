@@ -9,6 +9,17 @@ const limited = buildAdaptationPolicy({ now, signals: [{
 }] });
 assert.equal(limited.level, "simplified");
 assert.equal(limited.maxNonCriticalActions, 2);
+
+const lowBurden = buildAdaptationPolicy({
+  now,
+  signals: [{
+    kind: "burden_source_reported",
+    occurredAt: "2026-12-05T12:00:00.000Z",
+    source: "caregiver_report",
+    data: { source: "appointments", intensity: "low" },
+  }],
+});
+assert.equal(lowBurden.level, "standard", "low-intensity burden should not reduce the experience by itself");
 const minimal = buildAdaptationPolicy({ now, signals: [{
   kind: "capacity_check_in", occurredAt: "2026-12-05T12:00:00.000Z",
   source: "caregiver_report", data: { capacity: "very_limited" },
