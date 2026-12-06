@@ -97,6 +97,17 @@ type MedicationIntelligence = {
   question_coverage?: {
     may_be_truncated?: boolean;
   };
+  appointment_medication_context?: {
+    records?: Array<{
+      workspace_id: string;
+      appointment_id?: string | null;
+      status: string;
+      version_number?: number | null;
+      updated_at?: string | null;
+      fields: Array<{ field: string; reported_text: string }>;
+      interpretation_limit: string;
+    }>;
+  };
   limitations?: string[];
 };
 
@@ -162,7 +173,8 @@ export function MedicationContinuityPanel() {
   const sideEffects = data?.reported_possible_side_effects || [];
   const availability = data?.reported_availability_issues || [];
   const treatmentQuestions = data?.unresolved_treatment_questions || [];
-  const partial = Boolean(data?.source_coverage?.assertions_may_be_truncated || data?.source_coverage?.events_may_be_truncated || data?.question_coverage?.may_be_truncated);
+  const appointmentMedicationContext = data?.appointment_medication_context?.records || [];
+  const partial = Boolean(data?.source_coverage?.assertions_may_be_truncated || data?.source_coverage?.events_may_be_truncated || data?.source_coverage?.appointment_workspaces_may_be_truncated || data?.question_coverage?.may_be_truncated);
 
   return (
     <section className="lcr-current-fact medication-continuity-panel" aria-labelledby="medication-continuity-heading">
@@ -301,6 +313,22 @@ export function MedicationContinuityPanel() {
             <div className="medication-continuity-panel__section">
               <h3>Medicine supply concerns reported</h3>
               {availability.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "A medicine supply concern was reported.")}</p>)}
+            </div>
+          )}
+
+          {appointmentMedicationContext.length > 0 && (
+            <div className="medication-continuity-panel__section">
+              <h3>Medication notes from appointments</h3>
+              {appointmentMedicationContext.slice(0, 8).map((record) => (
+                <article key={record.workspace_id}>
+                  {record.fields.map((field, index) => (
+                    <p key={field.field + index}>
+                      <strong>{field.field === "medicationReconciliation" ? "Medication information" : field.field === "medicationQuestions" ? "Question to confirm" : field.field === "clinicianFindings" ? "What was recorded about the visit" : field.field === "changes" ? "Reported change" : field.field === "instructions" ? "Recorded instructions" : field.field === "decisions" ? "Recorded decision" : "Unanswered question"}:</strong> {field.reported_text}
+                    </p>
+                  ))}
+                  <small>Saved in an appointment workspace. {record.updated_at ? "Updated " + new Date(record.updated_at).toLocaleDateString() : "Date not recorded"}. These notes are not confirmed current medication instructions.</small>
+                </article>
+              ))}
             </div>
           )}
 
