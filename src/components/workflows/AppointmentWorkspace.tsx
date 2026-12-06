@@ -1279,6 +1279,18 @@ export default function AppointmentWorkspace() {
                       <option value="unknown">Not sure</option>
                     </select>
                   </label>
+                  <label className="guided-capture-label">When was it ordered? (optional)
+                    <input type="datetime-local" value={item.ordered_at || ''} onChange={event => { setHealthcareInteractionEnabled(true); setInvestigations(current => current.map((entry, i) => i === index ? { ...entry, ordered_at: event.target.value } : entry)) }} />
+                  </label>
+                  <label className="guided-capture-label">When was the sample or scan completed? (optional)
+                    <input type="datetime-local" value={item.collected_at || ''} onChange={event => { setHealthcareInteractionEnabled(true); setInvestigations(current => current.map((entry, i) => i === index ? { ...entry, collected_at: event.target.value } : entry)) }} />
+                  </label>
+                  <label className="guided-capture-label">When did the result become available? (optional)
+                    <input type="datetime-local" value={item.result_received_at || ''} onChange={event => { setHealthcareInteractionEnabled(true); setInvestigations(current => current.map((entry, i) => i === index ? { ...entry, result_received_at: event.target.value } : entry)) }} />
+                  </label>
+                  <label className="guided-capture-label">When was the result reported as reviewed? (optional)
+                    <input type="datetime-local" value={item.reviewed_at || ''} onChange={event => { setHealthcareInteractionEnabled(true); setInvestigations(current => current.map((entry, i) => i === index ? { ...entry, reviewed_at: event.target.value } : entry)) }} />
+                  </label>
                   <label className="guided-capture-label">What does the result say? (optional)
                     <textarea rows={2} value={item.result_summary || ''} onChange={event => { setHealthcareInteractionEnabled(true); setInvestigations(current => current.map((entry, i) => i === index ? { ...entry, result_summary: event.target.value } : entry)) }} placeholder="Only record what the report or professional said." />
                   </label>
@@ -1314,6 +1326,15 @@ export default function AppointmentWorkspace() {
                       <option value="cancelled">Cancelled</option>
                       <option value="unknown">Not sure</option>
                     </select>
+                  </label>
+                  <label className="guided-capture-label">When was the referral issued? (optional)
+                    <input type="datetime-local" value={item.issued_at || ''} onChange={event => { setHealthcareInteractionEnabled(true); setReferrals(current => current.map((entry, i) => i === index ? { ...entry, issued_at: event.target.value } : entry)) }} />
+                  </label>
+                  <label className="guided-capture-label">When was it sent to the receiving provider? (optional)
+                    <input type="datetime-local" value={item.sent_at || ''} onChange={event => { setHealthcareInteractionEnabled(true); setReferrals(current => current.map((entry, i) => i === index ? { ...entry, sent_at: event.target.value } : entry)) }} />
+                  </label>
+                  <label className="guided-capture-label">When was the referral reported as completed? (optional)
+                    <input type="datetime-local" value={item.completed_at || ''} onChange={event => { setHealthcareInteractionEnabled(true); setReferrals(current => current.map((entry, i) => i === index ? { ...entry, completed_at: event.target.value } : entry)) }} />
                   </label>
                   <label className="guided-capture-label">Next step, if one was given (optional)
                     <input value={item.next_action || ''} onChange={event => { setHealthcareInteractionEnabled(true); setReferrals(current => current.map((entry, i) => i === index ? { ...entry, next_action: event.target.value } : entry)) }} placeholder="What still needs to happen?" />
