@@ -230,6 +230,21 @@ assert.equal(computeDomainTrajectory([
   assert.doesNotMatch(component, /knownDomains\.size/);
 }
 
+// Functional ability comparisons must name the measure being compared.
+{
+  const component = fs.readFileSync(
+    path.join(process.cwd(), "src/components/mvp-workspace/PersonalBaselineMonitoringPanel.tsx"),
+    "utf8",
+  );
+  assert.match(component, /measure\?: string/);
+  assert.match(component, /change_basis\?: string/);
+  assert.match(component, /function functionalMeasureLabel/);
+  assert.match(component, /These notes describe different things, so we cannot compare them fairly/);
+  assert.match(component, /The amount of help varied between reports/);
+  assert.match(component, /what the person could do, what help was needed and what help was given/);
+  assert.match(component, /completed this activity independently or with difficulty/);
+}
+
 console.log("PERSONAL_BASELINE_MONITORING_CONTRACT=PASS");
 
 
