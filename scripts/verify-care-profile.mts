@@ -212,6 +212,23 @@ if (guaranteeFail.ok) {
   throw new Error("guarantee must reject zero role weight");
 }
 console.log("✓ system guarantee validation");
+const persistedSeed = createDefaultCareProfileState("server-restored-user");
+persistedSeed.profile.workloadIntensity = "HIGH";
+const restoredLayer = processCareProfileLayer({
+  input: "no new care profile signal",
+  initialState: persistedSeed,
+});
+if (restoredLayer.state.profile.workloadIntensity !== "HIGH") {
+  throw new Error("Care Profile Layer must start from authenticated persisted state");
+}
+const isolatedAnonymousLayer = processCareProfileLayer({
+  input: "no new care profile signal",
+});
+if (isolatedAnonymousLayer.state.profile.workloadIntensity !== "MEDIUM") {
+  throw new Error("anonymous caregiver state must not leak through a process-global profile map");
+}
+console.log("✓ persisted care-profile bootstrap and anonymous isolation");
+
 
 const pipelineSource = fs.readFileSync(
   path.join(process.cwd(), "src/lib/analyze-pipeline/index.ts"),
@@ -243,10 +260,18 @@ if (pipelineSource.includes("careProfileLayer") && pipelineSource.includes("obse
 }
 console.log("✓ care profile wired in analyze pipeline");
 
-const migration = fs.readFileSync("db/migrations/012_care_profile.sql", "utf-8");
-if (!migration.includes("care_profile_state")) {
-  throw new Error("migration 012 must add care_profile_state column");
+if (!pipelineSource.includes("loadPersistedCareProfileState()") ||
+    !pipelineSource.includes("savePersistedCareProfileState(") ||
+    !pipelineSource.includes("initialState: persistedCareProfileState")) {
+  throw new Error("Care Profile Layer must restore and persist its scoped PostgreSQL state");
 }
-console.log("✓ postgres migration 012 present");
+const persistenceSource = fs.readFileSync(
+  path.join(process.cwd(), "src/lib/adaptation-engine/persistence.ts"),
+  "utf-8",
+);
+if (!persistenceSource.includes('"/caregiver/adaptation/care-profile"')) {
+  throw new Error("Care Profile Layer must use the backend caregiver-scoped persistence endpoint");
+}
+console.log("✓ caregiver-scoped PostgreSQL persistence wiring");
 
 console.log("\n✓ Care Profile Layer enforced");
