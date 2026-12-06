@@ -580,11 +580,72 @@ type PersistedPattern = {
   superseded_by_pattern_id?: string | null;
 };
 
+type PersonUnderstandingRecord = {
+  record_id?: string;
+  source_type?: string;
+  field?: string | null;
+  claim_type?: string | null;
+  content?: string | null;
+  epistemic_status?: string | null;
+  event_time?: string | null;
+  recorded_at?: string | null;
+  baseline_state?: string | null;
+  state_value?: string | null;
+  interpretation_limit?: string | null;
+};
+
+type PersonUnderstandingDimension = {
+  status: string;
+  baseline_status: string;
+  evidence_record_count: number;
+  reporting_activity: {
+    record_count: number;
+    distinct_event_days: number;
+    distinct_reporters: number;
+    is_observation_coverage: false;
+  };
+  evidence: PersonUnderstandingRecord[];
+  personal_baselines: PersonUnderstandingRecord[];
+  caregiver_designated_baselines: PersonUnderstandingRecord[];
+  baseline_candidates_pending_review: PersonUnderstandingRecord[];
+  changes: PersonUnderstandingRecord[];
+  patterns: PersonUnderstandingRecord[];
+  behavioural_findings: PersonUnderstandingRecord[];
+  preferences: PersonUnderstandingRecord[];
+  conflicts: PersonUnderstandingRecord[];
+  missing_information: PersonUnderstandingRecord[];
+  interpretation_limit?: string;
+};
+
+type PersonUnderstanding = {
+  engine_version?: string | null;
+  person_id: string;
+  status: string;
+  dimensions: Partial<Record<
+    "physical_condition" | "cognitive_memory" | "mood_behaviour" | "mobility" |
+    "daily_function_independence" | "treatment_health" | "lived_experience",
+    PersonUnderstandingDimension
+  >>;
+  personhood?: Record<string, PersonUnderstandingRecord[]>;
+  quality?: {
+    retrieval_complete?: boolean;
+    history_coverage?: string | null;
+    missing_information_count?: number;
+    conflict_count?: number;
+    unclassified_record_count?: number;
+    dimensions_with_supported_records?: number;
+    dimensions_with_unknown_state?: number;
+    limitations?: string[];
+  };
+  interpretation_boundary?: string;
+};
+
 type CurrentCareProjection = {
   person_id: string;
   as_of?: string | null;
   projection_type: string;
   read_only: boolean;
+  person_understanding?: PersonUnderstanding;
   history_coverage: string;
   schema_status: string;
   retrieval_status?: "available" | "empty" | "partial" | "failed" | string;
@@ -1942,6 +2003,103 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
         </button>
       </div>
 
+      {viewMode === "complete" && projection?.person_understanding && (
+        <details className="lcr-history-details" data-testid="person-understanding-summary">
+          <summary>What we understand about their usual life</summary>
+          <div className="lcr-situation-assessment">
+            <p>
+              This view brings together saved information about health, memory, mood, movement,
+              everyday activities, treatment and what matters to the person.
+            </p>
+            {projection.person_understanding.status !== "available" && (
+              <p className="lcr-entry-status">
+                {projection.person_understanding.status === "partial"
+                  ? "Some care information could not be checked. This is only a partial picture."
+                  : "There is not enough checked information to describe the person's care across these areas yet."}
+              </p>
+            )}
+            <ul className="lcr-current-facts">
+              {([
+                ["physical_condition", "Health and how they feel"],
+                ["cognitive_memory", "Memory and communication"],
+                ["mood_behaviour", "Mood and behaviour"],
+                ["mobility", "Walking and movement"],
+                ["daily_function_independence", "Everyday activities"],
+                ["treatment_health", "Medicines and health care"],
+                ["lived_experience", "Routines, relationships and interests"],
+              ] as const).map(([key, label]) => {
+                const dimension = projection.person_understanding?.dimensions?.[key];
+                if (!dimension) return null;
+                const stateLabel = dimension.status === "available"
+                  ? "Information saved"
+                  : dimension.status === "partial"
+                    ? "Some information may be missing"
+                    : "Not enough information yet";
+                const baselineLabel = dimension.baseline_status === "established"
+                  ? "A personal baseline is available"
+                  : dimension.baseline_status === "provisional"
+                    ? "A usual pattern has been reported but is not fully established"
+                    : "A usual pattern has not been established";
+                return (
+                  <li key={key} className="lcr-current-fact">
+                    <strong>{label}</strong>
+                    <p>{stateLabel}. {baselineLabel}.</p>
+                    {dimension.evidence_record_count > 0 && (
+                      <small>
+                        {dimension.evidence_record_count} saved care report{dimension.evidence_record_count === 1 ? "" : "s"}.
+                        These counts describe saved reports, not how often the person was observed.
+                      </small>
+                    )}
+                    {dimension.personal_baselines.slice(0, 1).map((baseline) => (
+                      <p key={baseline.record_id || key}>
+                        {caregiverSafeAssistantText(baseline.content || baseline.state_value || "")}
+                      </p>
+                    ))}
+                    {dimension.conflicts.length > 0 && (
+                      <p className="lcr-entry-status">
+                        {dimension.conflicts.length} detail{dimension.conflicts.length === 1 ? " needs" : "s need"} review because reports may not match.
+                      </p>
+                    )}
+                    {dimension.missing_information.length > 0 && (
+                      <p className="lcr-entry-status">
+                        Some information in this area is still missing or unclear.
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            {projection.person_understanding.personhood && (
+              <div>
+                <h4>What matters to them</h4>
+                {([
+                  ["identity_and_individuality", "About who they are"],
+                  ["daily_routines", "Routines that matter"],
+                  ["personal_priorities", "Personal priorities"],
+                  ["decision_participation", "How they take part in decisions"],
+                ] as const).map(([key, label]) => {
+                  const records = projection.person_understanding?.personhood?.[key] ?? [];
+                  if (!records.length) return null;
+                  return (
+                    <div key={key} className="lcr-current-fact">
+                      <strong>{label}</strong>
+                      {records.slice(0, 3).map((record, index) => (
+                        <p key={record.record_id || key + index}>
+                          {caregiverSafeAssistantText(record.content || "") || "A personal detail has been saved."}
+                        </p>
+                      ))}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            <p className="lcr-footer-note">
+              This is based on the information saved in the Care Record. It is not a diagnosis,
+              and missing information does not mean that nothing has changed.
+            </p>
+          </div>
+        </details>
+      )}
       <section className="lcr-first-screen-summary" aria-label="Care at a glance">
         <div className="lcr-first-screen-card">
           <h3>Your care information</h3>
