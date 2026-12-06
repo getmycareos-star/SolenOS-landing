@@ -346,3 +346,10 @@ assert(
     && /What is known so far/.test(panel),
   "care decisions must expose the linked observations and known facts behind their recommendations",
 );
+
+
+assert(
+  /We couldn't act yet/.test(panel)
+    && /caregiver_response", "unable_to_act"/.test(panel),
+  "caregivers must be able to record when a recommended action could not be taken",
+);

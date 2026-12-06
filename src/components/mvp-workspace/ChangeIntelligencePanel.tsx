@@ -742,6 +742,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
                   <button type="button" className="lcr-text-action" disabled={saving} onClick={() => void saveCideOutcome(decision, "caregiver_response", "acknowledged")}>I've reviewed this</button>
                   <button type="button" className="lcr-text-action" disabled={saving} onClick={() => void saveCideOutcome(decision, "action_planned", "planned")}>We're planning to act</button>
                   <button type="button" className="lcr-text-action" disabled={saving} onClick={() => void saveCideOutcome(decision, "action_taken", "completed")}>We've taken action</button>
+                  <button type="button" className="lcr-text-action" disabled={saving} onClick={() => void saveCideOutcome(decision, "caregiver_response", "unable_to_act")}>We couldn't act yet</button>
                 </div>
                 <p className="text-xs">Based on saved care information. This is not a diagnosis, and SolenOS does not assume an action has happened until it is recorded.</p>
               </article>
