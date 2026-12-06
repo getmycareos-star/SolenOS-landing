@@ -448,10 +448,10 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
             <option value="expressed_choice">Expressed a choice</option>
             <option value="asked_questions">Asked questions</option>
             <option value="shared_preference">Shared a preference</option>
-            <option value="declined">Declined to participate or declined the option</option>
+            <option value="declined">Declined</option>
             <option value="no_response">No response was recorded</option>
             <option value="not_involved">Was not involved</option>
-            <option value="unable_to_determine">Unable to determine</option>
+            <option value="unable_to_determine">Could not tell</option>
           </select>
         </label>
         <label className="block text-sm">What happened with the decision?
@@ -462,12 +462,12 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
             <option value="not_recorded">Not recorded</option>
           </select>
         </label>
-        <label className="block text-sm sm:col-span-2">How does the outcome relate to the person's expressed wishes?
+        <label className="block text-sm sm:col-span-2">How does this relate to a recorded wish?
           <select className="mt-1 w-full rounded-lg border p-2" value={decisionRelation} onChange={(event) => setDecisionRelation(event.target.value)}>
-            <option value="not_assessed">Not assessed</option>
-            <option value="consistent">Consistent with expressed wishes</option>
-            <option value="partly_consistent">Partly consistent</option>
-            <option value="not_consistent">Not consistent</option>
+            <option value="not_assessed">Not checked</option>
+            <option value="consistent">Reported as matching a recorded wish</option>
+            <option value="partly_consistent">Reported as partly matching a recorded wish</option>
+            <option value="not_consistent">Reported as not matching a recorded wish</option>
             <option value="unknown">Unknown</option>
           </select>
         </label>
