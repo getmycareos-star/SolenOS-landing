@@ -138,7 +138,7 @@ assert.ok(component.includes("source_scan_truncated") && component.includes("Thi
 assert.ok(component.includes('Track a test, result, referral or hospital stay'), 'caregivers must be able to enter structured healthcare interactions without leaving the appointment workflow');
 assert.ok(component.includes('healthcareInteractionPayload'), 'structured healthcare details must be included in the persisted workspace payload');
 assert.ok(component.includes('result_available') && component.includes('reviewed') && component.includes('action_documented'), 'investigation results must distinguish availability from reported review and follow-through');
-assert.ok(component.includes('receipt_confirmed') && component.includes('Referral appointment scheduled') && component.includes('Reported completed'), 'referrals must expose sent, received, scheduled and reported-completed states');
+assert.ok(component.includes('receipt_confirmed') && component.includes('Appointment scheduled') && component.includes('Reported completed'), 'referrals must expose sent, received, scheduled and reported-completed states');
 assert.ok(component.includes('discharge_instructions') && component.includes('hospital_discharge'), 'hospital discharge instructions must remain structured and attributable');
 assert.ok(component.includes('follow_up_required') && component.includes('Who is expected to take the next step?'), 'explicit responsibility and follow-up intent must be capturable without default assignment');
 assert.ok(component.includes('restoreHealthcareInteraction(latest.payload)'), 'structured healthcare details must survive refresh and reopening');
