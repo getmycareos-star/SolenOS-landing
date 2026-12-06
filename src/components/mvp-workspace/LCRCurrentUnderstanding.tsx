@@ -585,6 +585,7 @@ type PersonUnderstandingRecord = {
   record_id?: string;
   source_type?: string;
   title?: string | null;
+  caregiver_action?: string | null;
   lifecycle_status?: string | null;
   outcome_status?: string | null;
   decision_link_status?: string | null;
@@ -2248,9 +2249,12 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                       <div className="lcr-current-fact">
                         <strong>Still to check</strong>
                         {projection.person_understanding.care_support_considerations.follow_up_candidates.slice(0, 3).map((record, index) => (
-                          <p key={record.record_id || "follow-up-" + index}>
-                            {caregiverSafeAssistantText(record.content || "") || "A decision may need an outcome recorded."}
-                          </p>
+                          <div key={record.record_id || "follow-up-" + index}>
+                            <p>{caregiverSafeAssistantText(record.content || "") || "A decision may need an outcome recorded."}</p>
+                            {record.caregiver_action && (
+                              <p>{caregiverSafeAssistantText(record.caregiver_action)}</p>
+                            )}
+                          </div>
                         ))}
                       </div>
                     )}
