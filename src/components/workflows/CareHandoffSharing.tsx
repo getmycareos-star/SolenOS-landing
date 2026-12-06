@@ -224,6 +224,7 @@ function personVoiceSourceKindLabel(value?: string | null): string {
   if (value === "caregiver_observation") return "Caregiver observation, not the person's expressed words";
   if (value === "caregiver_interpretation") return "Caregiver interpretation, not the person's expressed wishes";
   if (value === "third_party_report") return "Third-party report, not direct capture";
+  if (value === "professional_documented_assessment") return "Professional-documented information, not the person's own expression";
   return "Person-centred information with an unconfirmed source type";
 }
 
