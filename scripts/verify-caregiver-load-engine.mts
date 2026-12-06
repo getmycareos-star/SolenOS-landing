@@ -150,7 +150,9 @@ assert(engine.state.scores.dependencyLoadScore >= 0, "dependency in engine state
 assert(engine.loadInterpretation.loadFirstMode === true, "engine loadFirstMode");
 const payload = toCaregiverLoadEngineLayerPayload(engine);
 assert(payload.dependencyLoadScore === engine.state.scores.dependencyLoadScore, "layer payload dependency");
-assert(typeof payload.burnoutTrend === "string", "payload burnout trend");
+assert(payload.burnoutProbability === null, "uncalibrated burnout probability is never exposed");
+assert(payload.burnoutTrend === null && payload.burnoutTier === null, "uncalibrated burnout classification is never exposed");
+assert(payload.caregiverImpactReported === true, "payload preserves caregiver-reported impact provenance");
 console.log("✓ process + layer payload");
 
 resetCaregiverLoadStores();
@@ -179,6 +181,9 @@ assert(recipientComplexityOnly.state.actionReduction.maxActions === ACTION_REDUC
   "heuristic care complexity alone must not reduce caregiver actions");
 assert(recipientComplexityOnly.state.actionReduction.suppressEducation === false,
   "heuristic care complexity alone must not suppress education");
+const recipientPayload = toCaregiverLoadEngineLayerPayload(recipientComplexityOnly);
+assert(recipientPayload.burnoutProbability === null && recipientPayload.burnoutTier === null,
+  "recipient-only complexity cannot produce a caregiver burnout estimate");
 const explicitInteractionBoundary = processCaregiverLoadEngine({
   rawInput: "Please stop asking me so many questions. I have already told you what happened.",
 });
