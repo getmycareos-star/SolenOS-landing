@@ -36,6 +36,18 @@ type PersonVoiceAttribution = {
   contributor_label?: string | null;
   communication_method?: string | null;
   support_used?: string | null;
+  record_kind?: string | null;
+  decision_under_consideration?: string | null;
+  decision_context?: string | null;
+  participation?: string | null;
+  person_expression?: string | null;
+  support_provided?: string | null;
+  outcome?: string | null;
+  relationship_to_wishes?: string | null;
+  rationale?: string | null;
+  unresolved_questions?: string | null;
+  assent_inferred?: boolean;
+  decision_record_version?: string | null;
   currentness?: string | null;
   wording_status?: string | null;
 };
@@ -349,6 +361,15 @@ function buildShareText(draft: DraftPayload, audience: "family" | "professional"
         ...(item.source_attribution?.person_voice_context?.contributor_label ? ["Contributor: " + (caregiverSafeGeneratedText(item.source_attribution?.person_voice_context?.contributor_label) ?? "Not recorded")] : []),
         ...(personVoiceCommunicationLabel(item.source_attribution?.person_voice_context?.communication_method) ? ["Communication method: " + personVoiceCommunicationLabel(item.source_attribution?.person_voice_context?.communication_method)] : []),
         ...(item.source_attribution?.person_voice_context?.support_used ? ["Communication support: " + (caregiverSafeGeneratedText(item.source_attribution?.person_voice_context?.support_used) ?? "Not recorded")] : []),
+        ...(item.source_attribution?.person_voice_context?.record_kind === "care_decision_participation" ? [
+          "Decision considered: " + (caregiverSafeGeneratedText(item.source_attribution?.person_voice_context?.decision_under_consideration) ?? "Not recorded"),
+          "Participation: " + readableStatus(item.source_attribution?.person_voice_context?.participation || "not_recorded"),
+          "Decision outcome: " + readableStatus(item.source_attribution?.person_voice_context?.outcome || "not_recorded"),
+          "Relationship to wishes: " + readableStatus(item.source_attribution?.person_voice_context?.relationship_to_wishes || "not_assessed"),
+          ...(item.source_attribution?.person_voice_context?.person_expression ? ["Caregiver-recorded expression: " + (caregiverReadableCaptureText(item.source_attribution?.person_voice_context?.person_expression) ?? "Not available")] : []),
+          ...(item.source_attribution?.person_voice_context?.unresolved_questions ? ["Unresolved questions: " + (caregiverSafeGeneratedText(item.source_attribution?.person_voice_context?.unresolved_questions) ?? "Not available")] : []),
+          "This record does not establish consent or agreement; silence or no response is not assent.",
+        ] : []),
         "Currentness: not established. Wording: not verified verbatim.",
       ] : []),
       "How it was reported: " + readableStatus(item.epistemic_status || "not_recorded"),
@@ -1031,6 +1052,13 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
                   {item.source_attribution?.person_voice_context?.contributor_label && <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0", color: "#667267" }}>Contributor: {caregiverSafeGeneratedText(item.source_attribution?.person_voice_context?.contributor_label) || "Not recorded"}</p>}
                   {personVoiceCommunicationLabel(item.source_attribution?.person_voice_context?.communication_method) && <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0", color: "#667267" }}>Communication: {personVoiceCommunicationLabel(item.source_attribution?.person_voice_context?.communication_method)}</p>}
                   {item.source_attribution?.person_voice_context?.support_used && <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0", color: "#667267" }}>Support used: {caregiverSafeGeneratedText(item.source_attribution?.person_voice_context?.support_used) || "Not recorded"}</p>}
+                  {item.source_attribution?.person_voice_context?.record_kind === "care_decision_participation" && <div style={{ marginTop: 6, paddingTop: 6, borderTop: "1px solid #dce4da" }}>
+                    <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0" }}><strong>Decision considered:</strong> {caregiverSafeGeneratedText(item.source_attribution?.person_voice_context?.decision_under_consideration) || "Not recorded"}</p>
+                    <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0" }}>Participation: {readableStatus(item.source_attribution?.person_voice_context?.participation || "not_recorded")} · Outcome: {readableStatus(item.source_attribution?.person_voice_context?.outcome || "not_recorded")}</p>
+                    {item.source_attribution?.person_voice_context?.person_expression && <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0" }}>Caregiver-recorded expression: {caregiverReadableCaptureText(item.source_attribution?.person_voice_context?.person_expression) || "Not available"}</p>}
+                    <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0" }}>Relationship to wishes: {readableStatus(item.source_attribution?.person_voice_context?.relationship_to_wishes || "not_assessed")}</p>
+                    <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0", color: "#765b2b" }}>This record does not establish consent or agreement. Silence or no response is not assent.</p>
+                  </div>}
                   <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0", color: "#765b2b" }}>Currentness has not been established. The wording has not been verified as exact.</p>
                 </div>}
                 {claimSourceFor(draft, item, index)?.reporter_label && <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#667267", margin: "4px 0" }}>Reported by: {claimSourceFor(draft, item, index)?.reporter_label}</p>}
