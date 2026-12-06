@@ -98,7 +98,6 @@ type MedicationIntelligence = {
     question_id: string;
     subject_id: string;
     required_fields?: string[];
-    reported_change_kinds?: string[];
     question: string;
     intended_answerer_label?: string | null;
     priority?: string;
@@ -324,7 +323,8 @@ export function MedicationContinuityPanel() {
                   {item.conflict_count > 0 && <p role="status">Different instructions are recorded. Please have the current instructions confirmed.</p>}
                   {(() => {
                     const question = treatmentQuestions.find((entry) => entry.subject_id === item.medication_id);
-                    if (!question) return null;                    const draft = reviewDrafts[item.medication_id] || {
+                    if (!question) return null;
+                    const draft = reviewDrafts[item.medication_id] || {
                       // Never preselect a medication status. The caregiver
                       // must explicitly choose what the professional confirmed.
                       confirmed_status: "",
@@ -347,7 +347,11 @@ export function MedicationContinuityPanel() {
                     return (
                       <details className="medication-continuity-panel__section">
                         <summary>Review this medication change</summary>
+                        <p>{question.question}</p>
                         <p>Reported change: {(question.reported_change_kinds || []).map((value) => value.replace(/_/g, " ")).join(", ") || "not specified"}. Only use this after speaking with the prescriber or pharmacist. Choose what they confirmed. This records your report of that conversation; it does not independently verify a prescription.</p>
+                        {(question.source_fields || []).length > 0 && (
+                          <small>Information being checked: {question.source_fields.map((field) => FIELD_LABELS[field] || field.replace(/_/g, " ")).join(", ")}.</small>
+                        )}
                         <label>
                           Confirmed medication status
                           <select
