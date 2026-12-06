@@ -19,6 +19,8 @@ import {
 
 const DEFAULT_PROFILE: PersistedAdaptationProfile = {
   version: 0,
+  care_profile_version: 0,
+  revision_version: 0,
   preferences: {},
   capacity_state: {},
   adaptation_state: {},
@@ -226,7 +228,7 @@ export function CaregiverAdaptationCard() {
           <option value="high">A lot</option>
         </select>}
       </label>
-      {revisions.some((item) => item.version < profile.version && item.change_source === "explicit_preference") && <details className="mobile-settings-hint">
+      {revisions.some((item) => item.version < profile.revision_version && item.change_source === "explicit_preference") && <details className="mobile-settings-hint">
         <summary>Previous support preferences</summary>
         <ul>
           {revisions.filter((item) => item.version < profile.version && item.change_source === "explicit_preference").slice(0, 5).map((item) => (
