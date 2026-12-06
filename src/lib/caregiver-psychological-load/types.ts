@@ -119,6 +119,7 @@ export type CaregiverPsychologicalLoadPayload = {
   emotionalValidationMessage: string | null;
   whatNotToDoToday: readonly string[];
   guaranteeOk: boolean;
+  caregiverImpactReported: boolean;
   acuteCaregiverBurnoutRiskState: boolean;
   highSignalStressEngaged: boolean;
 };
