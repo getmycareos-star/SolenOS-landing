@@ -22,6 +22,8 @@ type FollowUp = {
   created_by_caregiver_id?: string | null;
   due_at?: string | null;
   status_note?: string | null;
+  assignment_note?: string | null;
+  owner_access_status?: string;
 };
 type CaregiverOption = { id: string; name: string; relationship?: string | null };
 type EvidenceOption = {
@@ -122,6 +124,8 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
   const [followUpAssignee, setFollowUpAssignee] = useState("");
   const [followUpDue, setFollowUpDue] = useState("");
   const [followUpNotes, setFollowUpNotes] = useState<Record<string, string>>({});
+  const [reassignTo, setReassignTo] = useState<Record<string, string>>({});
+  const [reassignNote, setReassignNote] = useState<Record<string, string>>({});
   const [category, setCategory] = useState<string>("fall_or_near_fall");
   const [summary, setSummary] = useState("");
   const [eventDate, setEventDate] = useState("");
@@ -395,6 +399,32 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
     }
   }
 
+  async function reassignFollowUp(incidentId: string, followUp: FollowUp) {
+    const ownerId = reassignTo[followUp.follow_up_id] || "";
+    const note = (reassignNote[followUp.follow_up_id] || "").trim();
+    if (!ownerId || !note) {
+      setError("Choose a new caregiver and explain why the follow-up is being reassigned.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await patchJSON(`/safety/incidents/${encodeURIComponent(incidentId)}`, {
+        action: "reassign_follow_up",
+        follow_up_id: followUp.follow_up_id,
+        assigned_to: ownerId,
+        assignment_note: note,
+      });
+      setNotice("Follow-up reassigned. The new caregiver must accept it before work begins.");
+      await load();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "The follow-up could not be reassigned.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function changeStatus(incident: SafetyIncident, status: IncidentStatus) {
     const note = (resolutionNotes[incident.id] || "").trim();
     if (["resolved", "dismissed"].includes(status) && !note) {
@@ -563,6 +593,19 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                           </div>
                         ) : null}
                         {assignedToMe && followUp.status === "blocked" ? <button type="button" disabled={busy} onClick={() => void updateFollowUp(incident.id, followUp, "in_progress")} className="mt-2 rounded-lg border border-[var(--border)] px-2 py-1">Resume</button> : null}
+                        {followUp.owner_access_status === "inactive_or_ineligible" && !["completed", "cancelled"].includes(followUp.status) ? (
+                          <div className="mt-2 grid gap-2">
+                            <p className="text-amber-800">This caregiver no longer has the access needed to accept this follow-up.</p>
+                            <label className="grid gap-1">Choose a new caregiver
+                              <select value={reassignTo[followUp.follow_up_id] || ""} onChange={(event) => setReassignTo((current) => ({ ...current, [followUp.follow_up_id]: event.target.value }))} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs">
+                                <option value="">Choose a caregiver</option>
+                                {caregivers.filter((item) => item.id !== followUp.assigned_to).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                              </select>
+                            </label>
+                            <input value={reassignNote[followUp.follow_up_id] || ""} onChange={(event) => setReassignNote((current) => ({ ...current, [followUp.follow_up_id]: event.target.value }))} maxLength={1000} placeholder="Why is this being reassigned?" className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs" />
+                            <button type="button" disabled={busy} onClick={() => void reassignFollowUp(incident.id, followUp)} className="rounded-lg border border-[var(--border)] px-2 py-1">Reassign follow-up</button>
+                          </div>
+                        ) : null}
                         {creatorOrOwner && !["completed", "cancelled"].includes(followUp.status) ? (
                           <div className="mt-2">
                             <input value={followUpNotes[followUp.follow_up_id] || ""} onChange={(event) => setFollowUpNotes((current) => ({ ...current, [followUp.follow_up_id]: event.target.value }))} maxLength={2000} placeholder="Reason for cancelling, if needed" className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs" />
