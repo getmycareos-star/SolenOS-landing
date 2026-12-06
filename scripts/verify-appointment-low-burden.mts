@@ -165,3 +165,5 @@ assert.ok(component.includes('Caregiver response (optional)'), 'recommendations 
 assert.ok(component.includes('Who is responsible for the next step? (optional)'), 'recommendations and discharge instructions must support explicit next-step ownership');
 assert.ok(component.includes('Target date (optional)'), 'recommendations and discharge instructions must support optional due dates');
 assert.ok(component.includes('Caregiver response not recorded'), 'recommendation acceptance must not be inferred when no response was recorded');
+
+assert.ok(component.includes("item.owner ? ' · Owner: '") && component.includes("item.due_at ? ' · Target: '"), 'investigation and referral follow-through owners and target dates must be visible in outcome review');
