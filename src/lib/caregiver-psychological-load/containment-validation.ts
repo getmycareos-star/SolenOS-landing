@@ -59,27 +59,31 @@ export function evaluateContainmentMode(params: EvaluateContainmentParams): Cont
     params.protectionModeEngaged === true ||
     params.postDecisionEmotionalLoad?.protectionMode.engaged === true;
 
-  const acuteBurnout = params.highSignalStress?.acuteCaregiverBurnoutRiskState === true;
+  const caregiverImpactReported = params.highSignalStress?.caregiverImpactReported === true;
+  const acuteBurnout = caregiverImpactReported &&
+    params.highSignalStress?.acuteCaregiverBurnoutRiskState === true;
 
   const engaged =
     acuteBurnout ||
-    inCriticalZone ||
-    cliStateCritical ||
     protection ||
-    hasEmotionalLoop ||
-    (severityAtLeast(params.moralInjury.severity, "HIGH") && cliNorm >= 0.7);
+    (caregiverImpactReported && (
+      inCriticalZone ||
+      cliStateCritical ||
+      hasEmotionalLoop ||
+      (severityAtLeast(params.moralInjury.severity, "HIGH") && cliNorm >= 0.7)
+    ));
 
   const reasons: string[] = [];
   if (acuteBurnout) {
     reasons.push("Acute Caregiver Burnout Risk State (emotional harm + sleep + uncertainty)");
   }
-  if (inCriticalZone) {
+  if (caregiverImpactReported && inCriticalZone) {
     reasons.push(`CLI critical zone (${params.caregiverLoad.score.toFixed(0)}/100)`);
   }
-  if (cliStateCritical) reasons.push("CLI CRITICAL state");
+  if (caregiverImpactReported && cliStateCritical) reasons.push("CLI CRITICAL state");
   if (protection) reasons.push("Caregiver Protection Mode");
-  if (hasEmotionalLoop) reasons.push("High emotional contradiction loop detected");
-  if (severityAtLeast(params.moralInjury.severity, "HIGH")) {
+  if (caregiverImpactReported && hasEmotionalLoop) reasons.push("High emotional contradiction loop detected");
+  if (caregiverImpactReported && severityAtLeast(params.moralInjury.severity, "HIGH")) {
     reasons.push(`Moral injury ${params.moralInjury.severity.toLowerCase()}`);
   }
 
@@ -96,12 +100,12 @@ export function evaluateContainmentMode(params: EvaluateContainmentParams): Cont
     for (const title of params.deferredDemandTitles ?? []) {
       whatNotToDoToday.push(`Do not take on "${title}" today — it can wait safely.`);
     }
-    if (params.emotionalContradictionLoops.length > 0) {
+    if (caregiverImpactReported && params.emotionalContradictionLoops.length > 0) {
       whatNotToDoToday.push(
         "Do not resolve emotional contradictions by adding more tasks — stabilize first.",
       );
     }
-    if (severityAtLeast(params.moralInjury.severity, "HIGH")) {
+    if (caregiverImpactReported && severityAtLeast(params.moralInjury.severity, "HIGH")) {
       whatNotToDoToday.push(
         "Do not treat endurance guilt as a signal to do more — containment is the correct response.",
       );
@@ -141,12 +145,14 @@ export function evaluateEmotionalValidation(
   params: EvaluateEmotionalValidationParams,
 ): EmotionalValidation | null {
   const cliNorm = params.caregiverLoad.score / 100;
-  const cliCritical =
+  const caregiverImpactReported = params.highSignalStress?.caregiverImpactReported === true;
+  const cliCritical = caregiverImpactReported && (
     params.caregiverLoad.state === "CRITICAL" ||
-    (cliNorm >= CLI_CONTAINMENT_ZONE.min && cliNorm <= CLI_CONTAINMENT_ZONE.max);
-  const moralHigh = severityAtLeast(params.moralInjury.severity, "HIGH");
-  const driftSignificant = driftAtLeast(params.identityDrift.driftLevel, "SIGNIFICANT");
-  const chronicConflict =
+    (cliNorm >= CLI_CONTAINMENT_ZONE.min && cliNorm <= CLI_CONTAINMENT_ZONE.max)
+  );
+  const moralHigh = caregiverImpactReported && severityAtLeast(params.moralInjury.severity, "HIGH");
+  const driftSignificant = caregiverImpactReported && driftAtLeast(params.identityDrift.driftLevel, "SIGNIFICANT");
+  const chronicConflict = caregiverImpactReported &&
     (params.openConflictCount ?? 0) >= CHRONIC_CONFLICT_OPEN_THRESHOLD &&
     params.emotionalContradictionLoops.length > 0;
 
@@ -158,7 +164,7 @@ export function evaluateEmotionalValidation(
   }
   if (chronicConflict) triggers.push("chronic unresolved conflict with emotional loop");
   if (params.containmentEngaged) triggers.push("containment mode active");
-  if (params.highSignalStress?.acuteCaregiverBurnoutRiskState) {
+  if (caregiverImpactReported && params.highSignalStress?.acuteCaregiverBurnoutRiskState) {
     triggers.push("acute caregiver burnout risk state");
   }
 
