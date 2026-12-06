@@ -1242,6 +1242,7 @@ export async function runAnalyzePipelineWithObservability(
   } else if (loadInterpretation.loadFirstMode) {
     effectiveSurfaceDemands = surfaceDemands.slice(0, 1);
   } else if (
+    caregiverLoadEngine.state.loadFirstMode &&
     interactionLoadLayer.outputStrategy === "interaction_survivability" &&
     interactionLoadLayer.sleepProtectionMode.engaged
   ) {
@@ -1249,7 +1250,7 @@ export async function runAnalyzePipelineWithObservability(
       0,
       interactionLoadLayer.sleepProtectionMode.maxActions,
     );
-  } else if (interactionLoadLayer.detected) {
+  } else if (caregiverLoadEngine.state.loadFirstMode && interactionLoadLayer.detected) {
     effectiveSurfaceDemands = surfaceDemands.slice(0, 2);
   }
 
@@ -1774,7 +1775,7 @@ export async function runAnalyzePipelineWithObservability(
       };
     }
 
-    if (interactionLoadLayer.outputStrategy === "interaction_survivability") {
+    if (caregiverLoadEngine.state.loadFirstMode && interactionLoadLayer.outputStrategy === "interaction_survivability") {
       governance = {
         ...governance,
         response: shapeInteractionSurvivabilityOutput({
