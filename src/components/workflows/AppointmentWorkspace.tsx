@@ -222,9 +222,9 @@ type HealthcareInstruction = {
   owner?: string; owner_role?: string; due_at?: string; evidence_ids?: string[];
 }
 type HealthcareQuestion = {
-  id: string; question: string; status: string; intended_answerer_role?: string;
-  intended_answerer_label?: string; next_action?: string; due_at?: string; timezone?: string;
-  evidence_ids?: string[];
+  id: string; question: string; status: string; owner?: string; owner_role?: string;
+  intended_answerer_role?: string; intended_answerer_label?: string;
+  next_action?: string; due_at?: string; timezone?: string; evidence_ids?: string[];
 }
 const newHealthcareItemId = (kind: string) =>
   kind + '-' + (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2))
@@ -435,6 +435,8 @@ export default function AppointmentWorkspace() {
       })),
       questions: healthcareQuestions.filter(item => item.question.trim()).map(item => ({
         ...item, question: item.question.trim(), next_action: item.next_action?.trim() || undefined,
+        owner: item.owner?.trim() || undefined,
+        intended_answerer_label: item.intended_answerer_label?.trim() || undefined,
         due_at: item.due_at ? new Date(item.due_at + 'T12:00:00').toISOString() : undefined,
         timezone: item.due_at ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined,
       })),
@@ -1322,6 +1324,9 @@ export default function AppointmentWorkspace() {
                       <option value="unknown">Not sure</option>
                     </select>
                   </label>
+                  <label className="guided-capture-label">Who is responsible for following this up? (optional)
+                    <input value={item.owner || ''} onChange={event => { setHealthcareInteractionEnabled(true); setHealthcareQuestions(current => current.map((entry, i) => i === index ? { ...entry, owner: event.target.value } : entry)) }} placeholder="Family caregiver, clinic coordinator…" />
+                  </label>
                   <label className="guided-capture-label">Who may be able to answer? (optional)
                     <input value={item.intended_answerer_label || ''} onChange={event => { setHealthcareInteractionEnabled(true); setHealthcareQuestions(current => current.map((entry, i) => i === index ? { ...entry, intended_answerer_label: event.target.value } : entry)) }} placeholder="Clinic, professional or family member" />
                   </label>
@@ -1410,7 +1415,7 @@ export default function AppointmentWorkspace() {
               {outcome.healthcare_interaction.referrals?.map((item, index) => <p key={'referral:' + index}><strong>{caregiverSourceText(item.specialty_or_provider) || 'Referral'}</strong> · {caregiverStatusLabel(item.status) || 'Status not recorded'}{item.next_action ? <small>Next step: {caregiverSourceText(item.next_action) || 'Next step recorded'}</small> : null}</p>)}
               {outcome.healthcare_interaction.recommendations?.map((item, index) => <p key={'recommendation:' + index}>{caregiverSourceText(item.text) || 'Recommendation recorded'}<small>{item.follow_up_required ? 'Follow-up marked as required' : 'No follow-up requirement recorded'}{item.next_action ? ' · ' + (caregiverSourceText(item.next_action) || 'Next step recorded') : ''}</small></p>)}
               {outcome.healthcare_interaction.discharge_instructions?.map((item, index) => <p key={'discharge-instruction:' + index}>{caregiverSourceText(item.text) || 'Discharge instruction recorded'}<small>{item.follow_up_required ? 'Follow-up marked as required' : 'No follow-up requirement recorded'}{item.next_action ? ' · ' + (caregiverSourceText(item.next_action) || 'Next step recorded') : ''}</small></p>)}
-              {outcome.healthcare_interaction.questions?.map((item, index) => <p key={'question:' + index}>{caregiverSourceText(item.question) || 'Question recorded'}<small>{caregiverStatusLabel(item.status) || 'Status not recorded'}{item.intended_answerer_label ? ' · Answerer: ' + (caregiverSourceText(item.intended_answerer_label) || 'Not recorded') : ''}{item.next_action ? ' · ' + (caregiverSourceText(item.next_action) || 'Next step recorded') : ''}</small></p>)}
+              {outcome.healthcare_interaction.questions?.map((item, index) => <p key={'question:' + index}>{caregiverSourceText(item.question) || 'Question recorded'}<small>{caregiverStatusLabel(item.status) || 'Status not recorded'}{item.owner ? ' · Follow-up owner: ' + (caregiverSourceText(item.owner) || 'Not recorded') : ''}{item.intended_answerer_label ? ' · Answerer: ' + (caregiverSourceText(item.intended_answerer_label) || 'Not recorded') : ''}{item.next_action ? ' · ' + (caregiverSourceText(item.next_action) || 'Next step recorded') : ''}</small></p>)}
               <p className="guided-footnote">Saved in appointment notes · {caregiverInformationLabel(outcome.healthcare_interaction.epistemic_status) || 'Caregiver report'} · not independently verified</p>
             </section>}
             {outcome.missing_information.length > 0 && <p className="guided-muted">Not recorded: {outcome.missing_information.join(', ')}.</p>}
