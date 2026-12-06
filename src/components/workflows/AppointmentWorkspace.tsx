@@ -512,11 +512,17 @@ export default function AppointmentWorkspace() {
         completed_at: typeof value.completed_at === 'string' ? localDateTimeInput(value.completed_at) : undefined,
       }
     }) : []
-    setInvestigations(restoreEventTimes(restoreDueDates(interaction.investigations)) as HealthcareInvestigation[])
-    setReferrals(restoreEventTimes(restoreDueDates(interaction.referrals)) as HealthcareReferral[])
+    setInvestigations((restoreEventTimes(restoreDueDates(interaction.investigations)) as HealthcareInvestigation[]).map(item => ({
+      ...item, status: typeof item.status === 'string' ? item.status : 'unknown',
+    })))
+    setReferrals((restoreEventTimes(restoreDueDates(interaction.referrals)) as HealthcareReferral[]).map(item => ({
+      ...item, status: typeof item.status === 'string' ? item.status : 'unknown',
+    })))
     setRecommendations(restoreDueDates(interaction.recommendations) as HealthcareInstruction[])
     setDischargeInstructions(restoreDueDates(interaction.discharge_instructions) as HealthcareInstruction[])
-    setHealthcareQuestions(restoreDueDates(interaction.questions) as HealthcareQuestion[])
+    setHealthcareQuestions((restoreDueDates(interaction.questions) as HealthcareQuestion[]).map(item => ({
+      ...item, status: typeof item.status === 'string' ? item.status : 'unknown',
+    })))
   }
 
   useEffect(() => {
