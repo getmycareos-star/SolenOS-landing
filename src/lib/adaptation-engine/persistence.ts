@@ -74,3 +74,19 @@ export async function loadAdaptationEvents(): Promise<PersistedAdaptationEvent[]
   };
   return Array.isArray(response.items) ? response.items : [];
 }
+
+export type AdaptationOutcomeSummary = {
+  window_days: 30;
+  caregiver_reported_feedback_count: number;
+  caregiver_reported_helpful: number;
+  caregiver_reported_not_helpful: number;
+  latest_feedback_at: string | null;
+  capacity_check_ins: number;
+  burden_reports: number;
+  recovery_reports: number;
+  interpretation: string;
+};
+
+export async function loadAdaptationOutcomeSummary(): Promise<AdaptationOutcomeSummary> {
+  return await getJSON("/caregiver/adaptation/outcomes") as AdaptationOutcomeSummary;
+}
