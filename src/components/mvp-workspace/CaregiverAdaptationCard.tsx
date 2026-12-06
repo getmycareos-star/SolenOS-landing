@@ -32,6 +32,8 @@ export function CaregiverAdaptationCard() {
   const { show, render } = useToast();
   const [profile, setProfile] = useState(DEFAULT_PROFILE);
   const [capacity, setCapacity] = useState("unknown");
+  const [sleep, setSleep] = useState("unknown");
+  const [supportAvailable, setSupportAvailable] = useState("unknown");
   const [responseLength, setResponseLength] = useState<"short" | "standard" | "expanded">("standard");
   const [interactionDensity, setInteractionDensity] = useState<"reduced" | "standard" | "expanded">("standard");
   const [reminderTolerance, setReminderTolerance] = useState<"low" | "standard">("standard");
@@ -58,6 +60,8 @@ export function CaregiverAdaptationCard() {
       setProfile(saved);
       const savedCapacity = saved.capacity_state.available_time;
       setCapacity(typeof savedCapacity === "string" ? savedCapacity : "unknown");
+      setSleep(typeof saved.capacity_state.sleep === "string" ? saved.capacity_state.sleep : "unknown");
+      setSupportAvailable(typeof saved.capacity_state.support_available === "string" ? saved.capacity_state.support_available : "unknown");
       setResponseLength(saved.preferences.response_length ?? "standard");
       setInteractionDensity(saved.preferences.interaction_density ?? "standard");
       setReminderTolerance(saved.preferences.reminder_tolerance ?? "standard");
@@ -122,7 +126,7 @@ export function CaregiverAdaptationCard() {
           interaction_density: interactionDensity,
           reminder_tolerance: reminderTolerance,
         },
-        capacity_state: { ...profile.capacity_state, available_time: capacity, self_reported: true },
+        capacity_state: { ...profile.capacity_state, available_time: capacity, sleep, support_available: supportAvailable, self_reported: true },
         ...(burdenSource ? { burden_report: { source: burdenSource, intensity: burdenIntensity } } : {}),
       });
       setProfile(next);
@@ -163,6 +167,28 @@ export function CaregiverAdaptationCard() {
         </select>
         <span className="mobile-settings-hint">This is your own report, not a score or a diagnosis. You can change it whenever things change.</span>
       </label>
+      <details className="mobile-settings-row">
+        <summary className="mobile-settings-label">Share a little more about your situation (optional)</summary>
+        <div style={{ display: "grid", gap: "0.75rem", width: "100%", marginTop: "0.5rem" }}>
+          <label className="mobile-settings-label">How has your sleep been?
+            <select className="mobile-settings-input" value={sleep} disabled={loading || saving} onChange={(event) => setSleep(event.target.value)}>
+              <option value="unknown">I'd rather not say</option>
+              <option value="severely_disrupted">Very disrupted</option>
+              <option value="disrupted">Somewhat disrupted</option>
+              <option value="adequate">Getting enough rest</option>
+            </select>
+          </label>
+          <label className="mobile-settings-label">How much help is available from other people?
+            <select className="mobile-settings-input" value={supportAvailable} disabled={loading || saving} onChange={(event) => setSupportAvailable(event.target.value)}>
+              <option value="unknown">I'm not sure / I'd rather not say</option>
+              <option value="none">I have no regular help</option>
+              <option value="limited">I have some help, but not enough</option>
+              <option value="reliable">I have reliable help</option>
+            </select>
+          </label>
+        </div>
+        <p className="mobile-settings-hint">These answers are your own report. SolenOS will not assume that another family member is available unless they say so.</p>
+      </details>
       <label className="mobile-settings-row" style={{ flexDirection: "column", alignItems: "stretch", gap: "0.35rem" }}>
         <span className="mobile-settings-label">How much detail should SolenOS show?</span>
         <select className="mobile-settings-input" value={responseLength} disabled={loading || saving} onChange={(event) => setResponseLength(event.target.value as typeof responseLength)}>
