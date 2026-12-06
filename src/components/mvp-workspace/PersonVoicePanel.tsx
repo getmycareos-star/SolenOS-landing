@@ -259,7 +259,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
     setDecisionRationale(entry.source_context?.rationale || "");
     setUnresolvedQuestions(entry.source_context?.unresolved_questions || "");
     setCommunicationMethod((entry.source_context?.communication_method as (typeof COMMUNICATION_METHODS)[number][0]) || "not_recorded");
-    setSupportUsed(entry.source_context?.support_used || "");
+    setSupportUsed(entry.source_context?.support_used || entry.source_context?.support_provided || "");
     setError(null); setNotice(null);
   };
   const withdraw = async (entry: VoiceEntry) => {
@@ -392,6 +392,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
               <p><strong>Decision considered:</strong> {context.decision_under_consideration || "Not recorded"}</p>
               <p><strong>Participation:</strong> {(context.participation || "not recorded").replaceAll("_", " ")}</p>
               {context.person_expression && <p><strong>Person's expression:</strong> {context.person_expression}</p>}
+              {(context.support_provided || context.support_used) && <p><strong>Communication support:</strong> {context.support_provided || context.support_used}</p>}
               <p><strong>Outcome:</strong> {(context.outcome || "not recorded").replaceAll("_", " ")}</p>
               <p><strong>Relationship to wishes:</strong> {(context.relationship_to_wishes || "not assessed").replaceAll("_", " ")}</p>
               {context.decision_context && <p><strong>Context:</strong> {context.decision_context}</p>}
@@ -399,7 +400,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
               {context.unresolved_questions && <p><strong>Unresolved:</strong> {context.unresolved_questions}</p>}
               <p className="text-amber-800">This record does not establish consent or agreement. Silence or lack of response is not treated as assent.</p>
             </div>}
-            <p className="text-xs text-muted-foreground">{sourceLabel}{context.contributor_label ? ` · ${context.contributor_label}` : ""}{context.communication_method && context.communication_method !== "not_recorded" ? ` · ${COMMUNICATION_METHODS.find(([value]) => value === context.communication_method)?.[1] || "Communication method recorded"}` : ""}{context.support_used ? ` · Support: ${context.support_used}` : ""} · Event date: {entry.event_time_text || "Not recorded"} · Saved: {displayDate(entry.recorded_at)}</p>
+            <p className="text-xs text-muted-foreground">{sourceLabel}{context.contributor_label ? ` · ${context.contributor_label}` : ""}{context.communication_method && context.communication_method !== "not_recorded" ? ` · ${COMMUNICATION_METHODS.find(([value]) => value === context.communication_method)?.[1] || "Communication method recorded"}` : ""}{(context.support_used || context.support_provided) ? ` · Support: ${context.support_used || context.support_provided}` : ""} · Event date: {entry.event_time_text || "Not recorded"} · Saved: {displayDate(entry.recorded_at)}</p>
             {context.source_kind === "direct_expression" && <p className="text-xs text-amber-800">A caregiver recorded this as an expression from the person. The wording has not been verified as exact, and it has not been confirmed as the person’s current wish or preference.</p>}
             {(canCorrect || canWithdraw) && <div className="space-y-2">
               {canCorrect && <button type="button" disabled={saving} onClick={() => beginCorrection(entry)} className="rounded border px-3 py-1 text-xs disabled:opacity-50">Correct this entry</button>}
