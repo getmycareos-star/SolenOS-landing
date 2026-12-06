@@ -19,9 +19,11 @@ type FollowUp = {
   next_step: string;
   status: string;
   assigned_to?: string | null;
+  created_by_caregiver_id?: string | null;
   due_at?: string | null;
   status_note?: string | null;
 };
+type CaregiverOption = { id: string; name: string; relationship?: string | null };
 type EvidenceOption = {
   id: string;
   label: string;
@@ -112,6 +114,14 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
   const [incidents, setIncidents] = useState<SafetyIncident[]>([]);
   const [intelligence, setIntelligence] = useState<SafetyIntelligence | null>(null);
   const [intelligenceError, setIntelligenceError] = useState("");
+  const [caregivers, setCaregivers] = useState<CaregiverOption[]>([]);
+  const [currentCaregiverId, setCurrentCaregiverId] = useState("");
+  const [followUpAccessError, setFollowUpAccessError] = useState("");
+  const [followUpFor, setFollowUpFor] = useState<string | null>(null);
+  const [followUpStep, setFollowUpStep] = useState("");
+  const [followUpAssignee, setFollowUpAssignee] = useState("");
+  const [followUpDue, setFollowUpDue] = useState("");
+  const [followUpNotes, setFollowUpNotes] = useState<Record<string, string>>({});
   const [category, setCategory] = useState<string>("fall_or_near_fall");
   const [summary, setSummary] = useState("");
   const [eventDate, setEventDate] = useState("");
@@ -144,6 +154,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
       if (!session.person?.id || session.person.id !== personId) {
         throw new Error("The selected care record does not match this session.");
       }
+      setCurrentCaregiverId(session.caregiver?.id || "");
       const response = await getJSON(
         `/safety/incidents/${encodeURIComponent(personId)}?include_closed=true`,
       );
@@ -163,6 +174,16 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
       } catch {
         setIntelligence(null);
         setIntelligenceError("Saved safety reports could not all be checked. This is not a clear safety result.");
+      }
+      try {
+        const caregiverResponse = await getJSON(
+          `/safety/caregivers/${encodeURIComponent(personId)}`,
+        );
+        setCaregivers(Array.isArray(caregiverResponse?.caregivers) ? caregiverResponse.caregivers : []);
+        setFollowUpAccessError("");
+      } catch {
+        setCaregivers([]);
+        setFollowUpAccessError("Caregiver assignment is not available in this session. Check caregiver access before assigning follow-up.");
       }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Safety information could not be loaded.");
@@ -317,6 +338,63 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
     }
   }
 
+  async function recordFollowUp(incidentId: string) {
+    if (!followUpStep.trim()) {
+      setError("Describe the next step that needs to happen.");
+      return;
+    }
+    if (!followUpAssignee) {
+      setError("Choose the caregiver who should receive this follow-up.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await patchJSON(`/safety/incidents/${encodeURIComponent(incidentId)}`, {
+        action: "record_follow_up",
+        next_step: followUpStep.trim(),
+        assigned_to: followUpAssignee,
+        due_at: toIso(followUpDue),
+        evidence_ids: [],
+      });
+      setFollowUpFor(null);
+      setFollowUpStep("");
+      setFollowUpDue("");
+      setNotice("Follow-up assigned. The receiving caregiver must accept it before work begins.");
+      await load();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "The follow-up could not be saved.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function updateFollowUp(incidentId: string, followUp: FollowUp, status: string) {
+    const note = (followUpNotes[followUp.follow_up_id] || "").trim();
+    if (["completed", "blocked", "cancelled"].includes(status) && !note) {
+      setError("Add a note before completing, blocking or cancelling this follow-up.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await patchJSON(`/safety/incidents/${encodeURIComponent(incidentId)}`, {
+        action: "update_follow_up",
+        follow_up_id: followUp.follow_up_id,
+        status,
+        note: note || null,
+      });
+      setNotice("Follow-up updated.");
+      await load();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "The follow-up could not be updated.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function changeStatus(incident: SafetyIncident, status: IncidentStatus) {
     const note = (resolutionNotes[incident.id] || "").trim();
     if (["resolved", "dismissed"].includes(status) && !note) {
@@ -461,8 +539,37 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 </div>
               ) : null}
               {incident.follow_ups?.length ? (
-                <div className="mt-2 space-y-1 text-xs text-[var(--text)]">
-                  {incident.follow_ups.map((followUp) => <p key={followUp.follow_up_id}>Follow-up: {followUp.next_step} · {followUp.status.replaceAll("_", " ")}</p>)}
+                <div className="mt-2 space-y-2">
+                  {incident.follow_ups.map((followUp) => {
+                    const assignedToMe = followUp.assigned_to === currentCaregiverId;
+                    const creatorOrOwner = followUp.created_by_caregiver_id === currentCaregiverId || assignedToMe;
+                    const ownerName = caregivers.find((item) => item.id === followUp.assigned_to)?.name || "Caregiver";
+                    return (
+                      <div key={followUp.follow_up_id} className="rounded-lg bg-[var(--surface)] p-2 text-xs text-[var(--text)]">
+                        <p className="font-medium">{followUp.next_step}</p>
+                        <p className="mt-1 text-[var(--muted)]">Assigned to {ownerName} · {followUp.status.replaceAll("_", " ")}{followUp.due_at ? ` · Due ${formatWhen(followUp.due_at)}` : ""}</p>
+                        {followUp.status_note ? <p className="mt-1">{followUp.status_note}</p> : null}
+                        {assignedToMe && followUp.status === "awaiting_acceptance" ? <button type="button" disabled={busy} onClick={() => void updateFollowUp(incident.id, followUp, "accepted")} className="mt-2 rounded-lg border border-[var(--border)] px-2 py-1">Accept follow-up</button> : null}
+                        {assignedToMe && followUp.status === "accepted" ? <button type="button" disabled={busy} onClick={() => void updateFollowUp(incident.id, followUp, "in_progress")} className="mt-2 rounded-lg border border-[var(--border)] px-2 py-1">Start</button> : null}
+                        {assignedToMe && ["accepted", "in_progress"].includes(followUp.status) ? (
+                          <div className="mt-2 grid gap-2">
+                            <input value={followUpNotes[followUp.follow_up_id] || ""} onChange={(event) => setFollowUpNotes((current) => ({ ...current, [followUp.follow_up_id]: event.target.value }))} maxLength={2000} placeholder="What happened? Add a note to complete or block this step." className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs" />
+                            <div className="flex flex-wrap gap-2">
+                              <button type="button" disabled={busy} onClick={() => void updateFollowUp(incident.id, followUp, "completed")} className="rounded-lg border border-[var(--border)] px-2 py-1">Complete</button>
+                              <button type="button" disabled={busy} onClick={() => void updateFollowUp(incident.id, followUp, "blocked")} className="rounded-lg border border-[var(--border)] px-2 py-1">Blocked</button>
+                            </div>
+                          </div>
+                        ) : null}
+                        {assignedToMe && followUp.status === "blocked" ? <button type="button" disabled={busy} onClick={() => void updateFollowUp(incident.id, followUp, "in_progress")} className="mt-2 rounded-lg border border-[var(--border)] px-2 py-1">Resume</button> : null}
+                        {creatorOrOwner && !["completed", "cancelled"].includes(followUp.status) ? (
+                          <div className="mt-2">
+                            <input value={followUpNotes[followUp.follow_up_id] || ""} onChange={(event) => setFollowUpNotes((current) => ({ ...current, [followUp.follow_up_id]: event.target.value }))} maxLength={2000} placeholder="Reason for cancelling, if needed" className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs" />
+                            <button type="button" disabled={busy} onClick={() => void updateFollowUp(incident.id, followUp, "cancelled")} className="mt-2 rounded-lg border border-[var(--border)] px-2 py-1">Cancel follow-up</button>
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
                 </div>
               ) : null}
               <div className="mt-3 flex flex-wrap gap-2">
@@ -473,12 +580,35 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 ) : null}
                 {closed ? <button type="button" disabled={busy} onClick={() => void changeStatus(incident, "open")} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Reopen</button> : null}
                 {!closed ? <button type="button" disabled={busy} onClick={() => reviewFor === incident.id ? setReviewFor(null) : openNewSupervisionReview(incident.id)} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add supervision review</button> : null}
+                {!closed && !followUpAccessError ? <button type="button" disabled={busy} onClick={() => { setFollowUpFor(followUpFor === incident.id ? null : incident.id); setFollowUpAssignee(currentCaregiverId); }} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add follow-up</button> : null}
               </div>
               {!closed && canResolve ? (
                 <label className="mt-2 grid gap-1 text-xs text-[var(--muted)]">
                   Resolution note
                   <input value={resolutionNotes[incident.id] || ""} onChange={(event) => setResolutionNotes((current) => ({ ...current, [incident.id]: event.target.value }))} maxLength={2000} className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]" placeholder="What changed or was checked?" />
                 </label>
+              ) : null}
+              {followUpFor === incident.id ? (
+                <div className="mt-3 grid gap-2 rounded-lg border border-[var(--border)] p-3">
+                  <h5 className="text-sm font-semibold text-[var(--text)]">Agree the next step</h5>
+                  <label className="grid gap-1 text-xs text-[var(--muted)]">What needs to happen?
+                    <textarea value={followUpStep} onChange={(event) => setFollowUpStep(event.target.value)} rows={2} maxLength={1200} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]" />
+                  </label>
+                  <label className="grid gap-1 text-xs text-[var(--muted)]">Who should take this step?
+                    <select value={followUpAssignee} onChange={(event) => setFollowUpAssignee(event.target.value)} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]">
+                      <option value="">Choose a caregiver</option>
+                      {caregivers.map((caregiver) => <option key={caregiver.id} value={caregiver.id}>{caregiver.name} {caregiver.relationship ? `· ${caregiver.relationship}` : ""}</option>)}
+                    </select>
+                  </label>
+                  <label className="grid gap-1 text-xs text-[var(--muted)]">Due time (optional)
+                    <input type="datetime-local" value={followUpDue} onChange={(event) => setFollowUpDue(event.target.value)} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]" />
+                  </label>
+                  <p className="text-xs text-[var(--muted)]">The receiving caregiver must accept this follow-up before it is treated as theirs. SolenOS does not assume availability or send a handoff automatically.</p>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" disabled={busy || !followUpAssignee || !followUpStep.trim()} onClick={() => void recordFollowUp(incident.id)} className="rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-medium text-white">Assign follow-up</button>
+                    <button type="button" disabled={busy} onClick={() => setFollowUpFor(null)} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs">Cancel</button>
+                  </div>
+                </div>
               ) : null}
               {mitigationFor === incident.id ? (
                 <div className="mt-3 grid gap-2 rounded-lg border border-[var(--border)] p-3">
