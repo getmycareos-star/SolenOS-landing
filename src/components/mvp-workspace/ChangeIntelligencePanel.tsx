@@ -400,6 +400,11 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
     setHasMoreChanges(false);
     setHasMorePatterns(false);
     setDetails({});
+    setSignificanceReviewHistory({});
+    setSignificanceReviewReasons({});
+    setSignificanceCorrections({});
+    setSignificanceReviewErrors({});
+    setSignificanceReviewSavingIds([]);
     setPatternDetails({});
     setSituationDetails({});
     setExpandedSituationIds([]);
