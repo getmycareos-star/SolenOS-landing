@@ -2227,14 +2227,19 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                       <div className="lcr-current-fact">
                         <strong>Decisions recorded</strong>
                         {projection.decision_support.decisions.slice(0, 3).map((record, index) => (
-                          <p key={record.record_id || "decision-" + index}>
-                            {caregiverSafeAssistantText(record.title || record.content || "") || "A decision was recorded."}
-                            {record.lifecycle_status === "proposed_or_unreviewed" ? " This decision still needs review." : ""}
-                            {record.lifecycle_status === "withdrawn" ? " This decision was withdrawn." : ""}
-                            {record.lifecycle_status === "closed" ? " This decision is marked closed." : ""}
-                            {record.outcome_status === "outcome_recorded" ? " A later outcome was recorded." : ""}
-                            {record.outcome_status === "no_outcome_recorded_in_complete_retrieval" ? " No outcome was found in the complete history that was checked." : ""}
-                          </p>
+                          <div key={record.record_id || "decision-" + index}>
+                            <p>
+                              {caregiverSafeAssistantText(record.title || record.content || "") || "A decision was recorded."}
+                              {record.lifecycle_status === "proposed_or_unreviewed" ? " This decision still needs review." : ""}
+                              {record.lifecycle_status === "withdrawn" ? " This decision was withdrawn." : ""}
+                              {record.lifecycle_status === "closed" ? " This decision is marked closed." : ""}
+                              {record.outcome_status === "outcome_recorded" ? " A later outcome was recorded." : ""}
+                              {record.outcome_status === "no_outcome_recorded_in_complete_retrieval" ? " No outcome was found in the complete history that was checked." : ""}
+                            </p>
+                            {record.event_time && <small>Decision date: {formatWhen(record.event_time)}</small>}
+                            {record.reported_by && <small>Recorded by a caregiver</small>}
+                            {record.recorded_at && <small>Saved: {formatWhen(record.recorded_at)}</small>}
+                          </div>
                         ))}
                       </div>
                     )}
@@ -2242,10 +2247,15 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                       <div className="lcr-current-fact">
                         <strong>Reported outcomes</strong>
                         {projection.decision_support.outcomes.slice(0, 3).map((record, index) => (
-                          <p key={record.record_id || "outcome-" + index}>
-                            {caregiverSafeAssistantText(record.content || "") || "An outcome was reported."}
-                            {record.decision_link_status === "verified_same_person" ? " Linked to a recorded decision." : " Not confirmed as linked to a recorded decision."}
-                          </p>
+                          <div key={record.record_id || "outcome-" + index}>
+                            <p>
+                              {caregiverSafeAssistantText(record.content || "") || "An outcome was reported."}
+                              {record.decision_link_status === "verified_same_person" ? " Linked to a recorded decision." : " Not confirmed as linked to a recorded decision."}
+                            </p>
+                            {record.event_time && <small>When it happened: {formatWhen(record.event_time)}</small>}
+                            {record.reported_by && <small>Reported by a caregiver</small>}
+                            {record.recorded_at && <small>Saved: {formatWhen(record.recorded_at)}</small>}
+                          </div>
                         ))}
                       </div>
                     )}
