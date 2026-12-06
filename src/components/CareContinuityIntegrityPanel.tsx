@@ -32,7 +32,7 @@ type Assertion = {
 }
 type Freshness = {
   assertion_id: string
-  status: 'within_review_window' | 'needs_confirmation' | 'historical' | 'time_bound_observation'
+  status: 'within_review_window' | 'needs_confirmation' | 'historical' | 'time_bound_observation' | 'not_reviewed' | 'undetermined'
   age_days?: number | null
   review_after_days?: number | null
   explanation: string
@@ -115,7 +115,9 @@ function simpleRecordLabel(value?: string | null): string {
     current_state: "Current care information",
     time_bound_observation: "Information for a specific time",
     within_review_window: "Recently checked",
-    needs_confirmation: "Needs a fresh check", 
+    needs_confirmation: "Needs a fresh check",
+    not_reviewed: "Not reviewed",
+    undetermined: "Review date unavailable",
     historical_observation: "Earlier observation",
   } as Record<string, string>)[value] ?? "Status not available";
 }
