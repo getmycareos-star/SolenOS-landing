@@ -14,6 +14,7 @@ type MedicationEventReport = {
   entered_by?: string;
   medication_name?: string | null;
   reported_status?: string;
+  reported_dose?: string | null;
   note?: string | null;
 };
 
@@ -21,6 +22,7 @@ function medicationEventLabel(item: MedicationEventReport, fallback: string) {
   const details = [
     item.medication_name,
     item.reported_status?.replace(/_/g, " "),
+    item.reported_dose ? `Dose: ${item.reported_dose}` : null,
     item.note,
   ].filter((value): value is string => Boolean(value && value.trim()));
   const precision = (item.event_time_precision || "").toLowerCase();
