@@ -52,6 +52,17 @@ type MedicationIntelligence = {
     reported_instructions: Record<string, string>;
     review_state: string;
     field_review_timestamp_sources?: Record<string, string>;
+    assertion_sources?: Array<{
+      assertion_id: string;
+      field: string;
+      source_label: string;
+      source_evidence_ids: string[];
+      epistemic_state: string;
+      assertion_status: string;
+      observed_at?: string | null;
+      recorded_at?: string | null;
+      created_by_caregiver_id?: string | null;
+    }>;
     conflict_count: number;
   }>;
   possible_duplicate_medication_records?: Array<{
@@ -210,6 +221,19 @@ export function MedicationContinuityPanel() {
                     <p key={field}><strong>{FIELD_LABELS[field] || field}:</strong> {value}</p>
                   ))}
                   {item.conflict_count > 0 && <p role="status">Different instructions are recorded. Please have the current instructions confirmed.</p>}
+                  {(item.assertion_sources || []).length > 0 && (
+                    <details>
+                      <summary>Where this information came from</summary>
+                      {(item.assertion_sources || []).slice(0, 12).map((source) => (
+                        <p key={source.assertion_id}>
+                          <strong>{FIELD_LABELS[source.field] || source.field}:</strong> {source.source_label}
+                          {" · "}{source.epistemic_state.replace(/_/g, " ")}
+                          {source.observed_at ? " · Reported for " + new Date(source.observed_at).toLocaleDateString() : ""}
+                          {source.recorded_at ? " · Saved " + new Date(source.recorded_at).toLocaleDateString() : ""}
+                        </p>
+                      ))}
+                    </details>
+                  )}
                   <small>Caregiver review does not mean a doctor or pharmacist has independently verified this information.</small>
                 </article>
               ))}
