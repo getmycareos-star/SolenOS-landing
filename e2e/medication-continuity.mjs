@@ -107,6 +107,37 @@ async function createAppointmentMedicationQuestion(identity, reportText, key, ex
   return question;
 }
 
+async function createUnmatchedMedicationReport(identity, medicationName) {
+  const saved = await request("/api/v1/daily/log", {
+    token: identity.token,
+    method: "POST",
+    body: {
+      person_id: identity.personId,
+      caregiver_id: identity.caregiverId,
+      capture_kind: "medicine",
+      capture_idempotency_key: `browser-unmatched-medication-${suffix}`,
+      medications: [{
+        medication_name: medicationName,
+        status: "discontinued",
+        note: "The hospital discharge paperwork reportedly says this medicine was discontinued. Current instructions need confirmation.",
+      }],
+      vitals: [],
+      scales: [],
+      notes: "",
+    },
+  });
+  assert.equal(saved.status, 200, JSON.stringify(saved.payload));
+  const intelligence = await request("/api/v1/care-continuity/medications/intelligence", {
+    token: identity.token,
+  });
+  assert.equal(intelligence.status, 200, JSON.stringify(intelligence.payload));
+  const question = intelligence.payload.unresolved_treatment_questions.find(
+    (item) => item.subject_type === "medication_report" && item.reported_medication_name === medicationName,
+  );
+  assert.ok(question, "a medicine report without an existing medication ID must remain visible as unmatched");
+  return question;
+}
+
 async function openCareInformation(identity) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await context.addInitScript((session) => {
@@ -142,6 +173,14 @@ try {
   const owner = await createReviewedMedication("Medication continuity E2E owner", ownerMedication);
   const other = await createReviewedMedication("Medication continuity E2E other", otherMedication);
   const doseMedication = await addReviewedMedication(owner.token, ownerDoseMedication);
+  const unmatchedMedicationName = `SolenOS E2E unmatched medicine ${suffix}`;
+  const unmatchedQuestion = await createUnmatchedMedicationReport(owner, unmatchedMedicationName);
+  const unmatchedMedication = await request("/api/v1/care-continuity/medications", {
+    token: owner.token,
+    method: "POST",
+    body: { name: unmatchedMedicationName },
+  });
+  assert.equal(unmatchedMedication.status, 201, JSON.stringify(unmatchedMedication.payload));
   const stopQuestion = await createAppointmentMedicationQuestion(
     owner,
     `The prescriber discontinued ${ownerMedication}. Please confirm the current instructions.`,
@@ -182,7 +221,25 @@ try {
   await doseCard.getByText("Dose:", { exact: false }).waitFor({ state: "visible", timeout: 30000 });
   await doseCard.getByText("10 mg once daily", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
 
-  // A full reload must reconstruct both medication changes from PostgreSQL,
+  const unmatchedSection = ownerView.page.getByRole("region", { name: "Medication reports not linked to a medicine record" });
+  await unmatchedSection.getByText(unmatchedMedicationName, { exact: true }).waitFor({ state: "visible", timeout: 30000 });
+  await unmatchedSection.getByLabel("Choose the matching medicine record").selectOption(unmatchedMedication.payload.medication_id);
+  await unmatchedSection.getByRole("button", { name: "Link this report" }).click();
+  await ownerView.page.getByText(
+    "The report is linked to the medication record you selected. The reported change still needs professional confirmation.",
+    { exact: true },
+  ).waitFor({ state: "visible", timeout: 30000 });
+  const unmatchedCard = ownerView.page.locator(".medication-continuity-panel__item").filter({ hasText: unmatchedMedicationName });
+  await unmatchedCard.getByText("Review this medication change", { exact: true }).click();
+  await unmatchedCard.getByLabel("Confirmed medication status").selectOption("discontinued");
+  await unmatchedCard.getByLabel("Who confirmed this?").selectOption("prescriber");
+  await unmatchedCard.getByLabel("What did they confirm?").fill(
+    "The prescriber confirmed this medicine was discontinued in the discharge plan.",
+  );
+  await unmatchedCard.getByRole("button", { name: "Save confirmed information" }).click();
+  await unmatchedCard.getByText("Different instructions are recorded.", { exact: false }).waitFor({ state: "visible", timeout: 30000 });
+
+  // A full reload must reconstruct the medication changes from PostgreSQL,
   // not from component state left over after the save response.
   await ownerView.page.reload({ waitUntil: "domcontentloaded" });
   await ownerView.page.getByRole("heading", { name: "Medication information" }).waitFor({ state: "visible", timeout: 30000 });
@@ -193,6 +250,7 @@ try {
     "completed medication reviews must leave the unresolved review queue");
   assert.ok(stopQuestion.question.includes(ownerMedication));
   assert.ok(doseQuestion.question.includes(ownerDoseMedication));
+  assert.ok(unmatchedQuestion.question.includes(unmatchedMedicationName));
   assert.equal(await ownerView.page.getByRole("heading", { name: otherMedication }).count(), 0,
     "the medication panel must not display another person's medication");
   await ownerView.context.close();
