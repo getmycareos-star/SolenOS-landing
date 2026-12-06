@@ -255,8 +255,9 @@ function AttentionCard({ item, loops, onUpdate, onAction, onReviewDependency, on
   const reasonLines = reasonCandidates
     .map((line) => caregiverSafeGeneratedText(line))
     .filter((line): line is string => Boolean(line));
-  const categoryLabel = item.category === "needs_attention_now" ? "Needs attention now"
-    : item.category === "important_to_address" ? "Important to address"
+  const categoryLabel = loop?.dependency_review_required ? "Needs review"
+    : item.category === "needs_attention_now" ? "Needs attention now"
+      : item.category === "important_to_address" ? "Important to address"
       : item.category === "can_wait_with_documented_basis" ? "Being monitored"
         : item.category === "needs_clarification" ? "Needs clarification" : "Follow-up";
 
@@ -453,6 +454,7 @@ export default function FollowUpsPage() {
       pendingUpdateKeys.current = {};
       pendingCreateKeys.current = {};
       pendingActionKeys.current = {};
+      pendingReviewKeys.current = {};
       setLoading(true);
       refreshAfterCareChange();
     };
@@ -730,7 +732,9 @@ export default function FollowUpsPage() {
   }
 
   const allAttention = [...categorized.needsAttentionNow, ...categorized.importantToAddress, ...categorized.monitored, ...categorized.needsClarification];
-  const linkedLoops = loops.filter((loop) => !["closed", "cancelled"].includes(loop.status));
+  const linkedLoops = loops.filter((loop) =>
+    !["closed", "cancelled"].includes(loop.status) || loop.dependency_review_required
+  );
   const unclassifiedLoops = linkedLoops.filter((loop) => !allAttention.some((item) =>
     item.record_id === loop.id
     || (item.source === loop.source_type && item.record_id === loop.source_id)
