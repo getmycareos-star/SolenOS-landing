@@ -2012,11 +2012,14 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: 'calc(13px * var(--solenos-text-scale, 1))', fontWeight: '500', marginBottom: '4px' }}>Note</label>
+              <label style={{ display: 'block', fontSize: 'calc(13px * var(--solenos-text-scale, 1))', fontWeight: '500', marginBottom: '4px' }}>
+                {medicationForm.status === "possible_side_effect" || medicationForm.status === "treatment_changed" ? "Describe the reported symptom or change" : "Note (optional)"}
+              </label>
               <textarea
                 value={medicationForm.note || ''}
                 onChange={(e) => { setMedicationError(null); setMedicationFeedback(null); setMedicationForm(prev => ({ ...prev, note: e.target.value || null })); }}
-                placeholder="Add any notes about the medication"
+                required={medicationForm.status === "possible_side_effect" || medicationForm.status === "treatment_changed"}
+                placeholder={medicationForm.status === "possible_side_effect" ? "What was noticed, and when, if known?" : medicationForm.status === "treatment_changed" ? "What instruction was reported to have changed?" : "Add any notes about the medication"}
                 rows={2}
                 style={{ 
                   width: '100%', 
