@@ -197,6 +197,17 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
       setError("Describe the care decision being considered.");
       return;
     }
+    if (category === "decision_participation" && sourceKind === "direct_expression"
+      && ["expressed_choice", "asked_questions", "shared_preference", "declined"].includes(decisionParticipation)
+      && !personExpression.trim()) {
+      setError("Record what the person communicated, or choose an observation/report source.");
+      return;
+    }
+    if (category === "decision_participation" && decisionParticipation === "no_response"
+      && decisionOutcome === "decided" && decisionRelation === "consistent") {
+      setError("A decision cannot be described as reflecting the person's wishes when no response was recorded.");
+      return;
+    }
     if (category !== "decision_participation" && !text) {
       setError("Write what was expressed, observed or reported before saving.");
       return;
@@ -380,7 +391,11 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           <input className="mt-1 w-full rounded-lg border p-2" value={decisionUnderConsideration} onChange={(event) => setDecisionUnderConsideration(event.target.value)} maxLength={1000} placeholder="For example: Whether to change the morning routine" />
         </label>
         <label className="block text-sm">How did the person participate?
-          <select className="mt-1 w-full rounded-lg border p-2" value={decisionParticipation} onChange={(event) => setDecisionParticipation(event.target.value)}>
+          <select className="mt-1 w-full rounded-lg border p-2" value={decisionParticipation} onChange={(event) => {
+            const next = event.target.value;
+            setDecisionParticipation(next);
+            if (!["expressed_choice", "asked_questions", "shared_preference", "declined"].includes(next)) setPersonExpression("");
+          }}>
             <option value="expressed_choice">Expressed a choice</option>
             <option value="asked_questions">Asked questions</option>
             <option value="shared_preference">Shared a preference</option>
@@ -407,7 +422,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
             <option value="unknown">Unknown</option>
           </select>
         </label>
-        {sourceKind === "direct_expression" ? <label className="block text-sm sm:col-span-2">What did the person communicate? <span className="font-normal text-muted-foreground">(only if their expression was clear)</span>
+        {sourceKind === "direct_expression" && ["expressed_choice", "asked_questions", "shared_preference", "declined"].includes(decisionParticipation) ? <label className="block text-sm sm:col-span-2">What did the person communicate? <span className="font-normal text-muted-foreground">(only if their expression was clear)</span>
           <textarea className="mt-1 w-full rounded-lg border p-2" rows={2} maxLength={2000} value={personExpression} onChange={(event) => setPersonExpression(event.target.value)} placeholder="Record their words or clearly communicated choice. Leave blank if none was established." />
         </label> : <p className="text-xs text-muted-foreground sm:col-span-2">Do not attribute words or a preference to the person for this source. Record only what was observed or reported.</p>}
         <label className="block text-sm">Why was this outcome reached? <span className="font-normal text-muted-foreground">(optional)</span>
