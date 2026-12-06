@@ -23,7 +23,7 @@ assert.match(panel, /Reported doses given/,
   "reported administration history must be visible separately from missed doses");
 assert.match(panel, /Medication questions still to confirm/,
   "unresolved medication questions must be visible to caregivers");
-assert.match(panel, /Reported by/,
+assert.match(panel, /Entered by/,
   "medication reports must show caregiver attribution");
 assert.match(panel, /Recorded:/,
   "medication reports must distinguish record time from event time");
