@@ -118,7 +118,7 @@ export type PersistedAdaptationEvent = {
 };
 
 export async function loadAdaptationEvents(): Promise<PersistedAdaptationEvent[]> {
-  const response = await getJSON("/caregiver/adaptation/events?limit=50") as {
+  const response = await getJSON("/caregiver/adaptation/events?limit=100") as {
     items?: PersistedAdaptationEvent[];
   };
   return Array.isArray(response.items) ? response.items : [];
