@@ -674,7 +674,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
 
       <div className="mt-2 space-y-3">
         {incidents.map((incident) => {
-          const supervision = incident.current_supervision_reviews?.length
+          const supervision = Array.isArray(incident.current_supervision_reviews)
             ? incident.current_supervision_reviews
             : incident.supervision_reviews || [];
           const latest = supervision[supervision.length - 1];
