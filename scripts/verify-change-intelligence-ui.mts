@@ -347,6 +347,12 @@ assert(
   "an incomplete CIDE emergency scan must reach caregivers as a plain-English warning, never as a clear result",
 );
 
+assert(
+  /SolenOS could not complete this care review\. This is not a clear result/.test(panel)
+    && /Earlier saved decisions remain available/.test(panel),
+  "a failed CIDE evaluation must be explained as an unavailable review while preserving earlier saved decisions",
+);
+
 
 assert(
   /Supporting observations/.test(panel)
