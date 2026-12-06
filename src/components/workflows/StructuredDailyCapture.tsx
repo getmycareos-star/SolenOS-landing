@@ -1294,7 +1294,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
             padding: '2px 6px', 
             borderRadius: '4px', 
             backgroundColor: med.status === 'given' ? 'var(--success-soft)' :
-                         ['not_given', 'refused', 'missed', 'withheld', 'uncertain', 'running_low', 'out_of_stock', 'refill_requested', 'pharmacy_unavailable'].includes(med.status) ? 'var(--warning-soft)' : 'var(--bg)',
+                         ['not_given', 'refused', 'missed', 'withheld', 'uncertain', 'running_low', 'out_of_stock', 'refill_requested', 'pharmacy_unavailable', 'possible_side_effect', 'treatment_changed'].includes(med.status) ? 'var(--warning-soft)' : 'var(--bg)',
             color: med.status === 'given' ? 'var(--success)' :
                    ['not_given', 'refused', 'missed', 'uncertain'].includes(med.status) ? 'var(--warning)' : 'var(--text-secondary)' 
           }}>
@@ -1310,6 +1310,8 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
               out_of_stock: "No supply available",
               refill_requested: "Refill requested",
               pharmacy_unavailable: "Pharmacy could not supply it",
+              possible_side_effect: "Possible side effect reported",
+              treatment_changed: "Treatment instructions changed",
             } as Record<string, string>)[med.status] || caregiverStatusLabel(med.status) || "Status not available"}
           </span>
         </div>
@@ -1919,6 +1921,8 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
                   <option value="out_of_stock">No supply available</option>
                   <option value="refill_requested">Refill requested</option>
                   <option value="pharmacy_unavailable">Pharmacy could not supply it</option>
+                  <option value="possible_side_effect">Possible side effect reported</option>
+                  <option value="treatment_changed">Treatment instructions changed</option>
                   <option value="other">Something else</option>
                 </select>
                 {medicationForm.status === "scheduled" && (
