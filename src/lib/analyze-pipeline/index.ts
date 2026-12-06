@@ -886,16 +886,34 @@ export async function runAnalyzePipelineWithObservability(
       cacheInMemory: false,
     });
 
+  const boundCareProfile = (profile: CareProfileState["profile"]): CareProfileState["profile"] => ({
+    ...profile,
+    careRelationships: {
+      dependents: profile.careRelationships.dependents.slice(0, 20).map((item) => item.slice(0, 120)),
+      sharedCareWith: profile.careRelationships.sharedCareWith.slice(0, 20).map((item) => item.slice(0, 120)),
+      externalCaregivers: profile.careRelationships.externalCaregivers.slice(0, 20).map((item) => item.slice(0, 120)),
+    },
+  });
+  const boundConflictValue = (value: unknown) =>
+    Array.isArray(value)
+      ? value.slice(0, 20).map((item) => typeof item === "string" ? item.slice(0, 240) : item)
+      : typeof value === "string" ? value.slice(0, 240) : value;
   const toPersistedCareProfileState = (state: CareProfileState): CareProfileState => ({
     ...state,
     userId: "__caregiver_scoped__",
+    profile: boundCareProfile(state.profile),
     history: state.history.slice(-100).map((entry) => ({
       ...entry,
+      profile: boundCareProfile(entry.profile),
       reason: entry.reason.slice(0, 1000),
     })),
-    pendingConflicts: state.pendingConflicts.slice(-100),
+    pendingConflicts: state.pendingConflicts.slice(-100).map((conflict) => ({
+      ...conflict,
+      storedValue: boundConflictValue(conflict.storedValue),
+      inferredValue: boundConflictValue(conflict.inferredValue),
+    })),
     inferenceSignalCounts: Object.fromEntries(
-      Object.entries(state.inferenceSignalCounts).slice(-100),
+      Object.entries(state.inferenceSignalCounts).slice(-100).map(([key, count]) => [key.slice(0, 180), count]),
     ),
   });
 
