@@ -351,6 +351,11 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
 
   async function openMitigation(incidentId: string) {
     setMitigationFor(incidentId);
+    setMitigationAction("");
+    setMitigationStatus("planned");
+    setMitigationNote("");
+    setSelectedEvidenceIds([]);
+    setEvidenceOptions([]);
     setError("");
     try {
       const rows = await getJSON(
@@ -793,7 +798,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 ) : null}
                 {closed && !integrityBlocked ? <button type="button" disabled={busy} onClick={() => void changeStatus(incident, "open")} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Reopen</button> : null}
                 {!closed ? <button type="button" disabled={busy} onClick={() => reviewFor === incident.id ? setReviewFor(null) : openNewSupervisionReview(incident.id)} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add supervision review</button> : null}
-                {actionable && !followUpAccessError && caregivers.length > 0 ? <button type="button" disabled={busy} onClick={() => { setFollowUpFor(followUpFor === incident.id ? null : incident.id); setFollowUpAssignee(currentCaregiverId); const gapReview = [...supervision].reverse().find((item) => item.coverage_status === "gap" || item.left_alone_outcome === "unsafe_situation_reported"); setFollowUpRelatedReviewId(gapReview?.review_id || latest?.review_id || ""); }} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add follow-up</button> : null}
+                {actionable && !followUpAccessError && caregivers.length > 0 ? <button type="button" disabled={busy} onClick={() => { if (followUpFor === incident.id) { setFollowUpFor(null); } else { setFollowUpFor(incident.id); setFollowUpStep(""); setFollowUpDue(""); setFollowUpAssignee(currentCaregiverId); const gapReview = [...supervision].reverse().find((item) => item.coverage_status === "gap" || item.left_alone_outcome === "unsafe_situation_reported"); setFollowUpRelatedReviewId(gapReview?.review_id || latest?.review_id || ""); } }} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add follow-up</button> : null}
               </div>
               {actionable && canResolve ? (
                 <label className="mt-2 grid gap-1 text-xs text-[var(--muted)]">
