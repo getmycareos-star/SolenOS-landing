@@ -228,7 +228,7 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
         }
         setFunctionalData(result);
       } catch {
-        if (active) setFunctionalError("Daily functioning information could not be loaded. Your saved care information has not been changed.");
+        if (active) setFunctionalError("We couldn’t load notes about everyday activities. Your saved care information has not changed.");
       } finally {
         if (active) setFunctionalLoading(false);
       }
@@ -352,7 +352,7 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
               <li key={profile.activity}>
                 <strong>{profile.activity_label}</strong>
                 <span>
-                  Earlier notes: {profile.baseline?.label ?? "Not established"} ·
+                  Earlier notes: {profile.baseline?.label ?? "Not enough information"} ·
                   More recent notes: {profile.current?.assistance_required_label ?? profile.current?.demonstrated_ability_label ?? "Not recorded"}
                 </span>
                 {profile.current?.assistance_received_label && <span>Help actually provided: {profile.current.assistance_received_label}</span>}
