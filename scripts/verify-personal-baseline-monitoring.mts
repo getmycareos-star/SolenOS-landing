@@ -225,6 +225,7 @@ console.log("PERSONAL_BASELINE_MONITORING_CONTRACT=PASS");
   assert.match(component, /person_understanding\?: PersonUnderstanding/);
   assert.match(component, /What we understand about their usual life/);
   assert.match(component, /saved reports, not how often the person was observed/);
+  assert.match(component, /dimension\.status === "partial" \? "At least "/);
   assert.match(component, /missing information does not mean that nothing has changed/);
   assert.match(component, /dimension\.baseline_status === "established"/);
   assert.match(component, /Usual pattern reported by a caregiver/);
