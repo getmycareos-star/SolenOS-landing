@@ -68,6 +68,36 @@ export type FamilyCapacitySummary = {
   interpretation: string;
 };
 
+export type FamilyAvailabilityReport = {
+  caregiver_id: string;
+  caregiver_label: string;
+  availability_status: "available" | "limited" | "unavailable" | "unknown";
+  willingness_status: "willing" | "not_willing" | "unknown";
+  support_scope: "general" | "daily_care" | "medication" | "appointments" | "documents" | "supervision" | "transport" | "other";
+  report_status: "confirmed" | "withdrawn" | "expired";
+  confirmed_at: string;
+  expires_at: string;
+  is_current: boolean;
+};
+
+export async function loadFamilyAvailabilityReports(): Promise<FamilyAvailabilityReport[]> {
+  const response = await getJSON("/caregiver/adaptation/family-availability") as { items?: FamilyAvailabilityReport[] };
+  return Array.isArray(response.items) ? response.items : [];
+}
+
+export async function confirmFamilyAvailability(input: {
+  availability_status: "available" | "limited" | "unavailable";
+  willingness_status: "willing" | "not_willing";
+  support_scope: FamilyAvailabilityReport["support_scope"];
+  expires_at: string;
+}): Promise<{ id: string }> {
+  return await postJSON("/caregiver/adaptation/family-availability", input) as { id: string };
+}
+
+export async function withdrawFamilyAvailability(): Promise<{ id: string }> {
+  return await postJSON("/caregiver/adaptation/family-availability/withdraw", {}) as { id: string };
+}
+
 export async function loadFamilyCapacitySummary(): Promise<FamilyCapacitySummary> {
   return await getJSON("/caregiver/adaptation/family-capacity") as FamilyCapacitySummary;
 }
