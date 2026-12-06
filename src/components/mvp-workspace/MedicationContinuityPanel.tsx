@@ -221,7 +221,7 @@ export function MedicationContinuityPanel() {
   const partial = Boolean(data?.source_coverage?.assertions_may_be_truncated || data?.source_coverage?.events_may_be_truncated || data?.source_coverage?.appointment_workspaces_may_be_truncated || data?.source_coverage?.appointment_records_may_be_truncated || data?.source_coverage?.appointment_workspace_revisions_may_be_truncated || data?.appointment_medication_context?.source_coverage?.records_may_be_truncated || data?.question_coverage?.may_be_truncated);
 
   const updateReviewDraft = (
-    medicationId: string,
+    draftKey: string,
     defaults: { confirmed_status: string; confirmation_source: "prescriber" | "pharmacist"; confirmation_details: string },
     patch: Partial<{ confirmed_status: string; confirmation_source: "prescriber" | "pharmacist"; confirmation_details: string; confirmed_instructions: Record<string, string> }>,
   ) => {
@@ -238,10 +238,11 @@ export function MedicationContinuityPanel() {
   const confirmMedicationChange = async (
     medicationId: string,
     questionId: string,
+    draftKey: string,
     defaults: { confirmed_status: string; confirmation_source: "prescriber" | "pharmacist"; confirmation_details: string; confirmed_instructions: Record<string, string> },
     requiredFields: string[],
   ) => {
-    const draft = reviewDrafts[medicationId] || defaults;
+    const draft = reviewDrafts[draftKey] || defaults;
     if (!draft.confirmed_status) {
       setError("Choose the medication status the prescriber or pharmacist confirmed.");
       return;
@@ -255,7 +256,8 @@ export function MedicationContinuityPanel() {
       setError("Enter the confirmed " + missingFields.join(", ") + " before saving this medication change.");
       return;
     }
-    setReviewingMedicationId(medicationId);
+    const reviewKey = medicationId + ":" + questionId;
+    setReviewingMedicationId(reviewKey);
     setReviewSuccess("");
     setError("");
     try {
@@ -274,7 +276,7 @@ export function MedicationContinuityPanel() {
       setReviewSuccess("Medication information was updated as a caregiver-reported confirmation. SolenOS has not independently verified the prescription.");
       setReviewDrafts((current) => {
         const next = { ...current };
-        delete next[medicationId];
+        delete next[draftKey];
         return next;
       });
       await load(true);
@@ -322,9 +324,13 @@ export function MedicationContinuityPanel() {
                   ))}
                   {item.conflict_count > 0 && <p role="status">Different instructions are recorded. Please have the current instructions confirmed.</p>}
                   {(() => {
-                    const question = treatmentQuestions.find((entry) => entry.subject_id === item.medication_id);
-                    if (!question) return null;
-                    const draft = reviewDrafts[item.medication_id] || {
+                    const questions = treatmentQuestions.filter((entry) => entry.subject_id === item.medication_id);
+                    if (questions.length === 0) return null;
+                    return (
+                      <>
+                        {questions.map((question) => {
+                    const draftKey = item.medication_id + ":" + question.question_id;
+                    const draft = reviewDrafts[draftKey] || {
                       // Never preselect a medication status. The caregiver
                       // must explicitly choose what the professional confirmed.
                       confirmed_status: "",
@@ -345,7 +351,7 @@ export function MedicationContinuityPanel() {
                       pharmacy: "Pharmacy",
                     };
                     return (
-                      <details className="medication-continuity-panel__section">
+                      <details key={question.question_id} className="medication-continuity-panel__section">
                         <summary>Review this medication change</summary>
                         <p>{question.question}</p>
                         <p>Reported change: {(question.reported_change_kinds || []).map((value) => value.replace(/_/g, " ")).join(", ") || "not specified"}. Only use this after speaking with the prescriber or pharmacist. Choose what they confirmed. This records your report of that conversation; it does not independently verify a prescription.</p>
@@ -356,7 +362,7 @@ export function MedicationContinuityPanel() {
                           Confirmed medication status
                           <select
                             value={draft.confirmed_status}
-                            onChange={(event) => updateReviewDraft(item.medication_id, draft, { confirmed_status: event.target.value })}
+                            onChange={(event) => updateReviewDraft(draftKey, draft, { confirmed_status: event.target.value })}
                           >
                             <option value="" disabled>Choose what they confirmed</option>
                             <option value="active">Currently being taken</option>
@@ -370,7 +376,7 @@ export function MedicationContinuityPanel() {
                           Who confirmed this?
                           <select
                             value={draft.confirmation_source}
-                            onChange={(event) => updateReviewDraft(item.medication_id, draft, { confirmation_source: event.target.value as "prescriber" | "pharmacist" })}
+                            onChange={(event) => updateReviewDraft(draftKey, draft, { confirmation_source: event.target.value as "prescriber" | "pharmacist" })}
                           >
                             <option value="prescriber">Prescribing professional</option>
                             <option value="pharmacist">Pharmacist</option>
@@ -381,7 +387,7 @@ export function MedicationContinuityPanel() {
                             {instructionLabels[field]} (required)
                             <textarea
                               value={draft.confirmed_instructions?.[field] || ""}
-                              onChange={(event) => updateReviewDraft(item.medication_id, draft, {
+                              onChange={(event) => updateReviewDraft(draftKey, draft, {
                                 confirmed_instructions: {
                                   ...(draft.confirmed_instructions || {}),
                                   [field]: event.target.value,
@@ -397,7 +403,7 @@ export function MedicationContinuityPanel() {
                           What did they confirm?
                           <textarea
                             value={draft.confirmation_details}
-                            onChange={(event) => updateReviewDraft(item.medication_id, draft, { confirmation_details: event.target.value })}
+                            onChange={(event) => updateReviewDraft(draftKey, draft, { confirmation_details: event.target.value })}
                             rows={3}
                             maxLength={1000}
                             placeholder="Add a short note about what they confirmed."
@@ -405,12 +411,15 @@ export function MedicationContinuityPanel() {
                         </label>
                         <button
                           type="button"
-                          disabled={reviewingMedicationId === item.medication_id}
-                          onClick={() => void confirmMedicationChange(item.medication_id, question.question_id, draft, question.required_fields || [])}
+                          disabled={reviewingMedicationId === draftKey}
+                          onClick={() => void confirmMedicationChange(item.medication_id, question.question_id, draftKey, draft, question.required_fields || [])}
                         >
-                          {reviewingMedicationId === item.medication_id ? "Saving…" : "Save confirmed information"}
+                          {reviewingMedicationId === draftKey ? "Saving…" : "Save confirmed information"}
                         </button>
                       </details>
+                          );
+                        })}
+                      </>
                     );
                   })()}
                   {(item.assertion_sources || []).length > 0 && (
