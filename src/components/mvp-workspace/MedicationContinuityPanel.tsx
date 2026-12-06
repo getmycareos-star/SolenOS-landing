@@ -11,7 +11,7 @@ type MedicationEventReport = {
   recorded_at?: string | null;
   event_time_precision?: string;
   event_time_kind?: "administered_at" | "scheduled_for" | "reported_event_time";
-  reported_by?: string;
+  entered_by?: string;
   medication_name?: string | null;
   reported_status?: string;
   note?: string | null;
@@ -36,7 +36,7 @@ function medicationEventLabel(item: MedicationEventReport, fallback: string) {
     : null;
   return [
     details.join(" — ") || item.title || fallback,
-    item.reported_by ? `Reported by ${item.reported_by}` : "Caregiver report",
+    item.entered_by ? `Entered by ${item.entered_by}` : "Entered by a caregiver",
     dateLabel,
   ].filter(Boolean).join(" · ");
 }
