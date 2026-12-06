@@ -86,6 +86,9 @@ export default function DailyCareQwen() {
         prepare_lcr_proposals: true,
       })) as AskResult;
       setResult(response);
+      if ((response.history_scope?.matched_records ?? 0) === 0) {
+        recordProductUsageEvent("retrieval_empty", "daily_care", { stage: "care_history_search" });
+      }
       if (response.status !== "completed") {
         setFeedback(caregiverSafeGeneratedText(response.answer) || "I could not safely display that response. Your saved care information has not been changed.");
       }
