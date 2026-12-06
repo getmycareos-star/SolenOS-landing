@@ -133,6 +133,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
   const [cideLoading, setCideLoading] = useState(false);
   const [cideError, setCideError] = useState<string | null>(null);
   const [cideSavingIds, setCideSavingIds] = useState<string[]>([]);
+  const cideIdempotencyKeysRef = useRef<Map<string, string>>(new Map());
   const [patterns, setPatterns] = useState<PersistedPattern[]>([]);
   const [situations, setSituations] = useState<PersistedSituation[]>([]);
   const [situationStates, setSituationStates] = useState<Record<string, SituationTrajectoryState>>({});
@@ -189,14 +190,20 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
     setCideSavingIds((current) => [...current, decision.id]);
     setCideError(null);
     try {
-      const idempotencyKey = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-        ? crypto.randomUUID()
-        : `cide-${decision.id}-${eventType}-${Date.now()}`;
+      const retryKey = `${decision.id}:${eventType}:${outcomeStatus}`;
+      let idempotencyKey = cideIdempotencyKeysRef.current.get(retryKey);
+      if (!idempotencyKey) {
+        idempotencyKey = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `cide-${decision.id}-${eventType}-${outcomeStatus}-${Date.now()}`;
+        cideIdempotencyKeysRef.current.set(retryKey, idempotencyKey);
+      }
       await recordCideDecisionOutcome(decision.id, {
         idempotency_key: idempotencyKey,
         event_type: eventType,
         outcome_status: outcomeStatus,
       }, personId);
+      cideIdempotencyKeysRef.current.delete(retryKey);
       if (personIdRef.current !== personId) return;
       await refreshCideDecisions(false);
     } catch {

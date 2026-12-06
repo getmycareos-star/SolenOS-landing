@@ -363,3 +363,10 @@ assert(
     && /does not prove what caused the change/.test(panel),
   "CIDE must record subsequent outcomes without claiming that an action caused them",
 );
+
+
+assert(
+  /cideIdempotencyKeysRef\.current\.get\(retryKey\)/.test(panel)
+    && /cideIdempotencyKeysRef\.current\.delete\(retryKey\)/.test(panel),
+  "a retry after a lost response must reuse the same outcome idempotency key",
+);
