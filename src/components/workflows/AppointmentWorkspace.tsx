@@ -209,6 +209,17 @@ const newHealthcareItemId = (kind: string) =>
 
 type AppointmentSaveRetry = { signature: string; key: string }
 const newAppointmentSaveKey = () => `appointment-save-${typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`}`
+const localDateTimeInput = (value: string) => {
+  const parsed = new Date(value)
+  if (Number.isNaN(parsed.getTime())) return ''
+  return new Date(parsed.getTime() - parsed.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
+}
+const localDateInput = (value: string) => {
+  const parsed = new Date(value)
+  if (Number.isNaN(parsed.getTime())) return ''
+  return new Date(parsed.getTime() - parsed.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
+}
+
 type OutcomeProposal = {
   id: string
   status: string
@@ -423,11 +434,11 @@ export default function AppointmentWorkspace() {
     setHealthcareProvider(typeof interaction.provider === 'string' ? interaction.provider : '')
     setHealthcareFacility(typeof interaction.facility === 'string' ? interaction.facility : '')
     setHealthcareSummary(typeof interaction.summary === 'string' ? interaction.summary : '')
-    setHealthcareOccurredAt(typeof interaction.occurred_at === 'string' ? interaction.occurred_at.slice(0, 16) : '')
+    setHealthcareOccurredAt(typeof interaction.occurred_at === 'string' ? localDateTimeInput(interaction.occurred_at) : '')
     const restoreDueDates = <T extends { due_at?: string }>(items: unknown): T[] =>
       Array.isArray(items) ? items.map(item => {
         const value = item && typeof item === 'object' ? item as T : {} as T
-        return { ...value, due_at: typeof value.due_at === 'string' ? value.due_at.slice(0, 10) : undefined }
+        return { ...value, due_at: typeof value.due_at === 'string' ? localDateInput(value.due_at) : undefined }
       }) : []
     setInvestigations(restoreDueDates<HealthcareInvestigation>(interaction.investigations))
     setReferrals(restoreDueDates<HealthcareReferral>(interaction.referrals))
