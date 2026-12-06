@@ -160,3 +160,8 @@ assert.ok(component.includes('issued_at: item.issued_at ? new Date(item.issued_a
 assert.ok(component.includes('Reason for admission (optional)') && component.includes('Where was the person discharged to? (optional)'), 'hospital transitions must capture the reason for admission and discharge destination');
 assert.ok(component.includes('admitted_at: admittedAt ? new Date(admittedAt).toISOString()') && component.includes('discharged_at: dischargedAt ? new Date(dischargedAt).toISOString()'), 'admission and discharge event times must persist');
 assert.ok(component.includes('Hospital stay details'), 'hospital transition details must remain visible in encounter review');
+
+assert.ok(component.includes('Caregiver response (optional)'), 'recommendations must distinguish caregiver response from the professional recommendation');
+assert.ok(component.includes('Who is responsible for the next step? (optional)'), 'recommendations and discharge instructions must support explicit next-step ownership');
+assert.ok(component.includes('Target date (optional)'), 'recommendations and discharge instructions must support optional due dates');
+assert.ok(component.includes('Caregiver response not recorded'), 'recommendation acceptance must not be inferred when no response was recorded');
