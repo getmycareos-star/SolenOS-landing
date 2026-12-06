@@ -19,6 +19,8 @@ assert.match(panel, /Reported doses withheld/,
   "withheld doses must not be merged into missed-dose reports");
 assert.match(panel, /Reported treatment changes/,
   "reported medication changes must remain visible for confirmation");
+assert.match(panel, /Reported doses given/,
+  "reported administration history must be visible separately from missed doses");
 assert.match(panel, /Medication questions still to confirm/,
   "unresolved medication questions must be visible to caregivers");
 assert.match(panel, /Reported by/,
