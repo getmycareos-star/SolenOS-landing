@@ -58,14 +58,14 @@ type ComparisonResponse = {
 
 type FunctionalProfile = {
   activity: string; activity_label: string; observation_count: number; distinct_source_count: number;
-  baseline: { level: string | null; label: string | null; provisional: boolean; evidence_ids: string[] } | null;
+  baseline: { level: string | null; label: string | null; measure?: string; provisional: boolean; evidence_ids: string[] } | null;
   current: {
     assistance_required: string | null; assistance_required_label: string | null;
     demonstrated_ability: string | null; demonstrated_ability_label: string | null;
     assistance_received: string | null; assistance_received_label: string | null;
-    observed_at: string; evidence_ids: string[];
+    measure?: string; observed_at: string; evidence_ids: string[];
   } | null;
-  change: string; evidence_ids: string[]; reporters: string[];
+  change: string; change_basis?: string; evidence_ids: string[]; reporters: string[];
   recorded_by_caregiver_ids?: string[]; preserved_ability_observed?: boolean;
   potential_support_gap?: string | null;
   review_flags?: Array<{ type: string; message: string; clinical_urgency: string }>;
@@ -144,6 +144,23 @@ function readableState(value?: string | null): string {
   if (knownLabel) return knownLabel;
   if (text.includes("_") || text.includes("{") || text.includes("}")) return "Not clearly described";
   return text.slice(0, 180);
+}
+
+function functionalMeasureLabel(value?: string): string {
+  if (value === "assistance_required") return "Help needed";
+  if (value === "demonstrated_ability") return "Ability described";
+  return "Measure not clear";
+}
+
+function functionalChangeLabel(profile: FunctionalProfile): string {
+  if (profile.change_basis === "not_comparable") {
+    return "These notes describe different things, so we cannot compare them fairly";
+  }
+  if (profile.change === "increased_assistance") return "More help was noted than in the earliest note we have";
+  if (profile.change === "reduced_assistance") return "Less help was noted than in the earliest note we have";
+  if (profile.change === "no_change_observed") return "The notes show the same level of help";
+  if (profile.change === "variable_assistance") return "The amount of help varied between reports";
+  return "There are not enough similar notes to tell whether the level of help changed";
 }
 
 function frequencyLabel(row: ChangeRow): string {
@@ -384,7 +401,7 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
       )}
       <section className="personal-baseline-monitoring__functional" aria-labelledby="functional-independence-heading">
         <h3 id="functional-independence-heading">Everyday activities and the help needed</h3>
-        <p>These notes show what help the person received with everyday activities. They do not show everything the person can do.</p>
+        <p>These notes show what the person could do, what help was needed and what help was given. They do not show everything about the person's everyday life.</p>
         {functionalLoading ? (
           <p role="status">Loading notes about everyday activities…</p>
         ) : functionalError ? (
@@ -395,19 +412,16 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
               <li key={profile.activity}>
                 <strong>{profile.activity_label}</strong>
                 <span>
-                  Earlier notes: {profile.baseline?.label ?? "Not enough information"} ·
-                  More recent notes: {profile.current?.assistance_required_label ?? profile.current?.demonstrated_ability_label ?? "Not recorded"}
+                  Earlier record ({functionalMeasureLabel(profile.baseline?.measure)}): {profile.baseline?.label ?? "Not enough information"} ·
+                  Latest record ({functionalMeasureLabel(profile.current?.measure)}): {profile.current?.assistance_required_label ?? profile.current?.demonstrated_ability_label ?? "Not recorded"}
                 </span>
                 {profile.current?.assistance_received_label && <span>Help actually provided: {profile.current.assistance_received_label}</span>}
                 <span>
-                  {profile.change === "increased_assistance" ? "More help was noted than in the earliest note we have"
-                    : profile.change === "reduced_assistance" ? "Less help was noted than in the earliest note we have"
-                    : profile.change === "no_change_observed" ? "The notes show the same level of help"
-                    : "There are not enough similar notes to tell whether the level of help changed"}
+                  {functionalChangeLabel(profile)}
                   {" · "}{profile.evidence_ids.length} related notes or measurements
                 </span>
                 {profile.baseline?.provisional && <span>The earlier level comes from the first note we have. It may not show what was usual over a longer time.</span>}
-                {profile.preserved_ability_observed && <span>A note also shows that the person can still do part of this activity without help.</span>}
+                {profile.preserved_ability_observed && <span>A note records that the person completed this activity independently or with difficulty, without another person helping.</span>}
                 {profile.potential_support_gap === "potential_support_gap" && <span>The notes may show that the help being given is less than the help needed. Please review this.</span>}
                 {profile.review_flags?.map((flag) => <span key={flag.type}>{flag.message}</span>)}
                 {profile.reporters.length > 0 && <span>Shared by: {profile.reporters.join(", ")}</span>}
