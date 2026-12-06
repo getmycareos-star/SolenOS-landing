@@ -6,6 +6,7 @@ export type ObservationCoverageRecord = {
   id: string;
   person_id: string;
   subject_type: string;
+  subject_id?: string | null;
   window_start: string;
   window_end: string;
   coverage_status: CoverageStatus;
@@ -176,6 +177,7 @@ export async function assessObservationCoverage(
   subjectType: string,
   windowStart: string,
   windowEnd: string,
+  subjectId?: string | null,
 ): Promise<CoverageAssessment> {
   const personId = encodeURIComponent(requirePersonId());
   const query = new URLSearchParams({
@@ -183,6 +185,7 @@ export async function assessObservationCoverage(
     window_start: windowStart,
     window_end: windowEnd,
   });
+  if (subjectId) query.set("subject_id", subjectId);
   return await getJSON(`/change/coverage/${personId}?${query.toString()}`) as CoverageAssessment;
 }
 
