@@ -23,13 +23,7 @@ async function request(path, { token, method = "GET", body } = {}) {
   return { status: response.status, payload };
 }
 
-async function createReviewedMedication(label, medicationName) {
-  const session = await request("/api/v1/sessions/anonymous", {
-    method: "POST",
-    body: { caregiver_name: label },
-  });
-  assert.equal(session.status, 201, JSON.stringify(session.payload));
-  const token = session.payload.access_token;
+async function addReviewedMedication(token, medicationName) {
   const created = await request("/api/v1/care-continuity/medications", {
     token,
     method: "POST",
@@ -47,17 +41,25 @@ async function createReviewedMedication(label, medicationName) {
     body: {},
   });
   assert.equal(reviewed.status, 200, JSON.stringify(reviewed.payload));
-  return {
-    token,
+  return { medicationId: created.payload.medication_id, medicationName };
+}
+
+async function createReviewedMedication(label, medicationName) {
+  const session = await request("/api/v1/sessions/anonymous", {
+    method: "POST",
+    body: { caregiver_name: label },
+  });
+  assert.equal(session.status, 201, JSON.stringify(session.payload));
+  const identity = {
+    token: session.payload.access_token,
     personId: session.payload.person.id,
     caregiverId: session.payload.caregiver.id,
     expiresAt: session.payload.expires_at,
-    medicationId: created.payload.medication_id,
-    medicationName,
   };
+  return { ...identity, ...(await addReviewedMedication(identity.token, medicationName)) };
 }
 
-async function createAppointmentMedicationQuestion(identity) {
+async function createAppointmentMedicationQuestion(identity, reportText, key, expectedFields = []) {
   const workspace = await request("/api/v1/appointment-workspaces", {
     token: identity.token,
     method: "POST",
@@ -65,10 +67,10 @@ async function createAppointmentMedicationQuestion(identity) {
       status: "outcome_pending",
       payload: {
         visitPurpose: "Synthetic medication follow-up",
-        medicationReconciliation: `The prescriber discontinued ${identity.medicationName}. Please confirm the current instructions.`,
+        medicationReconciliation: reportText,
       },
       change_reason: "Synthetic browser medication reconciliation",
-      idempotency_key: "browser-medication-" + suffix,
+      idempotency_key: `browser-medication-${key}-${suffix}`,
     },
   });
   assert.equal(workspace.status, 201, JSON.stringify(workspace.payload));
@@ -101,6 +103,7 @@ async function createAppointmentMedicationQuestion(identity) {
     (item) => item.subject_id === identity.medicationId,
   );
   assert.ok(question, "the appointment change must create a professional confirmation question");
+  assert.deepEqual(question.required_fields || [], expectedFields);
   return question;
 }
 
@@ -134,28 +137,54 @@ async function openCareInformation(identity) {
 
 try {
   const ownerMedication = `SolenOS E2E medicine ${suffix}`;
+  const ownerDoseMedication = `SolenOS E2E dose medicine ${suffix}`;
   const otherMedication = `Private other-person medicine ${suffix}`;
   const owner = await createReviewedMedication("Medication continuity E2E owner", ownerMedication);
   const other = await createReviewedMedication("Medication continuity E2E other", otherMedication);
-  const question = await createAppointmentMedicationQuestion(owner);
+  const doseMedication = await addReviewedMedication(owner.token, ownerDoseMedication);
+  const stopQuestion = await createAppointmentMedicationQuestion(
+    owner,
+    `The prescriber discontinued ${ownerMedication}. Please confirm the current instructions.`,
+    "discontinuation",
+  );
+  const doseQuestion = await createAppointmentMedicationQuestion(
+    { ...owner, ...doseMedication },
+    `Dose changed to 10 mg once daily for ${ownerDoseMedication}.`,
+    "dose-change",
+    ["dose"],
+  );
 
   const ownerView = await openCareInformation(owner);
-  await ownerView.page.getByRole("heading", { name: ownerMedication }).waitFor({ state: "visible", timeout: 30000 });
-  await ownerView.page.getByText("Review this medication change", { exact: true }).click();
-  await ownerView.page.getByLabel("Confirmed medication status").selectOption("discontinued");
-  await ownerView.page.getByLabel("Who confirmed this?").selectOption("prescriber");
-  await ownerView.page.getByLabel("What did they confirm?").fill(
+  const stopCard = ownerView.page.locator(".medication-continuity-panel__item").filter({ hasText: ownerMedication });
+  await stopCard.getByRole("heading", { name: ownerMedication }).waitFor({ state: "visible", timeout: 30000 });
+  await stopCard.getByText("Review this medication change", { exact: true }).click();
+  await stopCard.getByLabel("Confirmed medication status").selectOption("discontinued");
+  await stopCard.getByLabel("Who confirmed this?").selectOption("prescriber");
+  await stopCard.getByLabel("What did they confirm?").fill(
     "The prescriber confirmed this medicine was discontinued at the appointment.",
   );
-  await ownerView.page.getByRole("button", { name: "Save confirmed information" }).click();
+  await stopCard.getByRole("button", { name: "Save confirmed information" }).click();
   await ownerView.page.getByText(
     "Medication information was updated as a caregiver-reported confirmation. SolenOS has not independently verified the prescription.",
     { exact: true },
   ).waitFor({ state: "visible", timeout: 30000 });
-  await ownerView.page.getByText("Reported status: discontinued", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
+  await stopCard.getByText("Reported status: discontinued", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
+
+  const doseCard = ownerView.page.locator(".medication-continuity-panel__item").filter({ hasText: ownerDoseMedication });
+  await doseCard.getByText("Review this medication change", { exact: true }).click();
+  await doseCard.getByLabel("Confirmed medication status").selectOption("active");
+  await doseCard.getByLabel("Who confirmed this?").selectOption("prescriber");
+  await doseCard.getByLabel("New dose (required)").fill("10 mg once daily");
+  await doseCard.getByLabel("What did they confirm?").fill(
+    "The prescriber confirmed the new dose is 10 mg once daily.",
+  );
+  await doseCard.getByRole("button", { name: "Save confirmed information" }).click();
+  await doseCard.getByText("Dose:", { exact: false }).waitFor({ state: "visible", timeout: 30000 });
+  await doseCard.getByText("10 mg once daily", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
   assert.equal(await ownerView.page.getByText("Review this medication change", { exact: true }).count(), 0,
-    "a completed medication review must leave the unresolved review queue");
-  assert.ok(question.question.includes(ownerMedication));
+    "completed medication reviews must leave the unresolved review queue");
+  assert.ok(stopQuestion.question.includes(ownerMedication));
+  assert.ok(doseQuestion.question.includes(ownerDoseMedication));
   assert.equal(await ownerView.page.getByRole("heading", { name: otherMedication }).count(), 0,
     "the medication panel must not display another person's medication");
   await ownerView.context.close();
@@ -164,13 +193,15 @@ try {
   await otherView.page.getByRole("heading", { name: otherMedication }).waitFor({ state: "visible", timeout: 30000 });
   assert.equal(await otherView.page.getByRole("heading", { name: ownerMedication }).count(), 0,
     "a second caregiver session must not see the first person's medication");
+  assert.equal(await otherView.page.getByRole("heading", { name: ownerDoseMedication }).count(), 0,
+    "a second caregiver session must not see another person's medication changes");
   assert.equal(await otherView.page.getByText("Review this medication change", { exact: true }).count(), 0,
     "a second caregiver session must not see another person's medication review question");
   await otherView.context.close();
 
   assert.deepEqual(pageErrors, [], "medication continuity browser journey must not produce uncaught page errors");
   assert.deepEqual(consoleErrors, [], "medication continuity browser journey must not produce browser console errors");
-  console.log("Medication continuity appointment-to-review Chromium journey passed.");
+  console.log("Medication continuity appointment-to-discontinuation-and-dose-review Chromium journey passed.");
 } finally {
   await browser.close();
 }
