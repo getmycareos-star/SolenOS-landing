@@ -135,3 +135,7 @@ assert.match(page, /caregiverSafeGeneratedText\(detail\)/, "missing-information 
 assert.match(page, /The specific information needed has not been recorded yet/, "missing-information states must not invent details");
 
 assert.match(page, /records\.length > expectedCount[\s\S]*?count did not match the records returned/, "follow-up pagination must reject more rows than the API reports, including a zero-count response with rows");
+
+assert.match(page, /requires_source_review/, "healthcare follow-ups must disclose when linked evidence is withdrawn or unavailable");
+assert.match(page, /A linked note or document is missing or withdrawn/, "source withdrawal must be explained in plain caregiver language");
+assert.match(page, /Historical follow-up notes remain saved/, "source withdrawal must not erase the historical follow-up");
