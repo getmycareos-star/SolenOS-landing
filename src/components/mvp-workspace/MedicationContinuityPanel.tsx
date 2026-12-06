@@ -157,7 +157,7 @@ const FIELD_LABELS: Record<string, string> = {
   route: "How it is taken",
   frequency: "How often",
   schedule: "Usual times",
-  prescriber: "Doctor or other prescriber",
+  prescriber: "Who prescribed it",
   effective_from: "Start date",
   effective_to: "End date",
   pharmacy: "Pharmacy",
@@ -380,7 +380,7 @@ export function MedicationContinuityPanel() {
                       route: "How it is taken",
                       frequency: "How often",
                       schedule: "Usual times",
-                      prescriber: "Doctor or other prescriber",
+                      prescriber: "Who prescribed it",
                       effective_from: "Start date",
                       effective_to: "End date",
                       pharmacy: "Pharmacy",
@@ -413,7 +413,7 @@ export function MedicationContinuityPanel() {
                             value={draft.confirmation_source}
                             onChange={(event) => updateReviewDraft(draftKey, draft, { confirmation_source: event.target.value as "prescriber" | "pharmacist" })}
                           >
-                            <option value="prescriber">Doctor or other prescriber</option>
+                            <option value="prescriber">Who prescribed it</option>
                             <option value="pharmacist">Pharmacist</option>
                           </select>
                         </label>
@@ -540,10 +540,10 @@ export function MedicationContinuityPanel() {
 
           {discrepancies.length > 0 && (
             <div className="medication-continuity-panel__section" aria-labelledby="medication-conflicts-heading">
-              <h3 id="medication-conflicts-heading">Instructions that do not match</h3>
+              <h3 id="medication-conflicts-heading">Instructions that are different</h3>
               {discrepancies.map((item, index) => (
                 <p key={item.medication_id + item.field + index}>
-                  <strong>{FIELD_LABELS[item.field] || item.field}:</strong> {item.reported_values.join(" / ")}. Please confirm which instruction is current with the doctor or other prescriber or pharmacist.
+                  <strong>{FIELD_LABELS[item.field] || item.field}:</strong> {item.reported_values.join(" / ")}. Please confirm which instruction is current with the doctor or pharmacist.
                 </p>
               ))}
             </div>
