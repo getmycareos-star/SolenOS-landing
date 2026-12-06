@@ -137,7 +137,22 @@ export type AdaptationOutcomeSummary = {
   window_days: 30;
   workflow_activity: Record<string, Record<string, number>>;
   workflow_activity_consent: "active" | "not_enabled";
-  time_saved_measurement: "not_available";
+  time_saved_measurement: "not_available" | "matched_task_duration_comparisons_only";
+  duration_comparisons: Array<{
+    workflow: string;
+    task_key: string;
+    baseline_seconds: number;
+    baseline_method: "caregiver_estimate" | "timed_observation";
+    baseline_sample_count: number;
+    observed_median_seconds: number;
+    observed_sample_count: number;
+    difference_seconds: number;
+    interpretation: "descriptive_comparison_not_causal_time_saved";
+  }>;
+  effort_observations_90d: number;
+  effort_change_distribution_90d: Record<string, number>;
+  effort_observations: Array<{ workflow: string | null; effort_change: string; reported_at: string }>;
+  effort_observations_truncated: boolean;
   caregiver_reported_feedback_count: number;
   caregiver_reported_helpful: number;
   caregiver_reported_not_helpful: number;
