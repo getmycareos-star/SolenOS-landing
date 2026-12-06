@@ -2055,6 +2055,16 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                         {caregiverSafeAssistantText(baseline.content || baseline.state_value || "")}
                       </p>
                     ))}
+                    {dimension.caregiver_designated_baselines.slice(0, 1).map((baseline) => (
+                      <p key={baseline.record_id || key + "-reported"}>
+                        Usual pattern reported by a caregiver: {caregiverSafeAssistantText(baseline.content || baseline.state_value || "")}
+                      </p>
+                    ))}
+                    {dimension.baseline_candidates_pending_review.slice(0, 1).map((baseline) => (
+                      <p key={baseline.record_id || key + "-pending"} className="lcr-entry-status">
+                        A possible usual pattern still needs review: {caregiverSafeAssistantText(baseline.content || baseline.state_value || "")}
+                      </p>
+                    ))}
                     {dimension.conflicts.length > 0 && (
                       <p className="lcr-entry-status">
                         {dimension.conflicts.length} detail{dimension.conflicts.length === 1 ? " needs" : "s need"} review because reports may not match.
