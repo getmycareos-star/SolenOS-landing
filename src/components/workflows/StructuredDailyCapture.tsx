@@ -1805,7 +1805,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
                         ...current,
                         medication_name: selected.name,
                         medication_id: selected.medication_id,
-                        dose: current.dose,
+                        dose: null,
                       }));
                     }
                   }}
@@ -1864,7 +1864,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
                 id="capture-medication-name"
                 type="text"
                 value={medicationForm.medication_name}
-                onChange={(e) => { setMedicationError(null); setMedicationFeedback(null); setMedicationForm(prev => ({ ...prev, medication_name: e.target.value, medication_id: e.target.value === prev.medication_name ? prev.medication_id : null })); }}
+                onChange={(e) => { setMedicationError(null); setMedicationFeedback(null); setMedicationForm(prev => ({ ...prev, medication_name: e.target.value, medication_id: e.target.value === prev.medication_name ? prev.medication_id : null, dose: e.target.value === prev.medication_name ? prev.dose : null })); }}
                 placeholder="Enter medication name"
                 style={{ 
                   width: '100%', 
