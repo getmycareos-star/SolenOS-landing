@@ -206,6 +206,9 @@ assert.equal(
   "Your message has been saved. We do not know what caused the change yet.",
 );
 assert.match(caregiverSafeErrorMessage(), /check your connection/i);
+assert.equal(caregiverSafeApiErrorMessage(401), "Your session has ended. Refresh the page and try again.");
+assert.equal(caregiverSafeApiErrorMessage(503), "SolenOS is not available right now. Please try again shortly.");
+assert.doesNotMatch(caregiverSafeApiErrorMessage(401), /sign in|log in/i, "anonymous caregivers must not be told to sign in when a session ends");
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 const consentGateSource = read("../src/components/mvp-workspace/ConsentGatePanel.tsx");
