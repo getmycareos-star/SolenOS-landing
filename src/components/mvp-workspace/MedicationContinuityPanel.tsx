@@ -349,6 +349,7 @@ export function MedicationContinuityPanel() {
                             value={draft.confirmed_status}
                             onChange={(event) => updateReviewDraft(item.medication_id, draft, { confirmed_status: event.target.value })}
                           >
+                            <option value="" disabled>Choose what they confirmed</option>
                             <option value="active">Currently being taken</option>
                             <option value="discontinued">Discontinued</option>
                             <option value="stopped">Stopped</option>
@@ -534,7 +535,7 @@ export function MedicationContinuityPanel() {
                   ))}
                   <small>{record.source_type === "historical_appointment_workspace_revision" ? "Earlier saved appointment note" : record.source_type === "appointment_record" ? "Appointment record" : "Appointment workspace"}. {record.updated_at ? "Updated " + new Date(record.updated_at).toLocaleDateString() : "Date not recorded"}. These notes are not confirmed current medication instructions.</small>
                   {(record.source_evidence_ids || []).length > 0 && (record.linked_medication_assertions || []).length === 0 && (
-                    <p>No medication details from this linked document have been added to the care record yet. This does not mean the document contains no medication instructions.</p>
+                    <p>No matching medication details are linked in this view yet. This does not mean the document contains no medication instructions.</p>
                   )}
                   {(record.linked_medication_assertions || []).length > 0 && (
                     <details>
