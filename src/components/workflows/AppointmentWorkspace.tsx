@@ -464,16 +464,15 @@ export default function AppointmentWorkspace() {
     setHealthcareFacility(typeof interaction.facility === 'string' ? interaction.facility : '')
     setHealthcareSummary(typeof interaction.summary === 'string' ? interaction.summary : '')
     setHealthcareOccurredAt(typeof interaction.occurred_at === 'string' ? localDateTimeInput(interaction.occurred_at) : '')
-    const restoreDueDates = <T extends { due_at?: string }>(items: unknown): T[] =>
-      Array.isArray(items) ? items.map(item => {
-        const value = item && typeof item === 'object' ? item as T : {} as T
-        return { ...value, due_at: typeof value.due_at === 'string' ? localDateInput(value.due_at) : undefined }
-      }) : []
-    setInvestigations(restoreDueDates<HealthcareInvestigation>(interaction.investigations))
-    setReferrals(restoreDueDates<HealthcareReferral>(interaction.referrals))
-    setRecommendations(restoreDueDates<HealthcareInstruction>(interaction.recommendations))
-    setDischargeInstructions(restoreDueDates<HealthcareInstruction>(interaction.discharge_instructions))
-    setHealthcareQuestions(restoreDueDates<HealthcareQuestion>(interaction.questions))
+    const restoreDueDates = (items: unknown) => Array.isArray(items) ? items.map(item => {
+      const value = item && typeof item === 'object' ? item as Record<string, unknown> : {}
+      return { ...value, due_at: typeof value.due_at === 'string' ? localDateInput(value.due_at) : undefined }
+    }) : []
+    setInvestigations(restoreDueDates(interaction.investigations) as HealthcareInvestigation[])
+    setReferrals(restoreDueDates(interaction.referrals) as HealthcareReferral[])
+    setRecommendations(restoreDueDates(interaction.recommendations) as HealthcareInstruction[])
+    setDischargeInstructions(restoreDueDates(interaction.discharge_instructions) as HealthcareInstruction[])
+    setHealthcareQuestions(restoreDueDates(interaction.questions) as HealthcareQuestion[])
   }
 
   useEffect(() => {
