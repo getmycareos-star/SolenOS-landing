@@ -271,6 +271,8 @@ const medicationSafetyJourney: CareJourneyUnderstanding = {
     {
       name: "ExampleMed",
       status: "new",
+      dose: "10 mg",
+      frequency: "twice a day",
       duplicateDose: true,
       missedDose: true,
       unclearInstructions: true,
