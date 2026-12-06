@@ -231,5 +231,8 @@ console.log("PERSONAL_BASELINE_MONITORING_CONTRACT=PASS");
   assert.match(component, /A possible usual pattern still needs review/);
   assert.match(component, /Shared with the care team/);
   assert.match(component, /Private to the caregiver who added it/);
+  assert.match(component, /Reported by a caregiver/);
+  assert.match(component, /When it happened:/);
+  assert.match(component, /Saved:/);
   assert.match(component, /dimension\.status === "unknown"/);
 }
