@@ -3,6 +3,8 @@ import type { SolenOSSettings } from "../settings-governance/types";
 import type { BehaviorProfile } from "../input-classification";
 import type { GovernanceApplicationResult } from "../settings-governance/types";
 import { seedProfileFromSettingsCareContext } from "./bridge-settings";
+import { createDefaultCareProfileState } from "./defaults";
+import { parseCareProfileState } from "./schema";
 import { runCareProfileSystemGuarantee } from "./guarantee";
 import {
   bindCareProfileToUser,
@@ -20,6 +22,7 @@ import type {
   CareProfileLayerResult,
   CareProfileState,
   CareProfileVersion,
+  CareProfileState,
 } from "./types";
 
 export type ProcessCareProfileLayerParams = {
@@ -28,6 +31,7 @@ export type ProcessCareProfileLayerParams = {
   groundingContext?: GroundingContextPackage | null;
   governanceSettings?: SolenOSSettings;
   inferenceAllowed?: boolean;
+  initialState?: CareProfileState | null;
 };
 
 const ANONYMOUS_USER_ID = "__anonymous__";
@@ -44,7 +48,18 @@ export function processCareProfileLayer(
     params.inferenceAllowed ??
     !(params.governanceSettings?.privacyControl.disableInferenceEngine ?? false);
 
-  let state = bindCareProfileToUser(userId, getUserCareProfileState(userId));
+  let state: CareProfileState;
+  if (params.initialState) {
+    state = parseCareProfileState({ ...params.initialState, userId });
+    if (params.telemetry_user_id) setUserCareProfileState(params.telemetry_user_id, state);
+  } else if (params.telemetry_user_id) {
+    state = bindCareProfileToUser(userId, getUserCareProfileState(userId));
+  } else {
+    // Never share a process-global anonymous profile across different
+    // anonymous caregiver sessions. A scoped state may be supplied by the
+    // authenticated persistence bootstrap above.
+    state = createDefaultCareProfileState(ANONYMOUS_USER_ID);
+  }
 
   if (params.governanceSettings?.careContext) {
     state = seedProfileFromSettingsCareContext(state, params.governanceSettings.careContext);
