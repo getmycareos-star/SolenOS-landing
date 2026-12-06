@@ -24,42 +24,27 @@ function resolveMaxActions(params: DeriveActionReductionParams): number {
   if (params.loadFirstMode) return ACTION_REDUCTION_LIMITS.loadFirst;
   if (params.sleepProtectionEngaged) return ACTION_REDUCTION_LIMITS.sleepProtection;
   if (params.interactionLoadDetected) return ACTION_REDUCTION_LIMITS.interactionLoad;
-  if (params.scores.emotionalLoadScore >= 55 || params.burnoutProbability >= 0.55) {
-    return ACTION_REDUCTION_LIMITS.moderate;
-  }
   return ACTION_REDUCTION_LIMITS.normal;
 }
 
 /**
- * Maps load state → action layer strategy (surface/hide, max actions).
+ * Maps explicitly reported caregiver capacity and interaction constraints to
+ * optional action reduction. Raw care complexity scores never trigger this policy.
  */
 export function deriveActionReduction(params: DeriveActionReductionParams): ActionReductionStrategy {
   const maxActions = resolveMaxActions(params);
-  const suppressEducation =
-    params.loadFirstMode ||
-    params.acuteBurnoutTriggered ||
-    params.scores.emotionalLoadScore >= LOAD_FIRST_EMOTIONAL_SCORE_THRESHOLD;
+  const suppressEducation = params.loadFirstMode || params.acuteBurnoutTriggered;
 
   const surfaceToday: string[] = [];
   const hideUntilReady: string[] = [LOAD_FIRST_SAFE_TO_IGNORE];
 
-  if (params.scores.cognitiveLoadScore >= 40) {
+  if (params.loadFirstMode) {
     surfaceToday.push("One priority that matters today");
     hideUntilReady.push("Non-urgent care technique research");
   }
-  if (params.scores.emotionalLoadScore >= 40) {
-    surfaceToday.push("Acknowledgment of what you are carrying");
-  }
-  if (params.scores.sleepRiskScore >= 40) {
-    surfaceToday.push("Sleep protection tonight");
-    hideUntilReady.push("Late-night care tasks that can wait");
-  }
-  if (params.scores.uncertaintyIndex >= 0.35) {
-    surfaceToday.push("Situation framing — what is known vs unknown");
-    hideUntilReady.push("Complex planning until load settles");
-  }
-  if (params.scores.dependencyLoadScore >= 35) {
-    surfaceToday.push("Supervision essentials only");
+  if (params.sleepProtectionEngaged) {
+    surfaceToday.push("Protect a chance to rest");
+    hideUntilReady.push("Non-urgent tasks that can wait");
   }
 
   if (surfaceToday.length === 0) {
@@ -70,7 +55,7 @@ export function deriveActionReduction(params: DeriveActionReductionParams): Acti
     maxActions,
     loadFirstMode: params.loadFirstMode,
     suppressEducation,
-    prioritizeSleepProtection: params.sleepProtectionEngaged === true || params.scores.sleepRiskScore >= 55,
+    prioritizeSleepProtection: params.sleepProtectionEngaged === true,
     surfaceToday,
     hideUntilReady,
     acknowledgment: params.loadFirstMode ? LOAD_FIRST_MINIMAL_ACTION : undefined,
