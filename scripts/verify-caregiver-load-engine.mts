@@ -179,6 +179,11 @@ assert(recipientComplexityOnly.state.actionReduction.maxActions === ACTION_REDUC
   "heuristic care complexity alone must not reduce caregiver actions");
 assert(recipientComplexityOnly.state.actionReduction.suppressEducation === false,
   "heuristic care complexity alone must not suppress education");
+const explicitInteractionBoundary = processCaregiverLoadEngine({
+  rawInput: "Please stop asking me so many questions. I have already told you what happened.",
+});
+assert(explicitInteractionBoundary.state.loadFirstMode === true,
+  "an explicit request to reduce repetitive interaction may simplify the experience");
 console.log("✓ adaptation requires explicit caregiver self-report");
 
 assert(STAGE_BURDEN_DRIVERS.early.length >= 2, "progressive dependency model early");
