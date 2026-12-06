@@ -950,7 +950,17 @@ await record("01a dementia profile review window and observation persistence are
   assert.equal(profileWrite.payload.review_after_days, 90);
   const profileAccepted = await request(
     `/api/v1/care-continuity/assertions/${profileWrite.payload.id}/status`,
-    { token: identity.token, method: "PATCH", body: { assertion_status: "accepted", review_after_days: 90 } },
+    {
+      token: identity.token,
+      method: "PATCH",
+      body: {
+        assertion_status: "accepted",
+        expected_assertion_status: profileWrite.payload.assertion_status || "reported",
+        expected_asserted_value: profileWrite.payload.asserted_value || "",
+        expected_review_after_days: profileWrite.payload.review_after_days ?? 90,
+        review_after_days: 90,
+      },
+    },
   );
   assert.equal(profileAccepted.status, 200, JSON.stringify(profileAccepted.payload));
 
