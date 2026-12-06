@@ -32,6 +32,7 @@ export type ProcessCareProfileLayerParams = {
   governanceSettings?: SolenOSSettings;
   inferenceAllowed?: boolean;
   initialState?: CareProfileState | null;
+  cacheInMemory?: boolean;
 };
 
 const ANONYMOUS_USER_ID = "__anonymous__";
@@ -51,8 +52,8 @@ export function processCareProfileLayer(
   let state: CareProfileState;
   if (params.initialState) {
     state = parseCareProfileState({ ...params.initialState, userId });
-    if (params.telemetry_user_id) setUserCareProfileState(params.telemetry_user_id, state);
-  } else if (params.telemetry_user_id) {
+    if (params.telemetry_user_id && params.cacheInMemory !== false) setUserCareProfileState(params.telemetry_user_id, state);
+  } else if (params.telemetry_user_id && params.cacheInMemory !== false) {
     state = bindCareProfileToUser(userId, getUserCareProfileState(userId));
   } else {
     // Never share a process-global anonymous profile across different
@@ -68,7 +69,7 @@ export function processCareProfileLayer(
   const updateResult = processInputForProfileUpdate(state, params.input, { inferenceAllowed });
   state = updateResult.state;
 
-  if (params.telemetry_user_id) {
+  if (params.telemetry_user_id && params.cacheInMemory !== false) {
     setUserCareProfileState(params.telemetry_user_id, state);
   }
 
