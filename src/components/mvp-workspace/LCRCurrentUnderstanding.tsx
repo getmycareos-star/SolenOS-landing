@@ -630,6 +630,8 @@ type FunctionalAbilityProfile = {
     demonstrated_ability_label?: string | null;
     assistance_received_label?: string | null;
     observed_at?: string | null;
+    recorded_at?: string | null;
+    observer_label?: string | null;
   } | null;
   change: string;
   preserved_ability_observed?: boolean;
@@ -2168,8 +2170,14 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                       {profile.potential_support_gap === "potential_support_gap" && (
                         <p className="lcr-entry-status">A possible difference between the help recorded as needed and the help recorded as received was identified.</p>
                       )}
+                      {profile.current?.observer_label && (
+                        <small>Observed by: {profile.current.observer_label}</small>
+                      )}
                       {profile.current?.observed_at && (
-                        <small>Most recent observation: {formatWhen(profile.current.observed_at)}</small>
+                        <small>When it happened: {formatWhen(profile.current.observed_at)}</small>
+                      )}
+                      {profile.current?.recorded_at && (
+                        <small>Saved: {formatWhen(profile.current.recorded_at)}</small>
                       )}
                       {!!profile.evidence_ids?.length && (
                         <small>Linked to {profile.evidence_ids.length} saved care detail{profile.evidence_ids.length === 1 ? "" : "s"}</small>
