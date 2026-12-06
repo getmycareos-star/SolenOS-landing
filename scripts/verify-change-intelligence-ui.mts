@@ -338,3 +338,11 @@ assert(
     && /Do not wait for SolenOS to finish checking/.test(situationResponse),
   "an unavailable urgent-symptom check must not be presented as a clear result",
 );
+
+
+assert(
+  /Supporting observations/.test(panel)
+    && /sourceSnapshot\.evidence_records/.test(panel)
+    && /What is known so far/.test(panel),
+  "care decisions must expose the linked observations and known facts behind their recommendations",
+);

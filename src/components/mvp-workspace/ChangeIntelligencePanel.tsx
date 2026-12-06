@@ -641,6 +641,10 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
           {prioritizedCideDecisions.map((decision) => {
             const urgent = decision.classification === "immediate_safety_concern";
             const saving = cideSavingIds.includes(decision.id);
+            const sourceSnapshot = decision.source_snapshot ?? {};
+            const evidenceRecords = Array.isArray(sourceSnapshot.evidence_records) ? sourceSnapshot.evidence_records : [];
+            const emergencyRecords = Array.isArray(sourceSnapshot.source_records) ? sourceSnapshot.source_records : [];
+            const supportingRecords = evidenceRecords.length > 0 ? evidenceRecords : emergencyRecords;
             return (
               <article
                 key={decision.id}
@@ -660,6 +664,51 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
                   </p>
                 ) : null}
                 {decision.escalation_reason ? <p className="text-sm">{caregiverSafeChangeText(decision.escalation_reason)}</p> : null}
+                {supportingRecords.length > 0 ? (
+                  <details>
+                    <summary>Supporting observations ({supportingRecords.length})</summary>
+                    <ul className="space-y-2">
+                      {supportingRecords.map((record, index) => {
+                        const item = record as Record<string, unknown>;
+                        const provenance = item.source_provenance && typeof item.source_provenance === "object"
+                          ? item.source_provenance as Record<string, unknown>
+                          : {};
+                        const excerpt = typeof item.source_excerpt === "string"
+                          ? item.source_excerpt
+                          : typeof item.source_text_excerpt === "string" ? item.source_text_excerpt : "";
+                        const reportedBy = typeof item.reported_by === "string"
+                          ? item.reported_by
+                          : typeof provenance.reported_by_label === "string"
+                            ? provenance.reported_by_label
+                            : typeof provenance.observer_label === "string" ? provenance.observer_label : "";
+                        const occurredAt = typeof item.occurred_at === "string" ? item.occurred_at : "";
+                        const sourceType = typeof item.record_type === "string" ? item.record_type : String(item.source_type ?? "care record");
+                        return (
+                          <li key={decision.id + "-source-" + index}>
+                            <p>{caregiverSafeChangeText(excerpt) ?? "A supporting care record is linked."}</p>
+                            <p className="text-sm">
+                              {sourceType === "evidence" ? "Care note" : sourceType === "care_statement" ? "Care statement" : sourceType === "care_event" ? "Care update" : sourceType.replace(/_/g, " ")}
+                              {reportedBy ? " · " + reportedBy : ""}
+                              {occurredAt && !Number.isNaN(new Date(occurredAt).getTime()) ? " · " + new Date(occurredAt).toLocaleString() : ""}
+                            </p>
+                            {item.eligible === false ? <p className="text-sm">This record is no longer used to support the current finding.</p> : null}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    {sourceSnapshot.evidence_records_truncated === true || sourceSnapshot.source_records_truncated === true ? (
+                      <p className="text-sm">Showing a limited set of linked records. Additional records remain in the Care Record.</p>
+                    ) : null}
+                  </details>
+                ) : null}
+                {decision.known_information?.length ? (
+                  <details>
+                    <summary>What is known so far</summary>
+                    <ul className="list-disc pl-5">
+                      {decision.known_information.map((item, index) => <li key={decision.id + "-known-" + index}>{caregiverSafeChangeText(item) ?? "A care detail was recorded."}</li>)}
+                    </ul>
+                  </details>
+                ) : null}
                 {(decision.missing_information?.length || decision.conflicting_information?.length) ? (
                   <details>
                     <summary>What is still unknown</summary>

@@ -42,8 +42,8 @@ function CideUrgentSafetyNotice({ response }: { response: SituationResponse }) {
     ok?: boolean;
     evidence_id?: string;
     care_event_id?: string;
-    events?: Array<{ id?: string; evidence_id?: string }>;
-    events_created?: Array<{ id?: string; evidence_id?: string }>;
+    events?: Array<{ id?: string; evidence_id?: string; evidence_ids?: string[] }>;
+    events_created?: Array<{ id?: string; evidence_id?: string; evidence_ids?: string[] }>;
   };
   const eventIds = [
     receipt.care_event_id,
@@ -53,7 +53,9 @@ function CideUrgentSafetyNotice({ response }: { response: SituationResponse }) {
   const evidenceIds = [
     receipt.evidence_id,
     ...(receipt.events ?? []).map((event) => event.evidence_id),
+    ...(receipt.events ?? []).flatMap((event) => event.evidence_ids ?? []),
     ...(receipt.events_created ?? []).map((event) => event.evidence_id),
+    ...(receipt.events_created ?? []).flatMap((event) => event.evidence_ids ?? []),
   ].filter((value): value is string => typeof value === "string" && Boolean(value.trim()));
   const eventKey = [...new Set(eventIds)].sort().join("|");
   const evidenceKey = [...new Set(evidenceIds)].sort().join("|");
@@ -64,23 +66,38 @@ function CideUrgentSafetyNotice({ response }: { response: SituationResponse }) {
     let active = true;
     setDecision(null);
     setScreeningUnavailable(false);
-    if (receipt.ok !== true || (!eventKey && !evidenceKey)) {
+    if (receipt.ok !== true) {
+      return () => { active = false; };
+    }
+    if (!eventKey && !evidenceKey) {
+      setScreeningUnavailable(true);
       return () => { active = false; };
     }
     async function loadUrgentDecision() {
       try {
         const session = await ensureAnonymousSession();
-        if (!session.person?.id || !active) return;
+        if (!active) return;
+        if (!session.person?.id) {
+          setScreeningUnavailable(true);
+          return;
+        }
         const decisions = await listCideDecisions(session.person.id);
         if (!active) return;
         const matching = decisions.find((item) => {
           if (item.classification !== "immediate_safety_concern") return false;
           const snapshot = item.source_snapshot ?? {};
           const sourceId = typeof snapshot.source_id === "string" ? snapshot.source_id : "";
+          const linkedSources = Array.isArray(snapshot.source_ids)
+            ? snapshot.source_ids.filter((value): value is string => typeof value === "string")
+            : [];
+          const linkedEvents = Array.isArray(snapshot.source_event_ids)
+            ? snapshot.source_event_ids.filter((value): value is string => typeof value === "string")
+            : [];
           const linkedEvidence = Array.isArray(snapshot.evidence_ids)
             ? snapshot.evidence_ids.filter((value): value is string => typeof value === "string")
             : [];
           return eventIds.includes(sourceId)
+            || eventIds.some((id) => linkedSources.includes(id) || linkedEvents.includes(id))
             || item.evidence_ids.some((id) => evidenceIds.includes(id))
             || linkedEvidence.some((id) => evidenceIds.includes(id));
         });
