@@ -74,13 +74,13 @@ type FunctionalResponse = {
 };
 
 const DIMENSIONS = [
-  { id: "physical", title: "Physical condition and symptoms", description: "Pain, sleep, appetite, energy and other reported physical changes." },
-  { id: "cognitive", title: "Cognition and memory", description: "Memory, recognition, orientation and communication." },
-  { id: "mood", title: "Mood, emotions and behaviour", description: "Mood, agitation, anxiety, withdrawal and familiar behaviour." },
-  { id: "mobility", title: "Mobility and physical abilities", description: "Walking, balance, falls, transfers and movement." },
-  { id: "daily", title: "Everyday activities and the help needed", description: "Personal care, dressing, eating and familiar daily activities." },
-  { id: "treatment", title: "Treatment and health changes", description: "Medication, treatment, diagnoses and healthcare events." },
-  { id: "lived", title: "Routines and lived experience", description: "Relationships, interests, activities and the person's environment." },
+  { id: "physical", title: "Health and how the person feels", description: "Pain, sleep, appetite, energy and other changes people have noticed." },
+  { id: "cognitive", title: "Memory and communication", description: "Memory, recognizing people and places, knowing where they are, and talking with others." },
+  { id: "mood", title: "Mood and behaviour", description: "Mood, restlessness, worry, pulling away from others and familiar habits." },
+  { id: "mobility", title: "Walking and movement", description: "Walking, balance, falls, getting in and out of chairs or bed, and moving around." },
+  { id: "daily", title: "Everyday activities", description: "Washing, dressing, eating and other familiar daily activities." },
+  { id: "treatment", title: "Medicines and health care", description: "Medicines, changes in care, health conditions mentioned and visits to healthcare professionals." },
+  { id: "lived", title: "Routines, relationships and interests", description: "Relationships, interests, activities and the places where the person spends time." },
 ] as const;
 
 type DimensionId = (typeof DIMENSIONS)[number]["id"];
