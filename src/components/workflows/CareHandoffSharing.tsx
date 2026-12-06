@@ -372,7 +372,7 @@ function buildShareText(draft: DraftPayload, audience: "family" | "professional"
           ...(item.source_attribution?.person_voice_context?.unresolved_questions ? ["Questions still open: " + (caregiverSafeGeneratedText(item.source_attribution?.person_voice_context?.unresolved_questions) ?? "Not available")] : []),
           "This record does not prove that the person agreed. No response does not mean yes.",
         ] : []),
-        "Currentness: not established. Wording: not verified verbatim.",
+        "This may not reflect what the person wants now. The exact wording has not been independently checked.",
       ] : []),
       "How it was reported: " + readableStatus(item.epistemic_status || "not_recorded"),
       "Review: " + readableStatus(item.record_status || "not_recorded"),
@@ -1061,7 +1061,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
                     <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0" }}>How this relates to what the person wants: {readableStatus(item.source_attribution?.person_voice_context?.relationship_to_wishes || "not_assessed")}</p>
                     <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0", color: "#765b2b" }}>This record does not prove that the person agreed. No response does not mean yes.</p>
                   </div>}
-                  <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0", color: "#765b2b" }}>Currentness has not been established. The wording has not been verified as exact.</p>
+                  <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0", color: "#765b2b" }}>This may not reflect what the person wants now. The exact wording has not been independently checked.</p>
                 </div>}
                 {claimSourceFor(draft, item, index)?.reporter_label && <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#667267", margin: "4px 0" }}>Reported by: {claimSourceFor(draft, item, index)?.reporter_label}</p>}
                 {claimSourceFor(draft, item, index)?.source_state_label && <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#765b2b", margin: "4px 0" }}>{caregiverSafeGeneratedText(claimSourceFor(draft, item, index)?.source_state_label) || "Status not available."}</p>}
