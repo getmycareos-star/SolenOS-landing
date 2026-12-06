@@ -74,17 +74,19 @@ export function buildAdaptationPolicy(input: {
   const latestBurdenSignal = [...signals]
     .filter((signal) => signal.kind === "burden_source_reported" && signal.source === "caregiver_report" && (signal.data.intensity === "moderate" || signal.data.intensity === "high"))
     .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))[0];
-  // A later explicit capacity check-in or recovery report supersedes an older
-  // burden report. A single difficult week must not lock the interface into
-  // reduced mode indefinitely.
-  const latestCapacityExplicitlyClearsBurden = Boolean(
-    latestCapacitySignal &&
-    (latestCapacitySignal.kind === "recovery_reported" || latestCapacitySignal.data.capacity === "normal")
-  );
+  // Only an explicit normal-capacity or recovery report clears an older burden
+  // report. An unknown check-in neither creates nor clears a burden signal.
+  const latestClearingCapacitySignal = [...signals]
+    .filter((signal) =>
+      signal.source === "caregiver_report" &&
+      (signal.kind === "recovery_reported" ||
+        (signal.kind === "capacity_check_in" && signal.data.capacity === "normal"))
+    )
+    .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))[0];
   const hasRecentBurdenReport = Boolean(
     latestBurdenSignal &&
-    (!latestCapacityExplicitlyClearsBurden ||
-      Date.parse(latestBurdenSignal.occurredAt) > Date.parse(latestCapacitySignal!.occurredAt))
+    (!latestClearingCapacitySignal ||
+      Date.parse(latestBurdenSignal.occurredAt) > Date.parse(latestClearingCapacitySignal.occurredAt))
   );
   const explicitMinimal = capacity === "very_limited";
   const simplified = capacity === "limited" || hasRecentBurdenReport;
