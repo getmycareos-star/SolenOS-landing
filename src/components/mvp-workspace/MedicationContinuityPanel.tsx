@@ -96,7 +96,9 @@ type MedicationIntelligence = {
   reported_availability_issues?: Array<MedicationEventReport>;
   unresolved_treatment_questions?: Array<{
     question_id: string;
+    subject_type?: string;
     subject_id: string;
+    reported_medication_name?: string | null;
     required_fields?: string[];
     question: string;
     intended_answerer_label?: string | null;
@@ -175,6 +177,8 @@ export function MedicationContinuityPanel() {
   }>>({});
   const [reviewingMedicationId, setReviewingMedicationId] = useState<string | null>(null);
   const [reviewSuccess, setReviewSuccess] = useState("");
+  const [selectedMedicationLinks, setSelectedMedicationLinks] = useState<Record<string, string>>({});
+  const [linkingReportId, setLinkingReportId] = useState<string | null>(null);
 
   const load = useCallback(async (quiet = false) => {
     if (quiet) setRefreshing(true);
@@ -217,6 +221,7 @@ export function MedicationContinuityPanel() {
   const sideEffects = data?.reported_possible_side_effects || [];
   const availability = data?.reported_availability_issues || [];
   const treatmentQuestions = data?.unresolved_treatment_questions || [];
+  const unmatchedMedicationQuestions = treatmentQuestions.filter((entry) => entry.subject_type === "medication_report");
   const appointmentMedicationContext = data?.appointment_medication_context?.records || [];
   const partial = Boolean(data?.source_coverage?.assertions_may_be_truncated || data?.source_coverage?.events_may_be_truncated || data?.source_coverage?.appointment_workspaces_may_be_truncated || data?.source_coverage?.appointment_records_may_be_truncated || data?.source_coverage?.appointment_workspace_revisions_may_be_truncated || data?.appointment_medication_context?.source_coverage?.records_may_be_truncated || data?.question_coverage?.may_be_truncated);
 
@@ -233,6 +238,35 @@ export function MedicationContinuityPanel() {
         ...patch,
       },
     }));
+  };
+
+  const linkUnmatchedMedicationReport = async (questionId: string) => {
+    const medicationId = selectedMedicationLinks[questionId];
+    if (!medicationId) {
+      setError("Choose the medication record this report belongs to.");
+      return;
+    }
+    setLinkingReportId(questionId);
+    setError("");
+    setReviewSuccess("");
+    try {
+      await ensureAnonymousSession();
+      await postJSON(
+        `/care-continuity/medication-reports/${encodeURIComponent(questionId)}/link`,
+        { medication_id: medicationId },
+      );
+      setReviewSuccess("The report is linked to the medication record you selected. The reported change still needs professional confirmation.");
+      setSelectedMedicationLinks((current) => {
+        const next = { ...current };
+        delete next[questionId];
+        return next;
+      });
+      await load(true);
+    } catch {
+      setError("The report was not linked. The existing care record has not been changed. Refresh and try again.");
+    } finally {
+      setLinkingReportId(null);
+    }
   };
 
   const confirmMedicationChange = async (
@@ -439,6 +473,54 @@ export function MedicationContinuityPanel() {
                 </article>
               ))}
             </div>
+          )}
+
+          {unmatchedMedicationQuestions.length > 0 && (
+            <section className="medication-continuity-panel__section" aria-labelledby="unmatched-medication-reports-heading">
+              <h3 id="unmatched-medication-reports-heading">Medication changes not linked to a medicine record</h3>
+              <p>These reports have not been matched to a saved medicine. Choose a record only when the medicine name is an exact match.</p>
+              {unmatchedMedicationQuestions.map((question) => {
+                const reportedName = question.reported_medication_name || "";
+                const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "");
+                const exactMatches = medications.filter((item) => reportedName && item.name && normalize(item.name) === normalize(reportedName));
+                return (
+                  <article key={question.question_id}>
+                    <p><strong>{reportedName || "Medicine name not recorded"}</strong></p>
+                    <p>{question.question}</p>
+                    {(question.reported_change_kinds || []).length > 0 && (
+                      <small>Reported change: {question.reported_change_kinds.map((value) => value.replace(/_/g, " ")).join(", ")}.</small>
+                    )}
+                    {exactMatches.length > 0 ? (
+                      <>
+                        <label>
+                          Choose the matching medicine record
+                          <select
+                            value={selectedMedicationLinks[question.question_id] || ""}
+                            onChange={(event) => setSelectedMedicationLinks((current) => ({ ...current, [question.question_id]: event.target.value }))}
+                          >
+                            <option value="">Choose a record</option>
+                            {exactMatches.map((item) => (
+                              <option key={item.medication_id} value={item.medication_id}>
+                                {(item.name || "Medicine") + " — " + (item.reported_status || "status not recorded").replace(/_/g, " ")}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <button
+                          type="button"
+                          disabled={!selectedMedicationLinks[question.question_id] || linkingReportId === question.question_id}
+                          onClick={() => void linkUnmatchedMedicationReport(question.question_id)}
+                        >
+                          {linkingReportId === question.question_id ? "Linking…" : "Link this report"}
+                        </button>
+                      </>
+                    ) : (
+                      <p>No exact medicine-name match is saved. Add the medicine to the medication record first. Do not choose a similar name.</p>
+                    )}
+                  </article>
+                );
+              })}
+            </section>
           )}
 
           {possibleDuplicates.length > 0 && (
