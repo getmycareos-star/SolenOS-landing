@@ -41,7 +41,7 @@ function medicationTranslation(med: MedicationInfo): string {
     parts.push("A missed dose is reported. This document does not say whether another dose should be taken. Ask the person who prescribed it or a pharmacist what to do.");
   }
   if (med.refillProblem) {
-    parts.push("A refill problem is mentioned — resolve it before the medication runs out.");
+    parts.push("The document mentions a problem getting a refill. Check that there is enough medicine and contact the pharmacy or prescriber if help is needed.");
   }
   if (med.unclearInstructions) {
     parts.push("The instructions are unclear in this document. Check the original prescription or ask the person who prescribed it or a pharmacist before relying on a dose or schedule.");
@@ -57,17 +57,17 @@ function medicationTranslation(med: MedicationInfo): string {
 function eventTranslation(event: MedicalEvent): string {
   switch (event.kind) {
     case "hospital_visit":
-      return `A hospital visit is mentioned${event.date ? ` on ${event.date}` : ""}. Add it to the care timeline so the care record stays complete.`;
+      return `The document mentions a hospital visit${event.date ? ` on ${event.date}` : ""}. You can keep this with the other care notes.`;
     case "discharge":
-      return `The person leaving hospital is mentioned${event.date ? ` on ${event.date}` : ""}. Check whether the document lists any next steps.`;
+      return `The document says the person left the hospital${event.date ? ` on ${event.date}` : ""}. Check the discharge instructions for any next steps.`;
     case "diagnosis":
-      return `A diagnosis is mentioned${event.date ? ` on ${event.date}` : ""}. Record it as stated — SolenOS does not confirm diagnoses.`;
+      return `The document lists a diagnosis${event.date ? ` on ${event.date}` : ""}. This means it appears in the document; SolenOS has not checked or confirmed it.`;
     case "procedure":
-      return `A medical procedure is mentioned${event.date ? ` on ${event.date}` : ""}. Add it to the care history.`;
+      return `The document mentions a medical procedure${event.date ? ` on ${event.date}` : ""}. You can keep this with the other care notes.`;
 case "provider_instruction":
       return `The document includes an instruction from a healthcare professional. Save the instruction so it is easy to find.`;
     default:
-      return `A medical event is mentioned${event.date ? ` on ${event.date}` : ""} — add it to the care record.`;
+      return `The document mentions a care event${event.date ? ` on ${event.date}` : ""}. You can keep this with the other care notes.`;
   }
 }
 
@@ -77,36 +77,36 @@ function appointmentTranslation(appointment: AppointmentInfo): string {
   const prep = appointment.preparation ? ` ${appointment.preparation}` : "";
   switch (appointment.kind) {
     case "recommended_follow_up":
-      return `A follow-up is recommended${when}${who}. Add it to planning and prepare for it.${prep}`;
+      return `The document recommends a follow-up${when}${who}.${prep}`;
     case "specialist_referral":
       return `The document mentions a referral to a specialist${when}${who}. Check whether an appointment needs to be arranged. Gather any notes or symptoms the specialist may need.${prep}`;
     case "upcoming_visit":
-      return `An upcoming visit is mentioned${when}${who}. Add it to planning.${prep}`;
+      return `The document mentions an upcoming visit${when}${who}.${prep}`;
     case "deadline":
-      return `A deadline is stated${when}. Track it so nothing is missed.${prep}`;
+      return `The document lists a deadline${when}. Check what needs to be done by then.${prep}`;
     case "family_discussion":
       return `A family discussion is mentioned${when}${who}: ${appointment.description}.${prep}`;
 case "planned_care_decision":
       return `A planned care decision is mentioned${when}${who}: ${appointment.description}.${prep}`;
     default:
-      return `An upcoming appointment is mentioned${when}${who}. Add it to planning.${prep}`;
+      return `The document mentions an upcoming appointment${when}${who}.${prep}`;
   }
 }
 
 function instructionTranslation(instruction: CareInstruction): string {
   switch (instruction.kind) {
     case "restriction":
-      return `A restriction is stated: ${instruction.description}`;
+      return `The document says: ${instruction.description}`;
     case "monitoring_requirement":
-      return `Something should be monitored: ${instruction.description} — set up a simple way to track it.`;
+      return `The document says to keep an eye on this: ${instruction.description}`;
     case "warning_sign":
-      return `A warning sign is listed: ${instruction.description} — know what to watch for.`;
+      return `The document lists this as a warning sign: ${instruction.description}`;
     case "recommended_action":
-      return `A recommended action is stated: ${instruction.description}`;
+      return `The document recommends this: ${instruction.description}`;
 case "provider_instruction":
       return `A healthcare professional gave this instruction: ${instruction.description}`;
     default:
-      return `The document includes this care instruction: ${instruction.description}`;
+      return `The document includes this instruction: ${instruction.description}`;
   }
 }
 
@@ -133,7 +133,7 @@ export function buildCaregiverTranslation(
     lines.push(instructionTranslation(instruction));
   }
   for (const person of understanding.people) {
-    lines.push(`${person.name} (${person.role}) is involved in this document.`);
+    lines.push(`${person.name} is listed in this document as ${person.role}.`);
   }
 
   return lines.slice(0, max);
