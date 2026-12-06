@@ -108,6 +108,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
   const requestVersion = useRef(0);
   const activePersonId = useRef(personId);
   const decisionRequestKey = useRef<string | null>(null);
+  const decisionRequestFingerprint = useRef<string | null>(null);
 
   const PAGE_SIZE = 50;
   const load = useCallback(async () => {
@@ -164,6 +165,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
   useEffect(() => {
     activePersonId.current = personId;
     decisionRequestKey.current = null;
+    decisionRequestFingerprint.current = null;
     setSaving(false);
     setEntries([]);
     setHistoryCursor(null);
@@ -187,7 +189,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
     return () => { requestVersion.current += 1; };
   }, [load]);
 
-  const resetForm = () => { setContent(""); setContributor(""); setEventDate(""); setCorrectionReason(""); setCommunicationMethod("not_recorded"); setSupportUsed(""); setDecisionUnderConsideration(""); setDecisionParticipation("unable_to_determine"); setDecisionOutcome("not_recorded"); setDecisionRelation("not_assessed"); setPersonExpression(""); setDecisionRationale(""); setUnresolvedQuestions(""); decisionRequestKey.current = null; setCorrecting(null); };
+  const resetForm = () => { setContent(""); setContributor(""); setEventDate(""); setCorrectionReason(""); setCommunicationMethod("not_recorded"); setSupportUsed(""); setDecisionUnderConsideration(""); setDecisionParticipation("unable_to_determine"); setDecisionOutcome("not_recorded"); setDecisionRelation("not_assessed"); setPersonExpression(""); setDecisionRationale(""); setUnresolvedQuestions(""); decisionRequestKey.current = null; decisionRequestFingerprint.current = null; setCorrecting(null); };
   const save = async () => {
     const scope = personId;
     const text = content.trim();
@@ -231,10 +233,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           expected_asserted_value: correcting.asserted_value || correcting.source_text || "",
         });
       } else if (category === "decision_participation") {
-        const requestKey = decisionRequestKey.current || crypto.randomUUID();
-        decisionRequestKey.current = requestKey;
-        await postJSON("/care-continuity/person-voice/decisions", {
-          request_key: requestKey,
+        const decisionPayload = {
           decision_under_consideration: decisionUnderConsideration.trim(),
           decision_context: text || null,
           source_kind: sourceKind,
@@ -248,6 +247,15 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           rationale: decisionRationale.trim() || null,
           unresolved_questions: unresolvedQuestions.trim() || null,
           event_time_text: eventDate || null,
+        };
+        const fingerprint = JSON.stringify(decisionPayload);
+        if (!decisionRequestKey.current || decisionRequestFingerprint.current !== fingerprint) {
+          decisionRequestKey.current = crypto.randomUUID();
+          decisionRequestFingerprint.current = fingerprint;
+        }
+        await postJSON("/care-continuity/person-voice/decisions", {
+          ...decisionPayload,
+          request_key: decisionRequestKey.current,
         });
       } else {
         await postJSON("/care-continuity/assertions", {
