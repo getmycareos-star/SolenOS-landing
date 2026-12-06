@@ -112,14 +112,34 @@ type MedicationIntelligence = {
   };
   appointment_medication_context?: {
     records?: Array<{
-      workspace_id: string;
+      source_record_id: string;
+      source_type: string;
       appointment_id?: string | null;
-      status: string;
+      revision_id?: string | null;
+      revision_number?: number | null;
+      status?: string;
       version_number?: number | null;
       updated_at?: string | null;
+      reported_by_caregiver_id?: string | null;
       fields: Array<{ field: string; reported_text: string }>;
+      source_evidence_ids?: string[];
+      linked_medication_assertions?: Array<{
+        assertion_id: string;
+        medication_id: string;
+        field: string;
+        reported_value: string;
+        assertion_status: string;
+        epistemic_state: string;
+        source_label: string;
+        matched_evidence_ids: string[];
+        current_instruction_authority: false;
+      }>;
       interpretation_limit: string;
+      current_instruction_authority: false;
     }>;
+    source_coverage?: {
+      records_may_be_truncated?: boolean;
+    };
   };
   limitations?: string[];
 };
@@ -194,7 +214,7 @@ export function MedicationContinuityPanel() {
   const availability = data?.reported_availability_issues || [];
   const treatmentQuestions = data?.unresolved_treatment_questions || [];
   const appointmentMedicationContext = data?.appointment_medication_context?.records || [];
-  const partial = Boolean(data?.source_coverage?.assertions_may_be_truncated || data?.source_coverage?.events_may_be_truncated || data?.source_coverage?.appointment_workspaces_may_be_truncated || data?.question_coverage?.may_be_truncated);
+  const partial = Boolean(data?.source_coverage?.assertions_may_be_truncated || data?.source_coverage?.events_may_be_truncated || data?.source_coverage?.appointment_workspaces_may_be_truncated || data?.source_coverage?.appointment_records_may_be_truncated || data?.source_coverage?.appointment_workspace_revisions_may_be_truncated || data?.appointment_medication_context?.source_coverage?.records_may_be_truncated || data?.question_coverage?.may_be_truncated);
 
   const updateReviewDraft = (
     medicationId: string,
@@ -466,14 +486,25 @@ export function MedicationContinuityPanel() {
           {appointmentMedicationContext.length > 0 && (
             <div className="medication-continuity-panel__section">
               <h3>Medication notes from appointments</h3>
-              {appointmentMedicationContext.slice(0, 8).map((record) => (
-                <article key={record.workspace_id}>
+              {appointmentMedicationContext.slice(0, 12).map((record) => (
+                <article key={record.source_type + ":" + (record.revision_id || record.source_record_id)}>
                   {record.fields.map((field, index) => (
                     <p key={field.field + index}>
                       <strong>{field.field === "medicationReconciliation" ? "Medication information" : field.field === "medicationQuestions" ? "Question to confirm" : field.field === "clinicianFindings" ? "What was recorded about the visit" : field.field === "changes" ? "Reported change" : field.field === "instructions" ? "Recorded instructions" : field.field === "decisions" ? "Recorded decision" : "Unanswered question"}:</strong> {field.reported_text}
                     </p>
                   ))}
-                  <small>Saved in an appointment workspace. {record.updated_at ? "Updated " + new Date(record.updated_at).toLocaleDateString() : "Date not recorded"}. These notes are not confirmed current medication instructions.</small>
+                  <small>{record.source_type === "historical_appointment_workspace_revision" ? "Earlier saved appointment note" : record.source_type === "appointment_record" ? "Appointment record" : "Appointment workspace"}. {record.updated_at ? "Updated " + new Date(record.updated_at).toLocaleDateString() : "Date not recorded"}. These notes are not confirmed current medication instructions.</small>
+                  {(record.linked_medication_assertions || []).length > 0 && (
+                    <details>
+                      <summary>Related medicine information from the same document</summary>
+                      {(record.linked_medication_assertions || []).slice(0, 6).map((link) => (
+                        <p key={link.assertion_id}>
+                          {link.field.replace(/_/g, " ")}: {link.reported_value}. Source: {link.source_label}. Status: {link.assertion_status.replace(/_/g, " ")}.
+                        </p>
+                      ))}
+                      <small>These links come from shared document evidence. They do not confirm that the instructions are current or correct.</small>
+                    </details>
+                  )}
                 </article>
               ))}
             </div>
