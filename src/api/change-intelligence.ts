@@ -50,6 +50,7 @@ export type PersistedChange = {
   evidence_ids: string[];
   explanation: string | null;
   confirmation_status: string;
+  significance_assessment_id?: string | null;
   is_active: boolean;
 };
 
@@ -246,11 +247,61 @@ export type ChangeObservationEvidence = {
   ambiguity_note: string | null;
 };
 
-export type ChangeDetail = {
+export type SignificanceAssessmentReview = {
+  id: string;
+  assessment_id: string;
+  person_id: string;
+  actor_caregiver_id: string;
+  action: "acknowledge" | "dispute" | "correct" | "follow_up";
+  reason: string;
+  corrected_interpretation: string | null;
+  evidence_ids: string[];
+  expected_previous_review_id: string | null;
+  created_at: string;
+};
+
+export type SignificanceAssessmentReviewHistory = {
+  assessment_id: string;
+  person_id: string;
+  assessment_active: boolean;
+  review_status: string;
+  review_history_truncated: boolean;
+  reviews: SignificanceAssessmentReview[];
+};
+
+export async function getSignificanceAssessmentReviews(
+  assessmentId: string,
+  requestedPersonId?: string,
+): Promise<SignificanceAssessmentReviewHistory> {
+  requirePersonId(requestedPersonId);
+  return await getJSON(
+    `/change/significance-assessments/${encodeURIComponent(assessmentId)}/reviews`,
+  ) as SignificanceAssessmentReviewHistory;
+}
+
+export async function createSignificanceAssessmentReview(
+  assessmentId: string,
+  input: {
+    action: SignificanceAssessmentReview["action"];
+    reason: string;
+    corrected_interpretation?: string;
+    evidence_ids?: string[];
+    expected_previous_review_id: string | null;
+  },
+  requestedPersonId?: string,
+): Promise<{ review: SignificanceAssessmentReview; idempotent_replay: boolean }> {
+  requirePersonId(requestedPersonId);
+  return await postJSON(
+    `/change/significance-assessments/${encodeURIComponent(assessmentId)}/reviews`,
+    input,
+  ) as { review: SignificanceAssessmentReview; idempotent_replay: boolean };
+}
+
   change: PersistedChange;
   evidence: ChangeEvidence[];
   assertions: ChangeAssertionEvidence[];
   observations: ChangeObservationEvidence[];
+  significance_assessment?: { id: string; supporting_lcr_record_ids: string[]; review_status?: string } | null;
   confirmation_history: Array<{
     id: string;
     previous_status: string;
