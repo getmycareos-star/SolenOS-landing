@@ -861,7 +861,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                     </>
                   ) : null}
                   <div className="flex flex-wrap gap-2">
-                    <button type="button" disabled={busy} onClick={() => void saveMitigation(incident.id)} className="rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-medium text-white">Save hazard update</button>
+                    <button type="button" disabled={busy || !mitigationAction.trim() || (mitigationStatus === "verified_complete" && (!mitigationNote.trim() || selectedEvidenceIds.length === 0))} onClick={() => void saveMitigation(incident.id)} className="rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-medium text-white">Save hazard update</button>
                     <button type="button" disabled={busy} onClick={() => setMitigationFor(null)} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs">Cancel</button>
                   </div>
                 </div>
