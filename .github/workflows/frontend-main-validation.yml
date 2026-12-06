@@ -65,6 +65,9 @@ jobs:
       - name: Type-check frontend
         run: npm run typecheck
 
+      - name: Verify caregiver adaptation policy and safety invariants
+        run: npm run verify:adaptation-engine
+
       - name: Verify decision and outcome continuity
         run: npm run verify:continuity-core-tier1
 
