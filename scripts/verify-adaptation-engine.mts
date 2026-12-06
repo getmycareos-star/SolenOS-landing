@@ -114,6 +114,12 @@ assert(followUpsSource.includes("deferredImportantToAddress.map"),
 assert(followUpsSource.includes("Show {categorized.monitored.length} monitored matters"),
   "monitored matters can be expanded rather than discarded");
 
+const adaptationCardSource = fs.readFileSync("src/components/mvp-workspace/CaregiverAdaptationCard.tsx", "utf8");
+assert(adaptationCardSource.includes("How has your sleep been?"),
+  "sleep context is optional and caregiver-reported");
+assert(adaptationCardSource.includes("How much help is available from other people?"),
+  "support availability is optional and caregiver-reported");
+
 const dailyCareSource = fs.readFileSync("src/app/workspace/daily-care/page.tsx", "utf8");
 assert(dailyCareSource.includes("useCaregiverAdaptationPolicy"),
   "Daily Care uses the shared adaptation policy");
