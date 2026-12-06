@@ -49,6 +49,10 @@ assert.match(panel, /What did they confirm\?/,
   "medication review must capture what the prescriber or pharmacist confirmed");
 assert.match(panel, /Save confirmed status/,
   "the medication review must have an explicit save action");
+assert.match(panel, /Choose what they confirmed/,
+  "the medication status must never default to active or discontinued during review");
+assert.match(panel, /Reported change:/,
+  "the review must show what change triggered the question");
 assert.match(panel, /not independently verified/,
   "caregiver confirmation must not be presented as independent clinical verification");
 assert.match(panel, /postJSON/,
