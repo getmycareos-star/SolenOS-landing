@@ -189,6 +189,9 @@ export default function CareContinuityIntegrityPanel({
       await patchJSON(`/care-continuity/assertions/${encodeURIComponent(assertion.id)}/status`, {
         person_id: personId,
         assertion_status: 'accepted',
+        expected_assertion_status: assertion.assertion_status || 'reported',
+        expected_asserted_value: assertion.asserted_value || '',
+        expected_review_after_days: assertion.review_after_days ?? null,
         updated_by_caregiver_id: getCaregiverId() || undefined,
         review_after_days: assertion.review_after_days ?? undefined,
       })
