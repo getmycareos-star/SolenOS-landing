@@ -71,7 +71,7 @@ export function buildAdaptationPolicy(input: {
     .filter((signal) => signal.kind === "capacity_check_in" || signal.kind === "recovery_reported")
     .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))[0];
   const latestBurdenSignal = [...signals]
-    .filter((signal) => signal.kind === "burden_source_reported" && signal.source === "caregiver_report")
+    .filter((signal) => signal.kind === "burden_source_reported" && signal.source === "caregiver_report" && signal.data.intensity !== "low")
     .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))[0];
   // A later explicit capacity check-in or recovery report supersedes an older
   // burden report. A single difficult week must not lock the interface into
