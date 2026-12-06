@@ -125,26 +125,10 @@ export function CaregiverAdaptationCard() {
       });
       setProfile(next);
       setRevisions(await loadAdaptationRevisions().catch(() => revisions));
-      // Capacity check-ins are written atomically with the profile by the
-      // backend. Keep the separate event request only for the optional burden
-      // source report so a partial save cannot silently lose a capacity update.
-      let eventWriteFailed = false;
-      if (burdenSource) {
-        try {
-          await recordAdaptationEvent({
-            event_type: "burden_source_reported",
-            source: "caregiver_report",
-            event_data: { source: burdenSource, intensity: burdenIntensity },
-          });
-        } catch { eventWriteFailed = true; }
-      }
+      // Preferences, capacity check-ins, and an optional burden report are
+      // committed together by the backend or not at all.
       setBurdenSource("");
-      if (eventWriteFailed) {
-        setError("Your preferences were saved, but one update could not be recorded. You can try again later.");
-        show("Your preferences were saved. One update could not be recorded.", "error");
-      } else {
-        show("Your support preferences were saved.", "success");
-      }
+      show("Your support preferences were saved.", "success");
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : "";
       setError(message.includes("changed") || message.includes("409")
