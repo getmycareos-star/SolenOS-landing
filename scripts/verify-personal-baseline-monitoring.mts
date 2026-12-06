@@ -243,6 +243,8 @@ console.log("PERSONAL_BASELINE_MONITORING_CONTRACT=PASS");
   assert.match(component, /Decisions and what happened next/);
   assert.match(component, /Decisions recorded/);
   assert.match(component, /Reported outcomes/);
+  assert.match(component, /This decision was withdrawn/);
+  assert.match(component, /This decision is marked closed/);
   assert.match(component, /Still to check/);
   assert.match(component, /A recorded decision does not prove that an action happened/);
   assert.match(component, /not a confirmed usual ability/);
