@@ -10,7 +10,7 @@ type VoiceEntry = {
   assertion_status?: string | null;
   event_time_text?: string | null;
   recorded_at?: string | null;
-  source_context?: { kind?: string; category?: string; source_kind?: string; contributor_label?: string; communication_method?: string | null; support_used?: string | null } | null;
+  source_context?: { kind?: string; category?: string; source_kind?: string; contributor_label?: string; communication_method?: string | null; support_used?: string | null; support_provided?: string | null; record_kind?: string; decision_under_consideration?: string; decision_context?: string | null; participation?: string; person_expression?: string | null; outcome?: string; relationship_to_wishes?: string; rationale?: string | null; unresolved_questions?: string | null; assent_inferred?: boolean } | null;
 };
 
 const CATEGORIES = [
@@ -347,6 +347,17 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           return <article key={entry.id} className="rounded-lg border p-3 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-sm">{categoryLabel}</strong><span className="text-xs">{status.replaceAll("_", " ")}</span></div>
             <p className="whitespace-pre-wrap text-sm">{entry.asserted_value || entry.source_text}</p>
+            {context.record_kind === "care_decision_participation" && <div className="rounded-md bg-muted/40 p-3 text-xs space-y-1">
+              <p><strong>Decision considered:</strong> {context.decision_under_consideration || "Not recorded"}</p>
+              <p><strong>Participation:</strong> {(context.participation || "not recorded").replaceAll("_", " ")}</p>
+              {context.person_expression && <p><strong>Person's expression:</strong> {context.person_expression}</p>}
+              <p><strong>Outcome:</strong> {(context.outcome || "not recorded").replaceAll("_", " ")}</p>
+              <p><strong>Relationship to wishes:</strong> {(context.relationship_to_wishes || "not assessed").replaceAll("_", " ")}</p>
+              {context.decision_context && <p><strong>Context:</strong> {context.decision_context}</p>}
+              {context.rationale && <p><strong>Rationale:</strong> {context.rationale}</p>}
+              {context.unresolved_questions && <p><strong>Unresolved:</strong> {context.unresolved_questions}</p>}
+              <p className="text-amber-800">This record does not establish consent or agreement. Silence or lack of response is not treated as assent.</p>
+            </div>}
             <p className="text-xs text-muted-foreground">{sourceLabel}{context.contributor_label ? ` · ${context.contributor_label}` : ""}{context.communication_method && context.communication_method !== "not_recorded" ? ` · ${COMMUNICATION_METHODS.find(([value]) => value === context.communication_method)?.[1] || "Communication method recorded"}` : ""}{context.support_used ? ` · Support: ${context.support_used}` : ""} · Event date: {entry.event_time_text || "Not recorded"} · Saved: {displayDate(entry.recorded_at)}</p>
             {context.source_kind === "direct_expression" && <p className="text-xs text-amber-800">A caregiver recorded this as an expression from the person. The wording has not been verified as exact, and it has not been confirmed as the person’s current wish or preference.</p>}
             {(canCorrect || canWithdraw) && <div className="space-y-2">
