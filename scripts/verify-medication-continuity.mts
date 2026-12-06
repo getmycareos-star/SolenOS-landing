@@ -1,0 +1,26 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const panel = await readFile(new URL("../src/components/mvp-workspace/MedicationContinuityPanel.tsx", import.meta.url), "utf8");
+const capture = await readFile(new URL("../src/components/workflows/StructuredDailyCapture.tsx", import.meta.url), "utf8");
+const page = await readFile(new URL("../src/app/workspace/care-continuity/page.tsx", import.meta.url), "utf8");
+
+assert.match(panel, /\/care-continuity\/medications\/intelligence/,
+  "care information must load the person-scoped medication continuity assessment");
+assert.match(panel, /Different instructions are recorded/,
+  "caregivers must see unresolved medication instruction conflicts");
+assert.match(panel, /Missing information does not mean an instruction was never given/,
+  "missing fields must not be presented as proof that an instruction does not exist");
+assert.match(panel, /A connection to a medicine has not been established/,
+  "reported possible side effects must not be presented as medication causation");
+assert.match(panel, /SolenOS does not change prescriptions or recommend dose changes/,
+  "caregiver UI must state the no-prescribing boundary");
+assert.match(capture, /medicationRecordAttributes/,
+  "medication capture must support structured instruction details");
+for (const field of ["formulation", "route", "frequency", "schedule", "prescriber", "effective_from", "effective_to", "pharmacy"]) {
+  assert.match(capture, new RegExp(field), `medication capture must preserve ${field}`);
+}
+assert.match(page, /<MedicationContinuityPanel\s*\/>/,
+  "the continuity intelligence must be reachable from Care information");
+
+console.log("Medication continuity UI contract verified.");
