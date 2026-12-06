@@ -52,6 +52,14 @@ type MedicationIntelligence = {
     field_review_timestamp_sources?: Record<string, string>;
     conflict_count: number;
   }>;
+  possible_duplicate_medication_records?: Array<{
+    name: string;
+    medication_ids: string[];
+    strengths: Array<string | null>;
+    doses: Array<string | null>;
+    reason: string;
+    requires_confirmation: true;
+  }>;
   discrepancies?: Array<{
     medication_id: string;
     field: string;
@@ -140,6 +148,7 @@ export function MedicationContinuityPanel() {
 
   const medications = data?.medications || [];
   const discrepancies = data?.discrepancies || [];
+  const possibleDuplicates = data?.possible_duplicate_medication_records || [];
   const gaps = data?.information_gaps || [];
   const given = data?.reported_given_doses || [];
   const missed = data?.reported_missed_or_not_taken_doses || [];
@@ -189,6 +198,20 @@ export function MedicationContinuityPanel() {
                   {item.conflict_count > 0 && <p role="status">Different instructions are recorded. Please have the current instructions confirmed.</p>}
                   <small>Caregiver review does not mean a doctor or pharmacist has independently verified this information.</small>
                 </article>
+              ))}
+            </div>
+          )}
+
+          {possibleDuplicates.length > 0 && (
+            <div className="medication-continuity-panel__section">
+              <h3>More than one record for the same medicine</h3>
+              {possibleDuplicates.map((item, index) => (
+                <p key={item.medication_ids.join("-") + index}>
+                  <strong>{item.name}</strong>
+                  {item.strengths.some(Boolean) ? ` · strengths: ${item.strengths.filter(Boolean).join(" / ")}` : ""}
+                  {item.doses.some(Boolean) ? ` · prescribed doses: ${item.doses.filter(Boolean).join(" / ")}` : ""}
+                  . These may be separate prescriptions or duplicate entries. Confirm before combining, changing or removing any record.
+                </p>
               ))}
             </div>
           )}
