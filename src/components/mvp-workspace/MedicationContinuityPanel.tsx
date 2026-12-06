@@ -227,9 +227,9 @@ export function MedicationContinuityPanel() {
   ) => {
     setReviewDrafts((current) => ({
       ...current,
-      [medicationId]: {
+      [draftKey]: {
         ...defaults,
-        ...current[medicationId],
+        ...current[draftKey],
         ...patch,
       },
     }));
