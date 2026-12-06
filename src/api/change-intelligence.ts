@@ -297,6 +297,7 @@ export async function createSignificanceAssessmentReview(
   ) as { review: SignificanceAssessmentReview; idempotent_replay: boolean };
 }
 
+export type ChangeDetail = {
   change: PersistedChange;
   evidence: ChangeEvidence[];
   assertions: ChangeAssertionEvidence[];
