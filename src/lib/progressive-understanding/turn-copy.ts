@@ -57,20 +57,20 @@ export function buildProgressiveTurnCopy(params: {
     };
   }
 
-  let confirmation_title = "Care situation updated";
-  let confirmation_body = "Connected to what was already held.";
+  let confirmation_title = "Update saved";
+  let confirmation_body = "Your new note is now with the earlier information.";
   let understanding_heading = "What we know so far";
   let insufficiency_note: string | null = null;
 
   if (effect === "answers_uncertainty") {
     confirmation_body = "That helped — something unclear is now clearer.";
   } else if (effect === "invalidates_understanding") {
-    confirmation_title = "Care situation updated";
-    confirmation_body = "The latest update changed the current understanding.";
+    confirmation_title = "Update saved";
+    confirmation_body = "Your latest note changes what we know so far.";
   } else if (effect === "introduces_new_dimension") {
-    confirmation_body = "A new part of today's understanding was added.";
+    confirmation_body = "Your note adds another detail about today.";
   } else if (stage === "synthesizing" || effect === "strengthens_pattern") {
-    confirmation_body = "Updated today's care situation.";
+    confirmation_body = "Your latest note adds to the care information for today.";
   }
 
   if (stage === "forming" && effect !== "answers_uncertainty") {
