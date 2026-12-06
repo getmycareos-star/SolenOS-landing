@@ -145,6 +145,7 @@ export function toCaregiverPsychologicalLoadPayload(
     emotionalValidationMessage: result.emotionalValidation?.message ?? null,
     whatNotToDoToday: result.containmentMode.whatNotToDoToday,
     guaranteeOk: result.guarantee.ok,
+    caregiverImpactReported: result.highSignalStress.caregiverImpactReported,
     acuteCaregiverBurnoutRiskState: result.highSignalStress.acuteCaregiverBurnoutRiskState,
     highSignalStressEngaged:
       result.highSignalStress.signals.emotionalHarm.detected ||
