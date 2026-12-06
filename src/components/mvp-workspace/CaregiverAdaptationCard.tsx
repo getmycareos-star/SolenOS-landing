@@ -12,6 +12,7 @@ import {
   loadFamilyCapacitySummary,
   loadAdaptationRevisions,
   restoreAdaptationRevision,
+  type AdaptationBurdenReport,
   type PersistedAdaptationRevision,
   type PersistedAdaptationProfile,
   type FamilyCapacitySummary,
@@ -34,7 +35,7 @@ export function CaregiverAdaptationCard() {
   const [responseLength, setResponseLength] = useState<"short" | "standard" | "expanded">("standard");
   const [interactionDensity, setInteractionDensity] = useState<"reduced" | "standard" | "expanded">("standard");
   const [reminderTolerance, setReminderTolerance] = useState<"low" | "standard">("standard");
-  const [burdenSource, setBurdenSource] = useState("");
+  const [burdenSource, setBurdenSource] = useState<AdaptationBurdenReport["source"] | "">("");
   const [burdenIntensity, setBurdenIntensity] = useState<"low" | "moderate" | "high">("moderate");
   const [family, setFamily] = useState<FamilyCapacitySummary | null>(null);
   const [revisions, setRevisions] = useState<PersistedAdaptationRevision[]>([]);
