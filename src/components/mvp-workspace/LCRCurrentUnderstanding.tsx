@@ -2201,7 +2201,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                           <p className="lcr-entry-status">There is not enough comparable information to describe a change.</p>
                         )}
                       {profile.preserved_ability_observed && (
-                        <p>The person was recorded doing this independently in at least one observation.</p>
+                        <p>Some ability to do this independently was recorded in at least one observation.</p>
                       )}
                       {profile.potential_support_gap === "potential_support_gap" && (
                         <p className="lcr-entry-status">A possible difference between the help recorded as needed and the help recorded as received was identified.</p>
