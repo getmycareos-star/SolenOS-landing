@@ -1,5 +1,7 @@
 /** Regression contracts for person-specific longitudinal baseline monitoring. */
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import type { CanonicalCareEvent } from "../src/lib/situation-entry/types";
 import {
   computeDomainTrajectory,
@@ -210,3 +212,20 @@ assert.equal(computeDomainTrajectory([
 }
 
 console.log("PERSONAL_BASELINE_MONITORING_CONTRACT=PASS");
+
+
+// The backend's person-understanding projection is surfaced as a read-only,
+// caregiver-readable section in the existing Care Record response.
+{
+  const component = fs.readFileSync(
+    path.join(process.cwd(), "src/components/mvp-workspace/LCRCurrentUnderstanding.tsx"),
+    "utf8",
+  );
+  assert.match(component, /type PersonUnderstandingDimension/);
+  assert.match(component, /person_understanding\?: PersonUnderstanding/);
+  assert.match(component, /What we understand about their usual life/);
+  assert.match(component, /saved reports, not how often the person was observed/);
+  assert.match(component, /missing information does not mean that nothing has changed/);
+  assert.match(component, /dimension\.baseline_status === "established"/);
+  assert.match(component, /dimension\.status === "unknown"/);
+}
