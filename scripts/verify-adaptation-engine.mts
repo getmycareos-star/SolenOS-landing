@@ -96,6 +96,32 @@ const burdenThenUnknown = buildAdaptationPolicy({
 });
 assert.equal(burdenThenUnknown.level, "simplified",
   "choosing not to report current capacity must not be treated as recovery");
+
+const recoveryThenUnknown = buildAdaptationPolicy({
+  now,
+  signals: [
+    {
+      kind: "burden_source_reported",
+      occurredAt: "2026-12-01T12:00:00.000Z",
+      source: "caregiver_report",
+      data: { source: "night_supervision", intensity: "high" },
+    },
+    {
+      kind: "capacity_check_in",
+      occurredAt: "2026-12-03T12:00:00.000Z",
+      source: "caregiver_report",
+      data: { capacity: "normal" },
+    },
+    {
+      kind: "capacity_check_in",
+      occurredAt: "2026-12-05T12:00:00.000Z",
+      source: "caregiver_report",
+      data: { capacity: "unknown" },
+    },
+  ],
+});
+assert.equal(recoveryThenUnknown.level, "standard",
+  "a later unknown answer must not reactivate a burden report already cleared by recovery");
 assert.equal(mayDeferAdaptationItem({ priority: "normal" }), true);
 assert.equal(mayDeferAdaptationItem({ priority: "critical" }), false);
 assert.equal(mayDeferAdaptationItem({ priority: "high" }), false);
