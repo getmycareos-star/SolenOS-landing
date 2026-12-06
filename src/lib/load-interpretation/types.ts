@@ -19,7 +19,7 @@ export type DetectedLoadSignals = {
 export type LoadInterpretation = {
   emotionalLoadScore: number;
   sleepRisk: number;
-  burnoutProbability: number;
+  burnoutProbability: number | null;
   uncertaintyIndex: number;
   primaryContributors: string[];
   burdenSummary: string;
@@ -36,7 +36,7 @@ export type LoadInterpretationBoost = {
 export type LoadInterpretationLayerPayload = {
   emotionalLoadScore: number;
   sleepRisk: number;
-  burnoutProbability: number;
+  burnoutProbability: number | null;
   uncertaintyIndex: number;
   loadFirstMode: boolean;
   primaryContributors: readonly string[];
