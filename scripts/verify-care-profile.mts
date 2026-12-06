@@ -276,7 +276,9 @@ console.log("✓ care profile wired in analyze pipeline");
 
 if (!pipelineSource.includes("loadPersistedCareProfileState()") ||
     !pipelineSource.includes("savePersistedCareProfileState(") ||
-    !pipelineSource.includes("initialState: persistedCareProfileState")) {
+    !pipelineSource.includes("initialState") ||
+    !pipelineSource.includes("status === 409") ||
+    !pipelineSource.includes("const latest = await loadPersistedCareProfileState()")) {
   throw new Error("Care Profile Layer must restore and persist its scoped PostgreSQL state");
 }
 const persistenceSource = fs.readFileSync(
