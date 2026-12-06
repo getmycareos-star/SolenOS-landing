@@ -28,6 +28,9 @@ type MedicationIntelligence = {
   }>;
   reported_missed_or_not_taken_doses?: Array<{ title: string; occurred_at?: string | null }>;
   reported_withheld_doses?: Array<{ title: string; occurred_at?: string | null }>;
+  reported_refusals?: Array<{ title: string; occurred_at?: string | null }>;
+  reported_uncertain_administration?: Array<{ title: string; occurred_at?: string | null }>;
+  scheduled_doses_not_confirmed_as_given?: Array<{ title: string; occurred_at?: string | null }>;
   reported_treatment_changes?: Array<{ title: string; occurred_at?: string | null; requires_confirmation: true }>;
   reported_possible_side_effects?: Array<{ title: string; occurred_at?: string | null; causation_established: false }>;
   reported_availability_issues?: Array<{ title: string; occurred_at?: string | null }>;
@@ -91,6 +94,9 @@ export function MedicationContinuityPanel() {
   const gaps = data?.information_gaps || [];
   const missed = data?.reported_missed_or_not_taken_doses || [];
   const withheld = data?.reported_withheld_doses || [];
+  const refusals = data?.reported_refusals || [];
+  const uncertainAdministration = data?.reported_uncertain_administration || [];
+  const scheduledDoses = data?.scheduled_doses_not_confirmed_as_given || [];
   const treatmentChanges = data?.reported_treatment_changes || [];
   const sideEffects = data?.reported_possible_side_effects || [];
   const availability = data?.reported_availability_issues || [];
@@ -167,6 +173,27 @@ export function MedicationContinuityPanel() {
             <div className="medication-continuity-panel__section">
               <h3>Reported doses withheld</h3>
               {withheld.slice(0, 5).map((item, index) => <p key={index}>{item.title || "A dose was reported as withheld."} This is recorded separately from a missed dose.</p>)}
+            </div>
+          )}
+
+          {refusals.length > 0 && (
+            <div className="medication-continuity-panel__section">
+              <h3>Reported doses refused</h3>
+              {refusals.slice(0, 5).map((item, index) => <p key={index}>{item.title || "A dose was reported as refused."}</p>)}
+            </div>
+          )}
+
+          {uncertainAdministration.length > 0 && (
+            <div className="medication-continuity-panel__section">
+              <h3>Administration not confirmed</h3>
+              {uncertainAdministration.slice(0, 5).map((item, index) => <p key={index}>{item.title || "The caregiver was unsure whether a dose was given."}</p>)}
+            </div>
+          )}
+
+          {scheduledDoses.length > 0 && (
+            <div className="medication-continuity-panel__section">
+              <h3>Planned doses (not confirmed as given)</h3>
+              {scheduledDoses.slice(0, 5).map((item, index) => <p key={index}>{item.title || "A dose was scheduled."} A planned dose is not evidence that it was administered.</p>)}
             </div>
           )}
 
