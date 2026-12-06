@@ -743,6 +743,19 @@ type CurrentCareProjection = {
     };
     interpretation_limit?: string;
   };
+  caregiver_perspectives?: {
+    status?: string;
+    history_complete?: boolean;
+    different_perspective_count?: number;
+    differences?: Array<{
+      claim_type: string;
+      status: string;
+      statements: Array<{ record_id: string; content: string; recorded_at?: string | null; context?: string | null }>;
+      interpretation_limit?: string;
+    }>;
+    has_more?: boolean;
+    interpretation_limit?: string;
+  };
   relationship_understanding?: {
     status?: string;
     history_complete?: boolean;
@@ -2861,6 +2874,33 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
           </ul>
           {(projection.relationship_understanding.active_relationships?.length ?? 0) > 3 && (
             <p className="lcr-entry-status">More related care details are available in the full care history.</p>
+          )}
+        </section>
+      )}
+
+      {projection?.caregiver_perspectives?.status === "available"
+        && projection.caregiver_perspectives.history_complete === true
+        && (projection.caregiver_perspectives.differences?.length ?? 0) > 0 && (
+        <section className="lcr-current-fact" aria-labelledby="lcr-caregiver-perspectives-heading">
+          <h3 id="lcr-caregiver-perspectives-heading">Different caregiver perspectives</h3>
+          <p>Caregivers have shared different views about these topics. We keep each account separate rather than choosing which person is right.</p>
+          <ul className="lcr-current-facts">
+            {(projection.caregiver_perspectives.differences ?? []).slice(0, 2).map((difference, index) => (
+              <li key={`${difference.claim_type}-${index}`}>
+                <strong>{caregiverSafeAssistantText(difference.claim_type.replace(/[_-]+/g, " ")) || "Care topic"}</strong>
+                <ul>
+                  {difference.statements.slice(0, 4).map((statement) => (
+                    <li key={statement.record_id}>
+                      <p>{caregiverSafeAssistantText(statement.content)}</p>
+                      {statement.recorded_at && <small>Shared {new Date(statement.recorded_at).toLocaleDateString("en-US")}</small>}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+          {projection.caregiver_perspectives.has_more && (
+            <p className="lcr-entry-status">More shared perspectives are available in the full care history.</p>
           )}
         </section>
       )}
