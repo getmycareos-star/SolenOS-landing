@@ -22,6 +22,10 @@ type FollowUp = {
   due_at?: string | null;
   status_note?: string | null;
 };
+type EvidenceOption = {
+  id: string;
+  label: string;
+};
 type SafetyIncident = {
   id: string;
   category: string;
@@ -82,6 +86,12 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
   const [windowEnd, setWindowEnd] = useState("");
   const [context, setContext] = useState("");
   const [resolutionNotes, setResolutionNotes] = useState<Record<string, string>>({});
+  const [mitigationFor, setMitigationFor] = useState<string | null>(null);
+  const [mitigationAction, setMitigationAction] = useState("");
+  const [mitigationStatus, setMitigationStatus] = useState("planned");
+  const [mitigationNote, setMitigationNote] = useState("");
+  const [evidenceOptions, setEvidenceOptions] = useState<EvidenceOption[]>([]);
+  const [selectedEvidenceIds, setSelectedEvidenceIds] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -166,6 +176,66 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
       await load();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "The supervision report could not be saved.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function openMitigation(incidentId: string) {
+    setMitigationFor(incidentId);
+    setError("");
+    try {
+      const rows = await getJSON(
+        `/care-continuity/assertions/${encodeURIComponent(personId)}?limit=200`,
+      );
+      const options: EvidenceOption[] = [];
+      if (Array.isArray(rows)) {
+        for (const row of rows as Array<{ id?: string; asserted_value?: string; source_text?: string; assertion_status?: string; evidence_ids?: string[] }>) {
+          if (row.assertion_status !== "accepted" || !Array.isArray(row.evidence_ids)) continue;
+          const label = (row.asserted_value || row.source_text || "Saved care information").trim();
+          for (const id of row.evidence_ids) {
+            if (typeof id === "string" && id && !options.some((item) => item.id === id)) {
+              options.push({ id, label: label.slice(0, 180) });
+            }
+          }
+        }
+      }
+      setEvidenceOptions(options);
+    } catch {
+      setEvidenceOptions([]);
+      setError("Saved care sources could not be loaded. You can still record a planned or in-progress change.");
+    }
+  }
+
+  async function saveMitigation(incidentId: string) {
+    if (!mitigationAction.trim()) {
+      setError("Describe what was changed or what is being done.");
+      return;
+    }
+    if (mitigationStatus === "verified_complete" && (!mitigationNote.trim() || selectedEvidenceIds.length === 0)) {
+      setError("To mark a hazard fix as checked, add a note and select at least one saved care source.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await patchJSON(`/safety/incidents/${encodeURIComponent(incidentId)}`, {
+        action: "record_hazard_mitigation",
+        action_taken: mitigationAction.trim(),
+        status: mitigationStatus,
+        verification_note: mitigationNote.trim(),
+        evidence_ids: mitigationStatus === "verified_complete" ? selectedEvidenceIds : [],
+      });
+      setMitigationFor(null);
+      setMitigationAction("");
+      setMitigationStatus("planned");
+      setMitigationNote("");
+      setSelectedEvidenceIds([]);
+      setNotice("Hazard update saved. A reported fix is kept separate from a checked fix.");
+      await load();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "The hazard update could not be saved.");
     } finally {
       setBusy(false);
     }
@@ -258,7 +328,12 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 <span className="rounded-full border border-[var(--border)] px-2 py-1 text-xs text-[var(--text)]">{STATUS_LABELS[incident.status] || incident.status}</span>
               </div>
               {incident.source_review_state === "review_required" ? <p className="mt-2 text-xs text-amber-800">Some linked information needs to be checked again before it can support a current conclusion.</p> : null}
-              {incident.category === "environmental_hazard" && incident.hazard_mitigation?.status !== "verified_complete" ? <p className="mt-2 text-xs text-[var(--muted)]">A hazard stays open until its mitigation has been checked and supported by current evidence.</p> : null}
+              {incident.category === "environmental_hazard" ? (
+                <div className="mt-2">
+                  <p className="text-xs text-[var(--muted)]">Hazard mitigation: {incident.hazard_mitigation?.status?.replaceAll("_", " ") || "not recorded"}. A reported fix is not the same as a checked fix.</p>
+                  {!closed ? <button type="button" disabled={busy} onClick={() => void openMitigation(incident.id)} className="mt-2 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Record hazard update</button> : null}
+                </div>
+              ) : null}
               {latest ? (
                 <div className="mt-2 rounded-lg bg-[var(--surface)] p-2 text-xs text-[var(--text)]">
                   <strong>Latest supervision report:</strong> {latest.supervision_need.replaceAll("_", " ")} · {latest.coverage_status.replaceAll("_", " ")} · {latest.left_alone_outcome.replaceAll("_", " ")}
@@ -278,11 +353,46 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 ) : null}
                 {!closed ? <button type="button" disabled={busy} onClick={() => setReviewFor(reviewFor === incident.id ? null : incident.id)} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add supervision review</button> : null}
               </div>
-              {!closed && ["resolved", "dismissed"].some((status) => status === "resolved") && incident.category !== "environmental_hazard" ? (
+              {!closed && incident.category !== "environmental_hazard" ? (
                 <label className="mt-2 grid gap-1 text-xs text-[var(--muted)]">
                   Resolution note
                   <input value={resolutionNotes[incident.id] || ""} onChange={(event) => setResolutionNotes((current) => ({ ...current, [incident.id]: event.target.value }))} maxLength={2000} className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]" placeholder="What changed or was checked?" />
                 </label>
+              ) : null}
+              {mitigationFor === incident.id ? (
+                <div className="mt-3 grid gap-2 rounded-lg border border-[var(--border)] p-3">
+                  <h5 className="text-sm font-semibold text-[var(--text)]">What has been done about this hazard?</h5>
+                  <label className="grid gap-1 text-xs text-[var(--muted)]">Change or action
+                    <textarea value={mitigationAction} onChange={(event) => setMitigationAction(event.target.value)} rows={2} maxLength={2000} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]" />
+                  </label>
+                  <label className="grid gap-1 text-xs text-[var(--muted)]">Progress
+                    <select value={mitigationStatus} onChange={(event) => setMitigationStatus(event.target.value)} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]">
+                      <option value="planned">Planned</option>
+                      <option value="in_progress">In progress</option>
+                      <option value="reported_complete">Reported complete — not checked yet</option>
+                      <option value="not_effective">Did not fix the hazard</option>
+                      <option value="verified_complete">Checked and supported by saved care information</option>
+                    </select>
+                  </label>
+                  {mitigationStatus === "verified_complete" ? (
+                    <>
+                      <label className="grid gap-1 text-xs text-[var(--muted)]">What was checked?
+                        <textarea value={mitigationNote} onChange={(event) => setMitigationNote(event.target.value)} rows={2} maxLength={2000} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]" />
+                      </label>
+                      <p className="text-xs text-[var(--muted)]">Select a saved, accepted care source that supports the check. If the source is not here, first save and accept the relevant update in Daily Care or the Care Record.</p>
+                      {evidenceOptions.length ? evidenceOptions.map((option) => (
+                        <label key={option.id} className="flex items-start gap-2 text-xs text-[var(--text)]">
+                          <input type="checkbox" checked={selectedEvidenceIds.includes(option.id)} onChange={(event) => setSelectedEvidenceIds((current) => event.target.checked ? [...current, option.id] : current.filter((id) => id !== option.id))} />
+                          <span>{option.label}</span>
+                        </label>
+                      )) : <p className="text-xs text-amber-800">No accepted source with a linked record is available. Do not mark this fix as checked yet.</p>}
+                    </>
+                  ) : null}
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" disabled={busy} onClick={() => void saveMitigation(incident.id)} className="rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-medium text-white">Save hazard update</button>
+                    <button type="button" disabled={busy} onClick={() => setMitigationFor(null)} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs">Cancel</button>
+                  </div>
+                </div>
               ) : null}
               {reviewFor === incident.id ? (
                 <div className="mt-3 grid gap-2 rounded-lg border border-[var(--border)] p-3">
