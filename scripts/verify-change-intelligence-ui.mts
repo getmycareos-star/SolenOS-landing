@@ -10,6 +10,7 @@ import path from "node:path";
 
 const root = process.cwd();
 const panel = fs.readFileSync(path.join(root, "src/components/mvp-workspace/ChangeIntelligencePanel.tsx"), "utf8");
+const situationResponse = fs.readFileSync(path.join(root, "src/components/mvp-workspace/SituationResponsePanel.tsx"), "utf8");
 const api = fs.readFileSync(path.join(root, "src/api/change-intelligence.ts"), "utf8");
 const historyPanel = fs.readFileSync(path.join(root, "src/components/mvp-workspace/CareChangeHistoryPanel.tsx"), "utf8");
 const lcr = fs.readFileSync(path.join(root, "src/components/mvp-workspace/LCRCurrentUnderstanding.tsx"), "utf8");
@@ -316,4 +317,17 @@ assert(
     && /Difficulty with washing or dressing/.test(behaviouralPanel)
     && /What happened afterwards/.test(behaviouralPanel),
   "behaviour and care-context labels must use words familiar to family caregivers",
+);
+
+
+assert(
+  /function CideUrgentSafetyNotice/.test(situationResponse)
+    && /role="alert" aria-live="assertive"/.test(situationResponse)
+    && /listCideDecisions\(session\.person\.id\)/.test(situationResponse),
+  "a saved Daily Care response must surface a matching immediate safety decision without waiting for the Companion",
+);
+assert(
+  /source_snapshot\.source_id/.test(situationResponse)
+    && /item\.evidence_ids\.some/.test(situationResponse),
+  "immediate safety guidance must match the saved event or its evidence, not an unrelated decision for the same person",
 );

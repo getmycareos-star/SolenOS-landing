@@ -1,7 +1,15 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
 import type { SituationResponse } from "@/lib/situation-entry";
 import { SituationResponsePanel } from "./SituationResponsePanel";
+import { listCideDecisions, type CideDecision } from "@/api/change-intelligence";
+
+jest.mock("@/api/client", () => ({
+  ensureAnonymousSession: jest.fn(async () => ({ person: { id: "person-1" } })),
+}));
+jest.mock("@/api/change-intelligence", () => ({
+  listCideDecisions: jest.fn(async () => []),
+}));
 
 jest.mock("@/lib/living-care-record-ux", () => ({
   buildLivingCareRecordResponse: jest.fn(() => ({})),
@@ -88,5 +96,53 @@ describe("reconstructed care-situation disclosure", () => {
     );
 
     expect(screen.queryByRole("status")).toBeNull();
+  });
+});
+
+
+describe("immediate safety guidance from saved CIDE decisions", () => {
+  it("shows emergency guidance in the saved-care response without waiting for the Companion", async () => {
+    jest.mocked(listCideDecisions).mockResolvedValueOnce([{
+      id: "decision-urgent-1",
+      person_id: "person-1",
+      title: "A possible emergency warning sign was reported",
+      decision_text: "A reported symptom may need immediate safety attention. This is not a diagnosis.",
+      classification: "immediate_safety_concern",
+      urgency: "immediate",
+      severity: "not_clinically_scored",
+      confidence: null,
+      recommended_action: "If this is happening now, call local emergency services now. Do not wait for AI analysis.",
+      escalation_reason: "A possible time-critical warning sign was reported.",
+      known_information: [],
+      missing_information: [],
+      conflicting_information: [],
+      evidence_ids: ["evidence-urgent-1"],
+      source_snapshot: { source_type: "care_event", source_id: "event-urgent-1" },
+      created_at: "2026-12-06T10:00:00Z",
+      supersedes_decision_id: null,
+      outcomes: [],
+    } as unknown as CideDecision]);
+
+    const response = {
+      ok: true,
+      care_event_id: "event-urgent-1",
+      evidence_id: "evidence-urgent-1",
+      events: [{ id: "event-urgent-1", title: "Sudden confusion was reported." }],
+      active_care_situation: undefined,
+      active_care_situation_turn: undefined,
+    } as unknown as SituationResponse;
+
+    render(
+      <SituationResponsePanel
+        response={response}
+        rawInput="The person became suddenly confused."
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert", { name: "Immediate safety guidance" })).toBeTruthy();
+    });
+    expect(screen.getByText(/call local emergency services now/i)).toBeTruthy();
+    expect(screen.getByText(/Do not wait for further AI analysis/i)).toBeTruthy();
   });
 });

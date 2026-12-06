@@ -1,6 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type { SituationResponse } from "@/lib/situation-entry";
+import { ensureAnonymousSession } from "@/api/client";
+import { listCideDecisions, type CideDecision } from "@/api/change-intelligence";
 import { buildLivingCareRecordResponse } from "@/lib/living-care-record-ux";
 import { LivingCareRecordPanel } from "./LivingCareRecordPanel";
 import { LcrQwenInterpretation } from "./LcrQwenInterpretation";
@@ -31,6 +34,72 @@ function persistedSourceEventId(response: SituationResponse): string | null {
     receipt.events?.find((event) => Boolean(event.id))?.id ||
     receipt.events_created?.find((event) => Boolean(event.id))?.id;
   return typeof id === "string" && id.trim() ? id.trim() : null;
+}
+
+
+function CideUrgentSafetyNotice({ response }: { response: SituationResponse }) {
+  const receipt = response as SituationResponse & {
+    ok?: boolean;
+    evidence_id?: string;
+    care_event_id?: string;
+    events?: Array<{ id?: string; evidence_id?: string }>;
+    events_created?: Array<{ id?: string; evidence_id?: string }>;
+  };
+  const eventIds = [
+    receipt.care_event_id,
+    ...(receipt.events ?? []).map((event) => event.id),
+    ...(receipt.events_created ?? []).map((event) => event.id),
+  ].filter((value): value is string => typeof value === "string" && Boolean(value.trim()));
+  const evidenceIds = [
+    receipt.evidence_id,
+    ...(receipt.events ?? []).map((event) => event.evidence_id),
+    ...(receipt.events_created ?? []).map((event) => event.evidence_id),
+  ].filter((value): value is string => typeof value === "string" && Boolean(value.trim()));
+  const eventKey = [...new Set(eventIds)].sort().join("|");
+  const evidenceKey = [...new Set(evidenceIds)].sort().join("|");
+  const [decision, setDecision] = useState<CideDecision | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setDecision(null);
+    if (receipt.ok !== true || (!eventKey && !evidenceKey)) {
+      return () => { active = false; };
+    }
+    async function loadUrgentDecision() {
+      try {
+        const session = await ensureAnonymousSession();
+        if (!session.person?.id || !active) return;
+        const decisions = await listCideDecisions(session.person.id);
+        if (!active) return;
+        const matching = decisions.find((item) => {
+          if (item.classification !== "immediate_safety_concern") return false;
+          const snapshot = item.source_snapshot ?? {};
+          const sourceId = typeof snapshot.source_id === "string" ? snapshot.source_id : "";
+          const linkedEvidence = Array.isArray(snapshot.evidence_ids)
+            ? snapshot.evidence_ids.filter((value): value is string => typeof value === "string")
+            : [];
+          return eventIds.includes(sourceId)
+            || item.evidence_ids.some((id) => evidenceIds.includes(id))
+            || linkedEvidence.some((id) => evidenceIds.includes(id));
+        });
+        if (matching) setDecision(matching);
+      } catch {
+        // Failure to load the advisory layer must not change the saved care entry.
+      }
+    }
+    void loadUrgentDecision();
+    return () => { active = false; };
+  }, [receipt.ok, eventKey, evidenceKey]);
+
+  if (!decision) return null;
+  return (
+    <section className="workspace-status-warning" role="alert" aria-live="assertive" aria-label="Immediate safety guidance">
+      <h3>Possible emergency warning sign</h3>
+      <p>{decision.decision_text || "A saved care update may describe a time-critical safety concern."}</p>
+      <p><strong>{decision.recommended_action || "If the person may be in immediate danger, contact local emergency services now."}</strong></p>
+      <p>This is safety guidance, not a diagnosis. Do not wait for further AI analysis.</p>
+    </section>
+  );
 }
 
 /**
@@ -76,6 +145,7 @@ export function SituationResponsePanel({
       return (
         <section className="panel panel-output situation-response" aria-label="Care Record" role="status">
           <div className="workspace-panel-inner lcr-side">
+            <CideUrgentSafetyNotice response={response} />
             <h3>Your update was saved to your Care Record</h3>
             <p>
               Your update was saved, but SolenOS could not refresh your Care Record. We won’t ask you to submit the same information again.
@@ -127,6 +197,7 @@ export function SituationResponsePanel({
 
   return (
     <section className="panel panel-output situation-response" aria-label="Care Record">
+      <CideUrgentSafetyNotice response={response} />
       {isReconstructedProjection && (
         <p className="workspace-status-warning" role="status">
           This summary was put together from saved care updates. Some details about how they fit together may not be available yet.
