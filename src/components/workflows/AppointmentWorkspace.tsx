@@ -526,6 +526,43 @@ export default function AppointmentWorkspace() {
     })))
   }
 
+  const healthcareEvidenceOptions = () => {
+    const options = (brief?.documents || []).filter(document =>
+      typeof document.source_evidence_id === 'string'
+      && attachedEvidenceIds.includes(document.source_evidence_id)
+    )
+    if (
+      pendingDocumentEvidenceId
+      && attachedEvidenceIds.includes(pendingDocumentEvidenceId)
+      && !options.some(document => document.source_evidence_id === pendingDocumentEvidenceId)
+    ) {
+      options.push({
+        source_evidence_id: pendingDocumentEvidenceId,
+        filename: pendingDocumentName || 'Recently linked document',
+      } as NonNullable<PreparationBrief['documents']>[number])
+    }
+    return options
+  }
+
+  const renderHealthcareEvidencePicker = (
+    selectedEvidenceIds: string[] | undefined,
+    onChange: (evidenceIds: string[]) => void,
+  ) => {
+    const options = healthcareEvidenceOptions()
+    if (!options.length) return null
+    return <details className="guided-optional-capture">
+      <summary>Link a supporting document (optional)</summary>
+      <label className="guided-capture-label">Documents that support this item
+        <select multiple value={selectedEvidenceIds || []} onChange={event => onChange(Array.from(event.currentTarget.selectedOptions).map(option => option.value))}>
+          {options.map((document, index) => <option key={document.source_evidence_id || index} value={document.source_evidence_id || ''}>
+            {caregiverSourceText(document.filename) || 'Saved document'}{document.recorded_at ? ' · ' + new Date(document.recorded_at).toLocaleDateString() : ''}
+          </option>)}
+        </select>
+      </label>
+      <p className="guided-footnote">Only documents linked to this appointment are listed. A document is source material; it does not by itself verify the summary above.</p>
+    </details>
+  }
+
   useEffect(() => {
     if (!open) return
     let cancelled = false
@@ -1306,6 +1343,8 @@ export default function AppointmentWorkspace() {
               <section className="guided-optional-capture" aria-label="Investigations and results">
                 <h5>Tests and results</h5>
                 {investigations.map((item, index) => <div className="guided-optional-capture" key={item.id}>
+                  {renderHealthcareEvidencePicker(item.evidence_ids, evidence_ids => { setHealthcareInteractionEnabled(true); setInvestigations (current => current.map((entry, i) => i === index ? { ...entry, evidence_ids } : entry)) })}
+
                   <label className="guided-capture-label">Test or investigation
                     <input value={item.name} onChange={event => { setHealthcareInteractionEnabled(true); setInvestigations(current => current.map((entry, i) => i === index ? { ...entry, name: event.target.value } : entry)) }} placeholder="For example, blood test or scan" />
                   </label>
@@ -1355,6 +1394,8 @@ export default function AppointmentWorkspace() {
               <section className="guided-optional-capture" aria-label="Referrals">
                 <h5>Referrals</h5>
                 {referrals.map((item, index) => <div className="guided-optional-capture" key={item.id}>
+                  {renderHealthcareEvidencePicker(item.evidence_ids, evidence_ids => { setHealthcareInteractionEnabled(true); setReferrals (current => current.map((entry, i) => i === index ? { ...entry, evidence_ids } : entry)) })}
+
                   <label className="guided-capture-label">Specialist or service
                     <input value={item.specialty_or_provider} onChange={event => { setHealthcareInteractionEnabled(true); setReferrals(current => current.map((entry, i) => i === index ? { ...entry, specialty_or_provider: event.target.value } : entry)) }} placeholder="For example, memory clinic" />
                   </label>
@@ -1398,6 +1439,8 @@ export default function AppointmentWorkspace() {
               <section className="guided-optional-capture" aria-label="Questions that still need an answer">
                 <h5>Questions that still need an answer</h5>
                 {healthcareQuestions.map((item, index) => <div className="guided-optional-capture" key={item.id}>
+                  {renderHealthcareEvidencePicker(item.evidence_ids, evidence_ids => { setHealthcareInteractionEnabled(true); setHealthcareQuestions (current => current.map((entry, i) => i === index ? { ...entry, evidence_ids } : entry)) })}
+
                   <label className="guided-capture-label">Question
                     <textarea rows={2} value={item.question} onChange={event => { setHealthcareInteractionEnabled(true); setHealthcareQuestions(current => current.map((entry, i) => i === index ? { ...entry, question: event.target.value } : entry)) }} placeholder="What did the family still need to ask?" />
                   </label>
@@ -1430,6 +1473,8 @@ export default function AppointmentWorkspace() {
               <section className="guided-optional-capture" aria-label="Clinical recommendations">
                 <h5>Recommendations and discharge instructions</h5>
                 {recommendations.map((item, index) => <div className="guided-optional-capture" key={item.id}>
+                  {renderHealthcareEvidencePicker(item.evidence_ids, evidence_ids => { setHealthcareInteractionEnabled(true); setRecommendations (current => current.map((entry, i) => i === index ? { ...entry, evidence_ids } : entry)) })}
+
                   <label className="guided-capture-label">Recommendation (optional)
                     <textarea rows={2} value={item.text} onChange={event => { setHealthcareInteractionEnabled(true); setRecommendations(current => current.map((entry, i) => i === index ? { ...entry, text: event.target.value } : entry)) }} placeholder="What was recommended?" />
                   </label>
@@ -1457,6 +1502,8 @@ export default function AppointmentWorkspace() {
                 <button type="button" className="guided-secondary" onClick={() => { setHealthcareInteractionEnabled(true); setRecommendations(current => [...current, { id: newHealthcareItemId('recommendation'), text: '', status: 'reported', follow_up_required: false }]) }}>Add a recommendation</button>
 
                 {dischargeInstructions.map((item, index) => <div className="guided-optional-capture" key={item.id}>
+                  {renderHealthcareEvidencePicker(item.evidence_ids, evidence_ids => { setHealthcareInteractionEnabled(true); setDischargeInstructions (current => current.map((entry, i) => i === index ? { ...entry, evidence_ids } : entry)) })}
+
                   <label className="guided-capture-label">Discharge instruction (optional)
                     <textarea rows={2} value={item.text} onChange={event => { setHealthcareInteractionEnabled(true); setDischargeInstructions(current => current.map((entry, i) => i === index ? { ...entry, text: event.target.value } : entry)) }} placeholder="What was written or said at discharge?" />
                   </label>
