@@ -61,8 +61,8 @@ assert(!/\bconfidence\b/i.test(panel), "uncalibrated model confidence must not b
 assert(/monitoring_dimensions\?: string\[\]/.test(baselinePanel), "canonical backend monitoring dimensions must be consumed when available");
 assert(/dimensionsForRow\(row\)\.includes\(dimension\.id\)/.test(baselinePanel), "monitoring records must use canonical dimension mapping");
 assert(/Array\.isArray\(row\.monitoring_dimensions\)/.test(baselinePanel), "an explicit empty backend dimension list must remain unclassified rather than falling back to guesses");
-assert(/Other recorded monitoring information/.test(baselinePanel), "unclassified monitoring records must remain visible instead of disappearing");
-assert(/do not yet map safely[\s\S]*?guessed category/.test(baselinePanel), "unclassified monitoring records must disclose taxonomy limitations");
+assert(/Other care information/.test(baselinePanel), "unclassified monitoring records must remain visible instead of disappearing");
+assert(/Some details do not fit the sections above[\s\S]*?guessing where they belong/.test(baselinePanel), "unclassified monitoring records must disclose taxonomy limitations");
 assert(/fall\(\?:s\|en\)\?\(\?! asleep\)/.test(fs.readFileSync(path.join(root, "src/lib/baseline-intelligence-engine/contract-constants.ts"), "utf8")), "ordinary falling asleep language must not be classified as a mobility fall");
 assert(!/changes\.slice\(0,\s*8\)/.test(panel), "change history must not be silently truncated to eight rows");
 assert(!/patterns\.slice\(0,\s*8\)/.test(panel), "pattern history must not be silently truncated to eight rows");
@@ -185,7 +185,7 @@ assert(
   "baseline completeness must require both covered observations and complete history",
 );
 assert(
-  /No comparable baseline is available[\s\S]*?does not mean the person's condition is unchanged/.test(baselinePanel),
+  /There are not enough earlier notes to compare with yet[\s\S]*?does not mean nothing has changed/.test(baselinePanel),
   "missing baseline must never be presented as evidence of stability",
 );
 assert(
@@ -209,15 +209,15 @@ assert(
   "frequency comparisons must show persisted prior and current observation counts when available",
 );
 assert(
-  /Changes that may need follow-up/.test(baselinePanel) && /attention_candidate === true/.test(baselinePanel),
+  /Changes that may need another look/.test(baselinePanel) && /attention_candidate === true/.test(baselinePanel),
   "cross-domain follow-up candidates must be visible without creating browser-side decisions",
 );
 assert(
-  /Dates show the comparison window and available source-time basis[\s\S]*?do not prove the exact time a change began/.test(baselinePanel),
+  /The dates show the time covered by the notes we have[\s\S]*?do not prove exactly when a change began/.test(baselinePanel),
   "the monitoring interface must not infer sudden or gradual onset from sparse comparison dates",
 );
 assert(
-  /sudden or severe symptoms may need prompt professional or emergency assessment/.test(baselinePanel),
+  /Sudden or severe symptoms may need prompt medical or emergency help/.test(baselinePanel),
   "the monitoring view must preserve the independent urgent-symptom safety boundary",
 );
 
