@@ -20,6 +20,17 @@ const lowBurden = buildAdaptationPolicy({
   }],
 });
 assert.equal(lowBurden.level, "standard", "low-intensity burden should not reduce the experience by itself");
+
+const unknownBurden = buildAdaptationPolicy({
+  now,
+  signals: [{
+    kind: "burden_source_reported",
+    occurredAt: "2026-12-05T12:00:00.000Z",
+    source: "caregiver_report",
+    data: { source: "other", intensity: "unknown" },
+  }],
+});
+assert.equal(unknownBurden.level, "standard", "unknown burden intensity must not be treated as high burden");
 const minimal = buildAdaptationPolicy({ now, signals: [{
   kind: "capacity_check_in", occurredAt: "2026-12-05T12:00:00.000Z",
   source: "caregiver_report", data: { capacity: "very_limited" },
