@@ -5,6 +5,15 @@ import Link from "next/link";
 import { RefreshCw } from "lucide-react";
 import { ensureAnonymousSession, getJSON } from "@/api/client";
 
+function medicationEventLabel(item: { title?: string; medication_name?: string | null; reported_status?: string; note?: string | null }, fallback: string) {
+  const details = [
+    item.medication_name,
+    item.reported_status?.replaceAll("_", " "),
+    item.note,
+  ].filter((value): value is string => Boolean(value && value.trim()));
+  return details.join(" — ") || item.title || fallback;
+}
+
 type MedicationIntelligence = {
   status?: string;
   medications?: Array<{
@@ -26,13 +35,13 @@ type MedicationIntelligence = {
     field: string;
     reason: string;
   }>;
-  reported_missed_or_not_taken_doses?: Array<{ title: string; occurred_at?: string | null }>;
+  reported_missed_or_not_taken_doses?: Array<{ title: string; occurred_at?: string | null; medication_name?: string | null; reported_status?: string; note?: string | null }>;
   reported_withheld_doses?: Array<{ title: string; occurred_at?: string | null }>;
   reported_refusals?: Array<{ title: string; occurred_at?: string | null }>;
   reported_uncertain_administration?: Array<{ title: string; occurred_at?: string | null }>;
   scheduled_doses_not_confirmed_as_given?: Array<{ title: string; occurred_at?: string | null }>;
-  reported_treatment_changes?: Array<{ title: string; occurred_at?: string | null; requires_confirmation: true }>;
-  reported_possible_side_effects?: Array<{ title: string; occurred_at?: string | null; causation_established: false }>;
+  reported_treatment_changes?: Array<{ title: string; occurred_at?: string | null; requires_confirmation: true; medication_name?: string | null; reported_status?: string; note?: string | null }>;
+  reported_possible_side_effects?: Array<{ title: string; occurred_at?: string | null; causation_established: false; medication_name?: string | null; reported_status?: string; note?: string | null }>;
   reported_availability_issues?: Array<{ title: string; occurred_at?: string | null }>;
   source_coverage?: {
     assertions_may_be_truncated?: boolean;
@@ -165,56 +174,56 @@ export function MedicationContinuityPanel() {
           {missed.length > 0 && (
             <div className="medication-continuity-panel__section">
               <h3>Reported doses not taken or given</h3>
-              {missed.slice(0, 5).map((item, index) => <p key={index}>{item.title || "A dose was reported as not taken or given."}</p>)}
+              {missed.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "A dose was reported as not taken or given.")}</p>)}
             </div>
           )}
 
           {withheld.length > 0 && (
             <div className="medication-continuity-panel__section">
               <h3>Reported doses withheld</h3>
-              {withheld.slice(0, 5).map((item, index) => <p key={index}>{item.title || "A dose was reported as withheld."} This is recorded separately from a missed dose.</p>)}
+              {withheld.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "A dose was reported as withheld.")} This is recorded separately from a missed dose.</p>)}
             </div>
           )}
 
           {refusals.length > 0 && (
             <div className="medication-continuity-panel__section">
               <h3>Reported doses refused</h3>
-              {refusals.slice(0, 5).map((item, index) => <p key={index}>{item.title || "A dose was reported as refused."}</p>)}
+              {refusals.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "A dose was reported as refused.")}</p>)}
             </div>
           )}
 
           {uncertainAdministration.length > 0 && (
             <div className="medication-continuity-panel__section">
               <h3>Administration not confirmed</h3>
-              {uncertainAdministration.slice(0, 5).map((item, index) => <p key={index}>{item.title || "The caregiver was unsure whether a dose was given."}</p>)}
+              {uncertainAdministration.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "The caregiver was unsure whether a dose was given.")}</p>)}
             </div>
           )}
 
           {scheduledDoses.length > 0 && (
             <div className="medication-continuity-panel__section">
               <h3>Planned doses (not confirmed as given)</h3>
-              {scheduledDoses.slice(0, 5).map((item, index) => <p key={index}>{item.title || "A dose was scheduled."} A planned dose is not evidence that it was administered.</p>)}
+              {scheduledDoses.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "A dose was scheduled.")} A planned dose is not evidence that it was administered.</p>)}
             </div>
           )}
 
           {treatmentChanges.length > 0 && (
             <div className="medication-continuity-panel__section">
               <h3>Reported treatment changes</h3>
-              {treatmentChanges.slice(0, 5).map((item, index) => <p key={index}>{item.title || "A treatment change was reported."} Please confirm the current instructions with the prescribing professional or pharmacist.</p>)}
+              {treatmentChanges.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "A treatment change was reported.")} Please confirm the current instructions with the prescribing professional or pharmacist.</p>)}
             </div>
           )}
 
           {sideEffects.length > 0 && (
             <div className="medication-continuity-panel__section">
               <h3>Reported possible side effects</h3>
-              {sideEffects.slice(0, 5).map((item, index) => <p key={index}>{item.title || "A possible side effect was reported."} A connection to a medicine has not been established.</p>)}
+              {sideEffects.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "A possible side effect was reported.")} A connection to a medicine has not been established.</p>)}
             </div>
           )}
 
           {availability.length > 0 && (
             <div className="medication-continuity-panel__section">
               <h3>Medicine supply concerns reported</h3>
-              {availability.slice(0, 5).map((item, index) => <p key={index}>{item.title || "A medicine supply concern was reported."}</p>)}
+              {availability.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "A medicine supply concern was reported.")}</p>)}
             </div>
           )}
 
