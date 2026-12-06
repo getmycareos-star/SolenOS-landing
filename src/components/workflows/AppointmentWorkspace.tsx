@@ -670,13 +670,15 @@ export default function AppointmentWorkspace() {
   const refreshOutcome = async (recordId: string) => {
     setError('')
     setMessage('')
-    const [draftResult, proposalResult] = await Promise.allSettled([
+    const [recordResult, draftResult, proposalResult] = await Promise.allSettled([
+      getJSON('/appointment-workspaces/' + encodeURIComponent(recordId)) as Promise<WorkspaceRecord>,
       getJSON('/appointment-workspaces/' + encodeURIComponent(recordId) + '/outcome-draft') as Promise<OutcomeDraft>,
       getJSON('/appointment-workspaces/' + encodeURIComponent(recordId) + '/outcome-proposals') as Promise<{ items?: OutcomeProposal[] }>,
     ])
+    if (recordResult.status === 'fulfilled') setRecord(recordResult.value)
     if (draftResult.status === 'fulfilled') setOutcome(draftResult.value)
     if (proposalResult.status === 'fulfilled') setOutcomeProposals(proposalResult.value.items || [])
-    if (draftResult.status === 'rejected' || proposalResult.status === 'rejected') {
+    if (recordResult.status === 'rejected' || draftResult.status === 'rejected' || proposalResult.status === 'rejected') {
       setError('Saved appointment information could not be fully refreshed. Your saved notes have not been changed. Try again.')
       return
     }
