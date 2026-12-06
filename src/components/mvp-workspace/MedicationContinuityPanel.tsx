@@ -1,0 +1,184 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { RefreshCw } from "lucide-react";
+import { ensureAnonymousSession, getJSON } from "@/api/client";
+
+type MedicationIntelligence = {
+  status?: string;
+  medications?: Array<{
+    medication_id: string;
+    name: string | null;
+    reported_status: string | null;
+    reported_instructions: Record<string, string>;
+    review_state: string;
+    conflict_count: number;
+  }>;
+  discrepancies?: Array<{
+    medication_id: string;
+    field: string;
+    reported_values: string[];
+    reason: string;
+  }>;
+  information_gaps?: Array<{
+    medication_id: string;
+    field: string;
+    reason: string;
+  }>;
+  reported_missed_or_not_taken_doses?: Array<{ title: string; occurred_at?: string | null }>;
+  reported_possible_side_effects?: Array<{ title: string; occurred_at?: string | null; causation_established: false }>;
+  reported_availability_issues?: Array<{ title: string; occurred_at?: string | null }>;
+  source_coverage?: {
+    assertions_may_be_truncated?: boolean;
+    events_may_be_truncated?: boolean;
+  };
+  limitations?: string[];
+};
+
+const FIELD_LABELS: Record<string, string> = {
+  dose: "Dose",
+  strength: "Strength",
+  formulation: "Form",
+  route: "How it is taken",
+  frequency: "How often",
+  schedule: "Usual times",
+  prescriber: "Prescribing professional",
+  effective_from: "Start date",
+  effective_to: "End date",
+  pharmacy: "Pharmacy",
+  medication_name: "Medicine name",
+  medication_status: "Medicine status",
+};
+
+export function MedicationContinuityPanel() {
+  const [data, setData] = useState<MedicationIntelligence | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async (quiet = false) => {
+    if (quiet) setRefreshing(true);
+    else setLoading(true);
+    setError("");
+    try {
+      await ensureAnonymousSession();
+      const result = await getJSON("/care-continuity/medications/intelligence") as MedicationIntelligence;
+      setData(result);
+    } catch {
+      setError("Medication information could not be loaded just now. Your saved care information has not been changed.");
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+    const refresh = () => { void load(true); };
+    window.addEventListener("careRecordUpdated", refresh);
+    window.addEventListener("personIdChanged", refresh);
+    return () => {
+      window.removeEventListener("careRecordUpdated", refresh);
+      window.removeEventListener("personIdChanged", refresh);
+    };
+  }, [load]);
+
+  const medications = data?.medications || [];
+  const discrepancies = data?.discrepancies || [];
+  const gaps = data?.information_gaps || [];
+  const missed = data?.reported_missed_or_not_taken_doses || [];
+  const sideEffects = data?.reported_possible_side_effects || [];
+  const availability = data?.reported_availability_issues || [];
+  const partial = Boolean(data?.source_coverage?.assertions_may_be_truncated || data?.source_coverage?.events_may_be_truncated);
+
+  return (
+    <section className="lcr-current-fact medication-continuity-panel" aria-labelledby="medication-continuity-heading">
+      <header className="medication-continuity-panel__header">
+        <div>
+          <p className="lcr-eyebrow">MEDICINES AND TREATMENT</p>
+          <h2 id="medication-continuity-heading">Medication information</h2>
+          <p>See what has been recorded, what does not match and what still needs checking.</p>
+        </div>
+        <button type="button" onClick={() => void load(true)} disabled={loading || refreshing} aria-label="Refresh medication information">
+          <RefreshCw size={16} aria-hidden="true" /> {refreshing ? "Refreshing…" : "Refresh"}
+        </button>
+      </header>
+
+      {loading && <p role="status">Loading medication information…</p>}
+      {error && <p role="alert">{error}</p>}
+
+      {!loading && !error && data && (
+        <>
+          {partial && <p role="status">This is a partial view. Some older information may not be shown.</p>}
+          {medications.length === 0 ? (
+            <p>No current medication record is established yet. This does not mean the person takes no medication.</p>
+          ) : (
+            <div className="medication-continuity-panel__list">
+              {medications.map((item) => (
+                <article key={item.medication_id} className="medication-continuity-panel__item">
+                  <h3>{item.name || "Medicine name not recorded"}</h3>
+                  <p>{item.review_state === "caregiver_reviewed_report" ? "Checked by a caregiver" : "Includes information awaiting review"}</p>
+                  {Object.entries(item.reported_instructions || {}).map(([field, value]) => (
+                    <p key={field}><strong>{FIELD_LABELS[field] || field}:</strong> {value}</p>
+                  ))}
+                  {item.conflict_count > 0 && <p role="status">Different instructions are recorded. Please have the current instructions confirmed.</p>}
+                  <small>Caregiver review does not mean a doctor or pharmacist has independently verified this information.</small>
+                </article>
+              ))}
+            </div>
+          )}
+
+          {discrepancies.length > 0 && (
+            <div className="medication-continuity-panel__section" aria-labelledby="medication-conflicts-heading">
+              <h3 id="medication-conflicts-heading">Instructions that do not match</h3>
+              {discrepancies.map((item, index) => (
+                <p key={item.medication_id + item.field + index}>
+                  <strong>{FIELD_LABELS[item.field] || item.field}:</strong> {item.reported_values.join(" / ")}. Please confirm which instruction is current with the prescribing professional or pharmacist.
+                </p>
+              ))}
+            </div>
+          )}
+
+          {gaps.length > 0 && (
+            <details className="medication-continuity-panel__section">
+              <summary>Information not recorded ({gaps.length})</summary>
+              <ul>
+                {gaps.slice(0, 12).map((item, index) => (
+                  <li key={item.medication_id + item.field + index}>{FIELD_LABELS[item.field] || item.field} has not been recorded for a medicine.</li>
+                ))}
+              </ul>
+              <p>These details may exist outside SolenOS. Missing information does not mean an instruction was never given.</p>
+            </details>
+          )}
+
+          {missed.length > 0 && (
+            <div className="medication-continuity-panel__section">
+              <h3>Reported doses not taken or given</h3>
+              {missed.slice(0, 5).map((item, index) => <p key={index}>{item.title || "A dose was reported as not taken or given."}</p>)}
+            </div>
+          )}
+
+          {sideEffects.length > 0 && (
+            <div className="medication-continuity-panel__section">
+              <h3>Reported possible side effects</h3>
+              {sideEffects.slice(0, 5).map((item, index) => <p key={index}>{item.title || "A possible side effect was reported."} A connection to a medicine has not been established.</p>)}
+            </div>
+          )}
+
+          {availability.length > 0 && (
+            <div className="medication-continuity-panel__section">
+              <h3>Medicine supply concerns reported</h3>
+              {availability.slice(0, 5).map((item, index) => <p key={index}>{item.title || "A medicine supply concern was reported."}</p>)}
+            </div>
+          )}
+
+          <p className="medication-continuity-panel__safety">
+            SolenOS does not change prescriptions or recommend dose changes. Do not change or skip a medicine based on this summary. Confirm unclear instructions with the prescribing healthcare professional or pharmacist. Seek urgent medical help for sudden or severe symptoms.
+          </p>
+          <p><Link href="/workspace/daily-care">Add or update medication information</Link></p>
+        </>
+      )}
+    </section>
+  );
+}
