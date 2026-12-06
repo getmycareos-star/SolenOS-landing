@@ -1168,6 +1168,130 @@ export default function AppointmentWorkspace() {
               <textarea value={followUps} onChange={event => setFollowUps(event.target.value)} rows={3} placeholder="Optional. For example: Ask the clinic when the test result will be available." />
               <small>Leave this empty if no follow-up is needed. Removing a previously saved follow-up cancels its tracking; it does not mark it completed. Unassigned work stays unassigned.</small>
             </label>
+            <details className="guided-optional-capture">
+              <summary>Track a test, result, referral or hospital stay (optional)</summary>
+              <p className="guided-footnote">Record only what you were told or what appears in a document. A result being available does not mean it has been reviewed. A reported completed step is not independently confirmed.</p>
+              <label className="guided-capture-label">What kind of healthcare interaction was this?
+                <select value={healthcareType} onChange={event => { setHealthcareInteractionEnabled(true); setHealthcareType(event.target.value) }}>
+                  <option value="consultation">Consultation</option>
+                  <option value="specialist_visit">Specialist visit</option>
+                  <option value="emergency_visit">Emergency visit</option>
+                  <option value="hospital_admission">Hospital admission</option>
+                  <option value="hospital_discharge">Hospital discharge</option>
+                  <option value="referral">Referral</option>
+                  <option value="other">Other</option>
+                </select>
+              </label>
+              <label className="guided-capture-label">Healthcare professional or provider (optional)
+                <input value={healthcareProvider} onChange={event => { setHealthcareInteractionEnabled(true); setHealthcareProvider(event.target.value) }} placeholder="Name or clinic, if known" />
+              </label>
+              <label className="guided-capture-label">Hospital or facility (optional)
+                <input value={healthcareFacility} onChange={event => { setHealthcareInteractionEnabled(true); setHealthcareFacility(event.target.value) }} placeholder="Facility name, if known" />
+              </label>
+              <label className="guided-capture-label">When did this happen? (optional)
+                <input type="datetime-local" value={healthcareOccurredAt} onChange={event => { setHealthcareInteractionEnabled(true); setHealthcareOccurredAt(event.target.value) }} />
+              </label>
+              <label className="guided-capture-label">Short summary (optional)
+                <textarea value={healthcareSummary} onChange={event => { setHealthcareInteractionEnabled(true); setHealthcareSummary(event.target.value) }} rows={2} placeholder="What happened, in your own words?" />
+              </label>
+
+              <section className="guided-optional-capture" aria-label="Investigations and results">
+                <h5>Tests and results</h5>
+                {investigations.map((item, index) => <div className="guided-optional-capture" key={item.id}>
+                  <label className="guided-capture-label">Test or investigation
+                    <input value={item.name} onChange={event => { setHealthcareInteractionEnabled(true); setInvestigations(current => current.map((entry, i) => i === index ? { ...entry, name: event.target.value } : entry)) }} placeholder="For example, blood test or scan" />
+                  </label>
+                  <label className="guided-capture-label">Status
+                    <select value={item.status} onChange={event => { setHealthcareInteractionEnabled(true); setInvestigations(current => current.map((entry, i) => i === index ? { ...entry, status: event.target.value } : entry)) }}>
+                      <option value="recommended">Recommended</option>
+                      <option value="ordered">Ordered</option>
+                      <option value="scheduled">Scheduled</option>
+                      <option value="collected">Sample collected</option>
+                      <option value="pending">Waiting for result</option>
+                      <option value="result_available">Result available</option>
+                      <option value="reviewed">Result reported as reviewed</option>
+                      <option value="action_documented">Next action reported as documented</option>
+                      <option value="cancelled">Cancelled</option>
+                      <option value="unknown">Not sure</option>
+                    </select>
+                  </label>
+                  <label className="guided-capture-label">What does the result say? (optional)
+                    <textarea rows={2} value={item.result_summary || ''} onChange={event => { setHealthcareInteractionEnabled(true); setInvestigations(current => current.map((entry, i) => i === index ? { ...entry, result_summary: event.target.value } : entry)) }} placeholder="Only record what the report or professional said." />
+                  </label>
+                  <label className="guided-capture-label">Next step, if one was given (optional)
+                    <input value={item.next_action || ''} onChange={event => { setHealthcareInteractionEnabled(true); setInvestigations(current => current.map((entry, i) => i === index ? { ...entry, next_action: event.target.value } : entry)) }} placeholder="What still needs to happen?" />
+                  </label>
+                  <label className="guided-capture-label">Who is expected to take the next step? (optional)
+                    <input value={item.owner || ''} onChange={event => { setHealthcareInteractionEnabled(true); setInvestigations(current => current.map((entry, i) => i === index ? { ...entry, owner: event.target.value } : entry)) }} placeholder="Clinic, specialist, caregiver…" />
+                  </label>
+                  <label className="guided-capture-label">Target date (optional)
+                    <input type="date" value={item.due_at || ''} onChange={event => { setHealthcareInteractionEnabled(true); setInvestigations(current => current.map((entry, i) => i === index ? { ...entry, due_at: event.target.value } : entry)) }} />
+                  </label>
+                  <button type="button" className="guided-secondary" onClick={() => { setHealthcareInteractionEnabled(true); setInvestigations(current => current.filter((_, i) => i !== index)) }}>Remove this test</button>
+                </div>)}
+                <button type="button" className="guided-secondary" onClick={() => { setHealthcareInteractionEnabled(true); setInvestigations(current => [...current, { id: newHealthcareItemId('investigation'), name: '', status: 'unknown' }]) }}>Add a test or investigation</button>
+              </section>
+
+              <section className="guided-optional-capture" aria-label="Referrals">
+                <h5>Referrals</h5>
+                {referrals.map((item, index) => <div className="guided-optional-capture" key={item.id}>
+                  <label className="guided-capture-label">Specialist or service
+                    <input value={item.specialty_or_provider} onChange={event => { setHealthcareInteractionEnabled(true); setReferrals(current => current.map((entry, i) => i === index ? { ...entry, specialty_or_provider: event.target.value } : entry)) }} placeholder="For example, memory clinic" />
+                  </label>
+                  <label className="guided-capture-label">Status
+                    <select value={item.status} onChange={event => { setHealthcareInteractionEnabled(true); setReferrals(current => current.map((entry, i) => i === index ? { ...entry, status: event.target.value } : entry)) }}>
+                      <option value="recommended">Recommended</option>
+                      <option value="issued">Referral issued</option>
+                      <option value="sent">Sent to provider</option>
+                      <option value="receipt_confirmed">Receipt confirmed</option>
+                      <option value="scheduled">Appointment scheduled</option>
+                      <option value="completed">Reported completed</option>
+                      <option value="declined">Declined</option>
+                      <option value="cancelled">Cancelled</option>
+                      <option value="unknown">Not sure</option>
+                    </select>
+                  </label>
+                  <label className="guided-capture-label">Next step, if one was given (optional)
+                    <input value={item.next_action || ''} onChange={event => { setHealthcareInteractionEnabled(true); setReferrals(current => current.map((entry, i) => i === index ? { ...entry, next_action: event.target.value } : entry)) }} placeholder="What still needs to happen?" />
+                  </label>
+                  <label className="guided-capture-label">Who is expected to take the next step? (optional)
+                    <input value={item.owner || ''} onChange={event => { setHealthcareInteractionEnabled(true); setReferrals(current => current.map((entry, i) => i === index ? { ...entry, owner: event.target.value } : entry)) }} placeholder="Clinic, specialist, caregiver…" />
+                  </label>
+                  <label className="guided-capture-label">Target date (optional)
+                    <input type="date" value={item.due_at || ''} onChange={event => { setHealthcareInteractionEnabled(true); setReferrals(current => current.map((entry, i) => i === index ? { ...entry, due_at: event.target.value } : entry)) }} />
+                  </label>
+                  <button type="button" className="guided-secondary" onClick={() => { setHealthcareInteractionEnabled(true); setReferrals(current => current.filter((_, i) => i !== index)) }}>Remove this referral</button>
+                </div>)}
+                <button type="button" className="guided-secondary" onClick={() => { setHealthcareInteractionEnabled(true); setReferrals(current => [...current, { id: newHealthcareItemId('referral'), specialty_or_provider: '', status: 'unknown' }]) }}>Add a referral</button>
+              </section>
+
+              <section className="guided-optional-capture" aria-label="Clinical recommendations">
+                <h5>Recommendations and discharge instructions</h5>
+                {recommendations.map((item, index) => <div className="guided-optional-capture" key={item.id}>
+                  <label className="guided-capture-label">Recommendation (optional)
+                    <textarea rows={2} value={item.text} onChange={event => { setHealthcareInteractionEnabled(true); setRecommendations(current => current.map((entry, i) => i === index ? { ...entry, text: event.target.value } : entry)) }} placeholder="What was recommended?" />
+                  </label>
+                  <label><input type="checkbox" checked={item.follow_up_required === true} onChange={event => { setHealthcareInteractionEnabled(true); setRecommendations(current => current.map((entry, i) => i === index ? { ...entry, follow_up_required: event.target.checked } : entry)) }} /> A follow-up step is required</label>
+                  <label className="guided-capture-label">Specific next action (optional)
+                    <input value={item.next_action || ''} onChange={event => { setHealthcareInteractionEnabled(true); setRecommendations(current => current.map((entry, i) => i === index ? { ...entry, next_action: event.target.value } : entry)) }} placeholder="What needs to happen?" />
+                  </label>
+                  <button type="button" className="guided-secondary" onClick={() => { setHealthcareInteractionEnabled(true); setRecommendations(current => current.filter((_, i) => i !== index)) }}>Remove recommendation</button>
+                </div>)}
+                <button type="button" className="guided-secondary" onClick={() => { setHealthcareInteractionEnabled(true); setRecommendations(current => [...current, { id: newHealthcareItemId('recommendation'), text: '', status: 'reported', follow_up_required: false }]) }}>Add a recommendation</button>
+
+                {dischargeInstructions.map((item, index) => <div className="guided-optional-capture" key={item.id}>
+                  <label className="guided-capture-label">Discharge instruction (optional)
+                    <textarea rows={2} value={item.text} onChange={event => { setHealthcareInteractionEnabled(true); setDischargeInstructions(current => current.map((entry, i) => i === index ? { ...entry, text: event.target.value } : entry)) }} placeholder="What was written or said at discharge?" />
+                  </label>
+                  <label><input type="checkbox" checked={item.follow_up_required === true} onChange={event => { setHealthcareInteractionEnabled(true); setDischargeInstructions(current => current.map((entry, i) => i === index ? { ...entry, follow_up_required: event.target.checked } : entry)) }} /> A follow-up step is required</label>
+                  <label className="guided-capture-label">Specific next action (optional)
+                    <input value={item.next_action || ''} onChange={event => { setHealthcareInteractionEnabled(true); setDischargeInstructions(current => current.map((entry, i) => i === index ? { ...entry, next_action: event.target.value } : entry)) }} placeholder="What needs to happen?" />
+                  </label>
+                  <button type="button" className="guided-secondary" onClick={() => { setHealthcareInteractionEnabled(true); setDischargeInstructions(current => current.filter((_, i) => i !== index)) }}>Remove instruction</button>
+                </div>)}
+                <button type="button" className="guided-secondary" onClick={() => { setHealthcareInteractionEnabled(true); setDischargeInstructions(current => [...current, { id: newHealthcareItemId('discharge-instruction'), text: '', follow_up_required: false }]) }}>Add a discharge instruction</button>
+              </section>
+            </details>
             <label className="guided-capture-label">Upload a document to this appointment
               <input type="file" accept=".pdf,.txt,.md,.csv,.json,.xml,.yaml,.yml,.log,image/*" disabled={documentBusy || !appointmentId || brief?.source_coverage?.documents === 'restricted'} onChange={async event => {
                 const file = event.currentTarget.files?.[0]
