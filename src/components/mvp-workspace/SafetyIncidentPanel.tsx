@@ -85,6 +85,13 @@ const STATUS_LABELS: Record<string, string> = {
   dismissed: "Dismissed",
 };
 
+function toLocalInput(value?: string | null): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
 function toIso(value: string): string | null {
   if (!value) return null;
   const date = new Date(value);
@@ -165,6 +172,28 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
   }, [personId]);
 
   useEffect(() => { void load(); }, [load]);
+
+  function openNewSupervisionReview(incidentId: string) {
+    setReviewFor(incidentId);
+    setSupersedesReviewId(null);
+    setSupervisionNeed("unknown");
+    setCoverageStatus("unknown");
+    setLeftAloneOutcome("unknown");
+    setWindowStart("");
+    setWindowEnd("");
+    setContext("");
+  }
+
+  function openSupervisionCorrection(incidentId: string, review: SupervisionReview) {
+    setReviewFor(incidentId);
+    setSupersedesReviewId(review.review_id || null);
+    setSupervisionNeed(review.supervision_need || "unknown");
+    setCoverageStatus(review.coverage_status || "unknown");
+    setLeftAloneOutcome(review.left_alone_outcome || "unknown");
+    setWindowStart(toLocalInput(review.coverage_window_start));
+    setWindowEnd(toLocalInput(review.coverage_window_end));
+    setContext(review.context || "");
+  }
 
   async function createIncident() {
     if (!summary.trim()) {
@@ -428,7 +457,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 <div className="mt-2 rounded-lg bg-[var(--surface)] p-2 text-xs text-[var(--text)]">
                   <strong>Latest supervision report:</strong> {latest.supervision_need.replaceAll("_", " ")} · {latest.coverage_status.replaceAll("_", " ")} · {latest.left_alone_outcome.replaceAll("_", " ")}
                   {latest.coverage_window_start && latest.coverage_window_end ? <p className="mt-1 text-[var(--muted)]">Period: {formatWhen(latest.coverage_window_start)} – {formatWhen(latest.coverage_window_end)}</p> : null}
-                  {latest.review_id ? <button type="button" disabled={busy} onClick={() => { setReviewFor(incident.id); setSupersedesReviewId(latest.review_id || null); }} className="mt-2 text-xs font-medium text-[var(--accent)] underline underline-offset-2">Correct this report</button> : null}
+                  {latest.review_id ? <button type="button" disabled={busy} onClick={() => openSupervisionCorrection(incident.id, latest)} className="mt-2 text-xs font-medium text-[var(--accent)] underline underline-offset-2">Correct this report</button> : null}
                 </div>
               ) : null}
               {incident.follow_ups?.length ? (
@@ -442,7 +471,8 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 {!closed && canResolve ? (
                   <button type="button" disabled={busy} onClick={() => void changeStatus(incident, "resolved")} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Resolve</button>
                 ) : null}
-                {!closed ? <button type="button" disabled={busy} onClick={() => { setReviewFor(reviewFor === incident.id ? null : incident.id); setSupersedesReviewId(null); }} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add supervision review</button> : null}
+                {closed ? <button type="button" disabled={busy} onClick={() => void changeStatus(incident, "open")} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Reopen</button> : null}
+                {!closed ? <button type="button" disabled={busy} onClick={() => reviewFor === incident.id ? setReviewFor(null) : openNewSupervisionReview(incident.id)} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add supervision review</button> : null}
               </div>
               {!closed && canResolve ? (
                 <label className="mt-2 grid gap-1 text-xs text-[var(--muted)]">
