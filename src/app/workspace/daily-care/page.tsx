@@ -40,7 +40,7 @@ const captureOptions: Array<{
 export default function DailyCarePage() {
   const router = useRouter();
   useEffect(() => { recordProductUsageEvent("workflow_started", "daily_care", { entry_point: "workspace_daily_care" }); }, []);
-  const { policy, loading: adaptationLoading } = useCaregiverAdaptationPolicy();
+  const { policy, loading: adaptationLoading, profileVersion } = useCaregiverAdaptationPolicy();
   const visibleCaptureOptions = adaptationLoading
     ? captureOptions
     : policy.maxNonCriticalActions <= 1
@@ -132,7 +132,7 @@ export default function DailyCarePage() {
                   </>
                 ) : (
                   <>
-                    <NaturalLanguageDailyUpdate />
+                    <NaturalLanguageDailyUpdate adaptationVersion={profileVersion} />
                     {!policy.suppressNonEssentialPrompts && <details className="daily-care-structured-options">
                       <summary>Prefer a structured entry?</summary>
                       <p className="daily-care-muted">Use a short form if you would rather record a medication, measurement or note.</p>
