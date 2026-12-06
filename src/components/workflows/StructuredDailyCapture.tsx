@@ -383,7 +383,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
     };
   }, []);
 
-  const [pendingMedicationRecords, setPendingMedicationRecords] = useState<Array<{ medication_id: string; name: string; dose: string | null; record_status: string; review_overdue?: boolean; source_text?: string | null }>>([]);
+  const [pendingMedicationRecords, setPendingMedicationRecords] = useState<Array<{ medication_id: string; name: string; dose: string | null; strength?: string | null; record_status: string; review_overdue?: boolean; source_text?: string | null }>>([]);
   const [medicationRecordName, setMedicationRecordName] = useState("");
   const [medicationRecordDose, setMedicationRecordDose] = useState("");
   const [medicationRecordAttributes, setMedicationRecordAttributes] = useState({
