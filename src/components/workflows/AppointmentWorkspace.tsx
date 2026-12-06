@@ -182,6 +182,7 @@ type WorkspaceRecord = {
   version_number: number
   created_at?: string | null
   updated_at?: string | null
+  source_freshness?: { status?: string; reason?: string; interpretation_limit?: string }
   payload: Record<string, unknown>
 }
 type OutcomeDraft = {
@@ -1509,6 +1510,8 @@ export default function AppointmentWorkspace() {
           </div>
           {outcome?.status === 'ready_for_review' && <div className="guided-outcome" aria-live="polite">
             <h5>Information to check</h5>
+            {record?.source_freshness?.status === 'stale' && <p className="guided-muted" role="status">These notes are from before a later change to the Care Record or linked appointment. Keep them as history and check the newer information before relying on them.</p>}
+            {record?.source_freshness?.status === 'unknown' && <p className="guided-muted" role="status">We could not confirm whether these notes still reflect the latest information. Treat them as history until you review the current Care Record.</p>}
             {Object.entries(outcome.sections).filter(([, items]) => items.length).map(([key, items]) => <section key={key}><h6>Appointment details</h6>{items.map((item, index) => <p key={key + index}>{caregiverSourceText(item.text) || "Saved appointment information"}<small>{caregiverInformationLabel(item.epistemic_status) || 'Recorded information'} · {item.source_type === 'document' ? 'Document' : item.source_type === 'professional' ? 'Care professional' : 'Caregiver report'}</small></p>)}</section>)}
             {outcome.healthcare_interaction && <section className="guided-healthcare-outcome" aria-label="Recorded healthcare interaction">
               <h6>Healthcare interaction</h6>
