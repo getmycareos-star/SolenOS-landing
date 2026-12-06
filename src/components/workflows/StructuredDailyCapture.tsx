@@ -1294,7 +1294,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
             padding: '2px 6px', 
             borderRadius: '4px', 
             backgroundColor: med.status === 'given' ? 'var(--success-soft)' :
-                         ['not_given', 'refused', 'missed', 'withheld', 'uncertain', 'running_low', 'out_of_stock', 'refill_requested', 'pharmacy_unavailable', 'possible_side_effect', 'treatment_changed'].includes(med.status) ? 'var(--warning-soft)' : 'var(--bg)',
+                         ['not_given', 'refused', 'missed', 'withheld', 'uncertain', 'running_low', 'out_of_stock', 'refill_requested', 'pharmacy_unavailable', 'possible_side_effect', 'treatment_changed', 'discontinued', 'stopped', 'started', 'dose_changed', 'instructions_changed'].includes(med.status) ? 'var(--warning-soft)' : 'var(--bg)',
             color: med.status === 'given' ? 'var(--success)' :
                    ['not_given', 'refused', 'missed', 'uncertain'].includes(med.status) ? 'var(--warning)' : 'var(--text-secondary)' 
           }}>
@@ -1312,6 +1312,11 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
               pharmacy_unavailable: "Pharmacy could not supply it",
               possible_side_effect: "Possible side effect reported",
               treatment_changed: "Treatment instructions changed",
+              discontinued: "Medicine stopped or discontinued",
+              stopped: "Medicine stopped or discontinued",
+              started: "New medicine started",
+              dose_changed: "Dose changed",
+              instructions_changed: "Other instructions changed",
             } as Record<string, string>)[med.status] || caregiverStatusLabel(med.status) || "Status not available"}
           </span>
         </div>
@@ -1924,6 +1929,10 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
                   <option value="pharmacy_unavailable">Pharmacy could not supply it</option>
                   <option value="possible_side_effect">Possible side effect reported</option>
                   <option value="treatment_changed">Treatment instructions changed</option>
+                  <option value="discontinued">Medicine stopped or discontinued</option>
+                  <option value="started">New medicine started</option>
+                  <option value="dose_changed">Dose changed</option>
+                  <option value="instructions_changed">Other instructions changed</option>
                   <option value="other">Something else</option>
                 </select>
                 {medicationForm.status === "scheduled" && (
@@ -2014,13 +2023,13 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
 
             <div>
               <label style={{ display: 'block', fontSize: 'calc(13px * var(--solenos-text-scale, 1))', fontWeight: '500', marginBottom: '4px' }}>
-                {medicationForm.status === "possible_side_effect" || medicationForm.status === "treatment_changed" ? "Describe the reported symptom or change" : "Note (optional)"}
+                {medicationForm.status === "possible_side_effect" ? "Describe what was noticed" : ["treatment_changed", "discontinued", "stopped", "started", "dose_changed", "instructions_changed"].includes(medicationForm.status) ? "Describe the reported change" : "Note (optional)"}
               </label>
               <textarea
                 value={medicationForm.note || ''}
                 onChange={(e) => { setMedicationError(null); setMedicationFeedback(null); setMedicationForm(prev => ({ ...prev, note: e.target.value || null })); }}
-                required={medicationForm.status === "possible_side_effect" || medicationForm.status === "treatment_changed"}
-                placeholder={medicationForm.status === "possible_side_effect" ? "What was noticed, and when, if known?" : medicationForm.status === "treatment_changed" ? "What instruction was reported to have changed?" : "Add any notes about the medication"}
+                required={medicationForm.status === "possible_side_effect" || ["treatment_changed", "discontinued", "stopped", "started", "dose_changed", "instructions_changed"].includes(medicationForm.status)}
+                placeholder={medicationForm.status === "possible_side_effect" ? "What was noticed, and when, if known?" : ["discontinued", "stopped"].includes(medicationForm.status) ? "Who reported that it was stopped, and what reason or instructions were given, if known?" : medicationForm.status === "started" ? "Who reported the new medicine and what instructions were given, if known?" : ["treatment_changed", "dose_changed", "instructions_changed"].includes(medicationForm.status) ? "What instruction was reported to have changed, and who gave it?" : "Add any notes about the medication"}
                 rows={2}
                 style={{ 
                   width: '100%', 
