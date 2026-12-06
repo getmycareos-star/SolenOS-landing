@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { caregiverInformationLabel, caregiverSourceText, caregiverSafeAssistantText, caregiverSafeChangeText, caregiverSafeErrorMessage, caregiverSafeGeneratedText, caregiverStatusLabel, caregiverSituationStateLabel } from "@/lib/caregiver-language";
 import {
   getPersistedChangeDetail,
@@ -164,7 +164,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
   const [hasMorePatterns, setHasMorePatterns] = useState(false);
   const [loadingMoreChanges, setLoadingMoreChanges] = useState(false);
   const [loadingMorePatterns, setLoadingMorePatterns] = useState(false);
-  async function refreshCideDecisions(evaluate = false) {
+  const refreshCideDecisions = useCallback(async (evaluate = false) => {
     setCideLoading(true);
     setCideError(null);
     try {
@@ -178,13 +178,13 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
     } finally {
       if (personIdRef.current === personId) setCideLoading(false);
     }
-  }
+  }, [personId]);
 
-  async function saveCideOutcome(
+  const saveCideOutcome = useCallback(async (
     decision: CideDecision,
     eventType: CideOutcomeInput["event_type"],
     outcomeStatus: CideOutcomeInput["outcome_status"],
-  ) {
+  ) => {
     if (cideSavingIds.includes(decision.id)) return;
     setCideSavingIds((current) => [...current, decision.id]);
     setCideError(null);
@@ -208,7 +208,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
         setCideSavingIds((current) => current.filter((id) => id !== decision.id));
       }
     }
-  }
+  }, [cideSavingIds, personId, refreshCideDecisions]);
 
   async function changeStatus(changeId: string, status: "awaiting_confirmation" | "confirmed" | "rejected" | "inconclusive" | "resolved") {
     const reason = confirmationReasons[changeId]?.trim() ?? "";
@@ -551,7 +551,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
     void load();
 
     return () => { active = false; };
-  }, [personId]);
+  }, [personId, refreshCideDecisions]);
 
   // Daily Care dispatches this event only after its durable worker has finished
   // persisting the capture and its backend change assessments. Refresh the saved
@@ -602,7 +602,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
       active = false;
       window.removeEventListener("careRecordUpdated", refreshAfterSavedCareUpdate);
     };
-  }, [personId]);
+  }, [personId, refreshCideDecisions]);
 
   return (
     <section className="lcr-record-section" aria-labelledby="change-intelligence-heading">
