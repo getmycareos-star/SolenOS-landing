@@ -2314,29 +2314,31 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                 {projection.person_understanding.personhood.voice_and_choice.slice(0, 3).map((record, index) => {
                   const voice = record.person_voice_attribution;
                   if (!voice) return null;
+                  const readable = (value: string) =>
+                    caregiverSafeAssistantText(value.replace(/_/g, " ").replace(/^./, (first) => first.toUpperCase()));
                   const questions = Array.isArray(voice.unresolved_questions)
                     ? voice.unresolved_questions
                     : voice.unresolved_questions ? [voice.unresolved_questions] : [];
                   return (
                     <div key={record.record_id || "voice-" + index} className="lcr-current-fact">
-                      <strong>{caregiverSafeAssistantText(voice.category || record.person_voice_category || "Person's voice and choices")}</strong>
+                      <strong>{readable(voice.category || record.person_voice_category || "Person's voice and choices")}</strong>
                       {voice.person_expression && (
                         <p>{caregiverSafeAssistantText(voice.person_expression)}</p>
                       )}
                       {voice.communication_method && (
-                        <p>How they communicated: {caregiverSafeAssistantText(voice.communication_method)}</p>
+                        <p>How they communicated: {readable(voice.communication_method)}</p>
                       )}
                       {voice.support_used && (
-                        <p>Support used: {caregiverSafeAssistantText(voice.support_used)}</p>
+                        <p>Support used: {readable(voice.support_used)}</p>
                       )}
                       {voice.participation && (
-                        <p>How they took part: {caregiverSafeAssistantText(voice.participation)}</p>
+                        <p>How they took part: {readable(voice.participation)}</p>
                       )}
                       {voice.decision_under_consideration && (
-                        <p>Decision being considered: {caregiverSafeAssistantText(voice.decision_under_consideration)}</p>
+                        <p>Decision being considered: {readable(voice.decision_under_consideration)}</p>
                       )}
                       {voice.relationship_to_wishes && (
-                        <p>How this relates to their wishes: {caregiverSafeAssistantText(voice.relationship_to_wishes)}</p>
+                        <p>How this relates to their wishes: {readable(voice.relationship_to_wishes)}</p>
                       )}
                       {voice.assent_inferred && (
                         <p className="lcr-entry-status">Agreement was inferred rather than directly confirmed.</p>
