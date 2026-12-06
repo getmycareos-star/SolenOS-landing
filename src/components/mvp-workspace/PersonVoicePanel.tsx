@@ -363,7 +363,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           <select className="mt-1 w-full rounded-lg border p-2" value={sourceKind} onChange={(event) => {
             const next = event.target.value as typeof sourceKind;
             setSourceKind(next);
-            if (next !== "direct_expression") { setCommunicationMethod("not_recorded"); setSupportUsed(""); }
+            if (next !== "direct_expression") { setCommunicationMethod("not_recorded"); setSupportUsed(""); setPersonExpression(""); }
           }}>
             {SOURCES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
@@ -407,9 +407,9 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
             <option value="unknown">Unknown</option>
           </select>
         </label>
-        <label className="block text-sm sm:col-span-2">What did the person communicate? <span className="font-normal text-muted-foreground">(only if their expression was clear)</span>
+        {sourceKind === "direct_expression" ? <label className="block text-sm sm:col-span-2">What did the person communicate? <span className="font-normal text-muted-foreground">(only if their expression was clear)</span>
           <textarea className="mt-1 w-full rounded-lg border p-2" rows={2} maxLength={2000} value={personExpression} onChange={(event) => setPersonExpression(event.target.value)} placeholder="Record their words or clearly communicated choice. Leave blank if none was established." />
-        </label>
+        </label> : <p className="text-xs text-muted-foreground sm:col-span-2">Do not attribute words or a preference to the person for this source. Record only what was observed or reported.</p>}
         <label className="block text-sm">Why was this outcome reached? <span className="font-normal text-muted-foreground">(optional)</span>
           <textarea className="mt-1 w-full rounded-lg border p-2" rows={2} maxLength={2000} value={decisionRationale} onChange={(event) => setDecisionRationale(event.target.value)} />
         </label>
