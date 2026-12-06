@@ -1732,8 +1732,9 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
               <input value={medicationRecordName} onChange={(event) => setMedicationRecordName(event.target.value)} maxLength={240} required placeholder="Enter medicine name" style={{ width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 6, border: "1px solid var(--border)", background: "var(--bg)", color: "var(--text)" }} />
             </label>
             <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
-              Dose or strength (optional)
-              <input value={medicationRecordDose} onChange={(event) => setMedicationRecordDose(event.target.value)} maxLength={240} placeholder="Only if known" style={{ width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 6, border: "1px solid var(--border)", background: "var(--bg)", color: "var(--text)" }} />
+              Prescribed dose (optional)
+              <p style={{ margin: "0", color: "var(--text-secondary)", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>This is the prescribed amount, not the tablet or liquid strength. Product strength can be recorded separately below.</p>
+              <input value={medicationRecordDose} onChange={(event) => setMedicationRecordDose(event.target.value)} maxLength={240} placeholder="For example, 5 mg once daily" style={{ width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 6, border: "1px solid var(--border)", background: "var(--bg)", color: "var(--text)" }} />
             </label>
             <details style={{ border: "1px solid var(--border)", borderRadius: 8, padding: 10 }}>
               <summary style={{ cursor: "pointer", fontSize: "calc(13px * var(--solenos-text-scale, 1))", fontWeight: 600 }}>More details (optional)</summary>
