@@ -565,7 +565,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
               {incident.category === "environmental_hazard" ? (
                 <div className="mt-2">
                   <p className="text-xs text-[var(--muted)]">Hazard mitigation: {incident.hazard_mitigation?.status?.replaceAll("_", " ") || "not recorded"}. A reported fix is not the same as a checked fix.</p>
-                  {!closed ? <button type="button" disabled={busy} onClick={() => void openMitigation(incident.id)} className="mt-2 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Record hazard update</button> : null}
+                  {actionable ? <button type="button" disabled={busy} onClick={() => void openMitigation(incident.id)} className="mt-2 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Record hazard update</button> : null}
                 </div>
               ) : null}
               {latest ? (
@@ -586,9 +586,9 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                         <p className="font-medium">{followUp.next_step}</p>
                         <p className="mt-1 text-[var(--muted)]">Assigned to {ownerName} · {followUp.status.replaceAll("_", " ")}{followUp.due_at ? ` · Due ${formatWhen(followUp.due_at)}` : ""}</p>
                         {followUp.status_note ? <p className="mt-1">{followUp.status_note}</p> : null}
-                        {assignedToMe && followUp.status === "awaiting_acceptance" ? <button type="button" disabled={busy} onClick={() => void updateFollowUp(incident.id, followUp, "accepted")} className="mt-2 rounded-lg border border-[var(--border)] px-2 py-1">Accept follow-up</button> : null}
-                        {assignedToMe && followUp.status === "accepted" ? <button type="button" disabled={busy} onClick={() => void updateFollowUp(incident.id, followUp, "in_progress")} className="mt-2 rounded-lg border border-[var(--border)] px-2 py-1">Start</button> : null}
-                        {assignedToMe && ["accepted", "in_progress"].includes(followUp.status) ? (
+                        {actionable && assignedToMe && followUp.status === "awaiting_acceptance" ? <button type="button" disabled={busy} onClick={() => void updateFollowUp(incident.id, followUp, "accepted")} className="mt-2 rounded-lg border border-[var(--border)] px-2 py-1">Accept follow-up</button> : null}
+                        {actionable && assignedToMe && followUp.status === "accepted" ? <button type="button" disabled={busy} onClick={() => void updateFollowUp(incident.id, followUp, "in_progress")} className="mt-2 rounded-lg border border-[var(--border)] px-2 py-1">Start</button> : null}
+                        {actionable && assignedToMe && ["accepted", "in_progress"].includes(followUp.status) ? (
                           <div className="mt-2 grid gap-2">
                             <input value={followUpNotes[followUp.follow_up_id] || ""} onChange={(event) => setFollowUpNotes((current) => ({ ...current, [followUp.follow_up_id]: event.target.value }))} maxLength={2000} placeholder="What happened? Add a note to complete or block this step." className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs" />
                             <div className="flex flex-wrap gap-2">
@@ -597,8 +597,8 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                             </div>
                           </div>
                         ) : null}
-                        {assignedToMe && followUp.status === "blocked" ? <button type="button" disabled={busy} onClick={() => void updateFollowUp(incident.id, followUp, "in_progress")} className="mt-2 rounded-lg border border-[var(--border)] px-2 py-1">Resume</button> : null}
-                        {followUp.owner_access_status === "inactive_or_ineligible" && !["completed", "cancelled"].includes(followUp.status) ? (
+                        {actionable && assignedToMe && followUp.status === "blocked" ? <button type="button" disabled={busy} onClick={() => void updateFollowUp(incident.id, followUp, "in_progress")} className="mt-2 rounded-lg border border-[var(--border)] px-2 py-1">Resume</button> : null}
+                        {actionable && followUp.owner_access_status === "inactive_or_ineligible" && !["completed", "cancelled"].includes(followUp.status) ? (
                           <div className="mt-2 grid gap-2">
                             <p className="text-amber-800">This caregiver no longer has the access needed to accept this follow-up.</p>
                             <label className="grid gap-1">Choose a new caregiver
@@ -611,7 +611,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                             <button type="button" disabled={busy} onClick={() => void reassignFollowUp(incident.id, followUp)} className="rounded-lg border border-[var(--border)] px-2 py-1">Reassign follow-up</button>
                           </div>
                         ) : null}
-                        {creatorOrOwner && !["completed", "cancelled"].includes(followUp.status) ? (
+                        {actionable && creatorOrOwner && !["completed", "cancelled"].includes(followUp.status) ? (
                           <div className="mt-2">
                             <input value={followUpNotes[followUp.follow_up_id] || ""} onChange={(event) => setFollowUpNotes((current) => ({ ...current, [followUp.follow_up_id]: event.target.value }))} maxLength={2000} placeholder="Reason for cancelling, if needed" className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs" />
                             <button type="button" disabled={busy} onClick={() => void updateFollowUp(incident.id, followUp, "cancelled")} className="mt-2 rounded-lg border border-[var(--border)] px-2 py-1">Cancel follow-up</button>
@@ -628,7 +628,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 {actionable && canResolve ? (
                   <button type="button" disabled={busy} onClick={() => void changeStatus(incident, "resolved")} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Resolve</button>
                 ) : null}
-                {closed ? <button type="button" disabled={busy} onClick={() => void changeStatus(incident, "open")} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Reopen</button> : null}
+                {closed && !integrityBlocked ? <button type="button" disabled={busy} onClick={() => void changeStatus(incident, "open")} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Reopen</button> : null}
                 {!closed ? <button type="button" disabled={busy} onClick={() => reviewFor === incident.id ? setReviewFor(null) : openNewSupervisionReview(incident.id)} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add supervision review</button> : null}
                 {actionable && !followUpAccessError && caregivers.length > 0 ? <button type="button" disabled={busy} onClick={() => { setFollowUpFor(followUpFor === incident.id ? null : incident.id); setFollowUpAssignee(currentCaregiverId); }} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add follow-up</button> : null}
               </div>
