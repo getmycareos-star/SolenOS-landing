@@ -1,0 +1,13 @@
+.medication-continuity-panel{display:grid;gap:1rem}
+.medication-continuity-panel__header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.medication-continuity-panel__header h2{margin:.15rem 0 .35rem}
+.medication-continuity-panel__header p{margin:.25rem 0;color:var(--text-secondary, #5c655f)}
+.medication-continuity-panel__header button{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--border-subtle, #d9dfd9);border-radius:999px;background:transparent;padding:.5rem .75rem;color:inherit;white-space:nowrap}
+.medication-continuity-panel__list{display:grid;gap:.75rem}
+.medication-continuity-panel__item,.medication-continuity-panel__section{border:1px solid var(--border-subtle, #d9dfd9);border-radius:12px;padding:.85rem}
+.medication-continuity-panel__item h3,.medication-continuity-panel__section h3{margin:0 0 .45rem;font-size:1rem}
+.medication-continuity-panel__item p,.medication-continuity-panel__section p{margin:.35rem 0}
+.medication-continuity-panel__item small{display:block;margin-top:.6rem;color:var(--text-secondary, #5c655f)}
+.medication-continuity-panel__section summary{cursor:pointer;font-weight:600}
+.medication-continuity-panel__safety{font-size:.9rem;color:var(--text-secondary, #5c655f)}
+@media(max-width:520px){.medication-continuity-panel__header{flex-direction:column}.medication-continuity-panel__header button{align-self:flex-start}}
