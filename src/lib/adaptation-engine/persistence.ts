@@ -99,7 +99,7 @@ export type PersistedAdaptationRevision = {
     preferences: AdaptationPreferences;
     capacity_state: Record<string, unknown>;
   };
-  change_source: "explicit_preference" | "restore";
+  change_source: "explicit_preference" | "care_profile_update" | "restore";
   created_at: string;
 };
 
