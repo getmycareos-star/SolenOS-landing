@@ -126,6 +126,7 @@ export function detectHighSignalStressPattern(
     sleepDisruptionRisk,
     uncertaintyIndex,
     safetyStressEnvironmentFlag,
+    caregiverImpactReported: hasExplicitCaregiverImpact(input),
     acuteCaregiverBurnoutRiskState,
     signals: {
       emotionalHarm: {
