@@ -1101,6 +1101,17 @@ await record("01a dementia profile review window and observation persistence are
   await page.getByLabel("What happened when left alone?").selectOption("no_concern_reported");
   await safetyIncidentCard.getByRole("button", { name: "Save supervision review" }).click();
   await safetyIncidentCard.getByText(/Latest supervision report:.*continuous presence.*confirmed.*no concern reported/).waitFor({ timeout: 20_000 });
+  await safetyIncidentCard.getByRole("button", { name: "Add follow-up" }).click();
+  await page.getByLabel("What needs to happen?").fill("Confirm the agreed overnight check-in plan with the family.");
+  const followUpOwner = page.getByLabel("Who should take this step?");
+  await followUpOwner.selectOption({ index: 1 });
+  await safetyIncidentCard.getByRole("button", { name: "Assign follow-up" }).click();
+  await safetyIncidentCard.getByText(/awaiting acceptance/).waitFor({ timeout: 20_000 });
+  await safetyIncidentCard.getByRole("button", { name: "Accept follow-up" }).click();
+  await safetyIncidentCard.getByRole("button", { name: "Start" }).click();
+  await safetyIncidentCard.getByPlaceholder("What happened? Add a note to complete or block this step.").fill("The overnight check-in arrangement was confirmed.");
+  await safetyIncidentCard.getByRole("button", { name: "Complete" }).click();
+  await safetyIncidentCard.getByText(/completed/).waitFor({ timeout: 20_000 });
 
   await page.getByText("Personal care and preferences", { exact: true }).click();
   const hydrationStatus = page.getByLabel("Usual fluid intake and help with drinking status");
