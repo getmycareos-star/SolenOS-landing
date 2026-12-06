@@ -311,16 +311,16 @@ export function MedicationContinuityPanel() {
                       (entry) => entry.field === "medication_status" && entry.assertion_status === "reported" && entry.asserted_value,
                     )?.asserted_value;
                     const draft = reviewDrafts[item.medication_id] || {
-                      confirmed_status: ["active", "discontinued", "stopped", "held", "paused"].includes((reportedStatus || item.reported_status || "").toLowerCase())
-                        ? (reportedStatus || item.reported_status || "active").toLowerCase()
-                        : "active",
+                      // Never preselect a medication status. The caregiver
+                      // must explicitly choose what the professional confirmed.
+                      confirmed_status: "",
                       confirmation_source: "prescriber" as const,
                       confirmation_details: "",
                     };
                     return (
                       <details className="medication-continuity-panel__section">
                         <summary>Review this medication change</summary>
-                        <p>Only use this after speaking with the prescriber or pharmacist. Choose what they confirmed. This will update the care record as a caregiver report, not as an independently verified prescription.</p>
+                        <p>Reported change: {(question.reported_change_kinds || []).map((value) => value.replace(/_/g, " ")).join(", ") || "not specified"}. Only use this after speaking with the prescriber or pharmacist. Choose what they confirmed. This records your report of that conversation; it does not independently verify a prescription.</p>
                         <label>
                           Confirmed medication status
                           <select
