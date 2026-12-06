@@ -67,8 +67,18 @@ export function buildAdaptationPolicy(input: {
   const preferences = input.preferences ?? {};
   const signals = recentSignals(input.signals ?? [], now);
   const capacity = reportedCapacityLevel(signals);
-  const hasRecentBurdenReport = signals.some((signal) =>
-    signal.kind === "burden_source_reported" && signal.source === "caregiver_report"
+  const latestCapacitySignal = [...signals]
+    .filter((signal) => signal.kind === "capacity_check_in" || signal.kind === "recovery_reported")
+    .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))[0];
+  const latestBurdenSignal = [...signals]
+    .filter((signal) => signal.kind === "burden_source_reported" && signal.source === "caregiver_report")
+    .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))[0];
+  // A later explicit capacity check-in or recovery report supersedes an older
+  // burden report. A single difficult week must not lock the interface into
+  // reduced mode indefinitely.
+  const hasRecentBurdenReport = Boolean(
+    latestBurdenSignal &&
+    (!latestCapacitySignal || Date.parse(latestBurdenSignal.occurredAt) > Date.parse(latestCapacitySignal.occurredAt))
   );
   const explicitMinimal = capacity === "very_limited";
   const simplified = capacity === "limited" || input.loadFirstMode === true ||
