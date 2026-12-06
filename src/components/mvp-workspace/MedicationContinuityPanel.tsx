@@ -10,6 +10,7 @@ type MedicationEventReport = {
   occurred_at?: string | null;
   recorded_at?: string | null;
   event_time_precision?: string;
+  event_time_kind?: "administered_at" | "scheduled_for" | "reported_event_time";
   reported_by?: string;
   medication_name?: string | null;
   reported_status?: string;
@@ -30,7 +31,7 @@ function medicationEventLabel(item: MedicationEventReport, fallback: string) {
   const validDate = eventDate && !Number.isNaN(eventDate.getTime()) ? eventDate : null;
   const dateLabel = validDate
     ? item.occurred_at && eventTimeKnown
-      ? `When: ${["day", "date", "month"].includes(precision) ? validDate.toLocaleDateString() : validDate.toLocaleString()}`
+      ? `${item.event_time_kind === "scheduled_for" ? "Scheduled for" : item.event_time_kind === "administered_at" ? "Reported given at" : "When"}: ${["day", "date", "month"].includes(precision) ? validDate.toLocaleDateString() : validDate.toLocaleString()}`
       : `Recorded: ${validDate.toLocaleString()}`
     : null;
   return [
