@@ -125,18 +125,10 @@ export function CaregiverAdaptationCard() {
       });
       setProfile(next);
       setRevisions(await loadAdaptationRevisions().catch(() => revisions));
+      // Capacity check-ins are written atomically with the profile by the
+      // backend. Keep the separate event request only for the optional burden
+      // source report so a partial save cannot silently lose a capacity update.
       let eventWriteFailed = false;
-      if (capacity !== profile.capacity_state.available_time) {
-        const capacityValue = capacity === "very_limited" ? "very_limited" :
-          capacity === "limited" || capacity === "some" ? "limited" : capacity === "unknown" ? "unknown" : "normal";
-        try {
-          await recordAdaptationEvent({
-            event_type: "capacity_check_in",
-            source: "caregiver_report",
-            event_data: { capacity: capacityValue, available_time: capacity },
-          });
-        } catch { eventWriteFailed = true; }
-      }
       if (burdenSource) {
         try {
           await recordAdaptationEvent({
