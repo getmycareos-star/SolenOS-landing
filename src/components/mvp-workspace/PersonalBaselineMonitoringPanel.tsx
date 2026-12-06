@@ -65,6 +65,10 @@ type FunctionalProfile = {
     assistance_received: string | null; assistance_received_label: string | null;
     measure?: string; observed_at: string; evidence_ids: string[];
   } | null;
+  latest_help_received?: {
+    level: string; label: string; observed_at: string; evidence_id: string;
+    observer_label: string | null; same_observation_as_current_ability: boolean;
+  } | null;
   change: string; change_basis?: string; evidence_ids: string[]; reporters: string[];
   recorded_by_caregiver_ids?: string[]; preserved_ability_observed?: boolean;
   potential_support_gap?: string | null;
@@ -149,6 +153,7 @@ function readableState(value?: string | null): string {
 function functionalMeasureLabel(value?: string): string {
   if (value === "assistance_required") return "Help needed";
   if (value === "demonstrated_ability") return "Ability described";
+  if (value === "assistance_received") return "Help received";
   return "Measure not clear";
 }
 
@@ -413,9 +418,21 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
                 <strong>{profile.activity_label}</strong>
                 <span>
                   Earlier record ({functionalMeasureLabel(profile.baseline?.measure)}): {profile.baseline?.label ?? "Not enough information"} ·
-                  Latest record ({functionalMeasureLabel(profile.current?.measure)}): {profile.current?.assistance_required_label ?? profile.current?.demonstrated_ability_label ?? "Not recorded"}
+                  Latest record ({functionalMeasureLabel(profile.current?.measure ?? (profile.latest_help_received ? "assistance_received" : undefined))}): {profile.current?.assistance_required_label ?? profile.current?.demonstrated_ability_label ?? (profile.latest_help_received ? "Help was recorded as given; ability was not recorded" : "Not recorded")}
                 </span>
-                {profile.current?.assistance_received_label && <span>Help actually provided: {profile.current.assistance_received_label}</span>}
+                {profile.current?.assistance_received_label && <span>Help actually provided in this same observation: {profile.current.assistance_received_label}</span>}
+                {profile.latest_help_received && profile.current && !profile.latest_help_received.same_observation_as_current_ability && (
+                  <span>
+                    Help recorded as given separately: {profile.latest_help_received.label} · {profile.latest_help_received.observed_at}.
+                    This does not establish how much help was needed or what the person could do independently.
+                  </span>
+                )}
+                {profile.latest_help_received && !profile.current && (
+                  <span>
+                    Help recorded as given: {profile.latest_help_received.label} · {profile.latest_help_received.observed_at}.
+                    We know help was given, but this note does not tell us how much help was needed or what the person could do independently.
+                  </span>
+                )}
                 <span>
                   {functionalChangeLabel(profile)}
                   {" · "}{profile.evidence_ids.length} related notes or measurements

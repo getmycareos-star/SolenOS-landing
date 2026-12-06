@@ -243,6 +243,10 @@ assert.equal(computeDomainTrajectory([
   assert.match(component, /The amount of help varied between reports/);
   assert.match(component, /what the person could do, what help was needed and what help was given/);
   assert.match(component, /completed this activity independently or with difficulty/);
+  assert.match(component, /latest_help_received\?:/);
+  assert.match(component, /same_observation_as_current_ability/);
+  assert.match(component, /Help recorded as given separately/);
+  assert.match(component, /does not tell us how much help was needed/);
 }
 
 console.log("PERSONAL_BASELINE_MONITORING_CONTRACT=PASS");
