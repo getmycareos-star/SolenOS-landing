@@ -193,7 +193,7 @@ export default function CareDeltaPanel({ personId }: { personId: string }) {
         <label style={{ fontSize: 12 }}>Who shared this update?
           <input style={fieldStyle} value={source} onChange={(e) => setSource(e.target.value)} required maxLength={240} />
         </label>
-        <label style={{ fontSize: 12 }}>Event date
+        <label style={{ fontSize: 12 }}>Date this happened
           <input style={fieldStyle} type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} required />
         </label>
       </div>
@@ -258,7 +258,7 @@ export default function CareDeltaPanel({ personId }: { personId: string }) {
                   : 'We do not have enough checked information to say that care has changed.'}
       </p>}
       {result.claim_provenance?.coverage === 'some_findings_unmatched' && <p role="note" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>We could not find the notes or documents behind some of these possible changes. Check them before relying on them.</p>}
-      {result.claim_provenance?.coverage === 'all_findings_linked' && <p role="status" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Each finding is linked to the words in a saved note or document. This does not prove the information is medically correct or came from a different report.</p>}
+      {result.claim_provenance?.coverage === 'all_findings_linked' && <p role="status" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Each possible change is linked to the words in a saved note or document. This does not prove the information is medically correct or came from a different report.</p>}
       {!result.interpretation_evaluation && <p role="note" style={{ fontSize: 11, color: 'var(--text-secondary)' }}>This comparison was saved before the latest checks were added. We are not showing its suggestions as current care information.</p>}
       {result.claim_provenance?.claims?.some((claim) => claim.claim_type === 'summary' && claim.support_status === 'matched_exact_source_wording') && (
         <section style={{ borderTop: '1px solid var(--border)', paddingTop: 9, marginTop: 9 }}>
