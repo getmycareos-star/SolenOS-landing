@@ -711,6 +711,7 @@ type CurrentCareProjection = {
     decision_count?: number;
     outcome_count?: number;
     unlinked_outcome_count?: number;
+    follow_up_candidate_count?: number;
     decisions: PersonUnderstandingRecord[];
     outcomes: PersonUnderstandingRecord[];
     follow_up_candidates: PersonUnderstandingRecord[];
@@ -2226,6 +2227,9 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                     {projection.decision_support.decisions.length > 0 && (
                       <div className="lcr-current-fact">
                         <strong>Decisions recorded</strong>
+                        {projection.decision_support.decision_count && projection.decision_support.decision_count > 3 && (
+                          <small>Showing 3 of {projection.decision_support.decision_count} recorded decisions.</small>
+                        )}
                         {projection.decision_support.decisions.slice(0, 3).map((record, index) => (
                           <div key={record.record_id || "decision-" + index}>
                             <p>
@@ -2246,6 +2250,9 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                     {projection.decision_support.outcomes.length > 0 && (
                       <div className="lcr-current-fact">
                         <strong>Reported outcomes</strong>
+                        {projection.decision_support.outcome_count && projection.decision_support.outcome_count > 3 && (
+                          <small>Showing 3 of {projection.decision_support.outcome_count} reported outcomes.</small>
+                        )}
                         {projection.decision_support.outcomes.slice(0, 3).map((record, index) => (
                           <div key={record.record_id || "outcome-" + index}>
                             <p>
@@ -2262,6 +2269,9 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                     {projection.decision_support.follow_up_candidates.length > 0 && (
                       <div className="lcr-current-fact">
                         <strong>Still to check</strong>
+                        {projection.decision_support.follow_up_candidate_count && projection.decision_support.follow_up_candidate_count > 3 && (
+                          <small>Showing 3 of {projection.decision_support.follow_up_candidate_count} items to check.</small>
+                        )}
                         {projection.decision_support.follow_up_candidates.slice(0, 3).map((record, index) => (
                           <div key={record.record_id || "follow-up-" + index}>
                             <p>{caregiverSafeAssistantText(record.content || "") || "A decision may need an outcome recorded."}</p>
