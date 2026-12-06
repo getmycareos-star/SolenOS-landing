@@ -33,7 +33,7 @@ for (const status of ["withheld", "running_low", "out_of_stock", "refill_request
   assert.match(capture, new RegExp(`<option value="${status}"`),
     `Daily Care must support the medication status ${status}`);
 }
-for (const field of ["formulation", "route", "frequency", "schedule", "prescriber", "effective_from", "effective_to", "pharmacy"]) {
+for (const field of ["strength", "formulation", "route", "frequency", "schedule", "prescriber", "effective_from", "effective_to", "pharmacy"]) {
   assert.match(capture, new RegExp(field), `medication capture must preserve ${field}`);
 }
 assert.match(page, /<MedicationContinuityPanel\s*\/>/,
