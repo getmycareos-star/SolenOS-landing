@@ -14,6 +14,7 @@ type VoiceEntry = {
 };
 
 const CATEGORIES = [
+  ["identity_individuality", "Identity and individuality"],
   ["personal_preferences", "Personal preferences"],
   ["expressed_wishes", "Expressed wishes"],
   ["communication", "Communication"],
@@ -23,6 +24,7 @@ const CATEGORIES = [
   ["personal_priorities", "What matters most"],
 ] as const;
 const CATEGORY_GUIDANCE: Record<(typeof CATEGORIES)[number][0], string> = {
+  identity_individuality: "Record what makes this person themselves: important relationships, interests, roles, values and life experiences. Attribute the information to the person, a caregiver observation or another source; do not turn a family member’s description into the person’s own words.",
   personal_preferences: "Record what the person prefers and how they expressed it. An older preference is not automatically current.",
   expressed_wishes: "Capture what the person communicated and the context. Keep direct expressions separate from a caregiver's interpretation.",
   communication: "Describe how the person communicates and what helps. Separate observed communication from confirmed preferences.",
