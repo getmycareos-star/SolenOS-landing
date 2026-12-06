@@ -65,7 +65,7 @@ for (const file of caregiverCopySources) {
 }
 files.push(...sharedLanguageHelpers);
 
-const forbidden = /\b(?:epistemic(?: status)?|provenance|reconciliation(?: review)?|assertions?|living care record|ai companion|solenos companion|ask solenos|companion (?:chat|conversation|feature|page)|ai doctor|care continuity|longitudinal(?: history)?|assessment coverage|source attribution|handoff history|schema|database|backend|frontend|endpoint|payload|telemetry|inference(?: pipeline)?|retrieval(?: result| pipeline)?|extraction(?: pipeline)?|lineage|pipeline|migration|idempotent|persistence layer|postgres(?:ql)?|sqlite|qwen|lcr|delta engine|open loops|diagnostic (?:payload|schema|pipeline|trace|log|output)|metadata|audit trail|api|json|ocr|checksum|fingerprint|uuid|http|claim (?:assessment|provenance|candidate|id)|evidence (?:review|assessment|completeness|freshness|retrieval|payload|id|projection|lineage|pipeline|chain)|confidence (?:score|level|threshold)|(?:low|high|moderate|medium) confidence|candidate projection|longitudinal|corroborat(?:e|ion|ed|ing)|triangulat(?:e|ion)|baseline comparison|technical (?:details|diagnostic|diagnostics|error)|data integrity|stored workflow status|truth judgment|independent truth|observation window|source id|ai interpretation|ai-generated|ai-assisted|anonymous session|care session|session token)\b/i;
+const forbidden = /\b(?:epistemic(?: status)?|provenance|reconciliation(?: review)?|assertions?|living care record|ai companion|solenos companion|ask solenos|companion (?:chat|conversation|feature|page)|ai doctor|care continuity|longitudinal(?: history)?|assessment coverage|source attribution|handoff history|schema|database|backend|frontend|endpoint|payload|telemetry|inference(?: pipeline)?|retrieval(?: result| pipeline)?|extraction(?: pipeline)?|lineage|pipeline|migration|idempotent|persistence layer|postgres(?:ql)?|sqlite|qwen|lcr|delta engine|open loops|diagnostic (?:payload|schema|pipeline|trace|log|output)|metadata|audit trail|api|json|ocr|checksum|fingerprint|uuid|http|claim (?:assessment|provenance|candidate|id)|evidence (?:review|assessment|completeness|freshness|retrieval|payload|id|projection|lineage|pipeline|chain)|confidence (?:score|level|threshold)|(?:low|high|moderate|medium) confidence|candidate projection|longitudinal|prescriber|dosage|frequency mentioned|provider instruction|hospital discharge|care situation updated|new dimension of understanding|connected to what was already held|corroborat(?:e|ion|ed|ing)|triangulat(?:e|ion)|baseline comparison|technical (?:details|diagnostic|diagnostics|error)|data integrity|stored workflow status|truth judgment|independent truth|observation window|source id|ai interpretation|ai-generated|ai-assisted|anonymous session|care session|session token)\b/i;
 
 const vocabularyExamples: Array<{ text: string; shouldFlag: boolean }> = [
   { text: "Your care assessment is scheduled for Tuesday.", shouldFlag: false },
@@ -78,6 +78,11 @@ const vocabularyExamples: Array<{ text: string; shouldFlag: boolean }> = [
   { text: "Ask SolenOS about the care record.", shouldFlag: true },
   { text: "The Care Assistant can help with care questions.", shouldFlag: false },
   { text: "This is the stored workflow status, not an independent truth judgment.", shouldFlag: true },
+  { text: "The document shows a dosage change.", shouldFlag: true },
+  { text: "Frequency mentioned: twice daily.", shouldFlag: true },
+  { text: "A provider instruction is mentioned.", shouldFlag: true },
+  { text: "Connected to what was already held.", shouldFlag: true },
+  { text: "Your latest note adds to the care information for today.", shouldFlag: false },
 ];
 for (const example of vocabularyExamples) {
   assert.equal(forbidden.test(example.text), example.shouldFlag, `Unexpected caregiver vocabulary classification: ${example.text}`);
