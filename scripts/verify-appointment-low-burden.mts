@@ -172,3 +172,6 @@ assert.ok(component.includes("status: typeof item.status === 'string' ? item.sta
 
 assert.ok(component.includes('These notes are from before a later change to the Care Record'), 'stale appointment notes must be visibly historical');
 assert.ok(component.includes('We could not confirm whether these notes still reflect the latest information'), 'unknown appointment freshness must not be presented as current');
+
+assert.ok(component.includes("getJSON('/appointment-workspaces/' + encodeURIComponent(recordId)) as Promise<WorkspaceRecord>"), 'refreshing appointment information must recheck workspace freshness, not only the outcome draft');
+assert.ok(component.includes("if (recordResult.status === 'fulfilled') setRecord(recordResult.value)"), 'freshness refresh results must update the visible workspace record');
