@@ -14,6 +14,7 @@ type SupervisionReview = {
   context?: string | null;
   review_status?: string;
   reported_by_caregiver_id?: string;
+  reported_by_label?: string | null;
   recorded_at?: string;
 };
 type FollowUp = {
@@ -65,6 +66,7 @@ type SafetyIntelligence = {
       incident_id: string;
       summary?: string | null;
       reported_by_caregiver_id?: string | null;
+      reported_by_label?: string | null;
       recorded_at?: string | null;
       event_date?: string | null;
       status?: string;
@@ -104,6 +106,7 @@ type SafetyIntelligence = {
       overlap_end?: string;
       differences?: Record<string, Array<{
         caregiver_id: string;
+        reporter_label?: string | null;
         reported_value: string;
         context?: string | null;
         event_occurred_at?: string | null;
@@ -126,6 +129,7 @@ type SafetyIncident = {
   summary: string;
   created_at?: string | null;
   created_by_caregiver_id?: string | null;
+  created_by_label?: string | null;
   status: IncidentStatus;
   event_occurred_at?: string | null;
   event_time_precision?: string;
@@ -628,7 +632,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 {pattern.caregiver_review_required ? " · Source review needed" : ""}
               </p>
               {pattern.records.slice(-3).map((record) => (
-                <p key={record.incident_id} className="mt-1 text-xs text-[var(--text)]">{record.summary} · {record.event_date || "Event date unknown"} · {record.status?.replaceAll("_", " ") || "Status unknown"} · Reported by {caregivers.find((item) => item.id === record.reported_by_caregiver_id)?.name || "Caregiver"} · Saved {formatWhen(record.recorded_at)}</p>
+                <p key={record.incident_id} className="mt-1 text-xs text-[var(--text)]">{record.summary} · {record.event_date || "Event date unknown"} · {record.status?.replaceAll("_", " ") || "Status unknown"} · Reported by {record.reported_by_label || caregivers.find((item) => item.id === record.reported_by_caregiver_id)?.name || "Caregiver"} · Saved {formatWhen(record.recorded_at)}</p>
               ))}
               {pattern.records_truncated ? <p className="mt-1 text-xs text-amber-800">Some reports are not shown in this view.</p> : null}
             </div>
@@ -687,7 +691,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                       <p className="font-medium">{field.replaceAll("_", " ")}</p>
                       {reports.map((report, reportIndex) => (
                         <p key={reportIndex} className="ml-2">
-                          {caregivers.find((item) => item.id === report.caregiver_id)?.name || "Caregiver"} reported: {report.reported_value}
+                          {report.reporter_label || caregivers.find((item) => item.id === report.caregiver_id)?.name || "Caregiver"} reported: {report.reported_value}
                           {report.context ? ` · Context: ${report.context}` : ""}
                           {report.coverage_window_start && report.coverage_window_end ? ` · Their reported period: ${formatWhen(report.coverage_window_start)} to ${formatWhen(report.coverage_window_end)}` : report.event_occurred_at ? ` · Event: ${formatWhen(report.event_occurred_at)}` : ""}
                         </p>
@@ -752,7 +756,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 <div>
                   <p className="text-xs font-medium text-[var(--muted)]">{CATEGORIES.find(([value]) => value === incident.category)?.[1] || "Safety concern"}</p>
                   <p className="mt-1 text-sm font-medium text-[var(--text)]">{incident.summary}</p>
-                  <p className="mt-1 text-xs text-[var(--muted)]">Reported by: {caregivers.find((item) => item.id === incident.created_by_caregiver_id)?.name || "Caregiver"} · Event: {formatWhen(incident.event_occurred_at)} · Reported: {formatWhen(incident.created_at)} · Last updated: {formatWhen(incident.updated_at)}</p>
+                  <p className="mt-1 text-xs text-[var(--muted)]">Reported by: {incident.created_by_label || caregivers.find((item) => item.id === incident.created_by_caregiver_id)?.name || "Caregiver"} · Event: {formatWhen(incident.event_occurred_at)} · Reported: {formatWhen(incident.created_at)} · Last updated: {formatWhen(incident.updated_at)}</p>
                 </div>
                 <span className="rounded-full border border-[var(--border)] px-2 py-1 text-xs text-[var(--text)]">{STATUS_LABELS[incident.status] || incident.status}</span>
               </div>
@@ -769,7 +773,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
               ) : null}
               {latest ? (
                 <div className="mt-2 rounded-lg bg-[var(--surface)] p-2 text-xs text-[var(--text)]">
-                  <strong>Latest supervision report:</strong> {latest.supervision_need.replaceAll("_", " ")} · {latest.coverage_status.replaceAll("_", " ")} · {latest.left_alone_outcome.replaceAll("_", " ")} · Reported by {caregivers.find((item) => item.id === latest.reported_by_caregiver_id)?.name || "Caregiver"}{latest.recorded_at ? ` · Saved ${formatWhen(latest.recorded_at)}` : ""}
+                  <strong>Latest supervision report:</strong> {latest.supervision_need.replaceAll("_", " ")} · {latest.coverage_status.replaceAll("_", " ")} · {latest.left_alone_outcome.replaceAll("_", " ")} · Reported by {latest.reported_by_label || caregivers.find((item) => item.id === latest.reported_by_caregiver_id)?.name || "Caregiver"}{latest.recorded_at ? ` · Saved ${formatWhen(latest.recorded_at)}` : ""}
                   {latest.coverage_window_start && latest.coverage_window_end ? <p className="mt-1 text-[var(--muted)]">Period: {formatWhen(latest.coverage_window_start)} – {formatWhen(latest.coverage_window_end)}</p> : null}
                   {latest.review_id ? <button type="button" disabled={busy} onClick={() => openSupervisionCorrection(incident.id, latest)} className="mt-2 text-xs font-medium text-[var(--accent)] underline underline-offset-2">Correct this report</button> : null}
                 </div>
