@@ -165,6 +165,7 @@ type CareAttentionDecision = {
   history_completeness?: string;
   action_status?: string;
   linked_follow_up_outcome_status?: string;
+  linked_follow_up_dependency_review_required?: boolean;
   significance_assessment_status?: string;
   records?: CareAttentionEvidenceRef[];
   attention_level?: "immediate" | "urgent" | "needs_attention" | "routine";
@@ -2864,6 +2865,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                         {item.history_completeness && item.history_completeness !== "complete" && <small>Some earlier care information may be missing.</small>}
                         {item.action_status && item.action_status !== "not_recorded" && <small>Follow-up: {caregiverStatusLabel(item.action_status) || "Status not recorded"}</small>}
                         {item.linked_follow_up_outcome_status && item.linked_follow_up_outcome_status !== "not_recorded" && <small>Outcome: {caregiverStatusLabel(item.linked_follow_up_outcome_status) || "Not recorded"}</small>}
+                        {item.linked_follow_up_dependency_review_required && <small role="status">This completed follow-up needs another check because a care step it depended on changed. Review it before relying on the result.</small>}
                         {item.records?.map((record) => (
                           <small key={record.source + ":" + record.record_id}>
                             {caregiverSafeAssistantText(record.title) || "Saved care record"} · Happened: {formatWhen(record.occurred_at)} · Saved: {formatWhen(record.recorded_at)}
