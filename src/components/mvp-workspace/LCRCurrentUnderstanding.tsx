@@ -620,6 +620,23 @@ type PersonUnderstandingDimension = {
   interpretation_limit?: string;
 };
 
+type FunctionalAbilityProfile = {
+  activity: string;
+  activity_label: string;
+  baseline?: { label?: string | null; provisional?: boolean; basis?: string | null } | null;
+  current?: {
+    assistance_required_label?: string | null;
+    demonstrated_ability_label?: string | null;
+    assistance_received_label?: string | null;
+    observed_at?: string | null;
+  } | null;
+  change: string;
+  preserved_ability_observed?: boolean;
+  potential_support_gap?: string | null;
+  evidence_ids?: string[];
+  limitations?: string[];
+};
+
 type PersonUnderstanding = {
   engine_version?: string | null;
   person_id: string;
@@ -630,6 +647,16 @@ type PersonUnderstanding = {
     PersonUnderstandingDimension
   >>;
   personhood?: Record<string, PersonUnderstandingRecord[]>;
+  functional_ability_intelligence?: {
+    status: string;
+    history_complete?: boolean;
+    truncated?: boolean;
+    profiles: FunctionalAbilityProfile[];
+    overall_interpretation?: string;
+    unobserved_activities_are_unknown?: boolean;
+    causation_assessed?: boolean;
+    limitations?: string[];
+  };
   quality?: {
     retrieval_complete?: boolean;
     history_coverage?: string | null;
@@ -2084,6 +2111,72 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                 );
               })}
             </ul>
+            {projection.person_understanding.functional_ability_intelligence?.profiles?.length ? (
+              <div>
+                <h4>Recorded help with everyday activities</h4>
+                {projection.person_understanding.functional_ability_intelligence.status !== "evidence_available" && (
+                  <p className="lcr-entry-status">
+                    Only part of the available activity information could be checked. These records may not show the full picture.
+                  </p>
+                )}
+                <ul className="lcr-current-facts">
+                  {projection.person_understanding.functional_ability_intelligence.profiles.slice(0, 6).map((profile) => (
+                    <li key={profile.activity} className="lcr-current-fact">
+                      <strong>{profile.activity_label}</strong>
+                      {profile.baseline?.label && (
+                        <p>
+                          Earliest recorded observation: {profile.baseline.label}
+                          {profile.baseline.provisional ? " (a starting reference, not a confirmed usual ability)" : ""}
+                        </p>
+                      )}
+                      {profile.current && (
+                        <p>
+                          Most recent observation:
+                          {profile.current.demonstrated_ability_label
+                            ? " " + profile.current.demonstrated_ability_label
+                            : ""}
+                          {profile.current.assistance_required_label
+                            ? (profile.current.demonstrated_ability_label ? "; " : " ") + profile.current.assistance_required_label
+                            : ""}
+                          {!profile.current.demonstrated_ability_label && !profile.current.assistance_required_label
+                            ? " The level of help was not recorded."
+                            : ""}
+                        </p>
+                      )}
+                      {profile.change === "increased_assistance" && (
+                        <p className="lcr-entry-status">A later observation records more help being needed than the earliest observation.</p>
+                      )}
+                      {profile.change === "reduced_assistance" && (
+                        <p className="lcr-entry-status">A later observation records less help being needed than the earliest observation.</p>
+                      )}
+                      {profile.change === "no_change_observed" && (
+                        <p className="lcr-entry-status">The recorded level of help was the same in these observations.</p>
+                      )}
+                      {profile.change !== "increased_assistance" &&
+                        profile.change !== "reduced_assistance" &&
+                        profile.change !== "no_change_observed" && (
+                          <p className="lcr-entry-status">There is not enough comparable information to describe a change.</p>
+                        )}
+                      {profile.preserved_ability_observed && (
+                        <p>The person was recorded doing this independently in at least one observation.</p>
+                      )}
+                      {profile.potential_support_gap === "potential_support_gap" && (
+                        <p className="lcr-entry-status">A possible difference between the help recorded as needed and the help recorded as received was identified.</p>
+                      )}
+                      {profile.current?.observed_at && (
+                        <small>Most recent observation: {formatWhen(profile.current.observed_at)}</small>
+                      )}
+                      {!!profile.evidence_ids?.length && (
+                        <small>Linked to {profile.evidence_ids.length} saved care detail{profile.evidence_ids.length === 1 ? "" : "s"}</small>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                <p className="lcr-footer-note">
+                  These are structured observations, not a complete assessment of daily independence. An activity that was not observed remains unknown.
+                </p>
+              </div>
+            ) : null}
             {projection.person_understanding.personhood && (
               <div>
                 <h4>What matters to them</h4>
