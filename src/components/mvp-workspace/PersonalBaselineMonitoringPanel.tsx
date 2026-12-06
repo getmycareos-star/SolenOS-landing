@@ -32,6 +32,10 @@ type ChangeRow = {
   time_provenance?: string | null;
   persistence_days?: number | null;
   is_persistent?: boolean | null;
+  related_observation_count?: number | null;
+  first_observed_at?: string | null;
+  last_observed_at?: string | null;
+  reported_timing?: "sudden" | "gradual" | "intermittent" | "recurring" | "persistent" | "unknown" | null;
   change_type?: string | null;
   change_direction?: string | null;
   significance_verdict?: string | null;
@@ -151,6 +155,37 @@ function frequencyLabel(row: ChangeRow): string {
     return "Earlier reports: " + row.previous_count + " · More recent reports: " + row.current_count;
   }
   return (row.evidence_ids?.length ?? 0) + " related notes or measurements";
+}
+
+function observationSpanLabel(row: ChangeRow): string {
+  const count = row.related_observation_count;
+  const countLabel = count == null
+    ? "The number of linked observations is not available"
+    : count === 1
+      ? "1 linked observation"
+      : count + " linked observations";
+  const first = row.first_observed_at ? new Date(row.first_observed_at) : null;
+  const last = row.last_observed_at ? new Date(row.last_observed_at) : null;
+  const validFirst = first && !Number.isNaN(first.getTime()) ? first : null;
+  const validLast = last && !Number.isNaN(last.getTime()) ? last : null;
+  if (!validFirst || !validLast) return countLabel + " · reliable observation dates are not available";
+  const firstLabel = validFirst.toLocaleDateString();
+  const lastLabel = validLast.toLocaleDateString();
+  const span = firstLabel === lastLabel
+    ? "dated on " + firstLabel
+    : "dated from " + firstLabel + " to " + lastLabel;
+  return countLabel + " · " + span;
+}
+
+function reportedTimingLabel(value?: ChangeRow["reported_timing"]): string | null {
+  switch (value) {
+    case "sudden": return "The notes describe this change as sudden";
+    case "gradual": return "The notes describe this change as gradual";
+    case "intermittent": return "The notes describe this as happening on and off";
+    case "recurring": return "The notes describe this as recurring";
+    case "persistent": return "The notes describe this as ongoing";
+    default: return null;
+  }
 }
 
 function timeBasisLabel(value?: string | null): string {
@@ -298,6 +333,8 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
                       <li key={row.id}>
                         <strong>{readableState(row.previous_state)} → {readableState(row.current_state)}</strong>
                         <span>{changeStatusLabel(row)} · {frequencyLabel(row)}</span>
+                        <span>{observationSpanLabel(row)}</span>
+                        {reportedTimingLabel(row.reported_timing) && <span>{reportedTimingLabel(row.reported_timing)}</span>}
                         <span>Time covered: {dateRange(row.comparison_window_start, row.comparison_window_end)} · {timeBasisLabel(row.time_provenance)}</span>
                       </li>
                     ))}
