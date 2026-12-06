@@ -36,13 +36,13 @@ type MedicationIntelligence = {
     reason: string;
   }>;
   reported_missed_or_not_taken_doses?: Array<{ title: string; occurred_at?: string | null; medication_name?: string | null; reported_status?: string; note?: string | null }>;
-  reported_withheld_doses?: Array<{ title: string; occurred_at?: string | null }>;
-  reported_refusals?: Array<{ title: string; occurred_at?: string | null }>;
-  reported_uncertain_administration?: Array<{ title: string; occurred_at?: string | null }>;
-  scheduled_doses_not_confirmed_as_given?: Array<{ title: string; occurred_at?: string | null }>;
+  reported_withheld_doses?: Array<{ title: string; occurred_at?: string | null; medication_name?: string | null; reported_status?: string; note?: string | null }>;
+  reported_refusals?: Array<{ title: string; occurred_at?: string | null; medication_name?: string | null; reported_status?: string; note?: string | null }>;
+  reported_uncertain_administration?: Array<{ title: string; occurred_at?: string | null; medication_name?: string | null; reported_status?: string; note?: string | null }>;
+  scheduled_doses_not_confirmed_as_given?: Array<{ title: string; occurred_at?: string | null; medication_name?: string | null; reported_status?: string; note?: string | null }>;
   reported_treatment_changes?: Array<{ title: string; occurred_at?: string | null; requires_confirmation: true; medication_name?: string | null; reported_status?: string; note?: string | null }>;
   reported_possible_side_effects?: Array<{ title: string; occurred_at?: string | null; causation_established: false; medication_name?: string | null; reported_status?: string; note?: string | null }>;
-  reported_availability_issues?: Array<{ title: string; occurred_at?: string | null }>;
+  reported_availability_issues?: Array<{ title: string; occurred_at?: string | null; medication_name?: string | null; reported_status?: string; note?: string | null }>;
   source_coverage?: {
     assertions_may_be_truncated?: boolean;
     events_may_be_truncated?: boolean;
