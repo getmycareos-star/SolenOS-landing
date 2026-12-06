@@ -289,6 +289,9 @@ export default function DementiaCareProfilePanel({
       try {
         await patchJSON(`/care-continuity/assertions/${encodeURIComponent(existing.id)}/status`, {
           assertion_status: "accepted",
+          expected_assertion_status: typeof savedRecord.assertion_status === "string" ? savedRecord.assertion_status : "reported",
+          ...(typeof savedRecord.asserted_value === "string" ? { expected_asserted_value: savedRecord.asserted_value } : {}),
+          expected_review_after_days: typeof savedRecord.review_after_days === "number" ? savedRecord.review_after_days : null,
           review_after_days: selectedReviewDays,
         });
         window.dispatchEvent(new Event("careRecordUpdated"));
@@ -329,7 +332,10 @@ export default function DementiaCareProfilePanel({
         replace_baseline: true,
       });
       window.dispatchEvent(new Event("careRecordUpdated"));
-      const savedId = saved && typeof saved === "object" ? (saved as { id?: unknown }).id : undefined;
+      const savedRecord = saved && typeof saved === "object"
+        ? saved as { id?: unknown; assertion_status?: unknown; asserted_value?: unknown; review_after_days?: unknown }
+        : {};
+      const savedId = savedRecord.id;
       if (typeof savedId !== "string") {
         setNotice("Your report was saved, but it could not be confirmed as part of the care starting point. Please review it again.");
         await load();
