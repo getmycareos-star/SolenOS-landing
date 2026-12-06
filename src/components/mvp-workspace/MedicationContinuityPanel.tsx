@@ -61,6 +61,7 @@ type MedicationIntelligence = {
     field: string;
     reason: string;
   }>;
+  reported_given_doses?: Array<MedicationEventReport>;
   reported_missed_or_not_taken_doses?: Array<MedicationEventReport>;
   reported_withheld_doses?: Array<MedicationEventReport>;
   reported_refusals?: Array<MedicationEventReport>;
@@ -138,6 +139,7 @@ export function MedicationContinuityPanel() {
   const medications = data?.medications || [];
   const discrepancies = data?.discrepancies || [];
   const gaps = data?.information_gaps || [];
+  const given = data?.reported_given_doses || [];
   const missed = data?.reported_missed_or_not_taken_doses || [];
   const withheld = data?.reported_withheld_doses || [];
   const refusals = data?.reported_refusals || [];
@@ -207,6 +209,13 @@ export function MedicationContinuityPanel() {
               </ul>
               <p>These details may exist outside SolenOS. Missing information does not mean an instruction was never given.</p>
             </details>
+          )}
+
+          {given.length > 0 && (
+            <div className="medication-continuity-panel__section">
+              <h3>Reported doses given</h3>
+              {given.slice(0, 8).map((item, index) => <p key={index}>{medicationEventLabel(item, "A dose was reported as given.")}</p>)}
+            </div>
           )}
 
           {missed.length > 0 && (
