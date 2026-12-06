@@ -40,6 +40,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = 0 }: { 
   const [syncNotice, setSyncNotice] = useState("");
   const pendingQueueId = useRef<string | null>(null);
   const measuredTaskInstance = useRef<string | null>(null);
+  const measuredTaskAdaptationVersion = useRef<number | null>(null);
 
   useEffect(() => {
     const jobId = receipt?.jobId;
@@ -175,6 +176,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = 0 }: { 
     if (value.trim() && !measuredTaskInstance.current) {
       const instanceId = crypto.randomUUID();
       measuredTaskInstance.current = instanceId;
+      measuredTaskAdaptationVersion.current = adaptationVersion;
       recordProductUsageEvent("workflow_started", "daily_care", {
         task_key: "record_daily_update",
         task_instance_id: instanceId,
@@ -250,9 +252,10 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = 0 }: { 
         recordProductUsageEvent("workflow_completed", "daily_care", {
           task_key: "record_daily_update",
           task_instance_id: measuredTaskInstance.current,
-          adaptation_version: adaptationVersion,
+          adaptation_version: measuredTaskAdaptationVersion.current ?? adaptationVersion,
         });
         measuredTaskInstance.current = null;
+        measuredTaskAdaptationVersion.current = null;
       }
 
       const medicationMentioned = /\b(medication|medicine|dose|dosage|prescription)\b/i.test(report);
