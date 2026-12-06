@@ -21,6 +21,14 @@ assert.match(panel, /Reported treatment changes/,
   "reported medication changes must remain visible for confirmation");
 assert.match(capture, /medicationRecordAttributes/,
   "medication capture must support structured instruction details");
+assert.match(capture, /medication_id: selected\.medication_id/,
+  "Daily Care must retain the selected same-person medication identity");
+assert.match(capture, /Dose reported \(optional\)/,
+  "administration capture must not conflate prescribed strength with dose given");
+for (const status of ["withheld", "running_low", "out_of_stock", "refill_requested", "pharmacy_unavailable"]) {
+  assert.match(capture, new RegExp(`<option value="${status}"`),
+    `Daily Care must support the medication status ${status}`);
+}
 for (const field of ["formulation", "route", "frequency", "schedule", "prescriber", "effective_from", "effective_to", "pharmacy"]) {
   assert.match(capture, new RegExp(field), `medication capture must preserve ${field}`);
 }
