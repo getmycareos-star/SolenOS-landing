@@ -144,7 +144,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
       const params = new URLSearchParams({ limit: String(PAGE_SIZE + 1), field_prefix: "persons_voice." });
       const [result, freshnessResult] = await Promise.all([
         getJSON(`/care-continuity/assertions/${encodeURIComponent(personId)}?${params.toString()}`),
-        getJSON(`/care-continuity/freshness/${encodeURIComponent(personId)}?limit=200`).catch(() => []),
+        getJSON(`/care-continuity/freshness/${encodeURIComponent(personId)}?limit=200&field_prefix=persons_voice.`).catch(() => []),
       ]);
       if (requestVersion.current !== version) return;
       const rows = Array.isArray(result) ? result as VoiceEntry[] : [];
