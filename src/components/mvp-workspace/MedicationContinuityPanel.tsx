@@ -22,13 +22,15 @@ function medicationEventLabel(item: MedicationEventReport, fallback: string) {
     item.reported_status?.replace(/_/g, " "),
     item.note,
   ].filter((value): value is string => Boolean(value && value.trim()));
-  const eventDate = item.occurred_at && item.event_time_precision && item.event_time_precision !== "unknown"
+  const precision = (item.event_time_precision || "").toLowerCase();
+  const eventTimeKnown = ["exact", "datetime", "time", "minute", "day", "date", "month"].includes(precision);
+  const eventDate = item.occurred_at && eventTimeKnown
     ? new Date(item.occurred_at)
     : item.recorded_at ? new Date(item.recorded_at) : null;
   const validDate = eventDate && !Number.isNaN(eventDate.getTime()) ? eventDate : null;
   const dateLabel = validDate
-    ? item.occurred_at && item.event_time_precision !== "unknown"
-      ? `When: ${item.event_time_precision === "day" ? validDate.toLocaleDateString() : validDate.toLocaleString()}`
+    ? item.occurred_at && eventTimeKnown
+      ? `When: ${["day", "date", "month"].includes(precision) ? validDate.toLocaleDateString() : validDate.toLocaleString()}`
       : `Recorded: ${validDate.toLocaleString()}`
     : null;
   return [
