@@ -10,6 +10,7 @@ const STANDARD_POLICY = buildAdaptationPolicy();
 export function useCaregiverAdaptationPolicy() {
   const [policy, setPolicy] = useState<AdaptationPolicy>(STANDARD_POLICY);
   const [loading, setLoading] = useState(true);
+  const [profileVersion, setProfileVersion] = useState(0);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -28,6 +29,7 @@ export function useCaregiverAdaptationPolicy() {
           data: event.event_data,
         }];
       });
+      setProfileVersion(profile.version);
       setPolicy(buildAdaptationPolicy({
         preferences: profile.preferences,
         signals,
@@ -36,6 +38,7 @@ export function useCaregiverAdaptationPolicy() {
       // A failed preference read must never block care capture. Fall back to
       // the normal experience rather than inventing a high-burden state.
       setPolicy(STANDARD_POLICY);
+      setProfileVersion(0);
     } finally {
       setLoading(false);
     }
@@ -48,5 +51,5 @@ export function useCaregiverAdaptationPolicy() {
     return () => window.removeEventListener("personIdChanged", onIdentityChanged);
   }, [refresh]);
 
-  return { policy, loading, refresh };
+  return { policy, loading, profileVersion, refresh };
 }
