@@ -11,6 +11,16 @@ const limited = buildAdaptationPolicy({ now, signals: [{
 assert.equal(limited.level, "simplified");
 assert.equal(limited.maxNonCriticalActions, 2);
 
+const inferredCapacity = buildAdaptationPolicy({
+  now,
+  signals: [{
+    kind: "capacity_check_in", occurredAt: "2026-12-05T12:00:00.000Z",
+    source: "product_observation", data: { capacity: "very_limited" },
+  }],
+});
+assert.equal(inferredCapacity.level, "standard",
+  "product observation must never be treated as caregiver-reported capacity");
+
 const lowBurden = buildAdaptationPolicy({
   now,
   signals: [{
