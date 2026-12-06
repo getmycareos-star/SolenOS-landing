@@ -180,6 +180,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
       });
       const freshnessParams = new URLSearchParams({
         limit: String(PAGE_SIZE + 1),
+        field_prefix: "persons_voice.",
         before_recorded_at: historyCursor.recorded_at,
         before_id: historyCursor.id,
       });
