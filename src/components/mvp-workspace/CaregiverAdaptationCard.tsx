@@ -388,7 +388,7 @@ export function CaregiverAdaptationCard() {
         {familyAvailability.some((item) => item.is_current && item.is_mine) && <Button variant="secondary" disabled={availabilitySaving} onClick={() => void withdrawAvailability()}>Withdraw my confirmation</Button>}
         {familyAvailability.length > 0 && <ul>
           {familyAvailability.slice(0, 6).map((item, index) => <li key={item.caregiver_id + "-" + item.support_scope + "-" + index}>
-            {item.caregiver_label}: {item.is_current ? item.availability_status + "; " + (item.willingness_status === "willing" ? "willing to help" : "not willing to help") : item.report_status}
+            {item.caregiver_label}: {item.is_current ? item.availability_status + "; " + (item.willingness_status === "willing" ? "willing to help" : "not willing to help") + "; until " + new Date(item.expires_at).toLocaleDateString() : item.report_status}
             {" · "}{item.support_scope.replaceAll("_", " ")}
           </li>)}
         </ul>}
