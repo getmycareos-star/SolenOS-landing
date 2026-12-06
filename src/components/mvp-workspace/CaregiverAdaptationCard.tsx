@@ -163,6 +163,7 @@ export function CaregiverAdaptationCard() {
         baseline_method: "caregiver_estimate",
         sample_count: 1,
       });
+      setOutcomes(await loadAdaptationOutcomeSummary().catch(() => outcomes));
       show("Your starting estimate was saved. SolenOS will compare it only after enough completed updates are measured.", "success");
     } catch {
       show("Your starting estimate couldn't be saved. Optional improvement consent may be required.", "error");
@@ -351,6 +352,7 @@ export function CaregiverAdaptationCard() {
           </select>
         </label>
         <Button variant="secondary" disabled={loading || baselineSaving} loading={baselineSaving} onClick={() => void saveDurationBaseline()}>Save my starting estimate</Button>
+        {outcomes?.duration_comparisons.filter((item) => item.workflow === "daily_care" && item.task_key === "record_daily_update").map((item) => <p key={item.task_key}>Your starting estimate: {Math.round(item.baseline_seconds / 60)} minutes. Median elapsed time across {item.observed_sample_count} completed updates: {Math.round(item.observed_median_seconds / 60)} minutes. Difference: {item.difference_seconds >= 0 ? "shorter by " : "longer by "}{Math.abs(Math.round(item.difference_seconds / 60))} minutes. This is an elapsed-time comparison, not a measure of active work or proof of time saved.</p>)}
       </details>
       <div className="mobile-settings-hint" aria-label="Share your availability with family">
         <strong>Let your care team know what help you can offer</strong>
@@ -411,7 +413,7 @@ export function CaregiverAdaptationCard() {
           </select>
         </label>
         <Button variant="secondary" disabled={loading || feedbackSaving} loading={feedbackSaving} onClick={() => void saveEffortCheckIn()}>Save effort check-in</Button>
-        {outcomes && <p>Effort check-ins recorded in the last 90 days: {outcomes.effort_observations_90d}. These reports show what caregivers say; they do not prove that SolenOS caused a change.</p>}
+        {outcomes && <p>Effort check-ins in the last 90 days: {outcomes.effort_observations_90d}. Less effort: {(outcomes.effort_change_distribution_90d.much_less || 0) + (outcomes.effort_change_distribution_90d.a_little_less || 0)}. About the same: {outcomes.effort_change_distribution_90d.about_the_same || 0}. More effort: {(outcomes.effort_change_distribution_90d.a_little_more || 0) + (outcomes.effort_change_distribution_90d.much_more || 0)}. These are caregiver reports, not proof that SolenOS caused a change.</p>}
       </div>
       <div className="mobile-settings-hint">
         <strong>Is SolenOS making things easier to manage?</strong>
