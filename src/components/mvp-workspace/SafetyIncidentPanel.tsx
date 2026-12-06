@@ -47,6 +47,25 @@ type SafetyFinding = {
 };
 type SafetyIntelligence = {
   findings: SafetyFinding[];
+  incident_patterns?: Array<{
+    category: string;
+    incident_count: number;
+    active_incident_count: number;
+    unresolved_incident_count: number;
+    distinct_event_days: number;
+    first_event_date?: string | null;
+    latest_event_date?: string | null;
+    event_date_unknown_count: number;
+    recurrence_status: string;
+    caregiver_review_required: boolean;
+    records: Array<{
+      incident_id: string;
+      summary?: string | null;
+      event_date?: string | null;
+      status?: string;
+    }>;
+    records_truncated?: boolean;
+  }>;
   incident_workflow?: {
     active_incident_count?: number;
     unresolved_incident_count?: number;
@@ -560,6 +579,30 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
 
       {followUpAccessError ? <p className="mt-2 text-xs text-[var(--muted)]">{followUpAccessError}</p> : null}
       {!followUpAccessError && caregivers.length === 0 ? <p className="mt-2 text-xs text-[var(--muted)]">No caregiver is available to receive a follow-up yet. Add or link a caregiver before assigning safety work.</p> : null}
+      {!intelligenceError && (intelligence?.incident_patterns?.length || 0) > 0 ? (
+        <div className="mt-3 rounded-xl border border-[var(--border)] p-3">
+          <h4 className="text-sm font-semibold text-[var(--text)]">Patterns across safety incident reports</h4>
+          <p className="mt-1 text-xs text-[var(--muted)]">Repeated reports are counted by distinct event dates, not by how many times the same event was entered. Approximate and unknown dates are not treated as confirmed recurrence.</p>
+          {intelligence?.incident_patterns?.map((pattern) => (
+            <div key={pattern.category} className="mt-3 border-t border-[var(--border)] pt-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <strong className="text-sm text-[var(--text)]">{CATEGORIES.find(([value]) => value === pattern.category)?.[1] || pattern.category.replaceAll("_", " ")}</strong>
+                <span className="text-xs text-[var(--muted)]">{pattern.incident_count} report(s) · {pattern.active_incident_count} active</span>
+              </div>
+              <p className="mt-1 text-xs text-[var(--muted)]">
+                {pattern.recurrence_status === "repeated_on_distinct_days" ? `Reported on ${pattern.distinct_event_days} different event days` : pattern.recurrence_status === "single_observed_day" ? "Reported on one event day" : "Event dates are not known well enough to assess recurrence"}
+                {pattern.event_date_unknown_count ? ` · ${pattern.event_date_unknown_count} report(s) without a reliable event date` : ""}
+                {pattern.caregiver_review_required ? " · Source review needed" : ""}
+              </p>
+              {pattern.records.slice(-3).map((record) => (
+                <p key={record.incident_id} className="mt-1 text-xs text-[var(--text)]">{record.summary} · {record.event_date || "Event date unknown"} · {record.status?.replaceAll("_", " ") || "Status unknown"}</p>
+              ))}
+              {pattern.records_truncated ? <p className="mt-1 text-xs text-amber-800">Some reports are not shown in this view.</p> : null}
+            </div>
+          ))}
+        </div>
+      ) : null}
+
       {!intelligenceError && intelligence?.incident_workflow ? (
         <div className="mt-3 rounded-xl border border-[var(--border)] p-3">
           <h4 className="text-sm font-semibold text-[var(--text)]">Incident follow-through</h4>
