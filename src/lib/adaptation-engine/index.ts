@@ -118,5 +118,5 @@ export function buildAdaptationPolicy(input: {
 
 /** Safety-critical items are never eligible for adaptation suppression. */
 export function mayDeferAdaptationItem(item: { priority: string; safetyCritical?: boolean }): boolean {
-  return item.safetyCritical !== true && !["urgent", "critical", "emergency"].includes(item.priority.toLowerCase());
+  return item.safetyCritical !== true && ["low", "normal", "routine", "non_urgent"].includes(item.priority.toLowerCase());
 }
