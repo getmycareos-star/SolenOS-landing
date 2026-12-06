@@ -53,7 +53,7 @@ assert.equal(caregiverFieldLabel("persons_voice.personal_priorities"), "Personal
 assert.equal(caregiverStatusLabel("shared_preference"), "Shared a preference");
 assert.equal(caregiverStatusLabel("no_response"), "No response recorded");
 assert.equal(caregiverStatusLabel("not_assessed"), "Not assessed");
-assert.equal(caregiverStatusLabel("partly_consistent"), "Partly consistent with what the person has said");
+assert.equal(caregiverStatusLabel("partly_consistent"), "Reported as partly matching a recorded wish");
 assert.equal(caregiverSafeGeneratedText("This has moderate confidence."), null);
 assert.equal(caregiverSafeGeneratedText("The evidence supports this conclusion."), "The evidence supports this conclusion.");
 assert.equal(caregiverSafeGeneratedText("The doctor ordered a diagnostic test."), "The doctor ordered a diagnostic test.");
