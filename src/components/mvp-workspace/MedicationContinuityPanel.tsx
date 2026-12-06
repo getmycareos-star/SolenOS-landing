@@ -256,7 +256,7 @@ export function MedicationContinuityPanel() {
         `/care-continuity/medication-reports/${encodeURIComponent(questionId)}/link`,
         { medication_id: medicationId },
       );
-      setReviewSuccess("The report is linked to the medication record you selected. The reported change still needs professional confirmation.");
+      setReviewSuccess("The report is linked to the medicine record you chose. The reported change still needs to be checked with a doctor or pharmacist.");
       setSelectedMedicationLinks((current) => {
         const next = { ...current };
         delete next[questionId];
@@ -308,7 +308,7 @@ export function MedicationContinuityPanel() {
           ),
         },
       );
-      setReviewSuccess("Medicine information was updated as a caregiver-reported confirmation. SolenOS has not independently verified the prescription.");
+      setReviewSuccess("Your update was saved. It records what you said the doctor or pharmacist confirmed. SolenOS has not checked the prescription itself.");
       setReviewDrafts((current) => {
         const next = { ...current };
         delete next[draftKey];
@@ -367,7 +367,7 @@ export function MedicationContinuityPanel() {
                     const draftKey = item.medication_id + ":" + question.question_id;
                     const draft = reviewDrafts[draftKey] || {
                       // Never preselect a medication status. The caregiver
-                      // must explicitly choose what the professional confirmed.
+                      // must explicitly choose what the doctor or pharmacist confirmed.
                       confirmed_status: "",
                       confirmation_source: "prescriber" as const,
                       confirmation_details: "",
@@ -606,7 +606,7 @@ export function MedicationContinuityPanel() {
           {treatmentChanges.length > 0 && (
             <div className="medication-continuity-panel__section">
               <h3>Reported changes to treatment</h3>
-              {treatmentChanges.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "A treatment change was reported.")} Please confirm the current instructions with the doctor or other prescriber or pharmacist.</p>)}
+              {treatmentChanges.slice(0, 5).map((item, index) => <p key={index}>{medicationEventLabel(item, "A treatment change was reported.")} Please check the current instructions with the doctor or pharmacist.</p>)}
             </div>
           )}
 
@@ -660,14 +660,14 @@ export function MedicationContinuityPanel() {
               {treatmentQuestions.slice(0, 8).map((item) => (
                 <article key={item.question_id}>
                   <p>{item.question}</p>
-                  <small>{item.intended_answerer_label || "Prescribing healthcare professional or pharmacist"}</small>
+                  <small>{item.intended_answerer_label || "Doctor or pharmacist"}</small>
                 </article>
               ))}
             </div>
           )}
 
           <p className="medication-continuity-panel__safety">
-            SolenOS does not change prescriptions or recommend dose changes. Do not change or skip a medicine based on this summary. Confirm unclear instructions with the prescribing healthcare professional or pharmacist. Seek urgent medical help for sudden or severe symptoms.
+            SolenOS does not change prescriptions or recommend dose changes. Do not change or skip a medicine based on this summary. Confirm unclear instructions with the doctor or pharmacist. Seek urgent medical help for sudden or severe symptoms.
           </p>
           <p><Link href="/workspace/daily-care">Add or update medication information</Link></p>
         </>
