@@ -218,8 +218,8 @@ export function buildPostEntryBehavior(
     impact_summary:
       toCaregiverFacingLine(response.what_changed[0] ?? "") ??
       (response.is_first_situation
-        ? "Your first note is now part of an evolving care record."
-        : "Understanding updated from your latest note."),
+        ? "Your first note is now saved with your care information."
+        : "Your latest note has been added to your care information."),
     document_refinement: documentRefinement,
     contradictions_surfaced: contradictionNotes,
     correction_priority: isCorrection,
