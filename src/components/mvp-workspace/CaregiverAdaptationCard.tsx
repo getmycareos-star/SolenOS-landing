@@ -10,6 +10,9 @@ import {
   saveAdaptationProfile,
   recordAdaptationEvent,
   loadFamilyCapacitySummary,
+  loadAdaptationRevisions,
+  restoreAdaptationRevision,
+  type PersistedAdaptationRevision,
   type PersistedAdaptationProfile,
   type FamilyCapacitySummary,
 } from "@/lib/adaptation-engine/persistence";
@@ -32,6 +35,7 @@ export function CaregiverAdaptationCard() {
   const [burdenSource, setBurdenSource] = useState("");
   const [burdenIntensity, setBurdenIntensity] = useState<"low" | "moderate" | "high">("moderate");
   const [family, setFamily] = useState<FamilyCapacitySummary | null>(null);
+  const [revisions, setRevisions] = useState<PersistedAdaptationRevision[]>([]);
   const [feedback, setFeedback] = useState<"helpful" | "not_helpful" | "">("");
   const [feedbackSaving, setFeedbackSaving] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -43,9 +47,10 @@ export function CaregiverAdaptationCard() {
     setError("");
     try {
       await ensureAnonymousSession();
-      const [saved, familySummary] = await Promise.all([
+      const [saved, familySummary, history] = await Promise.all([
         loadAdaptationProfile(),
         loadFamilyCapacitySummary().catch(() => null),
+        loadAdaptationRevisions().catch(() => []),
       ]);
       setProfile(saved);
       const savedCapacity = saved.capacity_state.available_time;
@@ -54,6 +59,7 @@ export function CaregiverAdaptationCard() {
       setInteractionDensity(saved.preferences.interaction_density ?? "standard");
       setReminderTolerance(saved.preferences.reminder_tolerance ?? "standard");
       setFamily(familySummary);
+      setRevisions(history);
     } catch {
       setError("We couldn't load your support preferences. Check your connection and try again.");
     } finally {
@@ -62,6 +68,27 @@ export function CaregiverAdaptationCard() {
   };
 
   useEffect(() => { void load(); }, []);
+
+  const restore = async (version: number) => {
+    setSaving(true);
+    setError("");
+    try {
+      const restored = await restoreAdaptationRevision(version, profile.version);
+      setProfile(restored);
+      const savedCapacity = restored.capacity_state.available_time;
+      setCapacity(typeof savedCapacity === "string" ? savedCapacity : "unknown");
+      setResponseLength(restored.preferences.response_length ?? "standard");
+      setInteractionDensity(restored.preferences.interaction_density ?? "standard");
+      setReminderTolerance(restored.preferences.reminder_tolerance ?? "standard");
+      setRevisions(await loadAdaptationRevisions());
+      show("Your earlier support preferences were restored.", "success");
+    } catch {
+      setError("We couldn't restore those preferences. Reload your settings and try again.");
+      show("Your preferences weren't restored.", "error");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const sendFeedback = async (usefulness: "helpful" | "not_helpful") => {
     setFeedbackSaving(true);
@@ -95,6 +122,7 @@ export function CaregiverAdaptationCard() {
         capacity_state: { ...profile.capacity_state, available_time: capacity, self_reported: true },
       });
       setProfile(next);
+      setRevisions(await loadAdaptationRevisions().catch(() => revisions));
       let eventWriteFailed = false;
       if (capacity !== profile.capacity_state.available_time) {
         const capacityValue = capacity === "very_limited" ? "very_limited" :
@@ -198,6 +226,17 @@ export function CaregiverAdaptationCard() {
           <option value="high">A lot</option>
         </select>}
       </label>
+      {revisions.length > 1 && <details className="mobile-settings-hint">
+        <summary>Previous support preferences</summary>
+        <ul>
+          {revisions.filter((item) => item.version < profile.version).slice(0, 5).map((item) => (
+            <li key={item.version} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", marginTop: "0.5rem" }}>
+              <span>Saved version {item.version}</span>
+              <Button variant="secondary" disabled={loading || saving} onClick={() => void restore(item.version)}>Restore</Button>
+            </li>
+          ))}
+        </ul>
+      </details>}
       {family && <div className="mobile-settings-hint" aria-live="polite">
         <strong>Care team overview</strong>
         <p>{family.caregiver_count} caregiver profile(s) listed. {family.responsibilities.explicitly_accepted} responsibilities are explicitly accepted; {family.responsibilities.pending_confirmation} still need confirmation; {family.responsibilities.identified_gaps} identified gaps.</p>
