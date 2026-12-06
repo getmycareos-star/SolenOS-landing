@@ -47,7 +47,7 @@ assert.match(panel, /Review this medication change/,
   "pending medication changes must have a dedicated caregiver review path");
 assert.match(panel, /What did they confirm\?/,
   "medication review must capture what the prescriber or pharmacist confirmed");
-assert.match(panel, /Save confirmed status/,
+assert.match(panel, /Save confirmed information/,
   "the medication review must have an explicit save action");
 assert.match(panel, /Choose what they confirmed/,
   "the medication status must never default to active or discontinued during review");
