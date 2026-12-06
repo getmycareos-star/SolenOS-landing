@@ -1,0 +1,52 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { ensureAnonymousSession } from "@/api/client";
+import { buildAdaptationPolicy, type AdaptationPolicy, type AdaptationSignal } from "./index";
+import { loadAdaptationEvents, loadAdaptationProfile } from "./persistence";
+
+const STANDARD_POLICY = buildAdaptationPolicy();
+
+export function useCaregiverAdaptationPolicy() {
+  const [policy, setPolicy] = useState<AdaptationPolicy>(STANDARD_POLICY);
+  const [loading, setLoading] = useState(true);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    try {
+      await ensureAnonymousSession();
+      const [profile, events] = await Promise.all([
+        loadAdaptationProfile(),
+        loadAdaptationEvents(),
+      ]);
+      const signals: AdaptationSignal[] = events.flatMap((event) => {
+        if (!["capacity_check_in", "burden_source_reported", "support_changed", "recovery_reported"].includes(event.event_type)) return [];
+        return [{
+          kind: event.event_type as AdaptationSignal["kind"],
+          occurredAt: event.occurred_at,
+          source: event.source,
+          data: event.event_data,
+        }];
+      });
+      setPolicy(buildAdaptationPolicy({
+        preferences: profile.preferences,
+        signals,
+      }));
+    } catch {
+      // A failed preference read must never block care capture. Fall back to
+      // the normal experience rather than inventing a high-burden state.
+      setPolicy(STANDARD_POLICY);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+    const onIdentityChanged = () => { void refresh(); };
+    window.addEventListener("personIdChanged", onIdentityChanged);
+    return () => window.removeEventListener("personIdChanged", onIdentityChanged);
+  }, [refresh]);
+
+  return { policy, loading, refresh };
+}
