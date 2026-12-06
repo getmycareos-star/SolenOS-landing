@@ -885,9 +885,17 @@ export async function runAnalyzePipelineWithObservability(
     cacheInMemory: false,
   });
 
-  const careProfileStateForPersistence = {
+  const careProfileStateForPersistence: CareProfileState = {
     ...careProfileLayer.state,
     userId: "__caregiver_scoped__",
+    history: careProfileLayer.state.history.slice(-100).map((entry) => ({
+      ...entry,
+      reason: entry.reason.slice(0, 1000),
+    })),
+    pendingConflicts: careProfileLayer.state.pendingConflicts.slice(-100),
+    inferenceSignalCounts: Object.fromEntries(
+      Object.entries(careProfileLayer.state.inferenceSignalCounts).slice(-100),
+    ),
   };
   const existingCareProfileForComparison = persistedCareProfileState
     ? { ...persistedCareProfileState, userId: "__caregiver_scoped__" }
