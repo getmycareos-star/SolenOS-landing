@@ -76,24 +76,34 @@ export function CaregiverAdaptationCard() {
         capacity_state: { ...profile.capacity_state, available_time: capacity, self_reported: true },
       });
       setProfile(next);
+      let eventWriteFailed = false;
       if (capacity !== profile.capacity_state.available_time) {
         const capacityValue = capacity === "very_limited" ? "very_limited" :
           capacity === "limited" ? "limited" : capacity === "unknown" ? "unknown" : "normal";
-        await recordAdaptationEvent({
-          event_type: "capacity_check_in",
-          source: "caregiver_report",
-          event_data: { capacity: capacityValue, available_time: capacity },
-        });
+        try {
+          await recordAdaptationEvent({
+            event_type: "capacity_check_in",
+            source: "caregiver_report",
+            event_data: { capacity: capacityValue, available_time: capacity },
+          });
+        } catch { eventWriteFailed = true; }
       }
       if (burdenSource) {
-        await recordAdaptationEvent({
-          event_type: "burden_source_reported",
-          source: "caregiver_report",
-          event_data: { source: burdenSource, intensity: burdenIntensity },
-        });
+        try {
+          await recordAdaptationEvent({
+            event_type: "burden_source_reported",
+            source: "caregiver_report",
+            event_data: { source: burdenSource, intensity: burdenIntensity },
+          });
+        } catch { eventWriteFailed = true; }
       }
       setBurdenSource("");
-      show("Your support preferences were saved.", "success");
+      if (eventWriteFailed) {
+        setError("Your preferences were saved, but one update could not be recorded. You can try again later.");
+        show("Your preferences were saved. One update could not be recorded.", "error");
+      } else {
+        show("Your support preferences were saved.", "success");
+      }
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : "";
       setError(message.includes("changed") || message.includes("409")
