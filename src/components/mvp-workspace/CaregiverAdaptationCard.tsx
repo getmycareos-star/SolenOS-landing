@@ -13,6 +13,7 @@ import {
   loadFamilyAvailabilityReports,
   confirmFamilyAvailability,
   withdrawFamilyAvailability,
+  recordWorkflowDurationBaseline,
   loadAdaptationRevisions,
   restoreAdaptationRevision,
   type AdaptationBurdenReport,
@@ -49,6 +50,8 @@ export function CaregiverAdaptationCard() {
   const [willingnessStatus, setWillingnessStatus] = useState<"willing" | "not_willing">("willing");
   const [availabilityScope, setAvailabilityScope] = useState<FamilyAvailabilityReport["support_scope"]>("general");
   const [availabilitySaving, setAvailabilitySaving] = useState(false);
+  const [baselineMinutes, setBaselineMinutes] = useState("5");
+  const [baselineSaving, setBaselineSaving] = useState(false);
   const [revisions, setRevisions] = useState<PersistedAdaptationRevision[]>([]);
   const [feedback, setFeedback] = useState<"helpful" | "not_helpful" | "">("");
   const [feedbackSaving, setFeedbackSaving] = useState(false);
@@ -140,6 +143,24 @@ export function CaregiverAdaptationCard() {
       show("Your availability couldn't be withdrawn. Try again.", "error");
     } finally {
       setAvailabilitySaving(false);
+    }
+  };
+
+  const saveDurationBaseline = async () => {
+    setBaselineSaving(true);
+    try {
+      await recordWorkflowDurationBaseline({
+        workflow: "daily_care",
+        task_key: "record_daily_update",
+        baseline_seconds: Number(baselineMinutes) * 60,
+        baseline_method: "caregiver_estimate",
+        sample_count: 1,
+      });
+      show("Your starting estimate was saved. SolenOS will compare it only after enough completed updates are measured.", "success");
+    } catch {
+      show("Your starting estimate couldn't be saved. Optional improvement consent may be required.", "error");
+    } finally {
+      setBaselineSaving(false);
     }
   };
 
@@ -289,6 +310,21 @@ export function CaregiverAdaptationCard() {
           ))}
         </ul>
       </details>}
+      <details className="mobile-settings-hint">
+        <summary><strong>Measure how long a daily update takes</strong></summary>
+        <p>This optional starting estimate helps compare the time a daily update used to take with later completed updates. It is your estimate, not a stopwatch measurement. Comparison requires optional improvement consent and at least three measured updates.</p>
+        <label className="mobile-settings-label">Before using this update flow, how long did a typical update take?
+          <select className="mobile-settings-input" value={baselineMinutes} disabled={loading || baselineSaving} onChange={(event) => setBaselineMinutes(event.target.value)}>
+            <option value="1">About 1 minute</option>
+            <option value="3">About 3 minutes</option>
+            <option value="5">About 5 minutes</option>
+            <option value="10">About 10 minutes</option>
+            <option value="15">About 15 minutes</option>
+            <option value="30">About 30 minutes</option>
+          </select>
+        </label>
+        <Button variant="secondary" disabled={loading || baselineSaving} loading={baselineSaving} onClick={() => void saveDurationBaseline()}>Save my starting estimate</Button>
+      </details>
       <div className="mobile-settings-hint" aria-label="Share your availability with family">
         <strong>Let your care team know what help you can offer</strong>
         <p>Only you can confirm your availability. This is not an assignment, and it expires after 7 days unless you confirm again.</p>
