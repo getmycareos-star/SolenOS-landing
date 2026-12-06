@@ -24,6 +24,7 @@ import { HelpImproveSolenos } from "@/components/mvp-workspace/HelpImproveSoleno
 import { ProductLearningHistory } from "@/components/mvp-workspace/ProductLearningHistory";
 import { IdentityDeviceRecoveryPanel } from "@/components/mvp-workspace/IdentityDeviceRecoveryPanel";
 import { CaregiverAccessPanel } from "@/components/mvp-workspace/CaregiverAccessPanel";
+import { CaregiverAdaptationCard } from "@/components/mvp-workspace/CaregiverAdaptationCard";
 import { clearDurableWriteQueue } from "@/lib/offline-sync/durable-write-queue";
 
 const CARE_RECIPIENT_NAME_STORAGE = "solenos_care_recipient_display_name";
@@ -1032,7 +1033,7 @@ export default function WorkspaceSettingsPage() {
               <p className="mobile-settings-hint">Getting your care information ready. You can choose a Settings category while this loads.</p>
             </section>
           ) : <>
-          {activeCategory === "personal" && <div style={{ display: "grid", gap: "0.85rem" }}><div id="settings-profile"><ProfileCard /></div><div id="settings-caregiver-preferences"><CaregiverPreferencesCard /></div></div>}
+          {activeCategory === "personal" && <div style={{ display: "grid", gap: "0.85rem" }}><div id="settings-profile"><ProfileCard /></div><div id="settings-caregiver-preferences"><CaregiverPreferencesCard /></div><div id="settings-caregiver-adaptation"><CaregiverAdaptationCard /></div></div>}
           {activeCategory === "notifications" && <section className="mobile-settings-card" id="settings-notifications"><h2 className="mobile-settings-card-title">Notifications</h2><p className="mobile-settings-hint">Manage care reminders, quiet hours and updates from your care record.</p><Link href="/workspace/notifications" className="settings-section-summary-action">Open notifications</Link></section>}
           {activeCategory === "access" && <div style={{ display: "grid", gap: "0.85rem" }}><div id="settings-account"><AccountCard onSignedOut={() => setActiveCategory("access")} /></div><div id="settings-caregivers"><CaregiverAccessPanel enabled /></div><div id="settings-security"><IdentityDeviceRecoveryPanel /></div></div>}
           {activeCategory === "privacy" && <div style={{ display: "grid", gap: "0.85rem" }}><div id="settings-privacy"><PrivacyCard /></div><div id="settings-help"><LegalCard /><ProductCard /></div></div>}
