@@ -186,6 +186,18 @@ const containsMedicationTranslation = translation.some((t) => t.toLowerCase().in
 if (!containsMedicationTranslation) {
   throw new Error("caregiver translation must include medication names");
 }
+
+const allCaregiverTranslations = buildCaregiverTranslation(dischargeJourney, 30).join(" ").toLowerCase();
+for (const jargon of ["prescriber", "dosage", "frequency mentioned", "provider instruction", "hospital discharge"]) {
+  if (allCaregiverTranslations.includes(jargon)) {
+    throw new Error(`caregiver document wording must avoid unexplained medical or internal terms: ${jargon}`);
+  }
+}
+for (const clearPhrase of ["person who prescribed it", "how often it is taken", "healthcare professional"]) {
+  if (!allCaregiverTranslations.includes(clearPhrase)) {
+    throw new Error(`caregiver document wording must explain this in everyday language: ${clearPhrase}`);
+  }
+}
 console.log("✓ caregiver translation (medical → caregiver understanding)");
 
 const summary = buildCaregiverSummary(dischargeJourney);
