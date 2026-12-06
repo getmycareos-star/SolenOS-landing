@@ -1890,7 +1890,9 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
                     setMedicationForm(prev => ({
                       ...prev,
                       status: e.target.value,
-                      administered_at: e.target.value === "given" ? prev.administered_at : null,
+                      administered_at: e.target.value === "given" || e.target.value === "administered" ? prev.administered_at : null,
+                      scheduled_for: e.target.value === "scheduled" ? prev.scheduled_for : null,
+                      dose: e.target.value === "given" || e.target.value === "administered" ? prev.dose : null,
                     }));
                     if (e.target.value === "given") setEventOccurredAt("");
                   }}
