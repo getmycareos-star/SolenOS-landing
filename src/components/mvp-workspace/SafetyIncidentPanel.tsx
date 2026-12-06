@@ -544,7 +544,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
             : incident.supervision_reviews || [];
           const latest = supervision[supervision.length - 1];
           const closed = ["resolved", "dismissed"].includes(incident.status);
-          const integrityBlocked = incident.category === "unknown" && incident.journal_integrity_status === "review_required";
+          const integrityBlocked = incident.journal_integrity_status === "review_required";
           const actionable = !closed && !integrityBlocked;
           const canResolve = !integrityBlocked && (incident.category !== "environmental_hazard" || (
             incident.hazard_mitigation?.status === "verified_complete"
