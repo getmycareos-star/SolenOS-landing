@@ -64,6 +64,7 @@ type SafetyIntelligence = {
       incident_id: string;
       summary?: string | null;
       reported_by_caregiver_id?: string | null;
+      recorded_at?: string | null;
       event_date?: string | null;
       status?: string;
     }>;
@@ -111,6 +112,7 @@ type SafetyIncident = {
   id: string;
   category: string;
   summary: string;
+  created_at?: string | null;
   created_by_caregiver_id?: string | null;
   status: IncidentStatus;
   event_occurred_at?: string | null;
@@ -599,7 +601,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 {pattern.caregiver_review_required ? " · Source review needed" : ""}
               </p>
               {pattern.records.slice(-3).map((record) => (
-                <p key={record.incident_id} className="mt-1 text-xs text-[var(--text)]">{record.summary} · {record.event_date || "Event date unknown"} · {record.status?.replaceAll("_", " ") || "Status unknown"} · Reported by {caregivers.find((item) => item.id === record.reported_by_caregiver_id)?.name || "Caregiver"}</p>
+                <p key={record.incident_id} className="mt-1 text-xs text-[var(--text)]">{record.summary} · {record.event_date || "Event date unknown"} · {record.status?.replaceAll("_", " ") || "Status unknown"} · Reported by {caregivers.find((item) => item.id === record.reported_by_caregiver_id)?.name || "Caregiver"} · Saved {formatWhen(record.recorded_at)}</p>
               ))}
               {pattern.records_truncated ? <p className="mt-1 text-xs text-amber-800">Some reports are not shown in this view.</p> : null}
             </div>
@@ -680,7 +682,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 <div>
                   <p className="text-xs font-medium text-[var(--muted)]">{CATEGORIES.find(([value]) => value === incident.category)?.[1] || "Safety concern"}</p>
                   <p className="mt-1 text-sm font-medium text-[var(--text)]">{incident.summary}</p>
-                  <p className="mt-1 text-xs text-[var(--muted)]">Reported by: {caregivers.find((item) => item.id === incident.created_by_caregiver_id)?.name || "Caregiver"} · Event: {formatWhen(incident.event_occurred_at)} · Last updated: {formatWhen(incident.updated_at)}</p>
+                  <p className="mt-1 text-xs text-[var(--muted)]">Reported by: {caregivers.find((item) => item.id === incident.created_by_caregiver_id)?.name || "Caregiver"} · Event: {formatWhen(incident.event_occurred_at)} · Reported: {formatWhen(incident.created_at)} · Last updated: {formatWhen(incident.updated_at)}</p>
                 </div>
                 <span className="rounded-full border border-[var(--border)] px-2 py-1 text-xs text-[var(--text)]">{STATUS_LABELS[incident.status] || incident.status}</span>
               </div>
