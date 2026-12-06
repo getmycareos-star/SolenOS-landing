@@ -13,6 +13,8 @@ type OpenLoop = {
   title: string;
   description: string;
   status: string;
+  dependency_blocked?: boolean;
+  dependency_review_required?: boolean;
   outcome_status: string;
   priority: string;
   priority_reasons: string[];
@@ -176,6 +178,7 @@ function statusLabel(value: string): string {
 
 function lifecycleLabel(loop: OpenLoop | undefined): string {
   if (!loop) return "Status not recorded";
+  if (loop.dependency_review_required) return "Needs review";
   if (loop.status === "closed") return "Resolved";
   if (loop.status === "cancelled") return "No longer relevant";
   if (loop.status === "deferred") return "Waiting for check-in";
@@ -198,6 +201,7 @@ function lifecycleLabel(loop: OpenLoop | undefined): string {
 
 function lifecycleNextStepLabel(loop: OpenLoop | undefined): string {
   if (!loop) return "Check the saved information before deciding what to do next.";
+  if (loop.dependency_review_required) return "Check whether this completed step is still valid before another care step relies on it.";
   const status = lifecycleLabel(loop);
   if (status === "Resolved") return "No action is needed unless new information changes this.";
   if (status === "No longer relevant") return "No further action is needed unless the situation changes.";
@@ -223,11 +227,12 @@ function uniqueEvidenceIds(item: AttentionDecision): string[] {
   ])];
 }
 
-function AttentionCard({ item, loops, onUpdate, onAction, onHistory, onCreate, busy, history, occurrences }: {
+function AttentionCard({ item, loops, onUpdate, onAction, onReviewDependency, onHistory, onCreate, busy, history, occurrences }: {
   item: AttentionDecision;
   loops: OpenLoop[];
   onUpdate: (loop: OpenLoop, text: string) => Promise<void>;
   onAction: (loop: OpenLoop, text: string) => Promise<void>;
+  onReviewDependency: (loop: OpenLoop, text: string) => Promise<void>;
   onHistory: (loop: OpenLoop) => Promise<void>;
   onCreate: (item: AttentionDecision) => Promise<void>;
   busy: boolean;
@@ -239,6 +244,7 @@ function AttentionCard({ item, loops, onUpdate, onAction, onHistory, onCreate, b
   const [updateText, setUpdateText] = useState("");
   const [showAction, setShowAction] = useState(false);
   const [actionText, setActionText] = useState("");
+  const [dependencyReviewText, setDependencyReviewText] = useState("");
   const loop = loops.find((candidate) => candidate.id === item.record_id || (candidate.source_type === item.source && candidate.source_id === item.record_id));
   const evidenceIds = uniqueEvidenceIds(item);
   const reasonCandidates = [...new Set([...(loop?.priority_reasons || []), ...(item.priority_basis || []), ...(item.reason ? [item.reason] : [])])];
@@ -300,6 +306,22 @@ function AttentionCard({ item, loops, onUpdate, onAction, onHistory, onCreate, b
       {history && <section className="followup-history"><strong>Previous updates</strong>{history.length === 0 ? <p>No previous updates are available.</p> : <ol>{history.map((event) => <li key={event.id}>{statusLabel(event.event_type)} · {dateLabel(event.created_at)}{event.evidence?.length ? " · " + event.evidence.length + " saved note(s) or document(s)" : ""}</li>)}</ol>}</section>}
       {occurrences && occurrences.length > 0 && <section className="followup-history"><strong>Happened more than once</strong><ol>{occurrences.map((item) => <li key={item.id}>{caregiverInformationAreaLabel(item.source_type) || "Care event"} · {dateLabel(item.occurred_at)}</li>)}</ol></section>}
     </div>}
+    {loop?.dependency_review_required && <section className="followup-update-area" role="status">
+      <strong>This completed step needs another check</strong>
+      <p>The information it depended on changed. It is still saved as completed, but another care step is waiting until someone reviews whether that completion is still valid.</p>
+      <form onSubmit={(event) => {
+        event.preventDefault();
+        if (dependencyReviewText.trim()) void onReviewDependency(loop, dependencyReviewText.trim()).then(() => setDependencyReviewText("")).catch(() => {
+          /* Keep the caregiver's review note available for a safe retry. */
+        });
+      }}>
+        <label htmlFor={"dependency-review-" + loop.id}>What did you check?</label>
+        <textarea id={"dependency-review-" + loop.id} rows={3} value={dependencyReviewText} onChange={(event) => setDependencyReviewText(event.target.value)} maxLength={12000} placeholder="Describe how you checked that this step is still complete…" />
+        <div className="followup-actions">
+          <button type="submit" className="followup-primary-button" disabled={busy || !dependencyReviewText.trim()}>{busy ? "Saving…" : "Confirm this is still complete"}</button>
+        </div>
+      </form>
+    </section>}
     {loop && !["closed", "cancelled"].includes(loop.status) && <div className="followup-update-area">
       {showUpdate ? <form onSubmit={(event) => { event.preventDefault(); if (updateText.trim()) void onUpdate(loop, updateText.trim()).then(() => { setUpdateText(""); setShowUpdate(false); }).catch(() => { /* Keep the exact report text available for a safe retry. */ }); }}>
         <label htmlFor={"followup-update-" + loop.id}>Tell us what has changed. We’ll save your update, but it will not be treated as confirmed.</label>
@@ -335,6 +357,7 @@ export default function FollowUpsPage() {
   const pendingUpdateKeys = useRef<Record<string, { signature: string; key: string }>>({});
   const pendingCreateKeys = useRef<Record<string, string>>({});
   const pendingActionKeys = useRef<Record<string, { signature: string; key: string }>>({});
+  const pendingReviewKeys = useRef<Record<string, { signature: string; key: string }>>({});
   const refreshSequence = useRef(0);
   const scopeSequenceRef = useRef(0);
   const [error, setError] = useState("");
@@ -632,6 +655,53 @@ export default function FollowUpsPage() {
     }
   }
 
+  async function reviewDependency(loop: OpenLoop, text: string) {
+    const personId = getPersonId();
+    const caregiverId = getCaregiverId();
+    const scopeSequence = scopeSequenceRef.current;
+    const isCurrentScope = () => Boolean(personId && caregiverId)
+      && personId === getPersonId()
+      && caregiverId === getCaregiverId()
+      && scopeSequence === scopeSequenceRef.current;
+    if (!isCurrentScope()) return;
+    setBusyId(loop.id);
+    setError("");
+    setNotice("");
+    const signature = text.trim();
+    const pending = pendingReviewKeys.current[loop.id];
+    const idempotencyKey = pending?.signature === signature ? pending.key : crypto.randomUUID();
+    pendingReviewKeys.current[loop.id] = { signature, key: idempotencyKey };
+    try {
+      await postJSON("/open-loops/" + encodeURIComponent(loop.id) + "/review-dependency", {
+        text: signature,
+        evidence: [],
+        expected_version: loop.version,
+        idempotency_key: idempotencyKey,
+      });
+      if (!isCurrentScope()) return;
+      await refresh();
+      if (!isCurrentScope()) return;
+      delete pendingReviewKeys.current[loop.id];
+      setNotice("Your review was saved. The completed step can now be used by the next care step.");
+    } catch (error) {
+      if (!isCurrentScope()) return;
+      const staleVersion = error instanceof ApiResponseError
+        && error.status === 409
+        && typeof error.detail === "string"
+        && /changed after it was shown|saved version is required/i.test(error.detail);
+      if (staleVersion) {
+        try { await refresh(); } catch { /* Keep the review warning visible. */ }
+        if (!isCurrentScope()) return;
+      }
+      setError(staleVersion
+        ? "This care matter changed. The list has been refreshed; review the latest details before trying again."
+        : "The review could not be confirmed. The next care step remains on hold.");
+      throw new Error("Dependency review was not confirmed; preserve the review note for retry.");
+    } finally {
+      if (isCurrentScope()) setBusyId("");
+    }
+  }
+
   async function loadHistory(loop: OpenLoop) {
     const personId = getPersonId();
     const caregiverId = getCaregiverId();
@@ -693,7 +763,7 @@ export default function FollowUpsPage() {
     {loading ? <section className="followups-empty" aria-live="polite">Checking saved care information…</section> : error && loops.length === 0 && !assessment ? <section className="followups-empty"><AlertCircle size={22} /><h2>Saved care information is unavailable</h2><p>We can’t tell what still needs attention until your Care Record loads.</p></section> : <>
       <section className="followups-section">
         <div className="followups-section-heading"><div><h2>Needs attention now</h2><p>The latest review marked these matters for attention now. Check the saved details and timing; this is not a diagnosis.</p></div><span>{categorized.needsAttentionNow.length}</span></div>
-        {categorized.needsAttentionNow.map((item) => <AttentionCard key={decisionKey(item)} item={item} loops={loops} onUpdate={shareUpdate} onAction={recordAction} onHistory={loadHistory} onCreate={createFollowUp} busy={busyId === item.record_id || busyId === item.source + ":" + item.record_id} history={loops.find((loop) => loop.id === item.record_id) ? historyById[item.record_id || ""] : undefined} occurrences={loops.find((loop) => loop.id === item.record_id) ? occurrencesById[item.record_id || ""] : undefined} />)}
+        {categorized.needsAttentionNow.map((item) => <AttentionCard key={decisionKey(item)} item={item} loops={loops} onUpdate={shareUpdate} onAction={recordAction} onReviewDependency={reviewDependency} onHistory={loadHistory} onCreate={createFollowUp} busy={busyId === item.record_id || busyId === item.source + ":" + item.record_id} history={loops.find((loop) => loop.id === item.record_id) ? historyById[item.record_id || ""] : undefined} occurrences={loops.find((loop) => loop.id === item.record_id) ? occurrencesById[item.record_id || ""] : undefined} />)}
         {categorized.needsAttentionNow.length === 0 && <p className="followups-empty-inline">{assessment?.care_attention ? "The latest review did not mark any matters for attention now. The information may still be incomplete." : "We couldn’t check what needs attention just now. Your saved follow-ups are still shown below."}</p>}
       </section>
       <section className="followups-section">
