@@ -15,6 +15,10 @@ assert.match(panel, /A connection to a medicine has not been established/,
   "reported possible side effects must not be presented as medication causation");
 assert.match(panel, /SolenOS does not change prescriptions or recommend dose changes/,
   "caregiver UI must state the no-prescribing boundary");
+assert.match(panel, /Reported doses withheld/,
+  "withheld doses must not be merged into missed-dose reports");
+assert.match(panel, /Reported treatment changes/,
+  "reported medication changes must remain visible for confirmation");
 assert.match(capture, /medicationRecordAttributes/,
   "medication capture must support structured instruction details");
 for (const field of ["formulation", "route", "frequency", "schedule", "prescriber", "effective_from", "effective_to", "pharmacy"]) {
