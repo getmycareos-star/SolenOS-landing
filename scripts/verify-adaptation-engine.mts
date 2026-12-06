@@ -67,5 +67,7 @@ const burdenThenRecovery = buildAdaptationPolicy({
 assert.equal(burdenThenRecovery.level, "standard", "a later capacity report must supersede an older burden report");
 assert.equal(mayDeferAdaptationItem({ priority: "normal" }), true);
 assert.equal(mayDeferAdaptationItem({ priority: "critical" }), false);
+assert.equal(mayDeferAdaptationItem({ priority: "high" }), false);
+assert.equal(mayDeferAdaptationItem({ priority: "unknown" }), false, "unknown priority must fail safe");
 assert.equal(mayDeferAdaptationItem({ priority: "normal", safetyCritical: true }), false);
 console.log("Adaptation Engine policy checks passed.");
