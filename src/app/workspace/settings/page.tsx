@@ -21,6 +21,7 @@ import { SUPPORT_EMAIL } from "@/lib/early-access-trust";
 import { ACCOUNT_SIGNED_IN_NOTICE_STORAGE, createAccount, deleteJSON, ensureAnonymousSession, getAnonymousAccessToken, getJSON, markAnonymousSessionRevokedLocally, patchJSON, postJSON, putJSON, revokeAnonymousSession, signInToAccount } from "@/api/client";
 import { PolicySettingsPanel } from "@/components/mvp-workspace/PolicySettingsPanel";
 import { HelpImproveSolenos } from "@/components/mvp-workspace/HelpImproveSolenos";
+import { ProductLearningHistory } from "@/components/mvp-workspace/ProductLearningHistory";
 import { IdentityDeviceRecoveryPanel } from "@/components/mvp-workspace/IdentityDeviceRecoveryPanel";
 import { CaregiverAccessPanel } from "@/components/mvp-workspace/CaregiverAccessPanel";
 import { clearDurableWriteQueue } from "@/lib/offline-sync/durable-write-queue";
@@ -960,6 +961,7 @@ function ProductCard() {
         <h3>Using SolenOS during early access</h3>
         <p className="mobile-settings-hint">Tell us when something is confusing, not working or could be better.</p>
         <HelpImproveSolenos compact />
+        <ProductLearningHistory />
       </div>
       {render()}
     </section>
