@@ -239,6 +239,7 @@ console.log("PERSONAL_BASELINE_MONITORING_CONTRACT=PASS");
   assert.match(component, /Ability recorded:/);
   assert.match(component, /Help noted as needed:/);
   assert.match(component, /Help recorded as received:/);
+  assert.match(component, /Some ability to do this independently was recorded/);
   assert.match(component, /Observed by:/);
   assert.match(component, /Decisions and what happened next/);
   assert.match(component, /How they express choices/);
