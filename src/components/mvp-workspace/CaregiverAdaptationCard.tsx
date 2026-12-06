@@ -32,6 +32,8 @@ export function CaregiverAdaptationCard() {
   const [burdenSource, setBurdenSource] = useState("");
   const [burdenIntensity, setBurdenIntensity] = useState<"low" | "moderate" | "high">("moderate");
   const [family, setFamily] = useState<FamilyCapacitySummary | null>(null);
+  const [feedback, setFeedback] = useState<"helpful" | "not_helpful" | "">("");
+  const [feedbackSaving, setFeedbackSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -60,6 +62,23 @@ export function CaregiverAdaptationCard() {
   };
 
   useEffect(() => { void load(); }, []);
+
+  const sendFeedback = async (usefulness: "helpful" | "not_helpful") => {
+    setFeedbackSaving(true);
+    try {
+      await recordAdaptationEvent({
+        event_type: "adaptation_feedback",
+        source: "caregiver_report",
+        event_data: { usefulness },
+      });
+      setFeedback(usefulness);
+      show("Thank you. Your feedback was saved.", "success");
+    } catch {
+      show("Your feedback couldn't be saved. You can try again later.", "error");
+    } finally {
+      setFeedbackSaving(false);
+    }
+  };
 
   const save = async () => {
     setSaving(true);
@@ -185,6 +204,14 @@ export function CaregiverAdaptationCard() {
         <p>{family.interpretation}</p>
       </div>}
       <Button onClick={() => void save()} disabled={loading || saving || Boolean(error)} loading={saving}>Save support preferences</Button>
+      <div className="mobile-settings-hint">
+        <strong>Is SolenOS making things easier to manage?</strong>
+        <p>This is optional. Your answer helps us understand whether these changes are useful.</p>
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+          <Button variant={feedback === "helpful" ? "primary" : "secondary"} disabled={loading || feedbackSaving} onClick={() => void sendFeedback("helpful")}>Yes, it helps</Button>
+          <Button variant={feedback === "not_helpful" ? "primary" : "secondary"} disabled={loading || feedbackSaving} onClick={() => void sendFeedback("not_helpful")}>Not yet</Button>
+        </div>
+      </div>
       {render()}
     </section>
   );
