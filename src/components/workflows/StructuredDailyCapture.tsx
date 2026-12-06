@@ -348,6 +348,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
     medication_id: string;
     name: string;
     dose: string | null;
+    strength?: string | null;
     record_status: string;
   }>>([]);
   useEffect(() => {
@@ -1814,7 +1815,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
                   <option value="">Choose current medication</option>
                   {currentMedicationRecords.map((item) => (
                     <option key={item.medication_id} value={item.medication_id}>
-                      {caregiverSourceText(item.name) || "Saved medication"}{item.dose ? ` · ${caregiverSourceText(item.dose) || "Dose not recorded"}` : ""}
+                      {caregiverSourceText(item.name) || "Saved medication"}{item.dose ? ` · prescribed dose: ${caregiverSourceText(item.dose) || "not recorded"}` : ""}{item.strength ? ` · strength: ${caregiverSourceText(item.strength) || "not recorded"}` : ""}
                     </option>
                   ))}
                 </select>
