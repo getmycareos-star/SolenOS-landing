@@ -221,7 +221,7 @@ try {
   await doseCard.getByText("Dose:", { exact: false }).waitFor({ state: "visible", timeout: 30000 });
   await doseCard.getByText("10 mg once daily", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
 
-  const unmatchedSection = ownerView.page.getByRole("region", { name: "Medication reports not linked to a medicine record" });
+  const unmatchedSection = ownerView.page.getByRole("region", { name: "Medication changes not linked to a medicine record" });
   await unmatchedSection.getByText(unmatchedMedicationName, { exact: true }).waitFor({ state: "visible", timeout: 30000 });
   await unmatchedSection.getByLabel("Choose the matching medicine record").selectOption(unmatchedMedication.payload.medication_id);
   await unmatchedSection.getByRole("button", { name: "Link this report" }).click();
