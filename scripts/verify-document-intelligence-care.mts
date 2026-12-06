@@ -288,7 +288,7 @@ for (const unsafePhrase of [
     throw new Error(`medication explanation must not imply a dosing decision: ${unsafePhrase}`);
   }
 }
-for (const requiredPhrase of ["prescriber", "pharmacist", "does not establish"]) {
+for (const requiredPhrase of ["person who prescribed it", "pharmacist", "does not say"]) {
   if (!medicationSafetyLines.includes(requiredPhrase)) {
     throw new Error(`medication explanation must preserve uncertainty and direct to an appropriate professional: ${requiredPhrase}`);
   }
@@ -303,6 +303,17 @@ if (
 }
 if (!medicationSafetyChangeText.includes("prescriber") || !medicationSafetyChangeText.includes("pharmacist")) {
   throw new Error("medication change detection must preserve uncertainty and direct to a prescriber or pharmacist");
+}
+
+for (const technicalPhrase of ["prescriber", "dosage", "frequency mentioned", "make-up dose", "provider instruction"]) {
+  if (medicationSafetyLines.includes(technicalPhrase)) {
+    throw new Error(`caregiver translation must use everyday wording, not "${technicalPhrase}"`);
+  }
+}
+for (const plainPhrase of ["dose", "how often", "person who prescribed it", "pharmacist"]) {
+  if (!medicationSafetyLines.includes(plainPhrase)) {
+    throw new Error(`caregiver translation must use clear wording and preserve safe next steps: ${plainPhrase}`);
+  }
 }
 console.log("✓ medication explanations and change detection preserve uncertainty without dosing advice");
 
