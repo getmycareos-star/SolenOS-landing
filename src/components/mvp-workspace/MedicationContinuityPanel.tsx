@@ -60,13 +60,13 @@ type MedicationIntelligence = {
     reason: string;
   }>;
   reported_missed_or_not_taken_doses?: Array<MedicationEventReport>;
-  reported_withheld_doses?: Array<{ title: string; occurred_at?: string | null; medication_name?: string | null; reported_status?: string; note?: string | null }>;
-  reported_refusals?: Array<{ title: string; occurred_at?: string | null; medication_name?: string | null; reported_status?: string; note?: string | null }>;
-  reported_uncertain_administration?: Array<{ title: string; occurred_at?: string | null; medication_name?: string | null; reported_status?: string; note?: string | null }>;
-  scheduled_doses_not_confirmed_as_given?: Array<{ title: string; occurred_at?: string | null; medication_name?: string | null; reported_status?: string; note?: string | null }>;
+  reported_withheld_doses?: Array<MedicationEventReport>;
+  reported_refusals?: Array<MedicationEventReport>;
+  reported_uncertain_administration?: Array<MedicationEventReport>;
+  scheduled_doses_not_confirmed_as_given?: Array<MedicationEventReport>;
   reported_treatment_changes?: Array<MedicationEventReport & { requires_confirmation: true }>;
   reported_possible_side_effects?: Array<MedicationEventReport & { causation_established: false }>;
-  reported_availability_issues?: Array<{ title: string; occurred_at?: string | null; medication_name?: string | null; reported_status?: string; note?: string | null }>;
+  reported_availability_issues?: Array<MedicationEventReport>;
   unresolved_treatment_questions?: Array<{
     question_id: string;
     question: string;
