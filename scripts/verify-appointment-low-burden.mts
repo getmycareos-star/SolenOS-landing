@@ -175,3 +175,7 @@ assert.ok(component.includes('We could not confirm whether these notes still ref
 
 assert.ok(component.includes("getJSON('/appointment-workspaces/' + encodeURIComponent(recordId)) as Promise<WorkspaceRecord>"), 'refreshing appointment information must recheck workspace freshness, not only the outcome draft');
 assert.ok(component.includes("if (recordResult.status === 'fulfilled') setRecord(recordResult.value)"), 'freshness refresh results must update the visible workspace record');
+
+assert.ok(component.includes('Link a supporting document (optional)'), 'each healthcare item must be able to link its own supporting document');
+assert.ok(component.includes('selectedEvidenceIds || []') && component.includes('evidence_ids } : entry'), 'item-level evidence selections must persist with the corresponding investigation, referral, recommendation, instruction or question');
+assert.ok(component.includes('A document is source material; it does not by itself verify the summary above'), 'linking a document must not be presented as clinical verification');
