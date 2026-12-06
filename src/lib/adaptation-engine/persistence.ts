@@ -70,6 +70,7 @@ export type FamilyCapacitySummary = {
 
 export type FamilyAvailabilityReport = {
   caregiver_id: string;
+  is_mine: boolean;
   caregiver_label: string;
   availability_status: "available" | "limited" | "unavailable" | "unknown";
   willingness_status: "willing" | "not_willing" | "unknown";
