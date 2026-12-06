@@ -199,10 +199,10 @@ type OutcomeDraft = {
     admitted_at?: string
     discharged_at?: string
     discharge_destination?: string
-    recommendations?: Array<{ text: string; status?: string; follow_up_required?: boolean; next_action?: string }>
+    recommendations?: Array<{ text: string; status?: string; follow_up_required?: boolean; next_action?: string; owner?: string; due_at?: string }>
     investigations?: Array<{ name: string; status?: string; result_summary?: string; next_action?: string; ordered_at?: string; collected_at?: string; result_received_at?: string; reviewed_at?: string }>
     referrals?: Array<{ specialty_or_provider: string; status?: string; next_action?: string; issued_at?: string; sent_at?: string; completed_at?: string }>
-    discharge_instructions?: Array<{ text: string; follow_up_required?: boolean; next_action?: string }>
+    discharge_instructions?: Array<{ text: string; follow_up_required?: boolean; next_action?: string; owner?: string; due_at?: string }>
     questions?: Array<{ question: string; status?: string; owner?: string; intended_answerer_role?: string; intended_answerer_label?: string; next_action?: string }>
     source_type: string
     source_record_id: string
@@ -1425,8 +1425,23 @@ export default function AppointmentWorkspace() {
                     <textarea rows={2} value={item.text} onChange={event => { setHealthcareInteractionEnabled(true); setRecommendations(current => current.map((entry, i) => i === index ? { ...entry, text: event.target.value } : entry)) }} placeholder="What was recommended?" />
                   </label>
                   <label><input type="checkbox" checked={item.follow_up_required === true} onChange={event => { setHealthcareInteractionEnabled(true); setRecommendations(current => current.map((entry, i) => i === index ? { ...entry, follow_up_required: event.target.checked } : entry)) }} /> A follow-up step is required</label>
+                  <label className="guided-capture-label">Caregiver response (optional)
+                    <select value={item.status || 'unknown'} onChange={event => { setHealthcareInteractionEnabled(true); setRecommendations(current => current.map((entry, i) => i === index ? { ...entry, status: event.target.value } : entry)) }}>
+                      <option value="reported">Recorded, not yet decided</option>
+                      <option value="accepted">Caregiver reports accepting</option>
+                      <option value="declined">Caregiver reports declining</option>
+                      <option value="unclear">Not clear yet</option>
+                      <option value="unknown">Not known</option>
+                    </select>
+                  </label>
                   <label className="guided-capture-label">Specific next action (optional)
                     <input value={item.next_action || ''} onChange={event => { setHealthcareInteractionEnabled(true); setRecommendations(current => current.map((entry, i) => i === index ? { ...entry, next_action: event.target.value } : entry)) }} placeholder="What needs to happen?" />
+                  </label>
+                  <label className="guided-capture-label">Who is responsible for the next step? (optional)
+                    <input value={item.owner || ''} onChange={event => { setHealthcareInteractionEnabled(true); setRecommendations(current => current.map((entry, i) => i === index ? { ...entry, owner: event.target.value } : entry)) }} placeholder="Clinic, professional, family caregiver…" />
+                  </label>
+                  <label className="guided-capture-label">Target date (optional)
+                    <input type="date" value={item.due_at || ''} onChange={event => { setHealthcareInteractionEnabled(true); setRecommendations(current => current.map((entry, i) => i === index ? { ...entry, due_at: event.target.value } : entry)) }} />
                   </label>
                   <button type="button" className="guided-secondary" onClick={() => { setHealthcareInteractionEnabled(true); setRecommendations(current => current.filter((_, i) => i !== index)) }}>Remove recommendation</button>
                 </div>)}
@@ -1439,6 +1454,12 @@ export default function AppointmentWorkspace() {
                   <label><input type="checkbox" checked={item.follow_up_required === true} onChange={event => { setHealthcareInteractionEnabled(true); setDischargeInstructions(current => current.map((entry, i) => i === index ? { ...entry, follow_up_required: event.target.checked } : entry)) }} /> A follow-up step is required</label>
                   <label className="guided-capture-label">Specific next action (optional)
                     <input value={item.next_action || ''} onChange={event => { setHealthcareInteractionEnabled(true); setDischargeInstructions(current => current.map((entry, i) => i === index ? { ...entry, next_action: event.target.value } : entry)) }} placeholder="What needs to happen?" />
+                  </label>
+                  <label className="guided-capture-label">Who is responsible for the next step? (optional)
+                    <input value={item.owner || ''} onChange={event => { setHealthcareInteractionEnabled(true); setDischargeInstructions(current => current.map((entry, i) => i === index ? { ...entry, owner: event.target.value } : entry)) }} placeholder="Clinic, professional, family caregiver…" />
+                  </label>
+                  <label className="guided-capture-label">Target date (optional)
+                    <input type="date" value={item.due_at || ''} onChange={event => { setHealthcareInteractionEnabled(true); setDischargeInstructions(current => current.map((entry, i) => i === index ? { ...entry, due_at: event.target.value } : entry)) }} />
                   </label>
                   <button type="button" className="guided-secondary" onClick={() => { setHealthcareInteractionEnabled(true); setDischargeInstructions(current => current.filter((_, i) => i !== index)) }}>Remove instruction</button>
                 </div>)}
@@ -1498,8 +1519,8 @@ export default function AppointmentWorkspace() {
               </section>}
               {outcome.healthcare_interaction.investigations?.map((item, index) => <p key={'investigation:' + index}><strong>{caregiverSourceText(item.name) || 'Investigation'}</strong> · {caregiverStatusLabel(item.status) || 'Status not recorded'}{item.result_summary ? ' · ' + (caregiverSourceText(item.result_summary) || 'Result summary recorded') : ''}<small>{item.ordered_at ? 'Ordered: ' + new Date(item.ordered_at).toLocaleString() + ' · ' : ''}{item.collected_at ? 'Collected: ' + new Date(item.collected_at).toLocaleString() + ' · ' : ''}{item.result_received_at ? 'Result available: ' + new Date(item.result_received_at).toLocaleString() + ' · ' : ''}{item.reviewed_at ? 'Reported reviewed: ' + new Date(item.reviewed_at).toLocaleString() : ''}</small>{item.next_action ? <small>Next step: {caregiverSourceText(item.next_action) || 'Next step recorded'}</small> : null}</p>)}
               {outcome.healthcare_interaction.referrals?.map((item, index) => <p key={'referral:' + index}><strong>{caregiverSourceText(item.specialty_or_provider) || 'Referral'}</strong> · {caregiverStatusLabel(item.status) || 'Status not recorded'}<small>{item.issued_at ? 'Issued: ' + new Date(item.issued_at).toLocaleString() + ' · ' : ''}{item.sent_at ? 'Sent: ' + new Date(item.sent_at).toLocaleString() + ' · ' : ''}{item.completed_at ? 'Reported completed: ' + new Date(item.completed_at).toLocaleString() : ''}</small>{item.next_action ? <small>Next step: {caregiverSourceText(item.next_action) || 'Next step recorded'}</small> : null}</p>)}
-              {outcome.healthcare_interaction.recommendations?.map((item, index) => <p key={'recommendation:' + index}>{caregiverSourceText(item.text) || 'Recommendation recorded'}<small>{item.follow_up_required ? 'Follow-up marked as required' : 'No follow-up requirement recorded'}{item.next_action ? ' · ' + (caregiverSourceText(item.next_action) || 'Next step recorded') : ''}</small></p>)}
-              {outcome.healthcare_interaction.discharge_instructions?.map((item, index) => <p key={'discharge-instruction:' + index}>{caregiverSourceText(item.text) || 'Discharge instruction recorded'}<small>{item.follow_up_required ? 'Follow-up marked as required' : 'No follow-up requirement recorded'}{item.next_action ? ' · ' + (caregiverSourceText(item.next_action) || 'Next step recorded') : ''}</small></p>)}
+              {outcome.healthcare_interaction.recommendations?.map((item, index) => <p key={'recommendation:' + index}>{caregiverSourceText(item.text) || 'Recommendation recorded'}<small>{caregiverStatusLabel(item.status) || 'Caregiver response not recorded'} · {item.follow_up_required ? 'Follow-up marked as required' : 'No follow-up requirement recorded'}{item.owner ? ' · Owner: ' + (caregiverSourceText(item.owner) || 'Not recorded') : ''}{item.due_at ? ' · Target: ' + new Date(item.due_at).toLocaleDateString() : ''}{item.next_action ? ' · ' + (caregiverSourceText(item.next_action) || 'Next step recorded') : ''}</small></p>)}
+              {outcome.healthcare_interaction.discharge_instructions?.map((item, index) => <p key={'discharge-instruction:' + index}>{caregiverSourceText(item.text) || 'Discharge instruction recorded'}<small>{item.follow_up_required ? 'Follow-up marked as required' : 'No follow-up requirement recorded'}{item.owner ? ' · Owner: ' + (caregiverSourceText(item.owner) || 'Not recorded') : ''}{item.due_at ? ' · Target: ' + new Date(item.due_at).toLocaleDateString() : ''}{item.next_action ? ' · ' + (caregiverSourceText(item.next_action) || 'Next step recorded') : ''}</small></p>)}
               {outcome.healthcare_interaction.questions?.map((item, index) => <p key={'question:' + index}>{caregiverSourceText(item.question) || 'Question recorded'}<small>{caregiverStatusLabel(item.status) || 'Status not recorded'}{item.owner ? ' · Follow-up owner: ' + (caregiverSourceText(item.owner) || 'Not recorded') : ''}{item.intended_answerer_label ? ' · Answerer: ' + (caregiverSourceText(item.intended_answerer_label) || 'Not recorded') : ''}{item.next_action ? ' · ' + (caregiverSourceText(item.next_action) || 'Next step recorded') : ''}</small></p>)}
               <p className="guided-footnote">Saved in appointment notes · {caregiverInformationLabel(outcome.healthcare_interaction.epistemic_status) || 'Caregiver report'} · not independently verified</p>
             </section>}
