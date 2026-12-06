@@ -357,8 +357,7 @@ export function CaregiverAdaptationCard() {
       <details className="mobile-settings-hint" aria-label="Share your availability with family">
         <summary><strong>Share your availability with family</strong></summary>
         <div>
-        <p>Let your care team know what help you can offer. Only you can confirm your availability. It expires after 7 days unless you confirm again.</p>
-        <p>Only you can confirm your availability. This is not an assignment, and it expires after 7 days unless you confirm again.</p>
+        <p>Let your care team know what help you can offer. Only you can confirm your availability. It is not a task assignment and expires after 7 days unless you confirm again.</p>
         <label className="mobile-settings-label">Your availability
           <select className="mobile-settings-input" value={availabilityStatus} disabled={loading || availabilitySaving} onChange={(event) => setAvailabilityStatus(event.target.value as typeof availabilityStatus)}>
             <option value="">Choose availability</option>
