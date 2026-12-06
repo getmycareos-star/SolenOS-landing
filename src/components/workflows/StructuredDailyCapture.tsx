@@ -387,7 +387,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
   const [medicationRecordName, setMedicationRecordName] = useState("");
   const [medicationRecordDose, setMedicationRecordDose] = useState("");
   const [medicationRecordAttributes, setMedicationRecordAttributes] = useState({
-    formulation: "", route: "", frequency: "", schedule: "", prescriber: "",
+    strength: "", formulation: "", route: "", frequency: "", schedule: "", prescriber: "",
     effective_from: "", effective_to: "", pharmacy: "",
   });
   const [medicationRecordNote, setMedicationRecordNote] = useState("");
@@ -710,7 +710,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
       if (!result?.medication_id || result.record_status !== "awaiting_caregiver_review") throw new Error("The care record did not confirm that the medication report was saved for review.");
       setMedicationRecordName("");
       setMedicationRecordDose("");
-      setMedicationRecordAttributes({ formulation: "", route: "", frequency: "", schedule: "", prescriber: "", effective_from: "", effective_to: "", pharmacy: "" });
+      setMedicationRecordAttributes({ strength: "", formulation: "", route: "", frequency: "", schedule: "", prescriber: "", effective_from: "", effective_to: "", pharmacy: "" });
       setMedicationRecordNote("");
       setMedicationRecordMessage("Added as a caregiver report. Review it below before it appears as a current medication.");
       window.dispatchEvent(new Event("careRecordUpdated"));
@@ -1737,6 +1737,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
               <summary style={{ cursor: "pointer", fontSize: "calc(13px * var(--solenos-text-scale, 1))", fontWeight: 600 }}>More details (optional)</summary>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 10, marginTop: 10 }}>
                 {([
+                  ["strength", "Product strength", "For example, 250 mg per tablet"],
                   ["formulation", "Form", "For example, tablet or liquid"],
                   ["route", "How it is taken", "For example, by mouth"],
                   ["frequency", "How often", "For example, once each day"],
