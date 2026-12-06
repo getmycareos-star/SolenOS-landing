@@ -139,3 +139,6 @@ assert.match(page, /records\.length > expectedCount[\s\S]*?count did not match t
 assert.match(page, /requires_source_review/, "healthcare follow-ups must disclose when linked evidence is withdrawn or unavailable");
 assert.match(page, /A linked note or document is missing or withdrawn/, "source withdrawal must be explained in plain caregiver language");
 assert.match(page, /Historical follow-up notes remain saved/, "source withdrawal must not erase the historical follow-up");
+
+assert.match(page, /review_blocked/, "healthcare follow-ups must expose source quality or reliability review blocks");
+assert.match(page, /Source review found this note may be insufficient/, "adverse evidence reviews must be explained without treating the source as current support");
