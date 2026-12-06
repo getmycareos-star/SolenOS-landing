@@ -31,6 +31,10 @@ assert.match(panel, /Scheduled for/,
   "scheduled dose times must not be displayed as administration times");
 assert.match(capture, /medicationRecordAttributes/,
   "medication capture must support structured instruction details");
+assert.match(capture, /Prescribed dose \(optional\)/,
+  "medication entry must distinguish prescribed dose from product strength");
+assert.doesNotMatch(capture, /Dose or strength \(optional\)/,
+  "medication entry must not conflate dose and strength");
 assert.match(capture, /medication_id: selected\.medication_id/,
   "Daily Care must retain the selected same-person medication identity");
 assert.match(capture, /Dose reported \(optional\)/,
