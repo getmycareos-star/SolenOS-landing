@@ -604,6 +604,18 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
     };
   }, [personId, refreshCideDecisions]);
 
+  const prioritizedCideDecisions = [...cideDecisions].sort((left, right) => {
+    const priority = (urgency: string) => {
+      if (urgency === "immediate") return 0;
+      if (urgency === "prompt") return 1;
+      if (urgency === "routine") return 2;
+      return 3;
+    };
+    const urgencyDifference = priority(left.urgency) - priority(right.urgency);
+    if (urgencyDifference !== 0) return urgencyDifference;
+    return new Date(right.created_at).getTime() - new Date(left.created_at).getTime();
+  });
+
   return (
     <section className="lcr-record-section" aria-labelledby="change-intelligence-heading">
       <div className="lcr-section-heading">
@@ -626,7 +638,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
       {cideDecisions.length > 0 ? (
         <div className="space-y-3" aria-label="Care decisions">
           <h3>What may need attention</h3>
-          {cideDecisions.map((decision) => {
+          {prioritizedCideDecisions.map((decision) => {
             const urgent = decision.classification === "immediate_safety_concern";
             const saving = cideSavingIds.includes(decision.id);
             return (

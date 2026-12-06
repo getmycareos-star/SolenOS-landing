@@ -327,7 +327,7 @@ assert(
   "a saved Daily Care response must surface a matching immediate safety decision without waiting for the Companion",
 );
 assert(
-  /source_snapshot\.source_id/.test(situationResponse)
+  /snapshot\.source_id/.test(situationResponse)
     && /item\.evidence_ids\.some/.test(situationResponse),
   "immediate safety guidance must match the saved event or its evidence, not an unrelated decision for the same person",
 );
