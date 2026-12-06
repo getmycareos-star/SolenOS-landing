@@ -63,6 +63,8 @@ type SafetyIncident = {
   event_occurred_at?: string | null;
   event_time_precision?: string;
   source_review_state?: string;
+  journal_integrity_status?: string;
+  journal_integrity_warning_count?: number;
   hazard_mitigation?: { status?: string; action_taken?: string } | null;
   current_supervision_reviews?: SupervisionReview[];
   supervision_reviews?: SupervisionReview[];
@@ -542,10 +544,12 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
             : incident.supervision_reviews || [];
           const latest = supervision[supervision.length - 1];
           const closed = ["resolved", "dismissed"].includes(incident.status);
-          const canResolve = incident.category !== "environmental_hazard" || (
+          const integrityBlocked = incident.category === "unknown" && incident.journal_integrity_status === "review_required";
+          const actionable = !closed && !integrityBlocked;
+          const canResolve = !integrityBlocked && (incident.category !== "environmental_hazard" || (
             incident.hazard_mitigation?.status === "verified_complete"
             && incident.source_review_state === "linked_sources_current"
-          );
+          ));
           return (
             <article key={incident.id} className="rounded-xl border border-[var(--border)] p-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -556,6 +560,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 </div>
                 <span className="rounded-full border border-[var(--border)] px-2 py-1 text-xs text-[var(--text)]">{STATUS_LABELS[incident.status] || incident.status}</span>
               </div>
+              {incident.journal_integrity_status === "review_required" ? <p role="alert" className="mt-2 text-xs text-amber-800">Part of this safety history could not be read reliably. {incident.journal_integrity_warning_count || 0} journal issue(s) were found. Do not rely on this record as complete.</p> : null}
               {incident.source_review_state === "review_required" ? <p className="mt-2 text-xs text-amber-800">Some linked information needs to be checked again before it can support a current conclusion.</p> : null}
               {incident.category === "environmental_hazard" ? (
                 <div className="mt-2">
@@ -618,22 +623,22 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 </div>
               ) : null}
               <div className="mt-3 flex flex-wrap gap-2">
-                {!closed && incident.status === "open" ? <button type="button" disabled={busy} onClick={() => void changeStatus(incident, "under_review")} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Start review</button> : null}
-                {!closed && incident.status !== "monitoring" ? <button type="button" disabled={busy} onClick={() => void changeStatus(incident, "monitoring")} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Monitor</button> : null}
-                {!closed && canResolve ? (
+                {actionable && incident.status === "open" ? <button type="button" disabled={busy} onClick={() => void changeStatus(incident, "under_review")} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Start review</button> : null}
+                {actionable && incident.status !== "monitoring" ? <button type="button" disabled={busy} onClick={() => void changeStatus(incident, "monitoring")} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Monitor</button> : null}
+                {actionable && canResolve ? (
                   <button type="button" disabled={busy} onClick={() => void changeStatus(incident, "resolved")} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Resolve</button>
                 ) : null}
                 {closed ? <button type="button" disabled={busy} onClick={() => void changeStatus(incident, "open")} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Reopen</button> : null}
                 {!closed ? <button type="button" disabled={busy} onClick={() => reviewFor === incident.id ? setReviewFor(null) : openNewSupervisionReview(incident.id)} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add supervision review</button> : null}
-                {!closed && !followUpAccessError && caregivers.length > 0 ? <button type="button" disabled={busy} onClick={() => { setFollowUpFor(followUpFor === incident.id ? null : incident.id); setFollowUpAssignee(currentCaregiverId); }} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add follow-up</button> : null}
+                {actionable && !followUpAccessError && caregivers.length > 0 ? <button type="button" disabled={busy} onClick={() => { setFollowUpFor(followUpFor === incident.id ? null : incident.id); setFollowUpAssignee(currentCaregiverId); }} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add follow-up</button> : null}
               </div>
-              {!closed && canResolve ? (
+              {actionable && canResolve ? (
                 <label className="mt-2 grid gap-1 text-xs text-[var(--muted)]">
                   Resolution note
                   <input value={resolutionNotes[incident.id] || ""} onChange={(event) => setResolutionNotes((current) => ({ ...current, [incident.id]: event.target.value }))} maxLength={2000} className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]" placeholder="What changed or was checked?" />
                 </label>
               ) : null}
-              {followUpFor === incident.id ? (
+              {actionable && followUpFor === incident.id ? (
                 <div className="mt-3 grid gap-2 rounded-lg border border-[var(--border)] p-3">
                   <h5 className="text-sm font-semibold text-[var(--text)]">Agree the next step</h5>
                   <label className="grid gap-1 text-xs text-[var(--muted)]">What needs to happen?
@@ -655,7 +660,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                   </div>
                 </div>
               ) : null}
-              {mitigationFor === incident.id ? (
+              {actionable && mitigationFor === incident.id ? (
                 <div className="mt-3 grid gap-2 rounded-lg border border-[var(--border)] p-3">
                   <h5 className="text-sm font-semibold text-[var(--text)]">What has been done about this hazard?</h5>
                   <label className="grid gap-1 text-xs text-[var(--muted)]">Change or action
@@ -690,7 +695,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                   </div>
                 </div>
               ) : null}
-              {reviewFor === incident.id ? (
+              {actionable && reviewFor === incident.id ? (
                 <div className="mt-3 grid gap-2 rounded-lg border border-[var(--border)] p-3">
                   <h5 className="text-sm font-semibold text-[var(--text)]">{supersedesReviewId ? "Correct the supervision report" : "What is known about supervision?"}</h5>
                   <label className="grid gap-1 text-xs text-[var(--muted)]">Supervision needed
