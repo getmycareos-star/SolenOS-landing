@@ -597,6 +597,25 @@ type CurrentCareProjection = {
   has_more: boolean;
   outcomes?: CurrentCareItem[];
   outcomes_has_more?: boolean;
+  decision_support?: {
+    status?: string;
+    history_complete?: boolean;
+    decision_count?: number;
+    outcome_count?: number;
+    follow_up_candidates?: Array<{
+      decision_id: string;
+      title?: string | null;
+      reason: string;
+      caregiver_action: string;
+    }>;
+    interpretation_limit?: string;
+  };
+  relationship_understanding?: {
+    status?: string;
+    history_complete?: boolean;
+    active_relationship_count?: number;
+    interpretation_limit?: string;
+  };
   source_coverage?: Record<string, {
     status?: string;
     returned_count?: number;
@@ -2296,6 +2315,27 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
           <p>No follow-up outcomes have been recorded yet.</p>
         )}
       </section>
+
+      {projection?.decision_support?.status === "available"
+        && projection.decision_support.history_complete === true
+        && (projection.decision_support.follow_up_candidates?.length ?? 0) > 0 && (
+        <section className="lcr-current-fact" aria-labelledby="lcr-decision-follow-up-heading">
+          <h3 id="lcr-decision-follow-up-heading">Decisions to check back on</h3>
+          <p>A result has not been recorded for these decisions in the saved history. This does not mean the decision failed or that the action did not happen.</p>
+          <ul className="lcr-current-facts">
+            {projection.decision_support.follow_up_candidates.slice(0, 2).map((item) => (
+              <li key={item.decision_id}>
+                <strong>{caregiverSafeAssistantText(item.title) || "Recorded care decision"}</strong>
+                <p>{caregiverSafeAssistantText(item.reason) || "No result was found in the saved history."}</p>
+                <small>{caregiverSafeAssistantText(item.caregiver_action) || "Check whether an update needs to be recorded."}</small>
+              </li>
+            ))}
+          </ul>
+          {(projection.decision_support.follow_up_candidates.length > 2) && (
+            <p className="lcr-entry-status">More decisions may need an outcome update. Review the full care history before relying on this summary.</p>
+          )}
+        </section>
+      )}
 
       <section className="lcr-current-fact" aria-labelledby="lcr-history-heading">
         <h3 id="lcr-history-heading">Your care history</h3>
