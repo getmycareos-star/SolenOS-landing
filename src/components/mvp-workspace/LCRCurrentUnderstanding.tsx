@@ -2049,7 +2049,8 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                     <p>{stateLabel}. {baselineLabel}.</p>
                     {dimension.evidence_record_count > 0 && (
                       <small>
-                        {dimension.evidence_record_count} saved care report{dimension.evidence_record_count === 1 ? "" : "s"}.
+                        {dimension.status === "partial" ? "At least " : ""}
+                        {dimension.evidence_record_count} saved care report{dimension.evidence_record_count === 1 ? "" : "s"} in the information retrieved.
                         These counts describe saved reports, not how often the person was observed.
                       </small>
                     )}
@@ -2070,7 +2071,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                     ))}
                     {dimension.conflicts.length > 0 && (
                       <p className="lcr-entry-status">
-                        {dimension.conflicts.length} detail{dimension.conflicts.length === 1 ? " needs" : "s need"} review because reports may not match.
+                        Some details in this area need review because reports may not match.
                       </p>
                     )}
                     {dimension.missing_information.length > 0 && (
