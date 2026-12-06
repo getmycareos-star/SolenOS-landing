@@ -211,6 +211,25 @@ assert.equal(computeDomainTrajectory([
   assert.equal(mobility.cross_cutting_difficulty, true);
 }
 
+// Persisted observation-span facts are displayed without implying that the
+// first recorded observation is the real-world onset of a change.
+{
+  const component = fs.readFileSync(
+    path.join(process.cwd(), "src/components/mvp-workspace/PersonalBaselineMonitoringPanel.tsx"),
+    "utf8",
+  );
+  assert.match(component, /related_observation_count\?: number \| null/);
+  assert.match(component, /first_observed_at\?: string \| null/);
+  assert.match(component, /last_observed_at\?: string \| null/);
+  assert.match(component, /function observationSpanLabel/);
+  assert.match(component, /reliable observation dates are not available/);
+  assert.match(component, /function reportedTimingLabel/);
+  assert.match(component, /The notes describe this change as sudden/);
+  assert.match(component, /The notes describe this change as gradual/);
+  assert.match(component, /We only describe a change as sudden or gradual when the notes say so/);
+  assert.doesNotMatch(component, /knownDomains\.size/);
+}
+
 console.log("PERSONAL_BASELINE_MONITORING_CONTRACT=PASS");
 
 
