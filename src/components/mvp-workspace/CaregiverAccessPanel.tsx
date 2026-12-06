@@ -42,6 +42,10 @@ type Transfer = {
   reason?: string | null;
   status: string;
   created_at: string | null;
+  rejection_reason?: string | null;
+  rejected_at?: string | null;
+  stale_reason?: string | null;
+  stale_at?: string | null;
 };
 
 type PrimaryTransfer = { id: string; from_caregiver_id: string; to_caregiver_id: string; reason?: string | null; status: string; created_at: string | null };
@@ -1482,7 +1486,9 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
             <div key={transfer.id} style={{ borderTop: "1px solid var(--border, #d8ded8)", paddingTop: "0.7rem" }}>
               <strong>{caregiverFieldLabel(transfer.responsibility_type) || caregiverStatusLabel(transfer.responsibility_type) || "Care task"}</strong>
               <p className="mobile-settings-hint" style={{ margin: "0.25rem 0" }}>{transfer.from_caregiver_name} → {transfer.to_caregiver_name} · {caregiverStatusLabel(transfer.status) || "Not recorded"}</p>
-              {transfer.reason && <p className="mobile-settings-hint">{transfer.reason}</p>}
+              {transfer.reason && <p className="mobile-settings-hint">{caregiverSafeAssistantText(transfer.reason)}</p>}
+              {transfer.rejection_reason && <p className="mobile-settings-hint">Why it was declined: {caregiverSafeAssistantText(transfer.rejection_reason)}</p>}
+              {transfer.stale_reason && <p className="mobile-settings-hint">This request was not completed because the care task changed: {caregiverSafeAssistantText(transfer.stale_reason)}</p>}
               {transfer.status === "pending" && transfer.to_caregiver_profile_id === currentProfileId && (
                 <div className="mobile-settings-buttons">
                   <Button type="button" variant="primary" disabled={busy || loadWarnings.includes("pending responsibility transfers")} onClick={() => void respondToTransfer(transfer, "accept")}><Check size={15} aria-hidden /> Accept</Button>
