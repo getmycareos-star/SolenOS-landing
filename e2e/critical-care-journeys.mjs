@@ -1083,6 +1083,25 @@ await record("01a dementia profile review window and observation persistence are
   assert.equal(latestProfile?.assertion_status, "accepted");
   assert.equal(latestProfile?.is_baseline, false, "an unknown update must not create a replacement baseline");
 
+  await page.getByText("Safety concerns and follow-up", { exact: true }).click();
+  const safetyConcernSummary = `UI safety concern ${randomUUID()}`;
+  await page.getByLabel("What happened or what felt unsafe?").selectOption("supervision_or_left_alone");
+  await page.getByLabel("Describe what happened").fill(safetyConcernSummary);
+  await page.getByRole("button", { name: "Save safety concern" }).click();
+  const safetyIncidentCard = page.locator("article").filter({ hasText: safetyConcernSummary });
+  await safetyIncidentCard.waitFor({ state: "visible", timeout: 20_000 });
+  await safetyIncidentCard.getByRole("button", { name: "Add supervision review" }).click();
+  await page.getByLabel("Supervision needed").selectOption("continuous_presence");
+  await page.getByLabel("Was someone available?").selectOption("gap");
+  await page.getByLabel("What happened when left alone?").selectOption("unsafe_situation_reported");
+  await safetyIncidentCard.getByRole("button", { name: "Save supervision review" }).click();
+  await safetyIncidentCard.getByText(/Latest supervision report:.*continuous presence.*gap.*unsafe situation reported/).waitFor({ timeout: 20_000 });
+  await safetyIncidentCard.getByRole("button", { name: "Correct this report" }).click();
+  await page.getByLabel("Was someone available?").selectOption("confirmed");
+  await page.getByLabel("What happened when left alone?").selectOption("no_concern_reported");
+  await safetyIncidentCard.getByRole("button", { name: "Save supervision review" }).click();
+  await safetyIncidentCard.getByText(/Latest supervision report:.*continuous presence.*confirmed.*no concern reported/).waitFor({ timeout: 20_000 });
+
   await page.getByText("Personal care and preferences", { exact: true }).click();
   const hydrationStatus = page.getByLabel("Usual fluid intake and help with drinking status");
   await hydrationStatus.waitFor({ state: "visible", timeout: 10_000 });
