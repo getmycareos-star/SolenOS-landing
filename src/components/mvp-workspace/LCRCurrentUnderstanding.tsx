@@ -586,6 +586,25 @@ type PersonUnderstandingRecord = {
   source_type?: string;
   title?: string | null;
   caregiver_action?: string | null;
+  person_voice_category?: string | null;
+  person_voice_attribution?: {
+    category?: string;
+    source_kind?: string;
+    contributor_label?: string;
+    communication_method?: string;
+    support_used?: string;
+    record_kind?: string;
+    decision_under_consideration?: string;
+    decision_context?: string;
+    participation?: string;
+    person_expression?: string;
+    outcome?: string;
+    relationship_to_wishes?: string;
+    rationale?: string;
+    unresolved_questions?: string | string[];
+    assent_inferred?: boolean;
+    interpretation_limit?: string;
+  } | null;
   lifecycle_status?: string | null;
   outcome_status?: string | null;
   decision_link_status?: string | null;
@@ -2289,6 +2308,55 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                 )}
               </div>
             )}
+            {projection.person_understanding.personhood?.voice_and_choice?.length ? (
+              <div>
+                <h4>How they express choices</h4>
+                {projection.person_understanding.personhood.voice_and_choice.slice(0, 3).map((record, index) => {
+                  const voice = record.person_voice_attribution;
+                  if (!voice) return null;
+                  const questions = Array.isArray(voice.unresolved_questions)
+                    ? voice.unresolved_questions
+                    : voice.unresolved_questions ? [voice.unresolved_questions] : [];
+                  return (
+                    <div key={record.record_id || "voice-" + index} className="lcr-current-fact">
+                      <strong>{caregiverSafeAssistantText(voice.category || record.person_voice_category || "Person's voice and choices")}</strong>
+                      {voice.person_expression && (
+                        <p>{caregiverSafeAssistantText(voice.person_expression)}</p>
+                      )}
+                      {voice.communication_method && (
+                        <p>How they communicated: {caregiverSafeAssistantText(voice.communication_method)}</p>
+                      )}
+                      {voice.support_used && (
+                        <p>Support used: {caregiverSafeAssistantText(voice.support_used)}</p>
+                      )}
+                      {voice.participation && (
+                        <p>How they took part: {caregiverSafeAssistantText(voice.participation)}</p>
+                      )}
+                      {voice.decision_under_consideration && (
+                        <p>Decision being considered: {caregiverSafeAssistantText(voice.decision_under_consideration)}</p>
+                      )}
+                      {voice.relationship_to_wishes && (
+                        <p>How this relates to their wishes: {caregiverSafeAssistantText(voice.relationship_to_wishes)}</p>
+                      )}
+                      {voice.assent_inferred && (
+                        <p className="lcr-entry-status">Agreement was inferred rather than directly confirmed.</p>
+                      )}
+                      {questions.length > 0 && (
+                        <p className="lcr-entry-status">
+                          Still unclear: {questions.map((item) => caregiverSafeAssistantText(item)).join("; ")}
+                        </p>
+                      )}
+                      {record.reported_by && <small>Reported by a caregiver</small>}
+                      {record.event_time && <small>When it happened: {formatWhen(record.event_time)}</small>}
+                      {record.recorded_at && <small>Saved: {formatWhen(record.recorded_at)}</small>}
+                    </div>
+                  );
+                })}
+                <p className="lcr-footer-note">
+                  These details describe how the person took part or communicated in a recorded situation. Inferred agreement is not the same as directly confirmed agreement.
+                </p>
+              </div>
+            ) : null}
             {projection.person_understanding.personhood && (
               <div>
                 <h4>What matters to them</h4>
