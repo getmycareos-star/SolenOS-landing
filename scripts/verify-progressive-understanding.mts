@@ -39,7 +39,8 @@ console.log("=== SolenOS Progressive Understanding Engine ===\n");const caregive
   patternLabel: null,
 });
 assert(caregiverCopy.confirmation_title === "Update saved", "caregiver confirmation uses plain words");
-assert(caregiverCopy.confirmation_body === "Your latest note adds to the care information for today.", "caregiver confirmation explains what happened");
+assert(caregiverCopy.confirmation_body === "Your latest note adds another detail to this care update.", "caregiver confirmation explains what happened in everyday language");
+assert(!/held|synthesizing|dimension|observation|situation updated|care information/i.test(caregiverCopy.confirmation_body), "caregiver confirmation must not expose abstract system language");
 assert(!/held|synthesizing|dimension|understanding updated|care situation updated/i.test(caregiverCopy.confirmation_title + " " + caregiverCopy.confirmation_body), "caregiver confirmation must not expose internal or abstract language");
 
 
