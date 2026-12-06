@@ -10,12 +10,16 @@ import {
   saveAdaptationProfile,
   recordAdaptationEvent,
   loadFamilyCapacitySummary,
+  loadFamilyAvailabilityReports,
+  confirmFamilyAvailability,
+  withdrawFamilyAvailability,
   loadAdaptationRevisions,
   restoreAdaptationRevision,
   type AdaptationBurdenReport,
   type PersistedAdaptationRevision,
   type PersistedAdaptationProfile,
   type FamilyCapacitySummary,
+  type FamilyAvailabilityReport,
 } from "@/lib/adaptation-engine/persistence";
 
 const DEFAULT_PROFILE: PersistedAdaptationProfile = {
@@ -40,6 +44,11 @@ export function CaregiverAdaptationCard() {
   const [burdenSource, setBurdenSource] = useState<AdaptationBurdenReport["source"] | "">("");
   const [burdenIntensity, setBurdenIntensity] = useState<"low" | "moderate" | "high">("moderate");
   const [family, setFamily] = useState<FamilyCapacitySummary | null>(null);
+  const [familyAvailability, setFamilyAvailability] = useState<FamilyAvailabilityReport[]>([]);
+  const [availabilityStatus, setAvailabilityStatus] = useState<"available" | "limited" | "unavailable">("limited");
+  const [willingnessStatus, setWillingnessStatus] = useState<"willing" | "not_willing">("willing");
+  const [availabilityScope, setAvailabilityScope] = useState<FamilyAvailabilityReport["support_scope"]>("general");
+  const [availabilitySaving, setAvailabilitySaving] = useState(false);
   const [revisions, setRevisions] = useState<PersistedAdaptationRevision[]>([]);
   const [feedback, setFeedback] = useState<"helpful" | "not_helpful" | "">("");
   const [feedbackSaving, setFeedbackSaving] = useState(false);
@@ -52,10 +61,11 @@ export function CaregiverAdaptationCard() {
     setError("");
     try {
       await ensureAnonymousSession();
-      const [saved, familySummary, history] = await Promise.all([
+      const [saved, familySummary, history, availabilityReports] = await Promise.all([
         loadAdaptationProfile(),
         loadFamilyCapacitySummary().catch(() => null),
         loadAdaptationRevisions().catch(() => []),
+        loadFamilyAvailabilityReports().catch(() => []),
       ]);
       setProfile(saved);
       const savedCapacity = saved.capacity_state.available_time;
@@ -66,6 +76,7 @@ export function CaregiverAdaptationCard() {
       setInteractionDensity(saved.preferences.interaction_density ?? "standard");
       setReminderTolerance(saved.preferences.reminder_tolerance ?? "standard");
       setFamily(familySummary);
+      setFamilyAvailability(availabilityReports);
       setRevisions(history);
     } catch {
       setError("We couldn't load your support preferences. Check your connection and try again.");
@@ -94,6 +105,41 @@ export function CaregiverAdaptationCard() {
       show("Your preferences weren't restored.", "error");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const saveAvailability = async () => {
+    setAvailabilitySaving(true);
+    try {
+      await confirmFamilyAvailability({
+        availability_status: availabilityStatus,
+        willingness_status: willingnessStatus,
+        support_scope: availabilityScope,
+        expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+      });
+      const [reports, summary] = await Promise.all([loadFamilyAvailabilityReports(), loadFamilyCapacitySummary()]);
+      setFamilyAvailability(reports);
+      setFamily(summary);
+      show("Your availability was shared with the care team for 7 days.", "success");
+    } catch {
+      show("Your availability couldn't be saved. Try again.", "error");
+    } finally {
+      setAvailabilitySaving(false);
+    }
+  };
+
+  const withdrawAvailability = async () => {
+    setAvailabilitySaving(true);
+    try {
+      await withdrawFamilyAvailability();
+      const [reports, summary] = await Promise.all([loadFamilyAvailabilityReports(), loadFamilyCapacitySummary()]);
+      setFamilyAvailability(reports);
+      setFamily(summary);
+      show("Your availability confirmation was withdrawn.", "success");
+    } catch {
+      show("Your availability couldn't be withdrawn. Try again.", "error");
+    } finally {
+      setAvailabilitySaving(false);
     }
   };
 
@@ -243,6 +289,43 @@ export function CaregiverAdaptationCard() {
           ))}
         </ul>
       </details>}
+      <div className="mobile-settings-hint" aria-label="Share your availability with family">
+        <strong>Let your care team know what help you can offer</strong>
+        <p>Only you can confirm your availability. This is not an assignment, and it expires after 7 days unless you confirm again.</p>
+        <label className="mobile-settings-label">Your availability
+          <select className="mobile-settings-input" value={availabilityStatus} disabled={loading || availabilitySaving} onChange={(event) => setAvailabilityStatus(event.target.value as typeof availabilityStatus)}>
+            <option value="available">Available</option>
+            <option value="limited">Available with limits</option>
+            <option value="unavailable">Not available right now</option>
+          </select>
+        </label>
+        <label className="mobile-settings-label">Are you willing to help with this?
+          <select className="mobile-settings-input" value={willingnessStatus} disabled={loading || availabilitySaving} onChange={(event) => setWillingnessStatus(event.target.value as typeof willingnessStatus)}>
+            <option value="willing">Yes, I am willing</option>
+            <option value="not_willing">No, I cannot take this on</option>
+          </select>
+        </label>
+        <label className="mobile-settings-label">What kind of help?
+          <select className="mobile-settings-input" value={availabilityScope} disabled={loading || availabilitySaving} onChange={(event) => setAvailabilityScope(event.target.value as typeof availabilityScope)}>
+            <option value="general">General availability</option>
+            <option value="daily_care">Daily care</option>
+            <option value="medication">Medication</option>
+            <option value="appointments">Appointments</option>
+            <option value="documents">Documents and paperwork</option>
+            <option value="supervision">Supervision</option>
+            <option value="transport">Transport</option>
+            <option value="other">Other help</option>
+          </select>
+        </label>
+        <Button variant="secondary" disabled={loading || availabilitySaving} loading={availabilitySaving} onClick={() => void saveAvailability()}>Confirm my availability for 7 days</Button>
+        {familyAvailability.some((item) => item.is_current && item.caregiver_id === "current") && <Button variant="secondary" disabled={availabilitySaving} onClick={() => void withdrawAvailability()}>Withdraw my confirmation</Button>}
+        {familyAvailability.length > 0 && <ul>
+          {familyAvailability.slice(0, 6).map((item, index) => <li key={item.caregiver_id + "-" + item.support_scope + "-" + index}>
+            {item.caregiver_label}: {item.is_current ? item.availability_status + "; " + (item.willingness_status === "willing" ? "willing to help" : "not willing to help") : item.report_status}
+            {" · "}{item.support_scope.replaceAll("_", " ")}
+          </li>)}
+        </ul>}
+      </div>
       {family && <div className="mobile-settings-hint" aria-live="polite">
         <strong>Care team overview</strong>
         <p>{family.caregiver_count} caregiver profile(s) listed. {family.responsibilities.explicitly_accepted} responsibilities are explicitly accepted; {family.responsibilities.pending_confirmation} still need confirmation; {family.responsibilities.identified_gaps} identified gaps; {family.responsibilities.ambiguous_or_conflicting} unclear or conflicting responsibilities.</p>
