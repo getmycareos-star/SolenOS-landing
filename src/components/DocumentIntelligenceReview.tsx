@@ -396,8 +396,25 @@ export default function DocumentIntelligenceReview({ refreshToken = 0, documents
                     ? `More details are ready · ${analysis.remaining_candidate_count ?? "additional"} remaining. Finish this group before continuing.`
                     : "SolenOS has read the document but has not finished reviewing all details."
                   : analysis.intelligence_status === "available" ? "All pages have been read" : processingJobs.some((job) => job.evidence_id === analysis.source_evidence_id && ["queued", "processing"].includes(job.status)) ? "SolenOS is reading the document in the background" : "SolenOS has not finished reading this document"}
-              {analysis.extraction_unprocessed_page_numbers?.length ? ` · not read yet: pages ${analysis.extraction_unprocessed_page_numbers.join(", ")}` : ""}{analysis.unprocessed_page_numbers?.length ? ` · waiting to be read: pages ${analysis.unprocessed_page_numbers.join(", ")}` : ""}{analysis.retryable_page_numbers?.length ? ` · ready to try again: pages ${analysis.retryable_page_numbers.join(", ")}` : ""}{analysis.blocked_page_numbers?.length ? ` · could not be read because the file is too large: pages ${analysis.blocked_page_numbers.join(", ")}` : ""}{analysis.unreadable_page_numbers?.length ? ` · could not be read: pages ${analysis.unreadable_page_numbers.join(", ")}` : ""}{analysis.retry_exhausted_page_numbers?.length ? ` · could not be read after retries: pages ${analysis.retry_exhausted_page_numbers.join(", ")}` : ""}
             </p>
+            {!!(
+              analysis.extraction_unprocessed_page_numbers?.length
+              || analysis.unprocessed_page_numbers?.length
+              || analysis.retryable_page_numbers?.length
+              || analysis.blocked_page_numbers?.length
+              || analysis.unreadable_page_numbers?.length
+              || analysis.retry_exhausted_page_numbers?.length
+            ) && <details style={{ border: "1px solid var(--border)", borderRadius: 8, padding: 9 }}>
+              <summary style={{ cursor: "pointer", fontSize: "calc(12px * var(--solenos-text-scale, 1))", fontWeight: 650 }}>See which pages need attention</summary>
+              <ul style={{ margin: "8px 0 0", paddingLeft: 20, display: "grid", gap: 4, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
+                {!!analysis.extraction_unprocessed_page_numbers?.length && <li>Not read yet: pages {analysis.extraction_unprocessed_page_numbers.join(", ")}</li>}
+                {!!analysis.unprocessed_page_numbers?.length && <li>Waiting to be read: pages {analysis.unprocessed_page_numbers.join(", ")}</li>}
+                {!!analysis.retryable_page_numbers?.length && <li>Ready to try again: pages {analysis.retryable_page_numbers.join(", ")}</li>}
+                {!!analysis.blocked_page_numbers?.length && <li>Could not be read because the file is too large: pages {analysis.blocked_page_numbers.join(", ")}</li>}
+                {!!analysis.unreadable_page_numbers?.length && <li>Could not be read clearly: pages {analysis.unreadable_page_numbers.join(", ")}</li>}
+                {!!analysis.retry_exhausted_page_numbers?.length && <li>Could not be read after retries: pages {analysis.retry_exhausted_page_numbers.join(", ")}</li>}
+              </ul>
+            </details>}
             {analysis.page_count_verified === false
               ? <p role="alert" style={{ margin: "5px 0 0", fontSize: "calc(12px * var(--solenos-text-scale, 1))", color: "#8a5a12" }}>The original file is still saved, but SolenOS cannot confirm its full page count. No suggested details from this file can be accepted until the original is verified.</p>
               : !documentExtractionIsComplete(analysis) && <p role="alert" style={{ margin: "5px 0 0", fontSize: "calc(12px * var(--solenos-text-scale, 1))", color: "#8a5a12" }}>Some pages could not be read. The original file is saved; check the listed pages before relying on the text we read.</p>}
