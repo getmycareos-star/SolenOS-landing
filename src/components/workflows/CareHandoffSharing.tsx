@@ -133,10 +133,13 @@ type InboxItem = {
   id: string; from_caregiver_id: string; from_caregiver_name: string;
   from_caregiver_relationship?: string | null; scope: string[]; status: string;
   created_at: string | null; expires_at: string | null; has_summary: boolean;
+  source_freshness?: string;
+  requires_review?: boolean;
 };
 type OutboxItem = {
   id: string; status: string; scope: string[]; created_at: string | null;
   expires_at: string | null; has_summary: boolean; is_expired?: boolean;
+  source_freshness?: string; requires_review?: boolean;
   recipients?: Array<{ caregiver_id: string; name?: string; status?: string }>;
 };
 type DraftRevision = {
@@ -161,6 +164,7 @@ type Snapshot = {
   source_references?: Array<{ source_ref: string; epistemic_status: string; record_status: string; event_at?: string | null; recorded_at?: string | null; stale_warning: boolean; information_status?: string | null; correction_lineage_status?: string | null; interpretation_limit?: string | null; corrections?: Array<{ corrected_text?: string | null; reason?: string | null }>; pending_corrections?: Array<{ corrected_text?: string | null; reason?: string | null }>; document_id?: string | null; original_source_reference?: string | null; page_references?: unknown }>;
   content_sha256?: string;
   source_id_validation?: string;
+  source_freshness?: { status: string; reason?: string; changed_source_ids?: string[]; missing_source_ids?: string[] };
 };
 export type CareHandoffSharingProps = {
   draft: DraftPayload | null;
@@ -845,8 +849,13 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
     setActiveSnapshot(null);
     setIncomingReviewConfirmed(false);
     try {
-      const result = await getJSON("/handoffs/" + encodeURIComponent(item.id) + "/summary") as { summary?: Snapshot };
-      setActiveSnapshot(result.summary ?? null);
+      const result = await getJSON("/handoffs/" + encodeURIComponent(item.id) + "/summary") as {
+        summary?: Snapshot;
+        source_freshness?: NonNullable<Snapshot["source_freshness"]>;
+      };
+      setActiveSnapshot(result.summary
+        ? { ...result.summary, source_freshness: result.source_freshness ?? { status: "unavailable" } }
+        : null);
     } catch {
       setError("The shared summary could not be opened. Access may have expired or been revoked.");
       setActiveInbox(null);
@@ -1226,6 +1235,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
                 <strong>{caregiverSafeAssistantText(item.from_caregiver_name) || "Linked caregiver"}</strong>
                 <p style={{ margin: "4px 0", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Status: {readableStatus(item.status)} · Expires: {formatDate(item.expires_at)}</p>
                 <p style={{ margin: "4px 0 8px", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Information shared: {item.scope.map(readableScope).join(", ")} · {item.has_summary ? "Summary attached" : "No summary attached"}</p>
+                {item.requires_review && <p role="status" style={{ margin: "4px 0", fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#8a5a18" }}>Some information may have changed since this was shared. Review the updated summary with the sending caregiver before accepting the handoff.</p>}
                 <button type="button" style={button} disabled={busy || !item.has_summary} onClick={() => void reviewIncoming(item)}>Open shared summary</button>
               </article>
             ))}
@@ -1233,6 +1243,14 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
               <article style={{ ...panel, margin: "12px 0" }}>
                 <h5 style={{ marginTop: 0 }}>Open shared summary</h5>
                 <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5 }}>From {activeInbox.from_caregiver_name || "a linked caregiver"}. Another caregiver shared this summary. A healthcare professional has not confirmed every detail.</p>
+                {activeSnapshot.source_freshness?.status === "stale" && <section role="alert" style={{ margin: "10px 0", padding: 10, border: "1px solid #d8c9a5", borderRadius: 8, background: "#fbf8ef" }}>
+                  <strong style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Some care information has changed since this summary was shared</strong>
+                  <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "5px 0" }}>This is an earlier copy. Do not treat it as the current care information. Ask the sending caregiver to review and share an updated summary.</p>
+                </section>}
+                {activeSnapshot.source_freshness?.status === "unavailable" && <section role="alert" style={{ margin: "10px 0", padding: 10, border: "1px solid #d8c9a5", borderRadius: 8, background: "#fbf8ef" }}>
+                  <strong style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>SolenOS could not check whether this information is current</strong>
+                  <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "5px 0" }}>Ask the sending caregiver to review the source information before accepting this handoff.</p>
+                </section>}
                 {Object.entries(activeSnapshot.sections ?? {}).map(([name, value]) => (
                   <div key={name} style={{ marginBottom: 10 }}>
                     <strong style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>{readableSection(name)}</strong>
@@ -1254,7 +1272,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
                   <input type="checkbox" checked={incomingReviewConfirmed} onChange={event => setIncomingReviewConfirmed(event.target.checked)} />
                   <span>I have checked this summary. That does not mean a healthcare professional confirmed every detail or that every follow-up is complete.</span>
                 </label>
-                <button type="button" style={button} disabled={busy || !incomingReviewConfirmed} onClick={() => void acceptIncoming()}><CheckCircle2 size={14} style={{ verticalAlign: "middle", marginRight: 5 }} />Confirm you received this summary</button>
+                <button type="button" style={button} disabled={busy || !incomingReviewConfirmed || ["stale", "unavailable"].includes(activeSnapshot.source_freshness?.status ?? "")} onClick={() => void acceptIncoming()}><CheckCircle2 size={14} style={{ verticalAlign: "middle", marginRight: 5 }} />Confirm you received this summary</button>
                 <button type="button" style={quietButton} onClick={() => { setActiveInbox(null); setActiveSnapshot(null); setIncomingReviewConfirmed(false); }}>Close review</button>
               </article>
             )}
@@ -1264,6 +1282,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
                 <strong>{item.recipients?.map(recipient => caregiverSafeAssistantText(recipient.name) || "Caregiver").join(", ") || "Care summary"}</strong>
                 <p style={{ margin: "4px 0", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Status: {readableStatus(item.status)}{item.is_expired ? " · Expired" : ""} · Expires: {formatDate(item.expires_at)}</p>
                 <p style={{ margin: "4px 0 8px", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Information shared: {item.scope.map(readableScope).join(", ")} · {item.has_summary ? "Summary attached" : "No summary attached"}</p>
+                {item.requires_review && <p role="status" style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#8a5a18" }}>The information in this shared summary has changed or could not be checked. Review it and share an updated summary.</p>}
                 {item.recipients?.map(recipient => <p key={recipient.caregiver_id} style={{ margin: "3px 0", fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#667267" }}>{caregiverSafeAssistantText(recipient.name) || "Recipient"}: {recipient.status ? readableStatus(recipient.status) : "We couldn't confirm whether they received it."}</p>)}
                 {item.status !== "revoked" && !item.is_expired && <button type="button" style={quietButton} disabled={busy} onClick={() => void revoke(item)}>Remove access</button>}
               </article>
