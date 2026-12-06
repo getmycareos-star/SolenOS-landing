@@ -89,7 +89,7 @@ function applyProfileUpdate(
     ...state,
     currentVersion: nextVersion,
     profile: nextProfile,
-    history: [...state.history, version],
+    history: [...state.history, version].slice(-100),
   };
 }
 
@@ -186,7 +186,7 @@ export function applyInferenceSignals(
     const conflictState: CareProfileState = {
       ...state,
       inferenceSignalCounts: counts,
-      pendingConflicts: [...state.pendingConflicts, ...conflicts],
+      pendingConflicts: [...state.pendingConflicts, ...conflicts].slice(-100),
     };
     const version: CareProfileVersion = {
       version: state.currentVersion,
@@ -199,7 +199,7 @@ export function applyInferenceSignals(
     return {
       state: {
         ...conflictState,
-        history: [...conflictState.history, version],
+        history: [...conflictState.history, version].slice(-100),
       },
       conflicts,
     };
