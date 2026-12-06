@@ -102,6 +102,8 @@ type MedicationIntelligence = {
     priority?: string;
     asked_at?: string | null;
     status: string;
+    reported_change_kinds?: string[];
+    source_fields?: string[];
   }>;
   source_coverage?: {
     assertions_may_be_truncated?: boolean;
