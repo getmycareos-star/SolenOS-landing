@@ -6,6 +6,8 @@ const feedback = fs.readFileSync("src/components/mvp-workspace/HelpImproveSoleno
 const companionFeedback = fs.readFileSync("src/components/mvp-workspace/UnderstandingFeedbackPrompt.tsx", "utf8");
 const dailyCareReview = fs.readFileSync("src/components/workflows/DailyCareQwen.tsx", "utf8");
 const documentReview = fs.readFileSync("src/components/DocumentIntelligenceReview.tsx", "utf8");
+const feedbackHistory = fs.readFileSync("src/components/mvp-workspace/ProductLearningHistory.tsx", "utf8");
+const settingsPage = fs.readFileSync("src/app/workspace/settings/page.tsx", "utf8");
 
 
 assert.ok(client.includes("export function recordProductUsageEvent"), "workflow event capture must be exported");
@@ -41,5 +43,10 @@ assert.ok(dailyCareReview.includes("ai_suggestion_accepted") && dailyCareReview.
 assert.ok(documentReview.includes("document_review_corrected") && documentReview.includes("ai_suggestion_accepted") && documentReview.includes("ai_suggestion_rejected"), "document review decisions must feed the learning taxonomy");
 assert.ok(dailyCareReview.includes("retrieval_empty"), "empty care-history retrieval must be measurable without storing the question");
 assert.ok(client.includes("correction_kind") || dailyCareReview.includes("correction_kind"), "correction learning must be classified without transmitting corrected content");
+
+
+assert.ok(feedbackHistory.includes('getJSON("/learning/feedback")'), "caregivers must be able to review their own submitted feedback");
+assert.ok(feedbackHistory.includes('deleteJSON("/learning/feedback/"'), "caregivers must be able to withdraw an individual feedback item");
+assert.ok(settingsPage.includes("ProductLearningHistory"), "feedback history must be accessible from Settings");
 
 console.log("product learning capture: consent, minimization, idempotency and core workflow coverage verified");
