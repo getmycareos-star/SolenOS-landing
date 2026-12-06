@@ -169,7 +169,17 @@ console.log("✓ analyze-pipeline wiring");
 
 const calm = processCaregiverLoadEngine({ rawInput: "Mom had a quiet morning. Vitals stable." });
 assert(calm.state.loadFirstMode === false, "calm input does not engage loadFirstMode");
-console.log("✓ loadFirstMode fail-safe");
+
+const recipientComplexityOnly = processCaregiverLoadEngine({
+  rawInput: "She wakes every night, repeats the same question, needs help dressing and bathing, and has several appointments.",
+});
+assert(recipientComplexityOnly.state.loadFirstMode === false,
+  "recipient care complexity alone is not evidence of caregiver overload");
+assert(recipientComplexityOnly.state.actionReduction.maxActions === ACTION_REDUCTION_LIMITS.normal,
+  "heuristic care complexity alone must not reduce caregiver actions");
+assert(recipientComplexityOnly.state.actionReduction.suppressEducation === false,
+  "heuristic care complexity alone must not suppress education");
+console.log("✓ adaptation requires explicit caregiver self-report");
 
 assert(STAGE_BURDEN_DRIVERS.early.length >= 2, "progressive dependency model early");
 assert(STAGE_BURDEN_DRIVERS.late.some((d) => d.includes("supervision")), "progressive dependency model late");
