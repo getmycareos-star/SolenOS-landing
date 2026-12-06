@@ -21,10 +21,10 @@ function medicationTranslation(med: MedicationInfo): string {
       parts.push("The document marks it as new. This does not confirm the current instructions; check with the person who prescribed it or a pharmacist before changing how it is given.");
       break;
     case "discontinued":
-      parts.push("The document says it was stopped. This does not confirm the current instructions; check with the prescriber or pharmacist before changing the care routine.");
+      parts.push("The document says it was stopped. This does not confirm the current instructions; check with the person who prescribed it or a pharmacist before changing how it is given.");
       break;
     case "dosage_changed":
-      parts.push("The document shows a change in the dose. The current amount is not verified here; check with the prescriber or pharmacist before changing the care routine.");
+      parts.push("The document shows a change in the dose. The current amount is not verified here; check with the person who prescribed it or a pharmacist before changing how it is given.");
       break;
     case "continuing":
       parts.push("The document suggests this medicine is still being used.");
@@ -44,7 +44,7 @@ function medicationTranslation(med: MedicationInfo): string {
     parts.push("A refill problem is mentioned — resolve it before the medication runs out.");
   }
   if (med.unclearInstructions) {
-    parts.push("The instructions are unclear in this document. Check the original prescription or ask the prescriber or pharmacist before relying on a dose or schedule.");
+    parts.push("The instructions are unclear in this document. Check the original prescription or ask the person who prescribed it or a pharmacist before relying on a dose or schedule.");
   }
   if (med.uncertainty) {
     parts.push("This document does not confirm the current medicine details. Check the name, dose, and reason for taking it against the prescription or with the person who prescribed it or a pharmacist.");
