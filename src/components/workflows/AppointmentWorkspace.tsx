@@ -381,15 +381,23 @@ export default function AppointmentWorkspace() {
       investigations: investigations.filter(item => item.name.trim()).map(item => ({
         ...item, name: item.name.trim(), result_summary: item.result_summary?.trim() || undefined,
         next_action: item.next_action?.trim() || undefined,
+        due_at: item.due_at ? new Date(item.due_at + 'T12:00:00').toISOString() : undefined,
+        timezone: item.due_at ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined,
       })),
       referrals: referrals.filter(item => item.specialty_or_provider.trim()).map(item => ({
         ...item, specialty_or_provider: item.specialty_or_provider.trim(), next_action: item.next_action?.trim() || undefined,
+        due_at: item.due_at ? new Date(item.due_at + 'T12:00:00').toISOString() : undefined,
+        timezone: item.due_at ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined,
       })),
       recommendations: recommendations.filter(item => item.text.trim()).map(item => ({
         ...item, text: item.text.trim(), next_action: item.next_action?.trim() || undefined,
+        due_at: item.due_at ? new Date(item.due_at + 'T12:00:00').toISOString() : undefined,
+        timezone: item.due_at ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined,
       })),
       discharge_instructions: dischargeInstructions.filter(item => item.text.trim()).map(item => ({
         ...item, text: item.text.trim(), next_action: item.next_action?.trim() || undefined,
+        due_at: item.due_at ? new Date(item.due_at + 'T12:00:00').toISOString() : undefined,
+        timezone: item.due_at ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined,
       })),
     }
   }
@@ -416,10 +424,15 @@ export default function AppointmentWorkspace() {
     setHealthcareFacility(typeof interaction.facility === 'string' ? interaction.facility : '')
     setHealthcareSummary(typeof interaction.summary === 'string' ? interaction.summary : '')
     setHealthcareOccurredAt(typeof interaction.occurred_at === 'string' ? interaction.occurred_at.slice(0, 16) : '')
-    setInvestigations(Array.isArray(interaction.investigations) ? interaction.investigations as HealthcareInvestigation[] : [])
-    setReferrals(Array.isArray(interaction.referrals) ? interaction.referrals as HealthcareReferral[] : [])
-    setRecommendations(Array.isArray(interaction.recommendations) ? interaction.recommendations as HealthcareInstruction[] : [])
-    setDischargeInstructions(Array.isArray(interaction.discharge_instructions) ? interaction.discharge_instructions as HealthcareInstruction[] : [])
+    const restoreDueDates = <T extends { due_at?: string }>(items: unknown): T[] =>
+      Array.isArray(items) ? items.map(item => {
+        const value = item && typeof item === 'object' ? item as T : {} as T
+        return { ...value, due_at: typeof value.due_at === 'string' ? value.due_at.slice(0, 10) : undefined }
+      }) : []
+    setInvestigations(restoreDueDates<HealthcareInvestigation>(interaction.investigations))
+    setReferrals(restoreDueDates<HealthcareReferral>(interaction.referrals))
+    setRecommendations(restoreDueDates<HealthcareInstruction>(interaction.recommendations))
+    setDischargeInstructions(restoreDueDates<HealthcareInstruction>(interaction.discharge_instructions))
   }
 
   useEffect(() => {
@@ -610,6 +623,7 @@ export default function AppointmentWorkspace() {
       setRecordedInstructions('')
       setUnansweredQuestions('')
       setFollowUps('')
+      restoreHealthcareInteraction(undefined)
       setAttachedEvidenceIds([])
       return
     }
@@ -725,6 +739,7 @@ export default function AppointmentWorkspace() {
         instructions: recordedInstructions.trim(),
         unanswered: unansweredQuestions.trim(),
         followUps: appointmentFollowUpsFromText(followUps, record?.payload, record?.id || appointmentId),
+        ...(healthcareInteractionPayload() ? { healthcareInteraction: healthcareInteractionPayload() } : {}),
         attachedEvidenceIds: nextIds,
         captureStage: 'after',
       }
@@ -793,7 +808,7 @@ export default function AppointmentWorkspace() {
       setError('We couldn’t find an existing appointment to add this note to. No new appointment was created.')
       return
     }
-    if (!note.trim() && !professionalStatement.trim() && !recordedDecisions.trim() && !recordedInstructions.trim() && !unansweredQuestions.trim() && !followUps.trim()) {
+    if (!note.trim() && !professionalStatement.trim() && !recordedDecisions.trim() && !recordedInstructions.trim() && !unansweredQuestions.trim() && !followUps.trim() && !healthcareInteractionEnabled) {
       setMessage('Nothing to save. You can continue without adding a note.')
       if (stage === 'after' && record) {
         try { await refreshOutcome(record.id) } catch (cause) {
@@ -815,6 +830,7 @@ export default function AppointmentWorkspace() {
         instructions: recordedInstructions.trim(),
         unanswered: unansweredQuestions.trim(),
         followUps: appointmentFollowUpsFromText(followUps, record?.payload, record?.id || appointmentId),
+        ...(healthcareInteractionPayload() ? { healthcareInteraction: healthcareInteractionPayload() } : {}),
         attachedEvidenceIds,
         captureStage: stage,
       }
