@@ -141,6 +141,7 @@ export type AdaptationOutcomeSummary = {
   duration_comparisons: Array<{
     workflow: string;
     task_key: string;
+    adaptation_version: number;
     baseline_seconds: number;
     baseline_method: "caregiver_estimate" | "timed_observation";
     baseline_sample_count: number;
