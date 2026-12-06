@@ -2228,6 +2228,8 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                           <p key={record.record_id || "decision-" + index}>
                             {caregiverSafeAssistantText(record.title || record.content || "") || "A decision was recorded."}
                             {record.lifecycle_status === "proposed_or_unreviewed" ? " This decision still needs review." : ""}
+                            {record.lifecycle_status === "withdrawn" ? " This decision was withdrawn." : ""}
+                            {record.lifecycle_status === "closed" ? " This decision is marked closed." : ""}
                             {record.outcome_status === "outcome_recorded" ? " A later outcome was recorded." : ""}
                             {record.outcome_status === "no_outcome_recorded_in_complete_retrieval" ? " No outcome was found in the complete history that was checked." : ""}
                           </p>
