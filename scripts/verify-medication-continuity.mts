@@ -27,6 +27,10 @@ assert.match(panel, /Dose:/,
   "reported administered amounts must remain visible in medication history");
 assert.match(panel, /Medication questions still to confirm/,
   "unresolved medication questions must be visible to caregivers");
+assert.match(panel, /Medication notes from appointments/,
+  "appointment medication context must be visible separately from current instructions");
+assert.match(panel, /not confirmed current medication instructions/,
+  "appointment notes must not be presented as verified current prescriptions");
 assert.match(panel, /Entered by/,
   "medication reports must show caregiver attribution");
 assert.match(panel, /Recorded:/,
