@@ -41,7 +41,10 @@ const MAX_SIGNAL_AGE_DAYS = 21;
 function recentSignals(signals: readonly AdaptationSignal[], now: number): AdaptationSignal[] {
   return signals.filter((signal) => {
     const timestamp = Date.parse(signal.occurredAt);
-    return Number.isFinite(timestamp) && timestamp <= now + DAY && now - timestamp <= MAX_SIGNAL_AGE_DAYS * DAY;
+    return signal.source === "caregiver_report"
+      && Number.isFinite(timestamp)
+      && timestamp <= now + DAY
+      && now - timestamp <= MAX_SIGNAL_AGE_DAYS * DAY;
   });
 }
 
@@ -59,8 +62,6 @@ function reportedCapacityLevel(signals: readonly AdaptationSignal[]): "normal" |
 export function buildAdaptationPolicy(input: {
   preferences?: AdaptationPreferences;
   signals?: readonly AdaptationSignal[];
-  loadFirstMode?: boolean;
-  sleepRiskScore?: number;
   now?: number;
 }): AdaptationPolicy {
   const now = input.now ?? Date.now();
@@ -68,7 +69,7 @@ export function buildAdaptationPolicy(input: {
   const signals = recentSignals(input.signals ?? [], now);
   const capacity = reportedCapacityLevel(signals);
   const latestCapacitySignal = [...signals]
-    .filter((signal) => signal.kind === "capacity_check_in" || signal.kind === "recovery_reported")
+    .filter((signal) => signal.source === "caregiver_report" && (signal.kind === "capacity_check_in" || signal.kind === "recovery_reported"))
     .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))[0];
   const latestBurdenSignal = [...signals]
     .filter((signal) => signal.kind === "burden_source_reported" && signal.source === "caregiver_report" && (signal.data.intensity === "moderate" || signal.data.intensity === "high"))
@@ -86,8 +87,7 @@ export function buildAdaptationPolicy(input: {
       Date.parse(latestBurdenSignal.occurredAt) > Date.parse(latestCapacitySignal!.occurredAt))
   );
   const explicitMinimal = capacity === "very_limited";
-  const simplified = capacity === "limited" || input.loadFirstMode === true ||
-    (input.sleepRiskScore ?? 0) >= 65 || hasRecentBurdenReport;
+  const simplified = capacity === "limited" || hasRecentBurdenReport;
   const level: AdaptationLevel = explicitMinimal ? "minimal" : simplified ? "simplified" : "standard";
   const preferenceDensity = preferences.interaction_density;
   const interactionDensity = preferenceDensity ?? (level === "standard" ? "standard" : "reduced");
@@ -103,8 +103,6 @@ export function buildAdaptationPolicy(input: {
     ...(explicitMinimal ? ["caregiver_reported_very_limited_capacity"] : []),
     ...(capacity === "limited" ? ["caregiver_reported_limited_capacity"] : []),
     ...(hasRecentBurdenReport ? ["recent_caregiver_reported_burden"] : []),
-    ...(input.loadFirstMode ? ["current_interaction_load_signal"] : []),
-    ...((input.sleepRiskScore ?? 0) >= 65 ? ["sleep_disruption_signal"] : []),
   ];
   return {
     level,
