@@ -473,7 +473,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
               {canCorrect && <button type="button" disabled={saving} onClick={() => beginCorrection(entry)} className="rounded border px-3 py-1 text-xs disabled:opacity-50">Correct this entry</button>}
               {entry.assertion_kind === "current_state" && canCorrect && <>
                 <label className="block text-xs">When should this be checked again?
-                  <select className="mt-1 w-full rounded border p-2 text-sm" value={reviewWindows[entry.id] || String(entry.review_after_days || 90)} onChange={(event) => setReviewWindows((current) => ({ ...current, [entry.id]: event.target.value }))}>
+                  <select className="mt-1 w-full rounded border p-2 text-sm" value={reviewWindows[entry.id] || ([30, 90, 180, 365].includes(Number(entry.review_after_days)) ? String(entry.review_after_days) : "90")} onChange={(event) => setReviewWindows((current) => ({ ...current, [entry.id]: event.target.value }))}>
                     <option value="30">In 30 days</option>
                     <option value="90">In 90 days</option>
                     <option value="180">In 6 months</option>
