@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { buildAdaptationPolicy, mayDeferAdaptationItem } from "../src/lib/adaptation-engine";
 
 const now = Date.parse("2026-12-06T12:00:00.000Z");
@@ -70,4 +71,23 @@ assert.equal(mayDeferAdaptationItem({ priority: "critical" }), false);
 assert.equal(mayDeferAdaptationItem({ priority: "high" }), false);
 assert.equal(mayDeferAdaptationItem({ priority: "unknown" }), false, "unknown priority must fail safe");
 assert.equal(mayDeferAdaptationItem({ priority: "normal", safetyCritical: true }), false);
-console.log("Adaptation Engine policy checks passed.");
+
+const followUpsSource = fs.readFileSync("src/app/workspace/open-loops/page.tsx", "utf8");
+assert(followUpsSource.includes("visibleImportantToAddress = reduceNonUrgentSurface"),
+  "follow-up page applies adaptation only to non-urgent items");
+assert(followUpsSource.includes("categorized.needsAttentionNow.map"),
+  "all matters marked for attention now remain visible");
+assert(followUpsSource.includes("categorized.needsClarification.map"),
+  "unclear or conflicting matters remain visible");
+assert(followUpsSource.includes("deferredImportantToAddress.map"),
+  "deferred important matters remain accessible");
+assert(followUpsSource.includes("Show {categorized.monitored.length} monitored matters"),
+  "monitored matters can be expanded rather than discarded");
+
+const dailyCareSource = fs.readFileSync("src/app/workspace/daily-care/page.tsx", "utf8");
+assert(dailyCareSource.includes("useCaregiverAdaptationPolicy"),
+  "Daily Care uses the shared adaptation policy");
+assert(dailyCareSource.includes("const visibleCaptureOptions = adaptationLoading"),
+  "Daily Care does not reduce choices while adaptation state is loading");
+
+console.log("Adaptation Engine policy and workflow integration checks passed.");
