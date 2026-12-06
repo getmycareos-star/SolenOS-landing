@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { RefreshCw } from "lucide-react";
-import { ensureAnonymousSession, getJSON } from "@/api/client";
+import { ensureAnonymousSession, getJSON, postJSON } from "@/api/client";
 
 type MedicationEventReport = {
   title: string;
@@ -55,6 +55,7 @@ type MedicationIntelligence = {
     assertion_sources?: Array<{
       assertion_id: string;
       field: string;
+      asserted_value?: string;
       source_label: string;
       source_evidence_ids: string[];
       epistemic_state: string;
@@ -95,6 +96,7 @@ type MedicationIntelligence = {
   reported_availability_issues?: Array<MedicationEventReport>;
   unresolved_treatment_questions?: Array<{
     question_id: string;
+    subject_id: string;
     question: string;
     intended_answerer_label?: string | null;
     priority?: string;
@@ -142,6 +144,13 @@ export function MedicationContinuityPanel() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const [reviewDrafts, setReviewDrafts] = useState<Record<string, {
+    confirmed_status: string;
+    confirmation_source: "prescriber" | "pharmacist";
+    confirmation_details: string;
+  }>>({});
+  const [reviewingMedicationId, setReviewingMedicationId] = useState<string | null>(null);
+  const [reviewSuccess, setReviewSuccess] = useState("");
 
   const load = useCallback(async (quiet = false) => {
     if (quiet) setRefreshing(true);
@@ -187,6 +196,58 @@ export function MedicationContinuityPanel() {
   const appointmentMedicationContext = data?.appointment_medication_context?.records || [];
   const partial = Boolean(data?.source_coverage?.assertions_may_be_truncated || data?.source_coverage?.events_may_be_truncated || data?.source_coverage?.appointment_workspaces_may_be_truncated || data?.question_coverage?.may_be_truncated);
 
+  const updateReviewDraft = (
+    medicationId: string,
+    patch: Partial<{ confirmed_status: string; confirmation_source: "prescriber" | "pharmacist"; confirmation_details: string }>,
+  ) => {
+    setReviewDrafts((current) => ({
+      ...current,
+      [medicationId]: {
+        confirmed_status: current[medicationId]?.confirmed_status || "active",
+        confirmation_source: current[medicationId]?.confirmation_source || "prescriber",
+        confirmation_details: current[medicationId]?.confirmation_details || "",
+        ...patch,
+      },
+    }));
+  };
+
+  const confirmMedicationChange = async (medicationId: string, questionId: string) => {
+    const draft = reviewDrafts[medicationId] || {
+      confirmed_status: "active",
+      confirmation_source: "prescriber" as const,
+      confirmation_details: "",
+    };
+    if (draft.confirmation_details.trim().length < 8) {
+      setError("Add a short note about what the prescriber or pharmacist confirmed.");
+      return;
+    }
+    setReviewingMedicationId(medicationId);
+    setReviewSuccess("");
+    setError("");
+    try {
+      await ensureAnonymousSession();
+      await postJSON(
+        `/care-continuity/medications/${encodeURIComponent(medicationId)}/change-questions/${encodeURIComponent(questionId)}/review`,
+        {
+          confirmed_status: draft.confirmed_status,
+          confirmation_source: draft.confirmation_source,
+          confirmation_details: draft.confirmation_details.trim(),
+        },
+      );
+      setReviewSuccess("The medication status was updated as a caregiver-reported confirmation. SolenOS has not independently verified the prescription.");
+      setReviewDrafts((current) => {
+        const next = { ...current };
+        delete next[medicationId];
+        return next;
+      });
+      await load(true);
+    } catch {
+      setError("The medication change was not saved. The previous care record remains unchanged. Try again.");
+    } finally {
+      setReviewingMedicationId(null);
+    }
+  };
+
   return (
     <section className="lcr-current-fact medication-continuity-panel" aria-labelledby="medication-continuity-heading">
       <header className="medication-continuity-panel__header">
@@ -202,6 +263,7 @@ export function MedicationContinuityPanel() {
 
       {loading && <p role="status">Loading medication information…</p>}
       {error && <p role="alert">{error}</p>}
+      {reviewSuccess && <p role="status">{reviewSuccess}</p>}
 
       {!loading && !error && data && (
         <>
@@ -213,6 +275,7 @@ export function MedicationContinuityPanel() {
               {medications.map((item) => (
                 <article key={item.medication_id} className="medication-continuity-panel__item">
                   <h3>{item.name || "Medicine name not recorded"}</h3>
+                  <p>{item.reported_status ? `Reported status: ${item.reported_status.replace(/_/g, " ")}` : "Current status needs confirmation"}</p>
                   <p>{item.review_state === "caregiver_reviewed_report" ? "Checked by a caregiver" : item.review_state === "caregiver_review_expired_needs_confirmation" ? "This information is overdue for review" : item.review_state === "conflicting_instructions_need_confirmation" ? "Some instructions do not match" : "Includes information awaiting review"}</p>
                   {Object.values(item.field_review_timestamp_sources || {}).some((source) => source === "recorded_at_fallback" || source === "observed_at_fallback") && (
                     <small>For some details, the separate review date is not available. Timing is based on when the information was recorded or observed.</small>
@@ -221,6 +284,66 @@ export function MedicationContinuityPanel() {
                     <p key={field}><strong>{FIELD_LABELS[field] || field}:</strong> {value}</p>
                   ))}
                   {item.conflict_count > 0 && <p role="status">Different instructions are recorded. Please have the current instructions confirmed.</p>}
+                  {(() => {
+                    const question = treatmentQuestions.find((entry) => entry.subject_id === item.medication_id);
+                    if (!question) return null;
+                    const reportedStatus = item.assertion_sources?.find(
+                      (entry) => entry.field === "medication_status" && entry.assertion_status === "reported" && entry.asserted_value,
+                    )?.asserted_value;
+                    const draft = reviewDrafts[item.medication_id] || {
+                      confirmed_status: ["active", "discontinued", "stopped", "held", "paused"].includes((reportedStatus || item.reported_status || "").toLowerCase())
+                        ? (reportedStatus || item.reported_status || "active").toLowerCase()
+                        : "active",
+                      confirmation_source: "prescriber" as const,
+                      confirmation_details: "",
+                    };
+                    return (
+                      <details className="medication-continuity-panel__section">
+                        <summary>Review this medication change</summary>
+                        <p>Only use this after speaking with the prescriber or pharmacist. Choose what they confirmed. This will update the care record as a caregiver report, not as an independently verified prescription.</p>
+                        <label>
+                          Confirmed medication status
+                          <select
+                            value={draft.confirmed_status}
+                            onChange={(event) => updateReviewDraft(item.medication_id, { confirmed_status: event.target.value })}
+                          >
+                            <option value="active">Currently being taken</option>
+                            <option value="discontinued">Discontinued</option>
+                            <option value="stopped">Stopped</option>
+                            <option value="held">Temporarily held</option>
+                            <option value="paused">Paused</option>
+                          </select>
+                        </label>
+                        <label>
+                          Who confirmed this?
+                          <select
+                            value={draft.confirmation_source}
+                            onChange={(event) => updateReviewDraft(item.medication_id, { confirmation_source: event.target.value as "prescriber" | "pharmacist" })}
+                          >
+                            <option value="prescriber">Prescribing professional</option>
+                            <option value="pharmacist">Pharmacist</option>
+                          </select>
+                        </label>
+                        <label>
+                          What did they confirm?
+                          <textarea
+                            value={draft.confirmation_details}
+                            onChange={(event) => updateReviewDraft(item.medication_id, { confirmation_details: event.target.value })}
+                            rows={3}
+                            maxLength={1000}
+                            placeholder="Add a short note about what they confirmed."
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          disabled={reviewingMedicationId === item.medication_id}
+                          onClick={() => void confirmMedicationChange(item.medication_id, question.question_id)}
+                        >
+                          {reviewingMedicationId === item.medication_id ? "Saving…" : "Save confirmed status"}
+                        </button>
+                      </details>
+                    );
+                  })()}
                   {(item.assertion_sources || []).length > 0 && (
                     <details>
                       <summary>Where this information came from</summary>
