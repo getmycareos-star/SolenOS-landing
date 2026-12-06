@@ -140,6 +140,18 @@ assert.equal(caregiverFieldLabel("delta_engine"), "Changes since your last visit
 assert.equal(caregiverProductTermLabel("provenance"), "Where this information came from");
 assert.equal(caregiverProductTermLabel("evidence"), "Related notes and documents");
 assert.equal(caregiverProductTermLabel("epistemic status"), "What is known, what is unclear, or not recorded");
+assert.equal(caregiverProductTermLabel("significance assessment"), "Review of why a change may matter");
+assert.equal(caregiverProductTermLabel("baseline coverage"), "How much earlier information is available");
+assert.equal(caregiverProductTermLabel("current_coverage"), "How much recent information is available");
+assert.equal(caregiverProductTermLabel("correction lineage"), "Earlier information and its corrections");
+assert.equal(caregiverProductTermLabel("review history"), "Earlier reviews");
+assert.equal(caregiverProductTermLabel("information gap"), "Information that has not been recorded");
+assert.equal(caregiverProductTermLabel("source excerpt"), "Part of the original note or document");
+assert.equal(caregiverProductTermLabel("observation window"), "Time period being looked at");
+assert.equal(caregiverProductTermLabel("care trajectory"), "How things have changed over time");
+assert.equal(caregiverProductTermLabel("attention category"), "Type of care concern");
+assert.equal(caregiverProductTermLabel("uncertainty assessment"), "What still needs checking");
+assert.equal(caregiverProductTermLabel("caregiver perspective"), "What the caregiver shared");
 assert.equal(
   caregiverSafeChangeText("daily_care_entry was first observed in the available records; this is not a claim about onset. 2 event(s) recorded in the current observation window."),
   null,
