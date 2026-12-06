@@ -195,6 +195,10 @@ type OutcomeDraft = {
     provider?: string
     facility?: string
     summary?: string
+    admission_reason?: string
+    admitted_at?: string
+    discharged_at?: string
+    discharge_destination?: string
     recommendations?: Array<{ text: string; status?: string; follow_up_required?: boolean; next_action?: string }>
     investigations?: Array<{ name: string; status?: string; result_summary?: string; next_action?: string; ordered_at?: string; collected_at?: string; result_received_at?: string; reviewed_at?: string }>
     referrals?: Array<{ specialty_or_provider: string; status?: string; next_action?: string; issued_at?: string; sent_at?: string; completed_at?: string }>
@@ -387,6 +391,10 @@ export default function AppointmentWorkspace() {
   const [healthcareFacility, setHealthcareFacility] = useState('')
   const [healthcareSummary, setHealthcareSummary] = useState('')
   const [healthcareOccurredAt, setHealthcareOccurredAt] = useState('')
+  const [admissionReason, setAdmissionReason] = useState('')
+  const [admittedAt, setAdmittedAt] = useState('')
+  const [dischargedAt, setDischargedAt] = useState('')
+  const [dischargeDestination, setDischargeDestination] = useState('')
   const [investigations, setInvestigations] = useState<HealthcareInvestigation[]>([])
   const [referrals, setReferrals] = useState<HealthcareReferral[]>([])
   const [recommendations, setRecommendations] = useState<HealthcareInstruction[]>([])
@@ -414,6 +422,10 @@ export default function AppointmentWorkspace() {
       facility: healthcareFacility.trim() || undefined,
       summary: healthcareSummary.trim() || undefined,
       occurred_at: occurredAt,
+      admission_reason: admissionReason.trim() || undefined,
+      admitted_at: admittedAt ? new Date(admittedAt).toISOString() : undefined,
+      discharged_at: dischargedAt ? new Date(dischargedAt).toISOString() : undefined,
+      discharge_destination: dischargeDestination.trim() || undefined,
       investigations: investigations.filter(item => item.name.trim()).map(item => ({
         ...item, name: item.name.trim(), result_summary: item.result_summary?.trim() || undefined,
         next_action: item.next_action?.trim() || undefined,
@@ -461,6 +473,10 @@ export default function AppointmentWorkspace() {
       setHealthcareFacility('')
       setHealthcareSummary('')
       setHealthcareOccurredAt('')
+      setAdmissionReason('')
+      setAdmittedAt('')
+      setDischargedAt('')
+      setDischargeDestination('')
       setInvestigations([])
       setReferrals([])
       setRecommendations([])
@@ -475,6 +491,10 @@ export default function AppointmentWorkspace() {
     setHealthcareFacility(typeof interaction.facility === 'string' ? interaction.facility : '')
     setHealthcareSummary(typeof interaction.summary === 'string' ? interaction.summary : '')
     setHealthcareOccurredAt(typeof interaction.occurred_at === 'string' ? localDateTimeInput(interaction.occurred_at) : '')
+    setAdmissionReason(typeof interaction.admission_reason === 'string' ? interaction.admission_reason : '')
+    setAdmittedAt(typeof interaction.admitted_at === 'string' ? localDateTimeInput(interaction.admitted_at) : '')
+    setDischargedAt(typeof interaction.discharged_at === 'string' ? localDateTimeInput(interaction.discharged_at) : '')
+    setDischargeDestination(typeof interaction.discharge_destination === 'string' ? interaction.discharge_destination : '')
     const restoreDueDates = (items: unknown) => Array.isArray(items) ? items.map(item => {
       const value = item && typeof item === 'object' ? item as Record<string, unknown> : {}
       return { ...value, due_at: typeof value.due_at === 'string' ? localDateInput(value.due_at) : undefined }
