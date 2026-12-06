@@ -98,6 +98,7 @@ type MedicationIntelligence = {
     question_id: string;
     subject_id: string;
     required_fields?: string[];
+    reported_change_kinds?: string[];
     question: string;
     intended_answerer_label?: string | null;
     priority?: string;
@@ -242,6 +243,10 @@ export function MedicationContinuityPanel() {
     requiredFields: string[],
   ) => {
     const draft = reviewDrafts[medicationId] || defaults;
+    if (!draft.confirmed_status) {
+      setError("Choose the medication status the prescriber or pharmacist confirmed.");
+      return;
+    }
     if (draft.confirmation_details.trim().length < 8) {
       setError("Add a short note about what the prescriber or pharmacist confirmed.");
       return;
@@ -267,7 +272,7 @@ export function MedicationContinuityPanel() {
           ),
         },
       );
-      setReviewSuccess("The medication status was updated as a caregiver-reported confirmation. SolenOS has not independently verified the prescription.");
+      setReviewSuccess("Medication information was updated as a caregiver-reported confirmation. SolenOS has not independently verified the prescription.");
       setReviewDrafts((current) => {
         const next = { ...current };
         delete next[medicationId];
@@ -399,7 +404,7 @@ export function MedicationContinuityPanel() {
                           disabled={reviewingMedicationId === item.medication_id}
                           onClick={() => void confirmMedicationChange(item.medication_id, question.question_id, draft, question.required_fields || [])}
                         >
-                          {reviewingMedicationId === item.medication_id ? "Saving…" : "Save confirmed status"}
+                          {reviewingMedicationId === item.medication_id ? "Saving…" : "Save confirmed information"}
                         </button>
                       </details>
                     );
