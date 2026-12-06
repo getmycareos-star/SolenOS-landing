@@ -43,6 +43,15 @@ assert(
 );
 console.log("✓ acute burnout detection + classification");
 
+const recipientOnlyStress = detectHighSignalStressPattern({
+  userInput: "He yelled at her last night. She has not slept in days. Everything is unpredictable.",
+});
+assert(recipientOnlyStress.signals.emotionalHarm.detected, "recipient emotional-harm facts remain detectable");
+assert(recipientOnlyStress.signals.sleepDisruption.detected, "recipient sleep facts remain detectable");
+assert(recipientOnlyStress.signals.uncertaintyOverload.detected, "uncertainty remains detectable");
+assert(recipientOnlyStress.acuteCaregiverBurnoutRiskState === false,
+  "recipient care facts alone must not be labeled caregiver burnout");
+
 const partial = detectHighSignalStressPattern({ userInput: partialInput });
 assert(partial.acuteCaregiverBurnoutRiskState === false, "partial input not acute");
 assert(partial.emotionalLoadScore === "HIGH" || partial.emotionalLoadScore === "MEDIUM", "partial emotional");
