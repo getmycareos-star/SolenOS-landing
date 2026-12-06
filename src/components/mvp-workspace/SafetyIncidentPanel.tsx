@@ -102,6 +102,14 @@ type SafetyIntelligence = {
       review_ids?: string[];
       overlap_start?: string;
       overlap_end?: string;
+      differences?: Record<string, Array<{
+        caregiver_id: string;
+        reported_value: string;
+        context?: string | null;
+        event_occurred_at?: string | null;
+        coverage_window_start?: string | null;
+        coverage_window_end?: string | null;
+      }>>;
     }>;
   };
   domain_coverage?: {
@@ -668,11 +676,25 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
             <div className="mt-3 border-t border-[var(--border)] pt-2 text-xs text-amber-800">
               <p>Reports differ for {(intelligence.downstream_review_signals?.supervision_report_variances?.length || 0)} comparable supervision period(s). Review both accounts; SolenOS has not chosen one as correct.</p>
               {intelligence.downstream_review_signals?.supervision_report_variances?.map((variance, index) => (
-                <p key={variance.review_ids?.join("-") || index} className="mt-1">
-                  {variance.overlap_start === variance.overlap_end
-                    ? `Reported date: ${variance.overlap_start}`
-                    : `Period: ${formatWhen(variance.overlap_start)} to ${formatWhen(variance.overlap_end)}`}
-                </p>
+                <div key={variance.review_ids?.join("-") || index} className="mt-2">
+                  <p>
+                    {variance.overlap_start === variance.overlap_end
+                      ? `Reported date: ${variance.overlap_start}`
+                      : `Period: ${formatWhen(variance.overlap_start)} to ${formatWhen(variance.overlap_end)}`}
+                  </p>
+                  {Object.entries(variance.differences || {}).map(([field, reports]) => (
+                    <div key={field} className="mt-1">
+                      <p className="font-medium">{field.replaceAll("_", " ")}</p>
+                      {reports.map((report, reportIndex) => (
+                        <p key={reportIndex} className="ml-2">
+                          {caregivers.find((item) => item.id === report.caregiver_id)?.name || "Caregiver"} reported: {report.reported_value}
+                          {report.context ? ` · Context: ${report.context}` : ""}
+                          {report.coverage_window_start && report.coverage_window_end ? ` · Their reported period: ${formatWhen(report.coverage_window_start)} to ${formatWhen(report.coverage_window_end)}` : report.event_occurred_at ? ` · Event: ${formatWhen(report.event_occurred_at)}` : ""}
+                        </p>
+                      ))}
+                    </div>
+                  ))}
+                </div>
               ))}
             </div>
           ) : null}
