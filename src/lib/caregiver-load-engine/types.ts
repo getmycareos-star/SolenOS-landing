@@ -69,6 +69,7 @@ export type CaregiverProfile = {
 };
 
 export type CaregiverState = {
+  caregiverImpactReported: boolean;
   scores: LoadScores;
   burnout: BurnoutModel;
   loadFirstMode: boolean;
@@ -85,9 +86,11 @@ export type CaregiverLoadEngineLayerPayload = {
   sleepRiskScore: number;
   uncertaintyIndex: number;
   dependencyLoadScore: number;
-  burnoutProbability: number;
-  burnoutTrend: BurnoutTrend;
-  burnoutTier: BurnoutTier;
+  caregiverImpactReported: boolean;
+  /** Deliberately null: current text heuristics are not a calibrated burnout probability. */
+  burnoutProbability: null;
+  burnoutTrend: null;
+  burnoutTier: null;
   acuteBurnoutTriggered: boolean;
   loadFirstMode: boolean;
   burdenSummary: string;
@@ -100,7 +103,7 @@ export type CaregiverLoadEngineLayerPayload = {
 export type CaregiverLoadEngineLoadInterpretation = {
   emotionalLoadScore: number;
   sleepRisk: number;
-  burnoutProbability: number;
+  burnoutProbability: null;
   uncertaintyIndex: number;
   primaryContributors: string[];
   burdenSummary: string;
