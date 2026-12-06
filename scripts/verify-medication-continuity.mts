@@ -23,6 +23,8 @@ assert.match(panel, /More than one record for the same medicine/,
   "possible duplicate medication records must be surfaced without merging");
 assert.match(panel, /Reported doses given/,
   "reported administration history must be visible separately from missed doses");
+assert.match(panel, /Dose:/,
+  "reported administered amounts must remain visible in medication history");
 assert.match(panel, /Medication questions still to confirm/,
   "unresolved medication questions must be visible to caregivers");
 assert.match(panel, /Entered by/,
