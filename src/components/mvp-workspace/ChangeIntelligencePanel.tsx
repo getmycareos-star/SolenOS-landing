@@ -218,7 +218,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
       return;
     }
     if (reason.length < 8) {
-      setSignificanceReviewErrors((current) => ({ ...current, [changeId]: "Please explain your review in at least eight characters." }));
+      setSignificanceReviewErrors((current) => ({ ...current, [changeId]: "Add a short reason before saving." }));
       return;
     }
     if (action === "correct" && corrected.length < 3) {
@@ -245,7 +245,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
       setSignificanceCorrections((current) => ({ ...current, [changeId]: "" }));
     } catch {
       if (personIdRef.current === personId) {
-        setSignificanceReviewErrors((current) => ({ ...current, [changeId]: "The assessment review could not be saved. The generated finding has not been changed." }));
+        setSignificanceReviewErrors((current) => ({ ...current, [changeId]: "We couldn’t save your review. The suggested change has not been changed." }));
       }
     } finally {
       if (personIdRef.current === personId) {
@@ -288,7 +288,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
       setPatternOffset(nextOffset);
       setHasMorePatterns(rows.length === 100);
     } catch {
-      if (personIdRef.current === personId) setWarning("Earlier care patterns could not be loaded. The saved care record has not been changed.");
+      if (personIdRef.current === personId) setWarning("Earlier repeated changes could not be loaded. Your saved care information has not changed.");
     } finally {
       if (personIdRef.current === personId) setLoadingMorePatterns(false);
     }
@@ -554,7 +554,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
                 {expandedChangeId === change.id && details[change.id] ? (
                   <div>
                     <label>
-                      <span>Why are you saying this change is right or needs correcting?</span>
+                      <span>Why do you agree or disagree with this change?</span>
                       <textarea
                         value={confirmationReasons[change.id] ?? ""}
                         onChange={(event) => setConfirmationReasons((current) => ({ ...current, [change.id]: event.target.value }))}
@@ -652,13 +652,13 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
                                 <p className="panel-muted">{new Date(review.created_at).toLocaleString()}</p>
                               </article>
                             ))}
-                            {significanceReviewHistory[change.id].review_history_truncated ? <p className="panel-muted">Earlier review history is not fully displayed.</p> : null}
+                            {significanceReviewHistory[change.id].review_history_truncated ? <p className="panel-muted">Not all earlier reviews are shown here.</p> : null}
                           </>
-                        ) : <p className="panel-muted">Loading assessment review history…</p>}
+                        ) : <p className="panel-muted">Loading your earlier reviews…</p>}
                         {significanceReviewHistory[change.id]?.assessment_active ? (
                           <>
                             <label>
-                              <span>What should SolenOS know about this assessment?</span>
+                              <span>What should SolenOS know about this suggestion?</span>
                               <textarea
                                 rows={2}
                                 maxLength={2000}
@@ -706,7 +706,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
               <span className="lcr-timeline-marker" aria-hidden="true">↻</span>
               <div className="lcr-timeline-content">
                 <div className="lcr-entry-heading">
-                  <h3>{caregiverStatusLabel(pattern.pattern_type) ?? "Repeated care change"}</h3>
+                  <h3>{caregiverStatusLabel(pattern.pattern_type) ?? "Repeated change"}</h3>
                   <span>{pattern.is_active ? caregiverStatusLabel(pattern.pattern_strength) ?? "Not rated yet" : "Earlier pattern"}</span>
                 </div>
                 <p>When this happened: {formatWindow(pattern.temporal_start, pattern.temporal_end)}.</p>
@@ -762,7 +762,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
       ) : null}
       {situations.length > 0 ? (
         <div className="lcr-subsection">
-          <h3>Care topics</h3>
+          <h3>Care situations</h3>
           <p className="panel-muted">These updates were shared by a caregiver. They are not medical conclusions.</p>
           <div className="lcr-timeline">
             {situations.map((situation) => {
@@ -840,7 +840,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
                     {situation.is_active && situation.state !== "evolved" ? (
                       <div>
                         <label>
-                          <span>Status shared by caregiver</span>
+                          <span>Status you reported</span>
                           <select
                             value={selectedState}
                             onChange={(event) => setSituationStates((current) => ({
