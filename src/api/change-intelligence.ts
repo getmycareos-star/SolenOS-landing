@@ -7,6 +7,7 @@ export type ObservationCoverageRecord = {
   person_id: string;
   subject_type: string;
   subject_id?: string | null;
+  supersedes_coverage_id?: string | null;
   window_start: string;
   window_end: string;
   coverage_status: CoverageStatus;
@@ -193,6 +194,7 @@ export async function assessObservationCoverage(
 export async function recordObservationCoverage(input: {
   subject_type: string;
   subject_id?: string | null;
+  supersedes_coverage_id?: string | null;
   window_start: string;
   window_end: string;
   coverage_status: CoverageStatus;
