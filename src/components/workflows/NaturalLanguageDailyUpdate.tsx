@@ -42,23 +42,6 @@ export default function NaturalLanguageDailyUpdate() {
   const measuredTaskInstance = useRef<string | null>(null);
 
   useEffect(() => {
-    const instanceId = crypto.randomUUID();
-    measuredTaskInstance.current = instanceId;
-    recordProductUsageEvent("workflow_started", "daily_care", {
-      task_key: "record_daily_update",
-      task_instance_id: instanceId,
-      entry_point: "natural_language_update",
-    });
-    return () => {
-      if (measuredTaskInstance.current === instanceId) {
-        recordProductUsageEvent("workflow_abandoned", "daily_care", {
-          stage: "natural_language_update",
-        });
-      }
-    };
-  }, []);
-
-  useEffect(() => {
     const jobId = receipt?.jobId;
     if (!jobId) return;
     let active = true;
@@ -189,6 +172,15 @@ export default function NaturalLanguageDailyUpdate() {
   }, []);
 
   function updateReport(value: string) {
+    if (value.trim() && !measuredTaskInstance.current) {
+      const instanceId = crypto.randomUUID();
+      measuredTaskInstance.current = instanceId;
+      recordProductUsageEvent("workflow_started", "daily_care", {
+        task_key: "record_daily_update",
+        task_instance_id: instanceId,
+        entry_point: "natural_language_update",
+      });
+    }
     setReport(value);
     setRequestKey(null);
     setReceipt(null);
