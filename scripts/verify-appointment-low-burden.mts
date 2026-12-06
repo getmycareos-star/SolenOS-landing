@@ -169,3 +169,6 @@ assert.ok(component.includes('Caregiver response not recorded'), 'recommendation
 assert.ok(component.includes("item.owner ? ' · Owner: '") && component.includes("item.due_at ? ' · Target: '"), 'investigation and referral follow-through owners and target dates must be visible in outcome review');
 
 assert.ok(component.includes("status: typeof item.status === 'string' ? item.status : 'unknown'"), 'older saved healthcare records must reopen with an explicit unknown status rather than an uncontrolled select');
+
+assert.ok(component.includes('These notes are from before a later change to the Care Record'), 'stale appointment notes must be visibly historical');
+assert.ok(component.includes('We could not confirm whether these notes still reflect the latest information'), 'unknown appointment freshness must not be presented as current');
