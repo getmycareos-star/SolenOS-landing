@@ -4,6 +4,9 @@ import fs from "node:fs";
 const client = fs.readFileSync("src/api/client.ts", "utf8");
 const feedback = fs.readFileSync("src/components/mvp-workspace/HelpImproveSolenos.tsx", "utf8");
 const companionFeedback = fs.readFileSync("src/components/mvp-workspace/UnderstandingFeedbackPrompt.tsx", "utf8");
+const dailyCareReview = fs.readFileSync("src/components/workflows/DailyCareQwen.tsx", "utf8");
+const documentReview = fs.readFileSync("src/components/DocumentIntelligenceReview.tsx", "utf8");
+
 
 assert.ok(client.includes("export function recordProductUsageEvent"), "workflow event capture must be exported");
 assert.ok(client.includes('normalized.includes("/learning/")'), "learning writes must not recursively emit API-write telemetry");
@@ -32,5 +35,11 @@ for (const [file, expected] of workflows) {
   assert.ok(source.includes("recordProductUsageEvent"), file + " must record workflow entry");
   assert.ok(source.includes(expected), file + " must use its correct workflow key");
 }
+
+
+assert.ok(dailyCareReview.includes("ai_suggestion_accepted") && dailyCareReview.includes("ai_suggestion_corrected") && dailyCareReview.includes("ai_suggestion_rejected"), "Daily Care proposal decisions must feed the learning taxonomy");
+assert.ok(documentReview.includes("document_review_corrected") && documentReview.includes("ai_suggestion_accepted") && documentReview.includes("ai_suggestion_rejected"), "document review decisions must feed the learning taxonomy");
+assert.ok(dailyCareReview.includes("retrieval_empty"), "empty care-history retrieval must be measurable without storing the question");
+assert.ok(client.includes("correction_kind") || dailyCareReview.includes("correction_kind"), "correction learning must be classified without transmitting corrected content");
 
 console.log("product learning capture: consent, minimization, idempotency and core workflow coverage verified");
