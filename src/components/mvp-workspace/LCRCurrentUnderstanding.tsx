@@ -636,6 +636,7 @@ type FunctionalAbilityProfile = {
   change: string;
   preserved_ability_observed?: boolean;
   potential_support_gap?: string | null;
+  review_flags?: Array<{ type?: string; clinical_urgency?: string; message?: string }>;
   evidence_ids?: string[];
   limitations?: string[];
 };
@@ -2169,6 +2170,9 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                       )}
                       {profile.potential_support_gap === "potential_support_gap" && (
                         <p className="lcr-entry-status">A possible difference between the help recorded as needed and the help recorded as received was identified.</p>
+                      )}
+                      {profile.review_flags?.some((flag) => flag.type === "material_functional_change") && (
+                        <p className="lcr-entry-status">A substantial change in the recorded level of help needs human review. Its clinical urgency has not been assessed here.</p>
                       )}
                       {profile.current?.observer_label && (
                         <small>Observed by: {profile.current.observer_label}</small>
