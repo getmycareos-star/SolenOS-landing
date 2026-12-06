@@ -41,11 +41,13 @@ export default function DailyCarePage() {
   const router = useRouter();
   useEffect(() => { recordProductUsageEvent("workflow_started", "daily_care", { entry_point: "workspace_daily_care" }); }, []);
   const { policy, loading: adaptationLoading } = useCaregiverAdaptationPolicy();
-  const visibleCaptureOptions = adaptationLoading || policy.maxNonCriticalActions <= 1
-    ? captureOptions.filter((option) => option.value === "update")
-    : policy.suppressNonEssentialPrompts
-      ? captureOptions.filter((option) => option.value !== "checkin")
-      : captureOptions;
+  const visibleCaptureOptions = adaptationLoading
+    ? captureOptions
+    : policy.maxNonCriticalActions <= 1
+      ? captureOptions.filter((option) => option.value === "update")
+      : policy.suppressNonEssentialPrompts
+        ? captureOptions.filter((option) => option.value !== "checkin")
+        : captureOptions;
   const [captureMode, setCaptureMode] = useState<CaptureMode | null>(null);
   const [structuredMode, setStructuredMode] = useState<StructuredCaptureMode | null>(null);
 
