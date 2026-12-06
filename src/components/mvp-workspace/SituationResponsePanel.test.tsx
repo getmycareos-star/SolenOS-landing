@@ -5,6 +5,7 @@ import { SituationResponsePanel } from "./SituationResponsePanel";
 import { listCideDecisions, type CideDecision } from "@/api/change-intelligence";
 
 jest.mock("@/api/client", () => ({
+  ...jest.requireActual("@/api/client"),
   ensureAnonymousSession: jest.fn(async () => ({ person: { id: "person-1" } })),
 }));
 jest.mock("@/api/change-intelligence", () => ({
