@@ -382,6 +382,10 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
   const [pendingMedicationRecords, setPendingMedicationRecords] = useState<Array<{ medication_id: string; name: string; dose: string | null; record_status: string; review_overdue?: boolean; source_text?: string | null }>>([]);
   const [medicationRecordName, setMedicationRecordName] = useState("");
   const [medicationRecordDose, setMedicationRecordDose] = useState("");
+  const [medicationRecordAttributes, setMedicationRecordAttributes] = useState({
+    formulation: "", route: "", frequency: "", schedule: "", prescriber: "",
+    effective_from: "", effective_to: "", pharmacy: "",
+  });
   const [medicationRecordNote, setMedicationRecordNote] = useState("");
   const [medicationRecordSaving, setMedicationRecordSaving] = useState(false);
   const [medicationRecordReviewing, setMedicationRecordReviewing] = useState<string | null>(null);
@@ -686,9 +690,23 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
     if (!name) { setMedicationRecordError("Enter the medicine name."); return; }
     setMedicationRecordSaving(true);
     try {
-      const result = await postJSON("/care-continuity/medications", { name, dose: medicationRecordDose.trim() || undefined, note: medicationRecordNote.trim() || undefined, review_after_days: 30 }) as { medication_id?: string; record_status?: string };
+      const attributes = Object.fromEntries(
+        Object.entries(medicationRecordAttributes)
+          .map(([key, value]) => [key, value.trim()])
+          .filter(([, value]) => Boolean(value)),
+      );
+      const result = await postJSON("/care-continuity/medications", {
+        name,
+        dose: medicationRecordDose.trim() || undefined,
+        attributes: Object.keys(attributes).length ? attributes : undefined,
+        note: medicationRecordNote.trim() || undefined,
+        review_after_days: 30,
+      }) as { medication_id?: string; record_status?: string };
       if (!result?.medication_id || result.record_status !== "awaiting_caregiver_review") throw new Error("The care record did not confirm that the medication report was saved for review.");
-      setMedicationRecordName(""); setMedicationRecordDose(""); setMedicationRecordNote("");
+      setMedicationRecordName("");
+      setMedicationRecordDose("");
+      setMedicationRecordAttributes({ formulation: "", route: "", frequency: "", schedule: "", prescriber: "", effective_from: "", effective_to: "", pharmacy: "" });
+      setMedicationRecordNote("");
       setMedicationRecordMessage("Added as a caregiver report. Review it below before it appears as a current medication.");
       window.dispatchEvent(new Event("careRecordUpdated"));
     } catch { setMedicationRecordError(caregiverSafeErrorMessage()); }
@@ -1704,6 +1722,26 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
               Dose or strength (optional)
               <input value={medicationRecordDose} onChange={(event) => setMedicationRecordDose(event.target.value)} maxLength={240} placeholder="Only if known" style={{ width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 6, border: "1px solid var(--border)", background: "var(--bg)", color: "var(--text)" }} />
             </label>
+            <details style={{ border: "1px solid var(--border)", borderRadius: 8, padding: 10 }}>
+              <summary style={{ cursor: "pointer", fontSize: "calc(13px * var(--solenos-text-scale, 1))", fontWeight: 600 }}>More details (optional)</summary>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 10, marginTop: 10 }}>
+                {([
+                  ["formulation", "Form", "For example, tablet or liquid"],
+                  ["route", "How it is taken", "For example, by mouth"],
+                  ["frequency", "How often", "For example, once each day"],
+                  ["schedule", "Usual times", "For example, with breakfast"],
+                  ["prescriber", "Prescribing professional", "Name, if known"],
+                  ["effective_from", "Start date or when it began", "Date or reported timing"],
+                  ["effective_to", "End date, if known", "Leave blank if not known"],
+                  ["pharmacy", "Pharmacy", "Where it is supplied"],
+                ] as const).map(([key, label, placeholder]) => (
+                  <label key={key} style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
+                    {label}
+                    <input value={medicationRecordAttributes[key]} onChange={(event) => setMedicationRecordAttributes((current) => ({ ...current, [key]: event.target.value }))} maxLength={240} placeholder={placeholder} style={{ width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 6, border: "1px solid var(--border)", background: "var(--bg)", color: "var(--text)" }} />
+                  </label>
+                ))}
+              </div>
+            </details>
             <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
               Note (optional)
               <textarea value={medicationRecordNote} onChange={(event) => setMedicationRecordNote(event.target.value)} maxLength={2000} rows={2} placeholder="Where this information came from, if useful" style={{ width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 6, border: "1px solid var(--border)", background: "var(--bg)", color: "var(--text)" }} />
