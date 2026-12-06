@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getJSON } from "@/api/client";
+import { caregiverStatusLabel } from "@/lib/caregiver-language";
 
 type BaselineRow = {
   id: string;
@@ -107,6 +108,11 @@ function dimensionFor(subjectType: string): DimensionId | null {
   return null;
 }
 
+function subjectLabel(row: { subject_type: string; monitoring_dimensions?: string[] }): string {
+  const labels = dimensionsForRow(row).map((id) => DIMENSIONS.find((dimension) => dimension.id === id)?.title).filter(Boolean);
+  return labels.length ? labels.join(", ") : "Other care detail";
+}
+
 function dimensionsForRow(row: { subject_type: string; monitoring_dimensions?: string[] }): DimensionId[] {
   // An explicit empty array from the backend means "unclassified". Only older
   // responses without this field may use the legacy client-side alias map.
@@ -129,7 +135,7 @@ function dateRange(start?: string | null, end?: string | null): string {
 
 function readableState(value?: string | null): string {
   if (!value?.trim()) return "Not recorded";
-  return value.trim().slice(0, 180);
+  return caregiverStatusLabel(value.trim()) ?? "Not clearly described";
 }
 
 function frequencyLabel(row: ChangeRow): string {
@@ -204,7 +210,7 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
         }
         setData(result);
       } catch {
-        if (active) setError("What is usual for this person comparisons could not be loaded. Your saved care information has not been changed.");
+        if (active) setError("We couldn’t load these comparisons. Your saved care information has not changed.");
       } finally {
         if (active) setLoading(false);
       }
@@ -240,7 +246,7 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
   }, [personId]);
 
   if (!personId) return null;
-  if (loading) return <section className="lcr-record-section" aria-label="Changes from what is usual"><h2>What is usual for this person</h2><p role="status">Loading saved comparisons…</p></section>;
+  if (loading) return <section className="lcr-record-section" aria-label="Changes from what is usual"><h2>What is usual for this person</h2><p role="status">Looking at earlier and recent care notes…</p></section>;
   if (error) return (
     <section className="lcr-record-section" aria-label="Changes from what is usual">
       <h2>What is usual for this person</h2>
@@ -273,7 +279,7 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
                 <ul>
                   {domainBaselines.map((row) => (
                     <li key={row.id}>
-                      <strong>{row.subject_type.replace(/^assertion:/, "").replace(/[._]/g, " ")}</strong>
+                      <strong>{subjectLabel(row)}</strong>
                       <span>{row.event_count ?? 0} earlier reports · {coverageLabel(row)}</span>
                       <span>{dateRange(row.window_start, row.window_end)}</span>
                     </li>
@@ -288,7 +294,7 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
                       <li key={row.id}>
                         <strong>{readableState(row.previous_state)} → {readableState(row.current_state)}</strong>
                         <span>{changeStatusLabel(row)} · {frequencyLabel(row)}</span>
-                        <span>Comparison period: {dateRange(row.comparison_window_start, row.comparison_window_end)} · {timeBasisLabel(row.time_provenance)}</span>
+                        <span>Time covered: {dateRange(row.comparison_window_start, row.comparison_window_end)} · {timeBasisLabel(row.time_provenance)}</span>
                       </li>
                     ))}
                   </ul>
@@ -305,7 +311,7 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
           <ul>
             {baselines.filter((row) => dimensionsForRow(row).length === 0).map((row) => (
               <li key={row.id}>
-                <strong>{row.subject_type.replace(/^assertion:/, "").replace(/[._]/g, " ")}</strong>
+                <strong>{subjectLabel(row)}</strong>
                 <span>{row.event_count ?? 0} earlier reports · {coverageLabel(row)}</span>
                 <span>{dateRange(row.window_start, row.window_end)}</span>
               </li>
@@ -313,7 +319,7 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
             {changes.filter((row) => dimensionsForRow(row).length === 0).map((row) => (
               <li key={row.id}>
                 <strong>{readableState(row.previous_state)} → {readableState(row.current_state)}</strong>
-                <span>{row.subject_type.replace(/^assertion:/, "").replace(/[._]/g, " ")} · {changeStatusLabel(row)} · {frequencyLabel(row)}</span>
+                <span>{subjectLabel(row)} · {changeStatusLabel(row)} · {frequencyLabel(row)}</span>
                 <span>{dateRange(row.comparison_window_start, row.comparison_window_end)}</span>
               </li>
             ))}
@@ -327,7 +333,7 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
             {followUpChanges.map((row) => (
               <li key={row.id}>
                 <strong>{readableState(row.current_state)}</strong>
-                <span>{row.subject_type.replace(/^assertion:/, "").replace(/[._]/g, " ")} · {row.evidence_ids?.length ?? 0} linked source records</span>
+                <span>{subjectLabel(row)} · {row.evidence_ids?.length ?? 0} related notes or measurements</span>
               </li>
             ))}
           </ul>
@@ -355,7 +361,7 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
                     : profile.change === "reduced_assistance" ? "Less help was noted than in the earliest note we have"
                     : profile.change === "no_change_observed" ? "The notes show the same level of help"
                     : "There are not enough similar notes to tell whether the level of help changed"}
-                  {" · "}{profile.evidence_ids.length} source record(s)
+                  {" · "}{profile.evidence_ids.length} related notes or measurements
                 </span>
                 {profile.baseline?.provisional && <span>The earlier level comes from the first note we have. It may not show what was usual over a longer time.</span>}
                 {profile.preserved_ability_observed && <span>A note also shows that the person can still do part of this activity without help.</span>}
@@ -367,7 +373,7 @@ export function PersonalBaselineMonitoringPanel({ personId }: { personId: string
           </ul>
         ) : (
           <p className="personal-baseline-monitoring__unknown">
-            {functionalData?.overall_interpretation.statement ?? "There are no structured assistance observations available yet. This does not mean the person is independent or dependent."}
+            {functionalData?.overall_interpretation.statement ?? "There are not enough notes yet to tell how much help the person needs with everyday activities."}
           </p>
         )}
         <p className="personal-baseline-monitoring__note">
