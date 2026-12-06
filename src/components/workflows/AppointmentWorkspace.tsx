@@ -281,6 +281,7 @@ function personVoiceSourceLabel(sourceKind?: string | null): string {
   if (sourceKind === "caregiver_observation") return "Caregiver observation";
   if (sourceKind === "caregiver_interpretation") return "Caregiver interpretation";
   if (sourceKind === "third_party_report") return "Third-party report";
+  if (sourceKind === "professional_documented_assessment") return "Professional-documented information";
   return "Care record source";
 }
 
