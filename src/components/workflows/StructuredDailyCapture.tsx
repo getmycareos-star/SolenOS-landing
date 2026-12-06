@@ -936,6 +936,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
       caregiverId: string;
       medications: Array<{
         medication_name: string;
+        medication_id: string | null;
         status: string;
         dose: string | null;
         scheduled_for: string | null;
