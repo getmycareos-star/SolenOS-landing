@@ -79,6 +79,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
   const [eventDate, setEventDate] = useState("");
   const [eventPrecision, setEventPrecision] = useState<"unknown" | "date_only">("unknown");
   const [reviewFor, setReviewFor] = useState<string | null>(null);
+  const [supersedesReviewId, setSupersedesReviewId] = useState<string | null>(null);
   const [supervisionNeed, setSupervisionNeed] = useState("unknown");
   const [coverageStatus, setCoverageStatus] = useState("unknown");
   const [leftAloneOutcome, setLeftAloneOutcome] = useState("unknown");
@@ -160,6 +161,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
     try {
       await patchJSON(`/safety/incidents/${encodeURIComponent(incidentId)}`, {
         action: "record_supervision_review",
+        supersedes_review_id: supersedesReviewId,
         supervision_need: supervisionNeed,
         coverage_status: coverageStatus,
         left_alone_outcome: leftAloneOutcome,
@@ -169,6 +171,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
         evidence_ids: [],
       });
       setReviewFor(null);
+      setSupersedesReviewId(null);
       setWindowStart("");
       setWindowEnd("");
       setContext("");
@@ -338,6 +341,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 <div className="mt-2 rounded-lg bg-[var(--surface)] p-2 text-xs text-[var(--text)]">
                   <strong>Latest supervision report:</strong> {latest.supervision_need.replaceAll("_", " ")} · {latest.coverage_status.replaceAll("_", " ")} · {latest.left_alone_outcome.replaceAll("_", " ")}
                   {latest.coverage_window_start && latest.coverage_window_end ? <p className="mt-1 text-[var(--muted)]">Period: {formatWhen(latest.coverage_window_start)} – {formatWhen(latest.coverage_window_end)}</p> : null}
+                  {latest.review_id ? <button type="button" disabled={busy} onClick={() => { setReviewFor(incident.id); setSupersedesReviewId(latest.review_id || null); }} className="mt-2 text-xs font-medium text-[var(--accent)] underline underline-offset-2">Correct this report</button> : null}
                 </div>
               ) : null}
               {incident.follow_ups?.length ? (
@@ -351,7 +355,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 {!closed && incident.category !== "environmental_hazard" ? (
                   <button type="button" disabled={busy} onClick={() => void changeStatus(incident, "resolved")} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Resolve</button>
                 ) : null}
-                {!closed ? <button type="button" disabled={busy} onClick={() => setReviewFor(reviewFor === incident.id ? null : incident.id)} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add supervision review</button> : null}
+                {!closed ? <button type="button" disabled={busy} onClick={() => { setReviewFor(reviewFor === incident.id ? null : incident.id); setSupersedesReviewId(null); }} className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Add supervision review</button> : null}
               </div>
               {!closed && incident.category !== "environmental_hazard" ? (
                 <label className="mt-2 grid gap-1 text-xs text-[var(--muted)]">
@@ -396,7 +400,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
               ) : null}
               {reviewFor === incident.id ? (
                 <div className="mt-3 grid gap-2 rounded-lg border border-[var(--border)] p-3">
-                  <h5 className="text-sm font-semibold text-[var(--text)]">What is known about supervision?</h5>
+                  <h5 className="text-sm font-semibold text-[var(--text)]">{supersedesReviewId ? "Correct the supervision report" : "What is known about supervision?"}</h5>
                   <label className="grid gap-1 text-xs text-[var(--muted)]">Supervision needed
                     <select value={supervisionNeed} onChange={(event) => setSupervisionNeed(event.target.value)} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]">
                       <option value="unknown">Not sure</option><option value="independent">Can be alone</option><option value="periodic_check_ins">Needs check-ins</option><option value="continuous_presence">Needs someone nearby</option>
@@ -412,7 +416,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                       <option value="unknown">Not sure / not recorded</option><option value="no_concern_reported">No concern reported</option><option value="concern_reported">A concern was reported</option><option value="unsafe_situation_reported">An unsafe situation was reported</option>
                     </select>
                   </label>
-                  <p className="text-xs text-[var(--muted)]">Optional: record the period this report covers. Both times must be supplied together.</p>
+                  <p className="text-xs text-[var(--muted)]">Optional: record the period this report covers. Both times must be supplied together. A correction keeps the earlier report in history but replaces it for current review.</p>
                   <label className="grid gap-1 text-xs text-[var(--muted)]">Period starts
                     <input type="datetime-local" value={windowStart} onChange={(event) => setWindowStart(event.target.value)} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]" />
                   </label>
