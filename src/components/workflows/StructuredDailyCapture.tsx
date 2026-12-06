@@ -198,6 +198,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
   const [form, setForm] = useState({
     medications: [] as Array<{
       medication_name: string;
+      medication_id: string | null;
       status: string;
       dose: string | null;
       scheduled_for: string | null;
