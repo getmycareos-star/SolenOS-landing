@@ -8,6 +8,9 @@ type VoiceEntry = {
   asserted_value?: string;
   source_text?: string | null;
   assertion_status?: string | null;
+  assertion_kind?: string | null;
+  review_after_days?: number | null;
+  latest_revision?: { revision_reason?: string | null; changed_at?: string | null } | null;
   event_time_text?: string | null;
   recorded_at?: string | null;
   source_context?: { kind?: string; category?: string; source_kind?: string; contributor_label?: string; communication_method?: string | null; support_used?: string | null; support_provided?: string | null; record_kind?: string; decision_under_consideration?: string; decision_context?: string | null; participation?: string; person_expression?: string | null; outcome?: string; relationship_to_wishes?: string; rationale?: string | null; unresolved_questions?: string | null; assent_inferred?: boolean } | null;
@@ -54,6 +57,27 @@ function displayDate(value?: string | null): string {
   return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleString();
 }
 
+function reviewWindowStatus(entry: VoiceEntry): string {
+  if (entry.assertion_status !== "accepted" && entry.assertion_status !== "caregiver_reviewed") {
+    return "This report has not been reviewed as a current care detail.";
+  }
+  const days = Number(entry.review_after_days || 0);
+  const latest = entry.latest_revision;
+  const reviewedAt = latest?.revision_reason === "Caregiver explicitly reviewed the source-attributed assertion"
+    ? latest.changed_at
+    : null;
+  if (!days || !reviewedAt) {
+    return "A caregiver has reviewed this report, but no current review window is established.";
+  }
+  const date = new Date(reviewedAt);
+  if (Number.isNaN(date.getTime())) return "The review date could not be checked.";
+  const due = new Date(date.getTime() + days * 86400000);
+  if (Date.now() > due.getTime()) {
+    return "The review window has passed. Check this information before relying on it as current.";
+  }
+  return `Caregiver reviewed. Consider checking again by ${due.toLocaleDateString()}.`;
+}
+
 export default function PersonVoicePanel({ personId }: { personId: string }) {
   const [entries, setEntries] = useState<VoiceEntry[]>([]);
   const [content, setContent] = useState("");
@@ -76,6 +100,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
   const [hasMoreEntries, setHasMoreEntries] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [withdrawReasons, setWithdrawReasons] = useState<Record<string, string>>({});
+  const [reviewWindows, setReviewWindows] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -143,6 +168,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
     setHasMoreEntries(false);
     setLoadingMore(false);
     setWithdrawReasons({});
+    setReviewWindows({});
     setContent("");
     setCorrecting(null);
     setCorrectionReason("");
@@ -262,6 +288,33 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
     setSupportUsed(entry.source_context?.support_used || entry.source_context?.support_provided || "");
     setError(null); setNotice(null);
   };
+  const markReviewed = async (entry: VoiceEntry) => {
+    const scope = personId;
+    const reviewDays = Number(reviewWindows[entry.id] || 90);
+    if (![30, 90, 180, 365].includes(reviewDays)) {
+      setError("Choose a valid review window.");
+      return;
+    }
+    setSaving(true); setError(null); setNotice(null);
+    try {
+      await patchJSON(`/care-continuity/assertions/${encodeURIComponent(entry.id)}/status`, {
+        assertion_status: "accepted",
+        expected_assertion_status: entry.assertion_status || "reported",
+        review_after_days: reviewDays,
+        force_review: true,
+      });
+      if (activePersonId.current !== scope) return;
+      setNotice("Caregiver review saved. This does not verify the report, establish the person's current wishes, or resolve conflicting accounts.");
+      window.dispatchEvent(new Event("careRecordUpdated"));
+      await load();
+    } catch (err) {
+      if (activePersonId.current !== scope) return;
+      setError(err instanceof Error ? err.message : "This Person's Voice entry could not be reviewed.");
+    } finally {
+      if (activePersonId.current === scope) setSaving(false);
+    }
+  };
+
   const withdraw = async (entry: VoiceEntry) => {
     const scope = personId;
     const reason = (withdrawReasons[entry.id] || "").trim();
@@ -386,7 +439,8 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           const canCorrect = ["reported", "review_required", "accepted", "caregiver_reviewed"].includes(status);
           const canWithdraw = ["reported", "accepted", "caregiver_reviewed"].includes(status);
           return <article key={entry.id} className="rounded-lg border p-3 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-sm">{categoryLabel}</strong><span className="text-xs">{status.replaceAll("_", " ")}</span></div>
+            <div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-sm">{categoryLabel}</strong><span className="text-xs">{status === "accepted" || status === "caregiver_reviewed" ? "Caregiver reviewed" : status.replaceAll("_", " ")}</span></div>
+            {entry.assertion_kind === "current_state" && <p className="text-xs text-muted-foreground">{reviewWindowStatus(entry)}</p>}
             <p className="whitespace-pre-wrap text-sm">{entry.asserted_value || entry.source_text}</p>
             {context.record_kind === "care_decision_participation" && <div className="rounded-md bg-muted/40 p-3 text-xs space-y-1">
               <p><strong>Decision considered:</strong> {context.decision_under_consideration || "Not recorded"}</p>
@@ -404,6 +458,17 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
             {context.source_kind === "direct_expression" && <p className="text-xs text-amber-800">A caregiver recorded this as an expression from the person. The wording has not been verified as exact, and it has not been confirmed as the person’s current wish or preference.</p>}
             {(canCorrect || canWithdraw) && <div className="space-y-2">
               {canCorrect && <button type="button" disabled={saving} onClick={() => beginCorrection(entry)} className="rounded border px-3 py-1 text-xs disabled:opacity-50">Correct this entry</button>}
+              {entry.assertion_kind === "current_state" && canCorrect && <>
+                <label className="block text-xs">When should this be checked again?
+                  <select className="mt-1 w-full rounded border p-2 text-sm" value={reviewWindows[entry.id] || String(entry.review_after_days || 90)} onChange={(event) => setReviewWindows((current) => ({ ...current, [entry.id]: event.target.value }))}>
+                    <option value="30">In 30 days</option>
+                    <option value="90">In 90 days</option>
+                    <option value="180">In 6 months</option>
+                    <option value="365">In 1 year</option>
+                  </select>
+                </label>
+                <button type="button" disabled={saving} onClick={() => void markReviewed(entry)} className="rounded border px-3 py-1 text-xs disabled:opacity-50">Mark as reviewed</button>
+              </>}
               {canWithdraw && <>
                 <label className="block text-xs">Reason for withdrawal
                   <input className="mt-1 w-full rounded border p-2 text-sm" value={withdrawReasons[entry.id] || ""} onChange={(event) => setWithdrawReasons((current) => ({ ...current, [entry.id]: event.target.value }))} placeholder="Explain why this entry should be withdrawn" maxLength={1000} />
