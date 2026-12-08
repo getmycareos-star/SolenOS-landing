@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ensureAnonymousSession } from "@/api/client";
 import { buildAdaptationPolicy, type AdaptationPolicy, type AdaptationSignal } from "./index";
-import { loadAdaptationEvents, loadAdaptationProfile } from "./persistence";
+import { loadAdaptationEvents, loadAdaptationProfile, loadCaregiverCapacityAssessment } from "./persistence";
 
 const STANDARD_POLICY = buildAdaptationPolicy();
 
@@ -16,9 +16,10 @@ export function useCaregiverAdaptationPolicy() {
     setLoading(true);
     try {
       await ensureAnonymousSession();
-      const [profile, events] = await Promise.all([
+      const [profile, events, capacityAssessment] = await Promise.all([
         loadAdaptationProfile(),
         loadAdaptationEvents(),
+        loadCaregiverCapacityAssessment().catch(() => null),
       ]);
       const signals: AdaptationSignal[] = events.flatMap((event) => {
         if (!["capacity_check_in", "burden_source_reported", "support_changed", "recovery_reported"].includes(event.event_type)) return [];
@@ -33,6 +34,7 @@ export function useCaregiverAdaptationPolicy() {
       setPolicy(buildAdaptationPolicy({
         preferences: profile.preferences,
         signals,
+        caregiverCapacityAssessment: capacityAssessment,
       }));
     } catch {
       // A failed preference read must never block care capture. Fall back to
