@@ -21,6 +21,17 @@ const explicitExhaustion = buildAdaptationPolicy({
 assert.equal(explicitExhaustion.level, "minimal",
   "an explicit severe exhaustion report may reduce nonessential interaction load");
 
+const normalTimeButSevereExhaustion = buildAdaptationPolicy({
+  now,
+  signals: [{
+    kind: "capacity_check_in", occurredAt: "2026-12-05T12:00:00.000Z",
+    source: "caregiver_report", data: { capacity: "normal", emotional_exhaustion: "severe" },
+  }],
+});
+assert.equal(normalTimeButSevereExhaustion.level, "minimal",
+  "normal available time must not mask a separately reported severe exhaustion concern");
+
+
 const explicitLowConfidence = buildAdaptationPolicy({
   now,
   signals: [{
