@@ -241,6 +241,10 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
   const save = async () => {
     const scope = personId;
     const text = content.trim();
+    if (sourceKind === "historical_person_statement" && !eventDate) {
+      setError("Add when the person made this historical statement. Do not present an undated past statement as current.");
+      return;
+    }
     if (category === "decision_participation" && decisionUnderConsideration.trim().length < 3) {
       setError("Describe the care decision being considered.");
       return;
@@ -432,8 +436,8 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
         <label className="block text-sm">Who contributed this information? <span className="font-normal text-muted-foreground">(optional)</span>
           <input className="mt-1 w-full rounded-lg border p-2" value={contributor} onChange={(event) => setContributor(event.target.value)} maxLength={160} placeholder="Name or relationship" />
         </label>
-        <label className="block text-sm">When was this expressed, observed or reported? <span className="font-normal text-muted-foreground">(optional)</span>
-          <input className="mt-1 w-full rounded-lg border p-2" type="date" value={eventDate} onChange={(event) => setEventDate(event.target.value)} />
+        <label className="block text-sm">When was this expressed, observed or reported? {sourceKind === "historical_person_statement" ? <span className="font-normal text-amber-700">(required for a historical statement)</span> : <span className="font-normal text-muted-foreground">(optional)</span>}
+          <input className="mt-1 w-full rounded-lg border p-2" type="date" required={sourceKind === "historical_person_statement"} value={eventDate} onChange={(event) => setEventDate(event.target.value)} />
         </label>
       </div>
       {category === "decision_participation" && <div className="grid gap-3 sm:grid-cols-2 rounded-lg border p-3">
