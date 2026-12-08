@@ -80,6 +80,55 @@ function resolveLatestActiveCapacityReport(events: PersistedAdaptationEvent[]): 
   return { report: null, rootId: null };
 }
 
+const CAPACITY_DIMENSION_LABELS: Record<string, string> = {
+  emotional_exhaustion: "Emotional exhaustion",
+  stress_overwhelm: "Stress and overwhelm",
+  sleep: "Sleep",
+  available_time: "Time available for caregiving",
+  support_available: "Help available from others",
+  care_confidence: "Confidence in providing care",
+  condition_understanding: "Understanding of the condition",
+  responsibility_difficulty: "Managing responsibilities",
+  respite_need: "Need for respite",
+};
+
+function formatCapacityDimensionValue(dimension: string, value: string): string {
+  const labels: Record<string, string> = {
+    none: dimension === "support_available" ? "No regular help" : "Not at all",
+    mild: "A little",
+    moderate: "Moderately",
+    high: "A lot",
+    severe: "Extremely",
+    manageable: "Manageable",
+    somewhat_overwhelmed: "A little overwhelming",
+    overwhelmed: "Overwhelming",
+    unable_to_manage: "Unable to manage",
+    adequate: "Getting enough rest",
+    disrupted: "Somewhat disrupted",
+    severely_disrupted: "Very disrupted",
+    available: "Enough room",
+    some: "Some room",
+    limited: "Limited",
+    very_limited: "Very little room",
+    reliable: "Reliable help",
+    confident: "Confident",
+    mostly_confident: "Mostly confident",
+    uncertain: "Uncertain",
+    low: "Not confident",
+    understands: "Understands",
+    some_questions: "Has some questions",
+    needs_explanation: "Needs more explanation",
+    difficult: "Difficult",
+    very_difficult: "Very difficult",
+    unmanageable: "Unable to manage",
+    not_needed: "Not needed right now",
+    would_help: "Would help",
+    needed: "Needed",
+    urgent: "Urgently needed",
+  };
+  return labels[value] ?? value;
+}
+
 export function CaregiverAdaptationCard() {
   const { show, render } = useToast();
   const [profile, setProfile] = useState(DEFAULT_PROFILE);
@@ -628,6 +677,13 @@ export function CaregiverAdaptationCard() {
           <strong>What SolenOS can currently understand</strong>
           <p>{capacityAssessment.state === "insufficient_information" ? "There isn't enough recent information for an assessment. No assumptions have been made." : capacityAssessment.state === "no_current_pressure_reported" ? "Your recent answers do not report current capacity pressure. This is not a clinical assessment." : capacityAssessment.state === "emerging_pressure" ? "One area of difficulty has been reported. Would practical support help?" : capacityAssessment.state === "increasing_strain" ? "More than one area of difficulty, or a repeated concern, has been reported. Consider whether some practical support would help." : "Several serious or repeated difficulties have been reported. It may be worth discussing additional support or respite."}</p>
           <p>This is based only on your voluntary answers, not app activity or psychological monitoring. Missing answers are not treated as recovery.</p>
+          {Object.entries(capacityAssessment.dimensions).some(([, item]) => item.status === "reported") && <div>
+            <strong>What SolenOS understood from your answers</strong>
+            {Object.entries(capacityAssessment.dimensions)
+              .filter(([, item]) => item.status === "reported" && item.latest_value)
+              .map(([key, item]) => <p key={key}>{CAPACITY_DIMENSION_LABELS[key] ?? key}: {formatCapacityDimensionValue(key, item.latest_value as string)}{item.occurred_at ? ` — reported ${new Date(item.occurred_at).toLocaleDateString()}` : ""}</p>)}
+            <p>You can correct or withdraw your latest check-in below.</p>
+          </div>}
           {capacityAssessment.evidence.partial && <p>Only part of the available report history was assessed.</p>}
           {capacityAssessment.care_coordination && <div>
             <strong>Care-team coverage information</strong>
