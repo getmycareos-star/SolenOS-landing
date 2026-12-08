@@ -186,6 +186,13 @@ assert(adaptationCardSource.includes("Correct latest check-in using selected ans
   "caregivers can append a correction to their own report");
 assert(adaptationCardSource.includes("Withdraw latest check-in"),
   "caregivers can withdraw their own report from active assessment");
+assert(adaptationCardSource.includes('preferred_check_in: checkInFrequency'),
+  "caregiver check-in frequency preference is persisted");
+assert(adaptationCardSource.includes('<option value="never">Don\'t ask me</option>'),
+  "caregivers can opt out of wellbeing prompts");
+assert(adaptationCardSource.includes("automatic wellbeing prompts are not enabled"),
+  "the interface does not imply an inactive scheduler is running");
+
 assert(adaptationCardSource.includes("No assumptions have been made."),
   "missing wellbeing evidence is not treated as recovery");
 assert(adaptationCardSource.includes("not app activity or psychological monitoring"),
