@@ -44,7 +44,7 @@ function resolveLatestActiveCapacityReport(events: PersistedAdaptationEvent[]): 
   report: PersistedAdaptationEvent | null;
   rootId: string | null;
 } {
-  const byId = new Map(events.map((item) => [item.id, item]));
+  const byId = new Map<string, PersistedAdaptationEvent>(events.map((item) => [item.id, item] as const));
   const withdrawnIds = new Set(events
     .filter((item) => item.event_type === "capacity_check_in" && item.event_data.report_action === "withdraw")
     .map((item) => String(item.event_data.target_event_id)));
