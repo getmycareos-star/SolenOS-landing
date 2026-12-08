@@ -91,6 +91,40 @@ export default function LearningReviewConsole() {
     setData({});
   }
 
+  async function updateImprovement(id: string, status: string) {
+    let payload: Record<string, unknown> = { status };
+    if (status === "verified") {
+      const raw = window.prompt("Paste verification JSON with result_metrics, verification_note and verification_evidence:");
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Expected a JSON object.");
+        payload = { status, ...parsed };
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "Invalid verification JSON.");
+        return;
+      }
+    } else if (status === "rejected") {
+      payload.verification_note = "Rejected during internal product-learning review.";
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/ops/learning-review/improvements/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.detail || "Improvement update failed.");
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Improvement update failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function review(kind: "feedback" | "signals", id: string, status: string) {
     const resolution_note = status === "resolved" || status === "rejected"
       ? window.prompt("Required resolution note:") || ""
@@ -156,6 +190,14 @@ export default function LearningReviewConsole() {
                         <button disabled={busy} onClick={() => void review(section, id, "triaged")}>Triage</button>
                         <button disabled={busy} onClick={() => void review(section, id, "resolved")}>Resolve</button>
                         <button disabled={busy} onClick={() => void review(section, id, "rejected")}>Reject</button>
+                      </div>
+                    )}
+                    {section === "improvements" && (
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                        {item.status === "proposed" && <button disabled={busy} onClick={() => void updateImprovement(id, "approved")}>Approve</button>}
+                        {item.status === "approved" && <button disabled={busy} onClick={() => void updateImprovement(id, "testing")}>Start testing</button>}
+                        {item.status === "testing" && <button disabled={busy} onClick={() => void updateImprovement(id, "verified")}>Submit verification</button>}
+                        {!["verified", "rejected"].includes(String(item.status)) && <button disabled={busy} onClick={() => void updateImprovement(id, "rejected")}>Reject proposal</button>}
                       </div>
                     )}
                   </article>
