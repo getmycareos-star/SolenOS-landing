@@ -226,6 +226,7 @@ export type CaregiverCapacityAssessment = {
   assessment_type: "caregiver_capacity_support";
   state: "insufficient_information" | "no_current_pressure_reported" | "emerging_pressure" | "increasing_strain" | "sustainability_concern";
   state_is_diagnostic: false;
+  thresholds_validated: false;
   pressure_dimensions: string[];
   persistent_pressure_dimensions: string[];
   severe_pressure_dimensions: string[];
