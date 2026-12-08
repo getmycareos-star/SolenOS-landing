@@ -42,6 +42,19 @@ const explicitLowConfidence = buildAdaptationPolicy({
 assert.equal(explicitLowConfidence.level, "simplified",
   "explicit caregiver uncertainty may simplify nonessential education and workflows");
 
+assert.equal(explicitLowConfidence.deferNonUrgentEducation, false,
+  "reported care-confidence gaps must keep targeted education available");
+const needsConditionExplanation = buildAdaptationPolicy({
+  now,
+  signals: [{
+    kind: "capacity_check_in", occurredAt: "2026-12-05T12:00:00.000Z",
+    source: "caregiver_report", data: { capacity: "unknown", condition_understanding: "needs_explanation" },
+  }],
+});
+assert.equal(needsConditionExplanation.deferNonUrgentEducation, false,
+  "a caregiver asking for condition explanation must not have that education deferred");
+
+
 
 const inferredCapacity = buildAdaptationPolicy({
   now,
