@@ -55,7 +55,7 @@ function reportedCapacityLevel(signals: readonly AdaptationSignal[]): "normal" |
   if (!latest) return null;
   const value = latest.data.capacity;
   if (value === "very_limited" || value === "limited" || value === "normal") return value;
-  if (latest.kind === "recovery_reported") return "normal";
+  if (latest.kind === "recovery_reported") return null;
   return null;
 }
 
