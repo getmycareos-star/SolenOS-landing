@@ -41,6 +41,7 @@ const CATEGORY_GUIDANCE: Record<(typeof CATEGORIES)[number][0], string> = {
 };
 const SOURCES = [
   ["direct_expression", "The person expressed this (reported by caregiver)"],
+  ["historical_person_statement", "The person said this previously (historical statement)"],
   ["caregiver_observation", "I observed this"],
   ["caregiver_interpretation", "This is my interpretation"],
   ["third_party_report", "Someone else reported this"],
@@ -283,8 +284,8 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
             unresolved_questions: unresolvedQuestions.trim() || null,
           } : {}),
           contributor_label: contributor.trim() || null,
-          communication_method: sourceKind === "direct_expression" && communicationMethod !== "not_recorded" ? communicationMethod : null,
-          support_used: sourceKind === "direct_expression" ? supportUsed.trim() || null : null,
+          communication_method: ["direct_expression", "historical_person_statement"].includes(sourceKind) && communicationMethod !== "not_recorded" ? communicationMethod : null,
+          support_used: ["direct_expression", "historical_person_statement"].includes(sourceKind) ? supportUsed.trim() || null : null,
           event_time_text: eventDate || null,
           correction_reason: correctionReason.trim(),
           expected_assertion_status: correcting.assertion_status || "reported",
@@ -423,7 +424,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           <select className="mt-1 w-full rounded-lg border p-2" value={sourceKind} onChange={(event) => {
             const next = event.target.value as typeof sourceKind;
             setSourceKind(next);
-            if (next !== "direct_expression") { setCommunicationMethod("not_recorded"); setSupportUsed(""); setPersonExpression(""); }
+            if (!["direct_expression", "historical_person_statement"].includes(next)) { setCommunicationMethod("not_recorded"); setSupportUsed(""); setPersonExpression(""); }
           }}>
             {SOURCES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
@@ -471,7 +472,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
             <option value="unknown">Unknown</option>
           </select>
         </label>
-        {sourceKind === "direct_expression" && ["expressed_choice", "asked_questions", "shared_preference", "declined"].includes(decisionParticipation) ? <label className="block text-sm sm:col-span-2">What did the person communicate? <span className="font-normal text-muted-foreground">(only if their expression was clear)</span>
+        {["direct_expression", "historical_person_statement"].includes(sourceKind) && ["expressed_choice", "asked_questions", "shared_preference", "declined"].includes(decisionParticipation) ? <label className="block text-sm sm:col-span-2">What did the person communicate? <span className="font-normal text-muted-foreground">(only if their expression was clear)</span>
           <textarea className="mt-1 w-full rounded-lg border p-2" rows={2} maxLength={2000} value={personExpression} onChange={(event) => setPersonExpression(event.target.value)} placeholder="Record their words or clearly communicated choice. Leave blank if none was established." />
         </label> : <p className="text-xs text-muted-foreground sm:col-span-2">Do not attribute words or a preference to the person for this source. Record only what was observed or reported.</p>}
         <label className="block text-sm">Why was this outcome reached? <span className="font-normal text-muted-foreground">(optional)</span>
@@ -482,7 +483,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
         </label>
         <p className="text-xs text-muted-foreground sm:col-span-2">A recorded decision does not prove consent, agreement or decision-making capacity. Silence, no response or a gesture without an established meaning must not be treated as assent.</p>
       </div>}
-      {sourceKind === "direct_expression" && <div className="grid gap-3 sm:grid-cols-2 rounded-lg border p-3">
+      {["direct_expression", "historical_person_statement"].includes(sourceKind) && <div className="grid gap-3 sm:grid-cols-2 rounded-lg border p-3">
         <label className="block text-sm">How did the person communicate?
           <select className="mt-1 w-full rounded-lg border p-2" value={communicationMethod} onChange={(event) => setCommunicationMethod(event.target.value as typeof communicationMethod)}>
             {COMMUNICATION_METHODS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
