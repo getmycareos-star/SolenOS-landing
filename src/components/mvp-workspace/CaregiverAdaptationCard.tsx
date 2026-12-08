@@ -649,7 +649,7 @@ export function CaregiverAdaptationCard() {
       </div>}
       {shouldOfferCheckIn && <div className="mobile-settings-hint" role="status">
         <p>Would a quick check-in about caregiving be useful? It is optional. You can skip it or change how often SolenOS asks.</p>
-        <Button variant="secondary" size="sm" onClick={() => setCheckInDismissed(true)}>Not now</Button>
+        <Button variant="secondary" onClick={() => setCheckInDismissed(true)}>Not now</Button>
       </div>}
       <details className="mobile-settings-hint">
         <summary><strong>How are you doing with caregiving? (Optional)</strong></summary>
