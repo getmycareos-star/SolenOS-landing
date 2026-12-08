@@ -79,7 +79,7 @@ export function buildAdaptationPolicy(input: {
   const latestClearingCapacitySignal = [...signals]
     .filter((signal) =>
       signal.source === "caregiver_report" &&
-      (signal.kind === "recovery_reported" ||
+      ((signal.kind === "recovery_reported" && signal.data.capacity === "normal") ||
         (signal.kind === "capacity_check_in" && signal.data.capacity === "normal"))
     )
     .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))[0];
