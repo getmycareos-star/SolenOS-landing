@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ detail: "Enter a valid reviewer credential." }, { status: 400 });
   }
   try {
-    const upstream = await fetch(new URL("/api/v1/learning/reviewer/aggregates", getBackendOrigin()), {
+    const upstream = await fetch(new URL("/api/v1/learning/reviewer/profile", getBackendOrigin()), {
       method: "GET",
       headers: { "X-SolenOS-Learning-Reviewer-Token": body.token, Accept: "application/json" },
       cache: "no-store",
