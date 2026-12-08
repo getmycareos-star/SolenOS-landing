@@ -141,10 +141,11 @@ export function buildAdaptationPolicy(input: {
       signal.data.capacity === "normal"
     )
     .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))[0];
+  const assessedAvailableTime = input.caregiverCapacityAssessment?.dimensions?.available_time;
   const assessedNormalCapacityAt = (
-    ["some", "available"].includes(String(input.caregiverCapacityAssessment?.dimensions?.available_time?.latest_value)) &&
-    typeof input.caregiverCapacityAssessment?.dimensions?.available_time?.occurred_at === "string"
-  ) ? Date.parse(input.caregiverCapacityAssessment.dimensions.available_time.occurred_at) : Number.NaN;
+    ["some", "available"].includes(String(assessedAvailableTime?.latest_value)) &&
+    typeof assessedAvailableTime?.occurred_at === "string"
+  ) ? Date.parse(assessedAvailableTime.occurred_at) : Number.NaN;
   const legacyClearingSignal = input.caregiverCapacityAssessment ? null : [...signals]
     .filter((signal) =>
       signal.source === "caregiver_report" &&
