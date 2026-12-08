@@ -51,6 +51,8 @@ const needsConditionExplanation = buildAdaptationPolicy({
     source: "caregiver_report", data: { capacity: "unknown", condition_understanding: "needs_explanation" },
   }],
 });
+assert.equal(needsConditionExplanation.level, "simplified",
+  "a knowledge gap must not be escalated to the most restrictive capacity level");
 assert.equal(needsConditionExplanation.deferNonUrgentEducation, false,
   "a caregiver asking for condition explanation must not have that education deferred");
 
