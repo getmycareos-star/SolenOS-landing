@@ -13,6 +13,7 @@ export default function LearningReviewConsole() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [data, setData] = useState<Record<string, Data[]>>({});
+  const canWrite = reviewerRole === "reviewer" || reviewerRole === "admin";
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -186,7 +187,7 @@ export default function LearningReviewConsole() {
     <main style={{ maxWidth: 1100, margin: "3rem auto", padding: 24 }}>
       <header style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "center" }}>
         <div><p>INTERNAL · RESTRICTED</p><h1>Product learning review</h1><p>Signed in: {reviewerId} · {reviewerRole}</p></div>
-        <div><button onClick={() => void load()} disabled={busy}>Refresh</button>{" "}{reviewerRole !== "read_only" && <button onClick={() => void recompute()} disabled={busy}>Recompute aggregates</button>}{" "}<button onClick={() => void signOut()}>Sign out</button></div>
+        <div><button onClick={() => void load()} disabled={busy}>Refresh</button>{" "}{canWrite && <button onClick={() => void recompute()} disabled={busy}>Recompute aggregates</button>}{" "}<button onClick={() => void signOut()}>Sign out</button></div>
       </header>
       <p>Aggregates require at least five distinct care recipients. Product-learning records are not clinical facts and never update the Living Care Record.</p>
       {error && <p role="alert">{error}</p>}
@@ -201,14 +202,14 @@ export default function LearningReviewConsole() {
                 return (
                   <article key={id} style={{ border: "1px solid #8886", borderRadius: 10, padding: 16 }}>
                     <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 12 }}>{JSON.stringify(item, null, 2)}</pre>
-                    {reviewerRole !== "read_only" && (section === "feedback" || section === "signals") && (
+                    {canWrite && (section === "feedback" || section === "signals") && (
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                         <button disabled={busy} onClick={() => void review(section, id, "triaged")}>Triage</button>
                         <button disabled={busy} onClick={() => void review(section, id, "resolved")}>Resolve</button>
                         <button disabled={busy} onClick={() => void review(section, id, "rejected")}>Reject</button>
                       </div>
                     )}
-                    {reviewerRole !== "read_only" && section === "improvements" && (
+                    {canWrite && section === "improvements" && (
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                         {item.status === "proposed" && <button disabled={busy} onClick={() => void updateImprovement(id, "approved")}>Approve</button>}
                         {item.status === "approved" && <button disabled={busy} onClick={() => void updateImprovement(id, "testing")}>Start testing</button>}
