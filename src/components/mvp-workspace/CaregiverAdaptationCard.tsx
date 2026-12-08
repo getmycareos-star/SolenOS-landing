@@ -227,7 +227,7 @@ export function CaregiverAdaptationCard() {
       Object.entries(wellbeing).filter(([, value]) => value !== "unknown"),
     );
     if (Object.keys(reported).length === 0) {
-      show("Choose at least one answer, or leave this optional check-in unanswered.", "info");
+      show("Choose at least one answer, or leave this optional check-in unanswered.", "error");
       return;
     }
     setFeedbackSaving(true);
