@@ -15,7 +15,9 @@ import {
   withdrawFamilyAvailability,
   recordWorkflowDurationBaseline,
   loadAdaptationOutcomeSummary,
+  loadCaregiverCapacityAssessment,
   type AdaptationOutcomeSummary,
+  type CaregiverCapacityAssessment,
   loadAdaptationRevisions,
   restoreAdaptationRevision,
   type AdaptationBurdenReport,
@@ -59,6 +61,15 @@ export function CaregiverAdaptationCard() {
   const [revisions, setRevisions] = useState<PersistedAdaptationRevision[]>([]);
   const [feedback, setFeedback] = useState<"helpful" | "not_helpful" | "">("");
   const [feedbackSaving, setFeedbackSaving] = useState(false);
+  const [capacityAssessment, setCapacityAssessment] = useState<CaregiverCapacityAssessment | null>(null);
+  const [wellbeing, setWellbeing] = useState({
+    emotional_exhaustion: "unknown",
+    stress_overwhelm: "unknown",
+    care_confidence: "unknown",
+    condition_understanding: "unknown",
+    responsibility_difficulty: "unknown",
+    respite_need: "unknown",
+  });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -68,12 +79,13 @@ export function CaregiverAdaptationCard() {
     setError("");
     try {
       await ensureAnonymousSession();
-      const [saved, familySummary, history, availabilityReports, outcomeSummary] = await Promise.all([
+      const [saved, familySummary, history, availabilityReports, outcomeSummary, capacityAssessmentResult] = await Promise.all([
         loadAdaptationProfile(),
         loadFamilyCapacitySummary().catch(() => null),
         loadAdaptationRevisions().catch(() => []),
         loadFamilyAvailabilityReports().catch(() => []),
         loadAdaptationOutcomeSummary().catch(() => null),
+        loadCaregiverCapacityAssessment().catch(() => null),
       ]);
       setProfile(saved);
       const savedCapacity = saved.capacity_state.available_time;
@@ -86,6 +98,7 @@ export function CaregiverAdaptationCard() {
       setFamily(familySummary);
       setFamilyAvailability(availabilityReports);
       setOutcomes(outcomeSummary);
+      setCapacityAssessment(capacityAssessmentResult);
       setRevisions(history);
     } catch {
       setError("We couldn't load your support preferences. Check your connection and try again.");
@@ -204,6 +217,45 @@ export function CaregiverAdaptationCard() {
       show("Your effort check-in was saved.", "success");
     } catch {
       show("Your effort check-in couldn't be saved. Try again later.", "error");
+    } finally {
+      setFeedbackSaving(false);
+    }
+  };
+
+  const saveWellbeingCheckIn = async () => {
+    const reported = Object.fromEntries(
+      Object.entries(wellbeing).filter(([, value]) => value !== "unknown"),
+    );
+    if (Object.keys(reported).length === 0) {
+      show("Choose at least one answer, or leave this optional check-in unanswered.", "info");
+      return;
+    }
+    setFeedbackSaving(true);
+    try {
+      const reportedCapacity = capacity === "some" || capacity === "available" ? "normal" : capacity;
+      await recordAdaptationEvent({
+        event_type: "capacity_check_in",
+        source: "caregiver_report",
+        event_data: {
+          capacity: reportedCapacity,
+          available_time: capacity,
+          sleep,
+          support_available: supportAvailable,
+          ...reported,
+        },
+      });
+      setCapacityAssessment(await loadCaregiverCapacityAssessment());
+      setWellbeing({
+        emotional_exhaustion: "unknown",
+        stress_overwhelm: "unknown",
+        care_confidence: "unknown",
+        condition_understanding: "unknown",
+        responsibility_difficulty: "unknown",
+        respite_need: "unknown",
+      });
+      show("Your optional check-in was saved. You can review or change what you share at any time.", "success");
+    } catch {
+      show("Your check-in couldn't be saved. No answer was recorded.", "error");
     } finally {
       setFeedbackSaving(false);
     }
@@ -401,6 +453,47 @@ export function CaregiverAdaptationCard() {
         <p>{family.responsibilities.explicitly_accepted} responsibilities are explicitly accepted; {family.responsibilities.pending_confirmation} still need confirmation; {family.responsibilities.identified_gaps} identified gaps; {family.responsibilities.ambiguous_or_conflicting} unclear or conflicting responsibilities.</p>
         <p>{family.interpretation}</p>
       </div>}
+      <details className="mobile-settings-hint">
+        <summary><strong>How are you doing with caregiving? (Optional)</strong></summary>
+        <p>You can share as much or as little as you want. SolenOS uses only the answers you choose to share. Skipping this has no effect on your access or care record.</p>
+        <label className="mobile-settings-label">How emotionally exhausted have you felt?
+          <select className="mobile-settings-input" value={wellbeing.emotional_exhaustion} disabled={loading || feedbackSaving} onChange={(event) => setWellbeing((current) => ({ ...current, emotional_exhaustion: event.target.value }))}>
+            <option value="unknown">Prefer not to say</option><option value="none">Not at all</option><option value="mild">A little</option><option value="moderate">Moderately</option><option value="high">A lot</option><option value="severe">Extremely</option>
+          </select>
+        </label>
+        <label className="mobile-settings-label">How manageable have things felt lately?
+          <select className="mobile-settings-input" value={wellbeing.stress_overwhelm} disabled={loading || feedbackSaving} onChange={(event) => setWellbeing((current) => ({ ...current, stress_overwhelm: event.target.value }))}>
+            <option value="unknown">Prefer not to say</option><option value="manageable">Manageable</option><option value="somewhat_overwhelmed">A little overwhelming</option><option value="overwhelmed">Overwhelming</option><option value="unable_to_manage">I feel unable to manage it</option>
+          </select>
+        </label>
+        <label className="mobile-settings-label">How confident do you feel handling the care responsibilities?
+          <select className="mobile-settings-input" value={wellbeing.care_confidence} disabled={loading || feedbackSaving} onChange={(event) => setWellbeing((current) => ({ ...current, care_confidence: event.target.value }))}>
+            <option value="unknown">Prefer not to say</option><option value="confident">Confident</option><option value="mostly_confident">Mostly confident</option><option value="uncertain">I have some doubts</option><option value="low">I don't feel confident</option>
+          </select>
+        </label>
+        <label className="mobile-settings-label">How well do you feel you understand the person's condition?
+          <select className="mobile-settings-input" value={wellbeing.condition_understanding} disabled={loading || feedbackSaving} onChange={(event) => setWellbeing((current) => ({ ...current, condition_understanding: event.target.value }))}>
+            <option value="unknown">Prefer not to say</option><option value="understands">I understand it</option><option value="some_questions">I have some questions</option><option value="uncertain">I'm unsure about parts of it</option><option value="needs_explanation">I need more explanation</option>
+          </select>
+        </label>
+        <label className="mobile-settings-label">How difficult are your current responsibilities to manage?
+          <select className="mobile-settings-input" value={wellbeing.responsibility_difficulty} disabled={loading || feedbackSaving} onChange={(event) => setWellbeing((current) => ({ ...current, responsibility_difficulty: event.target.value }))}>
+            <option value="unknown">Prefer not to say</option><option value="manageable">Manageable</option><option value="difficult">Difficult</option><option value="very_difficult">Very difficult</option><option value="unmanageable">I can't manage them as they are</option>
+          </select>
+        </label>
+        <label className="mobile-settings-label">Would some time away from caregiving or extra help be useful?
+          <select className="mobile-settings-input" value={wellbeing.respite_need} disabled={loading || feedbackSaving} onChange={(event) => setWellbeing((current) => ({ ...current, respite_need: event.target.value }))}>
+            <option value="unknown">Prefer not to say</option><option value="not_needed">Not right now</option><option value="would_help">It would help</option><option value="needed">I need it</option><option value="urgent">I need help urgently</option>
+          </select>
+        </label>
+        <Button variant="secondary" disabled={loading || feedbackSaving} loading={feedbackSaving} onClick={() => void saveWellbeingCheckIn()}>Save optional check-in</Button>
+        {capacityAssessment && <div role="status" className="mobile-settings-hint">
+          <strong>What SolenOS can currently understand</strong>
+          <p>{capacityAssessment.state === "insufficient_information" ? "There isn't enough recent information for an assessment. No assumptions have been made." : capacityAssessment.state === "no_current_pressure_reported" ? "Your recent answers do not report current capacity pressure. This is not a clinical assessment." : capacityAssessment.state === "emerging_pressure" ? "One area of difficulty has been reported. Would practical support help?" : capacityAssessment.state === "increasing_strain" ? "More than one area of difficulty, or a repeated concern, has been reported. Consider whether some practical support would help." : "Several serious or repeated difficulties have been reported. It may be worth discussing additional support or respite."}</p>
+          <p>This is based only on your voluntary answers, not app activity or psychological monitoring. Missing answers are not treated as recovery.</p>
+          {capacityAssessment.evidence.partial && <p>Only part of the available report history was assessed.</p>}
+        </div>}
+      </details>
       <Button onClick={() => void save()} disabled={loading || saving || Boolean(error)} loading={saving}>Save support preferences</Button>
       <details className="mobile-settings-hint">
         <summary><strong>Is recording a daily update taking less effort?</strong></summary>
