@@ -58,6 +58,27 @@ const recovery = buildAdaptationPolicy({ now, signals: [{
   source: "caregiver_report", data: { capacity: "normal" },
 }] });
 assert.equal(recovery.level, "standard");
+
+const unknownRecoveryDoesNotClearBurden = buildAdaptationPolicy({
+  now,
+  signals: [
+    {
+      kind: "burden_source_reported",
+      occurredAt: "2026-12-01T12:00:00.000Z",
+      source: "caregiver_report",
+      data: { source: "night_supervision", intensity: "high" },
+    },
+    {
+      kind: "recovery_reported",
+      occurredAt: "2026-12-05T12:00:00.000Z",
+      source: "caregiver_report",
+      data: { capacity: "unknown" },
+    },
+  ],
+});
+assert.equal(unknownRecoveryDoesNotClearBurden.level, "simplified",
+  "an unknown recovery report must not clear an earlier burden report");
+
 const burdenThenRecovery = buildAdaptationPolicy({
   now,
   signals: [
