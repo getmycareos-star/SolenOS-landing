@@ -139,6 +139,7 @@ export function CaregiverAdaptationCard() {
   const [interactionDensity, setInteractionDensity] = useState<"reduced" | "standard" | "expanded">("standard");
   const [reminderTolerance, setReminderTolerance] = useState<"low" | "standard">("standard");
   const [checkInFrequency, setCheckInFrequency] = useState<"never" | "weekly" | "when_needed">("never");
+  const [checkInDismissed, setCheckInDismissed] = useState(false);
   const [burdenSource, setBurdenSource] = useState<AdaptationBurdenReport["source"] | "">("");
   const [burdenIntensity, setBurdenIntensity] = useState<"low" | "moderate" | "high">("moderate");
   const [family, setFamily] = useState<FamilyCapacitySummary | null>(null);
@@ -175,7 +176,7 @@ export function CaregiverAdaptationCard() {
   const capacityPressureReported = Boolean(capacityAssessment && [
     "emerging_pressure", "increasing_strain", "sustainability_concern",
   ].includes(capacityAssessment.state));
-  const shouldOfferCheckIn = checkInDue && (
+  const shouldOfferCheckIn = !checkInDismissed && checkInDue && (
     checkInFrequency === "weekly" ||
     (checkInFrequency === "when_needed" && capacityPressureReported)
   );
@@ -646,7 +647,10 @@ export function CaregiverAdaptationCard() {
         <p>{family.responsibilities.explicitly_accepted} responsibilities are explicitly accepted; {family.responsibilities.pending_confirmation} still need confirmation; {family.responsibilities.identified_gaps} identified gaps; {family.responsibilities.ambiguous_or_conflicting} unclear or conflicting responsibilities.</p>
         <p>{family.interpretation}</p>
       </div>}
-      {shouldOfferCheckIn && <p className="mobile-settings-hint" role="status">Would a quick check-in about caregiving be useful? It is optional. You can skip it or change how often SolenOS asks.</p>}
+      {shouldOfferCheckIn && <div className="mobile-settings-hint" role="status">
+        <p>Would a quick check-in about caregiving be useful? It is optional. You can skip it or change how often SolenOS asks.</p>
+        <Button variant="secondary" size="sm" onClick={() => setCheckInDismissed(true)}>Not now</Button>
+      </div>}
       <details className="mobile-settings-hint">
         <summary><strong>How are you doing with caregiving? (Optional)</strong></summary>
         <p>You can share as much or as little as you want. SolenOS uses only the answers you choose to share. Skipping this has no effect on your access or care record.</p>
