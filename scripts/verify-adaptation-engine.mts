@@ -53,6 +53,18 @@ const needsConditionExplanation = buildAdaptationPolicy({
 });
 assert.equal(needsConditionExplanation.level, "simplified",
   "a knowledge gap must not be escalated to the most restrictive capacity level");
+const correctionAwareAssessment = buildAdaptationPolicy({
+  now,
+  caregiverCapacityAssessment: {
+    dimensions: {
+      emotional_exhaustion: { status: "reported", latest_value: "severe", occurred_at: "2026-12-05T12:00:00.000Z" },
+      available_time: { status: "reported", latest_value: "available", occurred_at: "2026-12-05T12:00:00.000Z" },
+    },
+  },
+});
+assert.equal(correctionAwareAssessment.level, "minimal",
+  "the backend's correction-aware assessment must drive caregiver adaptation");
+
 assert.equal(needsConditionExplanation.deferNonUrgentEducation, false,
   "a caregiver asking for condition explanation must not have that education deferred");
 
