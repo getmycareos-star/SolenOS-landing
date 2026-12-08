@@ -39,6 +39,45 @@ const DEFAULT_PROFILE: PersistedAdaptationProfile = {
   updated_at: null,
 };
 
+
+function resolveLatestActiveCapacityReport(events: PersistedAdaptationEvent[]): {
+  report: PersistedAdaptationEvent | null;
+  rootId: string | null;
+} {
+  const byId = new Map(events.map((item) => [item.id, item]));
+  const withdrawnIds = new Set(events
+    .filter((item) => item.event_type === "capacity_check_in" && item.event_data.report_action === "withdraw")
+    .map((item) => String(item.event_data.target_event_id)));
+  const activeCorrections = events.filter((item) =>
+    item.event_type === "capacity_check_in" &&
+    item.event_data.report_action === "correct" &&
+    !withdrawnIds.has(item.id)
+  );
+  const supersededIds = new Set(activeCorrections.map((item) => String(item.event_data.target_event_id)));
+  const candidates = events.filter((item) =>
+    item.event_type === "capacity_check_in" &&
+    item.event_data.report_action !== "withdraw" &&
+    !withdrawnIds.has(item.id) &&
+    !supersededIds.has(item.id)
+  ).sort((a, b) => Date.parse(b.recorded_at) - Date.parse(a.recorded_at));
+
+  for (const report of candidates) {
+    let current = report;
+    const seen = new Set<string>();
+    while (typeof current.event_data.target_event_id === "string") {
+      const parentId = current.event_data.target_event_id;
+      if (seen.has(parentId)) break;
+      seen.add(parentId);
+      const parent = byId.get(parentId);
+      if (!parent) break;
+      current = parent;
+    }
+    if (withdrawnIds.has(current.id)) continue;
+    return { report, rootId: current.id };
+  }
+  return { report: null, rootId: null };
+}
+
 export function CaregiverAdaptationCard() {
   const { show, render } = useToast();
   const [profile, setProfile] = useState(DEFAULT_PROFILE);
@@ -66,6 +105,7 @@ export function CaregiverAdaptationCard() {
   const [feedbackSaving, setFeedbackSaving] = useState(false);
   const [capacityAssessment, setCapacityAssessment] = useState<CaregiverCapacityAssessment | null>(null);
   const [latestCapacityReport, setLatestCapacityReport] = useState<PersistedAdaptationEvent | null>(null);
+  const [capacityReportRootId, setCapacityReportRootId] = useState<string | null>(null);
   const [wellbeing, setWellbeing] = useState({
     emotional_exhaustion: "unknown",
     stress_overwhelm: "unknown",
@@ -105,14 +145,9 @@ export function CaregiverAdaptationCard() {
       setFamilyAvailability(availabilityReports);
       setOutcomes(outcomeSummary);
       setCapacityAssessment(capacityAssessmentResult);
-      const supersededIds = new Set(adaptationEvents
-        .filter((item) => item.event_type === "capacity_check_in" && typeof item.event_data.target_event_id === "string")
-        .map((item) => String(item.event_data.target_event_id)));
-      setLatestCapacityReport(adaptationEvents.find((item) =>
-        item.event_type === "capacity_check_in" &&
-        item.event_data.report_action !== "withdraw" &&
-        !supersededIds.has(item.id)
-      ) ?? null);
+      const activeCapacityReport = resolveLatestActiveCapacityReport(adaptationEvents);
+      setLatestCapacityReport(activeCapacityReport.report);
+      setCapacityReportRootId(activeCapacityReport.rootId);
       setRevisions(history);
     } catch {
       setError("We couldn't load your support preferences. Check your connection and try again.");
@@ -243,18 +278,13 @@ export function CaregiverAdaptationCard() {
       loadAdaptationEvents(),
     ]);
     setCapacityAssessment(assessment);
-    const supersededIds = new Set(events
-      .filter((item) => item.event_type === "capacity_check_in" && typeof item.event_data.target_event_id === "string")
-      .map((item) => String(item.event_data.target_event_id)));
-    setLatestCapacityReport(events.find((item) =>
-      item.event_type === "capacity_check_in" &&
-      item.event_data.report_action !== "withdraw" &&
-      !supersededIds.has(item.id)
-    ) ?? null);
+    const activeCapacityReport = resolveLatestActiveCapacityReport(events);
+    setLatestCapacityReport(activeCapacityReport.report);
+    setCapacityReportRootId(activeCapacityReport.rootId);
   };
 
   const withdrawLatestCapacityReport = async () => {
-    if (!latestCapacityReport) return;
+    if (!latestCapacityReport || !capacityReportRootId) return;
     setFeedbackSaving(true);
     try {
       await recordAdaptationEvent({
@@ -263,7 +293,7 @@ export function CaregiverAdaptationCard() {
         event_data: {
           capacity: "unknown",
           report_action: "withdraw",
-          target_event_id: latestCapacityReport.id,
+          target_event_id: capacityReportRootId,
         },
       });
       await refreshCapacityAssessment();
