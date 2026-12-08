@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 type Data = Record<string, unknown>;
 
@@ -47,7 +48,7 @@ export default function LearningReviewConsole() {
     }).catch(() => undefined);
   }, [load]);
 
-  async function signIn(event: React.FormEvent) {
+  async function signIn(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError("");
