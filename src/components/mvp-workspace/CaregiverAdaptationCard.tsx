@@ -584,6 +584,13 @@ export function CaregiverAdaptationCard() {
           <p>{capacityAssessment.state === "insufficient_information" ? "There isn't enough recent information for an assessment. No assumptions have been made." : capacityAssessment.state === "no_current_pressure_reported" ? "Your recent answers do not report current capacity pressure. This is not a clinical assessment." : capacityAssessment.state === "emerging_pressure" ? "One area of difficulty has been reported. Would practical support help?" : capacityAssessment.state === "increasing_strain" ? "More than one area of difficulty, or a repeated concern, has been reported. Consider whether some practical support would help." : "Several serious or repeated difficulties have been reported. It may be worth discussing additional support or respite."}</p>
           <p>This is based only on your voluntary answers, not app activity or psychological monitoring. Missing answers are not treated as recovery.</p>
           {capacityAssessment.evidence.partial && <p>Only part of the available report history was assessed.</p>}
+          {capacityAssessment.care_coordination && <div>
+            <strong>Care-team coverage information</strong>
+            <p>{capacityAssessment.care_coordination.responsibilities.explicitly_accepted} responsibilities are explicitly accepted; {capacityAssessment.care_coordination.responsibilities.pending_confirmation} await confirmation; {capacityAssessment.care_coordination.responsibilities.unassigned} are unassigned; {capacityAssessment.care_coordination.responsibilities.identified_gaps} are identified as gaps; {capacityAssessment.care_coordination.responsibilities.ambiguous_or_conflicting} are unclear or conflicting.</p>
+            <p>Reported family availability: {capacityAssessment.care_coordination.availability.available} available, {capacityAssessment.care_coordination.availability.limited} limited, {capacityAssessment.care_coordination.availability.unavailable} unavailable, {capacityAssessment.care_coordination.availability.unknown} unknown.</p>
+            <p>{capacityAssessment.care_coordination.interpretation}</p>
+            {(capacityAssessment.care_coordination.responsibility_data_truncated || capacityAssessment.care_coordination.availability_data_truncated) && <p>The care-team information is partial and may omit records.</p>}
+          </div>}
         </div>}
       </details>
       <Button onClick={() => void save()} disabled={loading || saving || Boolean(error)} loading={saving}>Save support preferences</Button>
