@@ -11,6 +11,27 @@ const limited = buildAdaptationPolicy({ now, signals: [{
 assert.equal(limited.level, "simplified");
 assert.equal(limited.maxNonCriticalActions, 2);
 
+const explicitExhaustion = buildAdaptationPolicy({
+  now,
+  signals: [{
+    kind: "capacity_check_in", occurredAt: "2026-12-05T12:00:00.000Z",
+    source: "caregiver_report", data: { capacity: "unknown", emotional_exhaustion: "severe" },
+  }],
+});
+assert.equal(explicitExhaustion.level, "minimal",
+  "an explicit severe exhaustion report may reduce nonessential interaction load");
+
+const explicitLowConfidence = buildAdaptationPolicy({
+  now,
+  signals: [{
+    kind: "capacity_check_in", occurredAt: "2026-12-05T12:00:00.000Z",
+    source: "caregiver_report", data: { capacity: "unknown", care_confidence: "uncertain" },
+  }],
+});
+assert.equal(explicitLowConfidence.level, "simplified",
+  "explicit caregiver uncertainty may simplify nonessential education and workflows");
+
+
 const inferredCapacity = buildAdaptationPolicy({
   now,
   signals: [{
@@ -186,6 +207,9 @@ assert(adaptationCardSource.includes("Correct latest check-in using selected ans
   "caregivers can append a correction to their own report");
 assert(adaptationCardSource.includes("Withdraw latest check-in"),
   "caregivers can withdraw their own report from active assessment");
+assert(adaptationCardSource.includes("target_event_id: capacityReportRootId"),
+  "withdrawal removes the complete report correction chain, not just the latest patch");
+
 assert(adaptationCardSource.includes('preferred_check_in: checkInFrequency'),
   "caregiver check-in frequency preference is persisted");
 assert(adaptationCardSource.includes('<option value="never">Don\'t ask me</option>'),
