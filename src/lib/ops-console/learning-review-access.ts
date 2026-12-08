@@ -1,3 +1,5 @@
+import "server-only";
+
 /** Fail-closed deployment gate for the internal reviewer console. */
 export function learningReviewConsoleAvailable(request: Request): boolean {
   const hostname = new URL(request.url).hostname.toLowerCase();
