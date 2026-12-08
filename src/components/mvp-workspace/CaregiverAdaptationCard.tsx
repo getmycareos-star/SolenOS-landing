@@ -63,16 +63,18 @@ function resolveLatestActiveCapacityReport(events: PersistedAdaptationEvent[]): 
 
   for (const report of candidates) {
     let current = report;
+    let invalidChain = false;
     const seen = new Set<string>();
     while (typeof current.event_data.target_event_id === "string") {
       const parentId = current.event_data.target_event_id;
-      if (seen.has(parentId)) break;
+      if (seen.has(parentId)) { invalidChain = true; break; }
+      if (withdrawnIds.has(parentId)) { invalidChain = true; break; }
       seen.add(parentId);
       const parent = byId.get(parentId);
       if (!parent) break;
       current = parent;
     }
-    if (withdrawnIds.has(current.id)) continue;
+    if (invalidChain || withdrawnIds.has(current.id)) continue;
     return { report, rootId: current.id };
   }
   return { report: null, rootId: null };
