@@ -219,3 +219,37 @@ export async function savePersistedCareProfileState(
     care_profile_state: careProfileState,
   }) as PersistedCareProfileState;
 }
+
+
+export type CaregiverCapacityAssessment = {
+  contract_version: string;
+  assessment_type: "caregiver_capacity_support";
+  state: "insufficient_information" | "no_current_pressure_reported" | "emerging_pressure" | "increasing_strain" | "sustainability_concern";
+  state_is_diagnostic: false;
+  pressure_dimensions: string[];
+  persistent_pressure_dimensions: string[];
+  severe_pressure_dimensions: string[];
+  reason_codes: string[];
+  dimensions: Record<string, {
+    status: "reported" | "not_reported";
+    latest_value: string | null;
+    occurred_at: string | null;
+    recorded_at: string | null;
+    report_count: number;
+    pressure_reported: boolean;
+    persistent_pressure_reported: boolean;
+  }>;
+  evidence: {
+    examined_events: number;
+    stale_events_excluded: number;
+    non_caregiver_or_invalid_events_excluded: number;
+    sample_truncated: boolean;
+    partial: boolean;
+  };
+  limitations: string[];
+  suggested_next_step: string | null;
+};
+
+export async function loadCaregiverCapacityAssessment(): Promise<CaregiverCapacityAssessment> {
+  return await getJSON("/caregiver/adaptation/capacity-intelligence") as CaregiverCapacityAssessment;
+}
