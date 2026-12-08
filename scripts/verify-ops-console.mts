@@ -88,7 +88,7 @@ async function main(): Promise<void> {
   assert(proxyRoute.includes("const token = jar.get(COOKIE)?.value"), "reviewer credential must be read only server-side");
   assert(proxyRoute.includes("function allowed") && proxyRoute.includes("sameOrigin(request)"), "reviewer proxy must enforce endpoint allowlist and CSRF origin checks");
   assert(proxyRoute.includes('"profile"') && loginRoute.includes("/api/v1/learning/reviewer/profile"), "reviewer profile must be verified server-side");
-  assert(reviewPage.includes('reviewerRole !== "read_only"'), "read-only reviewers must not see mutation controls");
+  assert(reviewPage.includes('reviewerRole === "reviewer" || reviewerRole === "admin"'), "read-only reviewers must not see mutation controls");
   assert(!reviewPage.includes("localStorage") && !reviewPage.includes("sessionStorage") && !reviewPage.includes("NEXT_PUBLIC_"), "reviewer token must not enter browser storage or public env");
   assert(reviewPage.includes("Submit verification") && reviewPage.includes("Recompute aggregates"), "reviewer console must expose guarded review operations");
 
