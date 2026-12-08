@@ -252,8 +252,8 @@ assert(adaptationCardSource.includes('preferred_check_in: checkInFrequency'),
   "caregiver check-in frequency preference is persisted");
 assert(adaptationCardSource.includes('<option value="never">Don\'t ask me</option>'),
   "caregivers can opt out of wellbeing prompts");
-assert(adaptationCardSource.includes("automatic wellbeing prompts are not enabled"),
-  "the interface does not imply an inactive scheduler is running");
+assert(adaptationCardSource.includes("will not send notifications or monitor your activity"),
+  "check-ins remain in-app and never rely on activity surveillance");
 assert(adaptationCardSource.includes("shouldOfferCheckIn"),
   "check-in offers are gated by the caregiver's selected cadence");
 assert(adaptationCardSource.includes('checkInFrequency === "weekly"'),
