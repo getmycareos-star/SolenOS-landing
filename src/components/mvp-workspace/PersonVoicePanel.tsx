@@ -324,7 +324,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           source_context: {
             kind: "persons_voice", category, source_kind: sourceKind,
             contributor_label: contributor.trim() || null,
-            communication_method: sourceKind === "direct_expression" && communicationMethod !== "not_recorded" ? communicationMethod : null,
+            communication_method: ["direct_expression", "historical_person_statement"].includes(sourceKind) && communicationMethod !== "not_recorded" ? communicationMethod : null,
             support_used: ["direct_expression", "historical_person_statement"].includes(sourceKind) ? supportUsed.trim() || null : null,
           },
           event_time_text: eventDate || null,
