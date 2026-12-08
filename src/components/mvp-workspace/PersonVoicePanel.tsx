@@ -253,6 +253,11 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
       setError("Add when the person made this historical statement. Do not present an undated past statement as current.");
       return;
     }
+    if (["direct_expression", "historical_person_statement"].includes(sourceKind)
+      && communicationMethod === "familiar_person_assistance" && !supportUsed.trim()) {
+      setError("Describe how the familiar person helped the person communicate.");
+      return;
+    }
     if (category === "decision_participation" && decisionUnderConsideration.trim().length < 3) {
       setError("Describe the care decision being considered.");
       return;
