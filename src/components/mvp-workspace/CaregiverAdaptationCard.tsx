@@ -48,6 +48,7 @@ export function CaregiverAdaptationCard() {
   const [responseLength, setResponseLength] = useState<"short" | "standard" | "expanded">("standard");
   const [interactionDensity, setInteractionDensity] = useState<"reduced" | "standard" | "expanded">("standard");
   const [reminderTolerance, setReminderTolerance] = useState<"low" | "standard">("standard");
+  const [checkInFrequency, setCheckInFrequency] = useState<"never" | "weekly" | "when_needed">("never");
   const [burdenSource, setBurdenSource] = useState<AdaptationBurdenReport["source"] | "">("");
   const [burdenIntensity, setBurdenIntensity] = useState<"low" | "moderate" | "high">("moderate");
   const [family, setFamily] = useState<FamilyCapacitySummary | null>(null);
@@ -99,6 +100,7 @@ export function CaregiverAdaptationCard() {
       setResponseLength(saved.preferences.response_length ?? "standard");
       setInteractionDensity(saved.preferences.interaction_density ?? "standard");
       setReminderTolerance(saved.preferences.reminder_tolerance ?? "standard");
+      setCheckInFrequency(saved.preferences.preferred_check_in ?? "never");
       setFamily(familySummary);
       setFamilyAvailability(availabilityReports);
       setOutcomes(outcomeSummary);
@@ -132,6 +134,7 @@ export function CaregiverAdaptationCard() {
       setResponseLength(restored.preferences.response_length ?? "standard");
       setInteractionDensity(restored.preferences.interaction_density ?? "standard");
       setReminderTolerance(restored.preferences.reminder_tolerance ?? "standard");
+      setCheckInFrequency(restored.preferences.preferred_check_in ?? "never");
       setRevisions(await loadAdaptationRevisions());
       show("Your earlier support preferences were restored.", "success");
     } catch {
@@ -360,6 +363,7 @@ export function CaregiverAdaptationCard() {
           response_length: responseLength,
           interaction_density: interactionDensity,
           reminder_tolerance: reminderTolerance,
+          preferred_check_in: checkInFrequency,
         },
         capacity_state: { ...profile.capacity_state, available_time: capacity, sleep, support_available: supportAvailable, self_reported: true },
         ...(burdenSource ? { burden_report: { source: burdenSource, intensity: burdenIntensity } } : {}),
@@ -446,6 +450,15 @@ export function CaregiverAdaptationCard() {
           <option value="low">Only when they are important</option>
           <option value="standard">When they are useful</option>
         </select>
+      </label>
+      <label className="mobile-settings-row" style={{ flexDirection: "column", alignItems: "stretch", gap: "0.35rem" }}>
+        <span className="mobile-settings-label">How often would you like an optional caregiver check-in?</span>
+        <select className="mobile-settings-input" value={checkInFrequency} disabled={loading || saving} onChange={(event) => setCheckInFrequency(event.target.value as typeof checkInFrequency)}>
+          <option value="never">Don't ask me</option>
+          <option value="weekly">About once a week</option>
+          <option value="when_needed">Only when I choose to check in</option>
+        </select>
+        <span className="mobile-settings-hint">This preference is saved, but automatic wellbeing prompts are not enabled. You can still use the optional check-in below whenever you want.</span>
       </label>
       <label className="mobile-settings-row" style={{ flexDirection: "column", alignItems: "stretch", gap: "0.35rem" }}>
         <span className="mobile-settings-label">Is anything taking more effort than usual? (Optional)</span>
