@@ -550,7 +550,7 @@ export function CaregiverAdaptationCard() {
           <option value="weekly">About once a week</option>
           <option value="when_needed">Only when I choose to check in</option>
         </select>
-        <span className="mobile-settings-hint">This preference is saved, but automatic wellbeing prompts are not enabled. You can still use the optional check-in below whenever you want.</span>
+        <span className="mobile-settings-hint">When you choose weekly or when needed, SolenOS may show a quiet in-app check-in. It will not send notifications or monitor your activity.</span>
       </label>
       <label className="mobile-settings-row" style={{ flexDirection: "column", alignItems: "stretch", gap: "0.35rem" }}>
         <span className="mobile-settings-label">Is anything taking more effort than usual? (Optional)</span>
