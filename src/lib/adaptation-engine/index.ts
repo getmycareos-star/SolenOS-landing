@@ -113,6 +113,13 @@ export function buildAdaptationPolicy(input: {
     (!latestClearingCapacitySignal ||
       Date.parse(latestBurdenSignal.occurredAt) > Date.parse(latestClearingCapacitySignal.occurredAt))
   );
+  const caregiverNeedsUnderstanding = Boolean(
+    latestCapacitySignal &&
+    (
+      ["some_questions", "uncertain", "needs_explanation"].includes(String(latestCapacitySignal.data.condition_understanding)) ||
+      ["uncertain", "low"].includes(String(latestCapacitySignal.data.care_confidence))
+    )
+  );
   const explicitMinimal = capacity === "very_limited";
   const simplified = capacity === "limited" || hasRecentBurdenReport;
   const level: AdaptationLevel = explicitMinimal ? "minimal" : simplified ? "simplified" : "standard";
@@ -130,6 +137,7 @@ export function buildAdaptationPolicy(input: {
     ...(explicitMinimal ? ["caregiver_reported_very_limited_capacity"] : []),
     ...(capacity === "limited" ? ["caregiver_reported_limited_capacity"] : []),
     ...(hasRecentBurdenReport ? ["recent_caregiver_reported_burden"] : []),
+    ...(caregiverNeedsUnderstanding ? ["caregiver_reported_understanding_or_confidence_gap"] : []),
   ];
   return {
     level,
@@ -137,7 +145,7 @@ export function buildAdaptationPolicy(input: {
     responseLength,
     interactionDensity,
     askOneQuestionAtATime: level !== "standard",
-    deferNonUrgentEducation: level !== "standard",
+    deferNonUrgentEducation: level !== "standard" && !caregiverNeedsUnderstanding,
     suppressNonEssentialPrompts: level !== "standard" || preferences.reminder_tolerance === "low",
     preserveSafetyInformation: true,
     preserveCareRecordContent: true,
