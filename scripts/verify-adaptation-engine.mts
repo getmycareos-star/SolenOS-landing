@@ -64,6 +64,19 @@ const correctionAwareAssessment = buildAdaptationPolicy({
 });
 assert.equal(correctionAwareAssessment.level, "minimal",
   "the backend's correction-aware assessment must drive caregiver adaptation");
+const conditionUnderstandingAssessment = buildAdaptationPolicy({
+  now,
+  caregiverCapacityAssessment: {
+    dimensions: {
+      condition_understanding: { status: "reported", latest_value: "needs_explanation", occurred_at: "2026-12-05T12:00:00.000Z" },
+    },
+  },
+});
+assert.equal(conditionUnderstandingAssessment.level, "simplified");
+assert.equal(conditionUnderstandingAssessment.deferNonUrgentEducation, false,
+  "the backend assessment must keep requested condition education available");
+
+
 
 assert.equal(needsConditionExplanation.deferNonUrgentEducation, false,
   "a caregiver asking for condition explanation must not have that education deferred");
