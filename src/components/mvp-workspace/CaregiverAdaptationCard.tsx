@@ -335,15 +335,16 @@ export function CaregiverAdaptationCard() {
     }
   };
 
-  const refreshCapacityAssessment = async () => {
-    const [assessment, events] = await Promise.all([
-      loadCaregiverCapacityAssessment(),
-      loadAdaptationEvents(),
+  const refreshCapacityAssessment = async (): Promise<boolean> => {
+    const [assessmentResult, eventsResult] = await Promise.all([
+      loadCaregiverCapacityAssessment().then((value) => ({ value, ok: true as const })).catch(() => ({ value: null, ok: false as const })),
+      loadAdaptationEvents().then((value) => ({ value, ok: true as const })).catch(() => ({ value: [] as PersistedAdaptationEvent[], ok: false as const })),
     ]);
-    setCapacityAssessment(assessment);
-    const activeCapacityReport = resolveLatestActiveCapacityReport(events);
+    setCapacityAssessment(assessmentResult.value);
+    const activeCapacityReport = resolveLatestActiveCapacityReport(eventsResult.value);
     setLatestCapacityReport(activeCapacityReport.report);
     setCapacityReportRootId(activeCapacityReport.rootId);
+    return assessmentResult.ok && eventsResult.ok;
   };
 
   const withdrawLatestCapacityReport = async () => {
@@ -359,8 +360,13 @@ export function CaregiverAdaptationCard() {
           target_event_id: capacityReportRootId,
         },
       });
-      await refreshCapacityAssessment();
-      show("Your latest check-in was withdrawn from the current assessment.", "success");
+      const refreshed = await refreshCapacityAssessment();
+      show(
+        refreshed
+          ? "Your latest check-in was withdrawn from the current assessment."
+          : "Your check-in was withdrawn. The current summary couldn't be refreshed yet.",
+        "success",
+      );
     } catch {
       show("Your check-in couldn't be withdrawn. No existing report was changed.", "error");
     } finally {
@@ -389,7 +395,7 @@ export function CaregiverAdaptationCard() {
           ...corrected,
         },
       });
-      await refreshCapacityAssessment();
+      const refreshed = await refreshCapacityAssessment();
       setWellbeing({
         emotional_exhaustion: "unknown",
         stress_overwhelm: "unknown",
@@ -398,7 +404,12 @@ export function CaregiverAdaptationCard() {
         responsibility_difficulty: "unknown",
         respite_need: "unknown",
       });
-      show("Your correction was saved. The earlier report remains in the history but is no longer used in the current assessment.", "success");
+      show(
+        refreshed
+          ? "Your correction was saved. The earlier report remains in the history but is no longer used in the current assessment."
+          : "Your correction was saved, but the current summary couldn't be refreshed yet.",
+        "success",
+      );
     } catch {
       show("Your correction couldn't be saved. The earlier report remains unchanged.", "error");
     } finally {
@@ -428,7 +439,7 @@ export function CaregiverAdaptationCard() {
           ...reported,
         },
       });
-      await refreshCapacityAssessment();
+      const refreshed = await refreshCapacityAssessment();
       setWellbeing({
         emotional_exhaustion: "unknown",
         stress_overwhelm: "unknown",
@@ -437,7 +448,12 @@ export function CaregiverAdaptationCard() {
         responsibility_difficulty: "unknown",
         respite_need: "unknown",
       });
-      show("Your optional check-in was saved. You can review or change what you share at any time.", "success");
+      show(
+        refreshed
+          ? "Your optional check-in was saved. You can review or change what you share at any time."
+          : "Your check-in was saved, but the current summary couldn't be refreshed yet.",
+        "success",
+      );
     } catch {
       show("Your check-in couldn't be saved. No answer was recorded.", "error");
     } finally {
