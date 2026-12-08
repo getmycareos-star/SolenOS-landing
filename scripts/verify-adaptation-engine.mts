@@ -254,6 +254,8 @@ assert(adaptationCardSource.includes('<option value="never">Don\'t ask me</optio
   "caregivers can opt out of wellbeing prompts");
 assert(adaptationCardSource.includes("will not send notifications or monitor your activity"),
   "check-ins remain in-app and never rely on activity surveillance");
+assert(adaptationCardSource.includes("Not now"),
+  "caregivers can dismiss an optional check-in prompt");
 assert(adaptationCardSource.includes("shouldOfferCheckIn"),
   "check-in offers are gated by the caregiver's selected cadence");
 assert(adaptationCardSource.includes('checkInFrequency === "weekly"'),
