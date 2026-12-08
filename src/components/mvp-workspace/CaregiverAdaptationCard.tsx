@@ -108,7 +108,7 @@ export function CaregiverAdaptationCard() {
         .map((item) => String(item.event_data.target_event_id)));
       setLatestCapacityReport(adaptationEvents.find((item) =>
         item.event_type === "capacity_check_in" &&
-        !item.event_data.report_action &&
+        item.event_data.report_action !== "withdraw" &&
         !supersededIds.has(item.id)
       ) ?? null);
       setRevisions(history);
