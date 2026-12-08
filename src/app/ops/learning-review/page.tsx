@@ -70,6 +70,21 @@ export default function LearningReviewConsole() {
     }
   }
 
+  async function recompute() {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/ops/learning-review/aggregate", { method: "POST" });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.detail || "Aggregate refresh failed.");
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Aggregate refresh failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function signOut() {
     await fetch("/api/ops/learning-review/session", { method: "DELETE" });
     setAuthenticated(false);
@@ -121,7 +136,7 @@ export default function LearningReviewConsole() {
     <main style={{ maxWidth: 1100, margin: "3rem auto", padding: 24 }}>
       <header style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "center" }}>
         <div><p>INTERNAL · RESTRICTED</p><h1>Product learning review</h1></div>
-        <div><button onClick={() => void load()} disabled={busy}>Refresh</button>{" "}<button onClick={() => void signOut()}>Sign out</button></div>
+        <div><button onClick={() => void load()} disabled={busy}>Refresh</button>{" "}<button onClick={() => void recompute()} disabled={busy}>Recompute aggregates</button>{" "}<button onClick={() => void signOut()}>Sign out</button></div>
       </header>
       <p>Aggregates require at least five distinct care recipients. Product-learning records are not clinical facts and never update the Living Care Record.</p>
       {error && <p role="alert">{error}</p>}
