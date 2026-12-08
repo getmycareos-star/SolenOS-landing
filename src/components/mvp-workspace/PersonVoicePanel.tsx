@@ -245,7 +245,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
       setError("Describe the care decision being considered.");
       return;
     }
-    if (category === "decision_participation" && sourceKind === "direct_expression"
+    if (category === "decision_participation" && ["direct_expression", "historical_person_statement"].includes(sourceKind)
       && ["expressed_choice", "asked_questions", "shared_preference", "declined"].includes(decisionParticipation)
       && !personExpression.trim()) {
       setError("Record what the person communicated, or choose an observation/report source.");
@@ -299,8 +299,8 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           contributor_label: contributor.trim() || null,
           participation: decisionParticipation,
           person_expression: personExpression.trim() || null,
-          communication_method: sourceKind === "direct_expression" && communicationMethod !== "not_recorded" ? communicationMethod : null,
-          support_provided: sourceKind === "direct_expression" ? supportUsed.trim() || null : null,
+          communication_method: ["direct_expression", "historical_person_statement"].includes(sourceKind) && communicationMethod !== "not_recorded" ? communicationMethod : null,
+          support_provided: ["direct_expression", "historical_person_statement"].includes(sourceKind) ? supportUsed.trim() || null : null,
           outcome: decisionOutcome,
           relationship_to_wishes: decisionRelation,
           rationale: decisionRationale.trim() || null,
@@ -325,7 +325,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
             kind: "persons_voice", category, source_kind: sourceKind,
             contributor_label: contributor.trim() || null,
             communication_method: sourceKind === "direct_expression" && communicationMethod !== "not_recorded" ? communicationMethod : null,
-            support_used: sourceKind === "direct_expression" ? supportUsed.trim() || null : null,
+            support_used: ["direct_expression", "historical_person_statement"].includes(sourceKind) ? supportUsed.trim() || null : null,
           },
           event_time_text: eventDate || null,
           epistemic_state: sourceKind === "caregiver_interpretation" ? "uncertain" : "reported",
@@ -534,6 +534,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
             </div>}
             <p className="text-xs text-muted-foreground">{sourceLabel}{context.contributor_label ? ` · ${context.contributor_label}` : ""}{context.communication_method && context.communication_method !== "not_recorded" ? ` · ${COMMUNICATION_METHODS.find(([value]) => value === context.communication_method)?.[1] || "Communication method recorded"}` : ""}{(context.support_used || context.support_provided) ? ` · Support: ${context.support_used || context.support_provided}` : ""} · Event date: {entry.event_time_text || "Not recorded"} · Saved: {displayDate(entry.recorded_at)}</p>
             {context.source_kind === "direct_expression" && <p className="text-xs text-amber-800">A caregiver recorded this as an expression from the person. The wording has not been verified as exact, and it has not been confirmed as the person’s current wish or preference.</p>}
+            {context.source_kind === "historical_person_statement" && <p className="text-xs text-amber-800">This is a historical statement attributed to the person at an earlier time. It is not automatically treated as their current wish or preference.</p>}
             {(canCorrect || canWithdraw) && <div className="space-y-2">
               {canCorrect && <button type="button" disabled={saving} onClick={() => beginCorrection(entry)} className="rounded border px-3 py-1 text-xs disabled:opacity-50">Correct this entry</button>}
               {entry.assertion_kind === "current_state" && canCorrect && <>
