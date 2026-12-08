@@ -15,7 +15,6 @@ type VoiceEntry = {
   freshness_explanation?: string | null;
   reviewed_at?: string | null;
   event_time_text?: string | null;
-  review_after_days?: number | null;
   recorded_at?: string | null;
   source_context?: { kind?: string; category?: string; source_kind?: string; contributor_label?: string; communication_method?: string | null; communication_certainty?: string | null; support_used?: string | null; support_provided?: string | null; record_kind?: string; decision_under_consideration?: string; decision_context?: string | null; participation?: string; person_expression?: string | null; outcome?: string; relationship_to_wishes?: string; rationale?: string | null; unresolved_questions?: string | null; assent_inferred?: boolean } | null;
 };
