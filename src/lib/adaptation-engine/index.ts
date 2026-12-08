@@ -84,8 +84,6 @@ function reportedCapacityLevel(
     ["stress_overwhelm", "unable_to_manage"],
     ["sleep", "severely_disrupted"],
     ["available_time", "very_limited"],
-    ["care_confidence", "low"],
-    ["condition_understanding", "needs_explanation"],
     ["responsibility_difficulty", "unmanageable"],
     ["respite_need", "urgent"],
   ].some(([key, value]) => dimensionValue(key) === value);
