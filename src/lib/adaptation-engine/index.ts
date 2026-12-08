@@ -56,7 +56,28 @@ function reportedCapacityLevel(signals: readonly AdaptationSignal[]): "normal" |
   const value = latest.data.capacity;
   if (value === "very_limited" || value === "limited" || value === "normal") return value;
   if (latest.kind === "recovery_reported") return null;
-  return null;
+
+  // Explicit wellbeing answers may reduce nonessential interaction load.
+  // They are caregiver disclosures, never inferred from product telemetry.
+  const severe = latest.data.emotional_exhaustion === "severe" ||
+    latest.data.stress_overwhelm === "unable_to_manage" ||
+    latest.data.sleep === "severely_disrupted" ||
+    latest.data.available_time === "very_limited" ||
+    latest.data.respite_need === "urgent" ||
+    latest.data.responsibility_difficulty === "unmanageable";
+  if (severe) return "very_limited";
+  const pressureCount = [
+    ["emotional_exhaustion", ["moderate", "high", "severe"]],
+    ["stress_overwhelm", ["somewhat_overwhelmed", "overwhelmed", "unable_to_manage"]],
+    ["sleep", ["disrupted", "severely_disrupted"]],
+    ["available_time", ["limited", "very_limited"]],
+    ["support_available", ["none", "limited"]],
+    ["care_confidence", ["uncertain", "low"]],
+    ["condition_understanding", ["some_questions", "uncertain", "needs_explanation"]],
+    ["responsibility_difficulty", ["difficult", "very_difficult", "unmanageable"]],
+    ["respite_need", ["would_help", "needed", "urgent"]],
+  ].filter(([key, values]) => (values as string[]).includes(String(latest.data[key]))).length;
+  return pressureCount >= 2 ? "limited" : pressureCount === 1 ? "limited" : null;
 }
 
 export function buildAdaptationPolicy(input: {
