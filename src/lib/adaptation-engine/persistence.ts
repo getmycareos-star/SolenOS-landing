@@ -248,6 +248,22 @@ export type CaregiverCapacityAssessment = {
   };
   limitations: string[];
   suggested_next_step: string | null;
+  care_coordination?: {
+    responsibilities: {
+      explicitly_accepted: number;
+      pending_confirmation: number;
+      unassigned: number;
+      identified_gaps: number;
+      rejected: number;
+      ambiguous_or_conflicting: number;
+      by_type: Record<string, number>;
+    };
+    availability: { available: number; limited: number; unavailable: number; unknown: number };
+    willingness: { willing: number; not_willing: number; unknown: number };
+    responsibility_data_truncated: boolean;
+    availability_data_truncated: boolean;
+    interpretation: string;
+  };
 };
 
 export async function loadCaregiverCapacityAssessment(): Promise<CaregiverCapacityAssessment> {
