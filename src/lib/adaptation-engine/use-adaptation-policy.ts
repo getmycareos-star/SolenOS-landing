@@ -23,6 +23,10 @@ export function useCaregiverAdaptationPolicy() {
       ]);
       const signals: AdaptationSignal[] = events.flatMap((event) => {
         if (!["capacity_check_in", "burden_source_reported", "support_changed", "recovery_reported"].includes(event.event_type)) return [];
+        // Capacity reports require the backend's correction/withdrawal-aware
+        // assessment. If that assessment is unavailable, do not reuse raw
+        // capacity events that may have been superseded or withdrawn.
+        if (event.event_type === "capacity_check_in" && capacityAssessment === null) return [];
         return [{
           kind: event.event_type as AdaptationSignal["kind"],
           occurredAt: event.occurred_at,
