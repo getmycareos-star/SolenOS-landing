@@ -50,11 +50,18 @@ const SOURCES = [
 const COMMUNICATION_METHODS = [
   ["spoken", "Spoken words"],
   ["written", "Written words"],
-  ["gesture_or_sign", "Sign or gesture with a clear meaning"],
+  ["gesture_or_sign", "Sign or gesture"],
   ["communication_aid", "Communication aid or device"],
   ["supported_communication", "Supported communication"],
-  ["other", "Another clear method"],
+  ["familiar_person_assistance", "Help from a familiar person"],
+  ["observable_expression", "Observable facial or body expression"],
+  ["other", "Another method"],
   ["not_recorded", "Not recorded"],
+] as const;
+const COMMUNICATION_CERTAINTIES = [
+  ["clear", "Meaning was clear"],
+  ["uncertain", "Meaning was uncertain"],
+  ["not_assessed", "Meaning was not assessed"],
 ] as const;
 function displayDate(value?: string | null): string {
   if (!value) return "Not recorded";
@@ -110,6 +117,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
   const [category, setCategory] = useState<(typeof CATEGORIES)[number][0]>("personal_preferences");
   const [sourceKind, setSourceKind] = useState<(typeof SOURCES)[number][0]>("caregiver_observation");
   const [communicationMethod, setCommunicationMethod] = useState<(typeof COMMUNICATION_METHODS)[number][0]>("not_recorded");
+  const [communicationCertainty, setCommunicationCertainty] = useState<(typeof COMMUNICATION_CERTAINTIES)[number][0]>("not_assessed");
   const [supportUsed, setSupportUsed] = useState("");
   const [contributor, setContributor] = useState("");
   const [eventDate, setEventDate] = useState("");
@@ -237,7 +245,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
     return () => { requestVersion.current += 1; };
   }, [load]);
 
-  const resetForm = () => { setContent(""); setContributor(""); setEventDate(""); setCorrectionReason(""); setCommunicationMethod("not_recorded"); setSupportUsed(""); setDecisionUnderConsideration(""); setDecisionParticipation("unable_to_determine"); setDecisionOutcome("not_recorded"); setDecisionRelation("not_assessed"); setPersonExpression(""); setDecisionRationale(""); setUnresolvedQuestions(""); decisionRequestKey.current = null; decisionRequestFingerprint.current = null; setCorrecting(null); };
+  const resetForm = () => { setContent(""); setContributor(""); setEventDate(""); setCorrectionReason(""); setCommunicationMethod("not_recorded"); setCommunicationCertainty("not_assessed"); setSupportUsed(""); setDecisionUnderConsideration(""); setDecisionParticipation("unable_to_determine"); setDecisionOutcome("not_recorded"); setDecisionRelation("not_assessed"); setPersonExpression(""); setDecisionRationale(""); setUnresolvedQuestions(""); decisionRequestKey.current = null; decisionRequestFingerprint.current = null; setCorrecting(null); };
   const save = async () => {
     const scope = personId;
     const text = content.trim();
@@ -289,6 +297,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           } : {}),
           contributor_label: contributor.trim() || null,
           communication_method: ["direct_expression", "historical_person_statement"].includes(sourceKind) && communicationMethod !== "not_recorded" ? communicationMethod : null,
+          communication_certainty: ["direct_expression", "historical_person_statement"].includes(sourceKind) ? communicationCertainty : null,
           support_used: ["direct_expression", "historical_person_statement"].includes(sourceKind) ? supportUsed.trim() || null : null,
           event_time_text: eventDate || null,
           correction_reason: correctionReason.trim(),
@@ -304,6 +313,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           participation: decisionParticipation,
           person_expression: personExpression.trim() || null,
           communication_method: ["direct_expression", "historical_person_statement"].includes(sourceKind) && communicationMethod !== "not_recorded" ? communicationMethod : null,
+          communication_certainty: ["direct_expression", "historical_person_statement"].includes(sourceKind) ? communicationCertainty : null,
           support_provided: ["direct_expression", "historical_person_statement"].includes(sourceKind) ? supportUsed.trim() || null : null,
           outcome: decisionOutcome,
           relationship_to_wishes: decisionRelation,
@@ -329,6 +339,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
             kind: "persons_voice", category, source_kind: sourceKind,
             contributor_label: contributor.trim() || null,
             communication_method: ["direct_expression", "historical_person_statement"].includes(sourceKind) && communicationMethod !== "not_recorded" ? communicationMethod : null,
+            communication_certainty: ["direct_expression", "historical_person_statement"].includes(sourceKind) ? communicationCertainty : null,
             support_used: ["direct_expression", "historical_person_statement"].includes(sourceKind) ? supportUsed.trim() || null : null,
           },
           event_time_text: eventDate || null,
@@ -428,7 +439,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           <select className="mt-1 w-full rounded-lg border p-2" value={sourceKind} onChange={(event) => {
             const next = event.target.value as typeof sourceKind;
             setSourceKind(next);
-            if (!["direct_expression", "historical_person_statement"].includes(next)) { setCommunicationMethod("not_recorded"); setSupportUsed(""); setPersonExpression(""); }
+            if (!["direct_expression", "historical_person_statement"].includes(next)) { setCommunicationMethod("not_recorded"); setCommunicationCertainty("not_assessed"); setSupportUsed(""); setPersonExpression(""); }
           }}>
             {SOURCES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
@@ -493,10 +504,15 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
             {COMMUNICATION_METHODS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
-        <label className="block text-sm">What support helped them communicate? <span className="font-normal text-muted-foreground">(optional)</span>
-          <input className="mt-1 w-full rounded-lg border p-2" value={supportUsed} onChange={(event) => setSupportUsed(event.target.value)} maxLength={500} placeholder="For example, picture choices or extra time" />
+        <label className="block text-sm">How certain was the meaning?
+          <select className="mt-1 w-full rounded-lg border p-2" value={communicationCertainty} onChange={(event) => setCommunicationCertainty(event.target.value as typeof communicationCertainty)}>
+            {COMMUNICATION_CERTAINTIES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
         </label>
-        <p className="text-xs text-muted-foreground sm:col-span-2">Use “the person expressed this” only when the meaning was clear. If you are unsure what a gesture or behaviour means, record what you observed or your interpretation instead. This is a caregiver-recorded account, not an audio recording or a verified word-for-word quote.</p>
+        <label className="block text-sm">What support helped them communicate? <span className="font-normal text-muted-foreground">(optional)</span>
+          <input className="mt-1 w-full rounded-lg border p-2" value={supportUsed} onChange={(event) => setSupportUsed(event.target.value)} maxLength={500} placeholder="For example, a familiar person, picture choices or extra time" />
+        </label>
+        <p className="text-xs text-muted-foreground sm:col-span-2">Record the communication method and how certain its meaning was. A gesture or facial expression is not automatically a clear choice or agreement. This is a caregiver-recorded account, not an audio recording or a verified word-for-word quote.</p>
       </div>}
       <p className="text-xs text-muted-foreground">The date is optional. SolenOS records when the entry is saved separately. An interpretation remains an interpretation; it is not presented as the person’s confirmed words.</p>
       {correcting && <label className="block text-sm">What needed correcting?
