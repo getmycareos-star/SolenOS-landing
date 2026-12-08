@@ -8,6 +8,8 @@ type Data = Record<string, unknown>;
 export default function LearningReviewConsole() {
   const [token, setToken] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
+  const [reviewerRole, setReviewerRole] = useState<string | null>(null);
+  const [reviewerId, setReviewerId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [data, setData] = useState<Record<string, Data[]>>({});
@@ -16,6 +18,18 @@ export default function LearningReviewConsole() {
     setBusy(true);
     setError("");
     try {
+      const profileResponse = await fetch("/api/ops/learning-review/profile", { cache: "no-store" });
+      if (profileResponse.status === 401) {
+        setAuthenticated(false);
+        setReviewerRole(null);
+        setReviewerId(null);
+        setData({});
+        throw new Error("Your reviewer session expired. Sign in again.");
+      }
+      const profile = await profileResponse.json();
+      if (!profileResponse.ok) throw new Error(profile.detail || "Reviewer profile could not be loaded.");
+      setReviewerRole(profile.role);
+      setReviewerId(profile.reviewer_id);
       const names = ["aggregates", "improvements", "signals", "feedback"];
       const responses = await Promise.all(names.map((name) =>
         fetch(`/api/ops/learning-review/${name}`, { cache: "no-store" })
@@ -40,7 +54,7 @@ export default function LearningReviewConsole() {
   }, []);
 
   useEffect(() => {
-    void fetch("/api/ops/learning-review/aggregates", { cache: "no-store" }).then((r) => {
+    void fetch("/api/ops/learning-review/profile", { cache: "no-store" }).then((r) => {
       if (r.ok) {
         setAuthenticated(true);
         void load();
@@ -88,6 +102,8 @@ export default function LearningReviewConsole() {
   async function signOut() {
     await fetch("/api/ops/learning-review/session", { method: "DELETE" });
     setAuthenticated(false);
+    setReviewerRole(null);
+    setReviewerId(null);
     setData({});
   }
 
@@ -169,8 +185,8 @@ export default function LearningReviewConsole() {
   return (
     <main style={{ maxWidth: 1100, margin: "3rem auto", padding: 24 }}>
       <header style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "center" }}>
-        <div><p>INTERNAL · RESTRICTED</p><h1>Product learning review</h1></div>
-        <div><button onClick={() => void load()} disabled={busy}>Refresh</button>{" "}<button onClick={() => void recompute()} disabled={busy}>Recompute aggregates</button>{" "}<button onClick={() => void signOut()}>Sign out</button></div>
+        <div><p>INTERNAL · RESTRICTED</p><h1>Product learning review</h1><p>Signed in: {reviewerId} · {reviewerRole}</p></div>
+        <div><button onClick={() => void load()} disabled={busy}>Refresh</button>{" "}{reviewerRole !== "read_only" && <button onClick={() => void recompute()} disabled={busy}>Recompute aggregates</button>}{" "}<button onClick={() => void signOut()}>Sign out</button></div>
       </header>
       <p>Aggregates require at least five distinct care recipients. Product-learning records are not clinical facts and never update the Living Care Record.</p>
       {error && <p role="alert">{error}</p>}
@@ -185,14 +201,14 @@ export default function LearningReviewConsole() {
                 return (
                   <article key={id} style={{ border: "1px solid #8886", borderRadius: 10, padding: 16 }}>
                     <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 12 }}>{JSON.stringify(item, null, 2)}</pre>
-                    {(section === "feedback" || section === "signals") && (
+                    {reviewerRole !== "read_only" && (section === "feedback" || section === "signals") && (
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                         <button disabled={busy} onClick={() => void review(section, id, "triaged")}>Triage</button>
                         <button disabled={busy} onClick={() => void review(section, id, "resolved")}>Resolve</button>
                         <button disabled={busy} onClick={() => void review(section, id, "rejected")}>Reject</button>
                       </div>
                     )}
-                    {section === "improvements" && (
+                    {reviewerRole !== "read_only" && section === "improvements" && (
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                         {item.status === "proposed" && <button disabled={busy} onClick={() => void updateImprovement(id, "approved")}>Approve</button>}
                         {item.status === "approved" && <button disabled={busy} onClick={() => void updateImprovement(id, "testing")}>Start testing</button>}
