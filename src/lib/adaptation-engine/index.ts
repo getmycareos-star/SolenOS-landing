@@ -49,7 +49,7 @@ function recentSignals(signals: readonly AdaptationSignal[], now: number): Adapt
 }
 
 export type CaregiverCapacityAssessmentSnapshot = {
-  dimensions?: Record<string, { status?: string; latest_value?: string | null }>;
+  dimensions?: Record<string, { status?: string; latest_value?: string | null; occurred_at?: string | null }>;
 };
 
 function reportedCapacityLevel(
@@ -60,7 +60,7 @@ function reportedCapacityLevel(
     .filter((signal) => signal.source === "caregiver_report" && (signal.kind === "capacity_check_in" || signal.kind === "recovery_reported"))
     .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt));
   const latest = ordered[0];
-  const latestKnownCapacity = ordered.find((signal) =>
+  const latestKnownCapacity = assessment?.dimensions ? null : ordered.find((signal) =>
     signal.data.capacity === "very_limited" ||
     signal.data.capacity === "limited" ||
     signal.data.capacity === "normal"
@@ -134,26 +134,44 @@ export function buildAdaptationPolicy(input: {
     .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))[0];
   // Only an explicit normal-capacity or recovery report clears an older burden
   // report. An unknown check-in neither creates nor clears a burden signal.
-  const latestClearingCapacitySignal = [...signals]
+  const recoveryClearingSignal = [...signals]
     .filter((signal) =>
       signal.source === "caregiver_report" &&
-      ((signal.kind === "recovery_reported" && signal.data.capacity === "normal") ||
-        (signal.kind === "capacity_check_in" && signal.data.capacity === "normal"))
+      signal.kind === "recovery_reported" &&
+      signal.data.capacity === "normal"
     )
     .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))[0];
+  const assessedNormalCapacityAt = (
+    ["some", "available"].includes(String(input.caregiverCapacityAssessment?.dimensions?.available_time?.latest_value)) &&
+    typeof input.caregiverCapacityAssessment?.dimensions?.available_time?.occurred_at === "string"
+  ) ? Date.parse(input.caregiverCapacityAssessment.dimensions.available_time.occurred_at) : Number.NaN;
+  const legacyClearingSignal = input.caregiverCapacityAssessment ? null : [...signals]
+    .filter((signal) =>
+      signal.source === "caregiver_report" &&
+      signal.kind === "capacity_check_in" &&
+      signal.data.capacity === "normal"
+    )
+    .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))[0];
+  const clearingTimes = [
+    recoveryClearingSignal ? Date.parse(recoveryClearingSignal.occurredAt) : Number.NaN,
+    legacyClearingSignal ? Date.parse(legacyClearingSignal.occurredAt) : Number.NaN,
+    assessedNormalCapacityAt,
+  ].filter(Number.isFinite);
+  const latestClearingAt = clearingTimes.length ? Math.max(...clearingTimes) : Number.NaN;
   const hasRecentBurdenReport = Boolean(
     latestBurdenSignal &&
-    (!latestClearingCapacitySignal ||
-      Date.parse(latestBurdenSignal.occurredAt) > Date.parse(latestClearingCapacitySignal.occurredAt))
+    (!Number.isFinite(latestClearingAt) || Date.parse(latestBurdenSignal.occurredAt) > latestClearingAt)
   );
   const caregiverNeedsUnderstanding = Boolean(
     ["some_questions", "uncertain", "needs_explanation"].includes(
-      String(input.caregiverCapacityAssessment?.dimensions?.condition_understanding?.latest_value ??
-        latestCapacitySignal?.data.condition_understanding)
+      String(input.caregiverCapacityAssessment
+        ? input.caregiverCapacityAssessment.dimensions?.condition_understanding?.latest_value
+        : latestCapacitySignal?.data.condition_understanding)
     ) ||
     ["uncertain", "low"].includes(
-      String(input.caregiverCapacityAssessment?.dimensions?.care_confidence?.latest_value ??
-        latestCapacitySignal?.data.care_confidence)
+      String(input.caregiverCapacityAssessment
+        ? input.caregiverCapacityAssessment.dimensions?.care_confidence?.latest_value
+        : latestCapacitySignal?.data.care_confidence)
     )
   );
   const explicitMinimal = capacity === "very_limited";
