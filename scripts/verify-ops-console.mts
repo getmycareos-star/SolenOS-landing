@@ -16,6 +16,7 @@ import {
   getMemorySolenEvents,
 } from "../src/lib/ops-console";
 import { OPS_CONSOLE } from "../src/lib/solenos-layers/architecture-map";
+import { learningReviewConsoleAvailable } from "../src/lib/ops-console/learning-review-access";
 
 const root = process.cwd();
 
@@ -60,6 +61,31 @@ async function main(): Promise<void> {
   assert(!assertMetricsAccess("a".repeat(32)), "metrics key isolation");
   process.env.OPS_SECRET = prevOps;
   process.env.METRICS_SECRET = prevMet;
+
+  const previousContext = process.env.CONTEXT;
+  const previousConsoleEnabled = process.env.SOLENOS_LEARNING_REVIEW_CONSOLE_ENABLED;
+  const previousNodeEnv = process.env.NODE_ENV;
+  process.env.CONTEXT = "deploy-preview";
+  process.env.SOLENOS_LEARNING_REVIEW_CONSOLE_ENABLED = "true";
+  assert(!learningReviewConsoleAvailable(new Request("https://deploy-preview--solenos.netlify.app/api/ops/learning-review/aggregates")), "deploy previews must not expose reviewer console APIs");
+  process.env.CONTEXT = "production";
+  process.env.SOLENOS_LEARNING_REVIEW_CONSOLE_ENABLED = "false";
+  assert(!learningReviewConsoleAvailable(new Request("https://solenosai.netlify.app/api/ops/learning-review/aggregates")), "reviewer console is disabled by default in production");
+  process.env.SOLENOS_LEARNING_REVIEW_CONSOLE_ENABLED = "true";
+  assert(learningReviewConsoleAvailable(new Request("https://solenosai.netlify.app/api/ops/learning-review/aggregates")), "explicit production enablement permits reviewer console");
+  process.env.CONTEXT = previousContext;
+  process.env.SOLENOS_LEARNING_REVIEW_CONSOLE_ENABLED = previousConsoleEnabled;
+  process.env.NODE_ENV = previousNodeEnv;
+
+  const loginRoute = fs.readFileSync(path.join(root, "src/app/api/ops/learning-review/session/route.ts"), "utf8");
+  const proxyRoute = fs.readFileSync(path.join(root, "src/app/api/ops/learning-review/[...resource]/route.ts"), "utf8");
+  const reviewPage = fs.readFileSync(path.join(root, "src/app/ops/learning-review/page.tsx"), "utf8");
+  assert(loginRoute.includes("httpOnly: true") && loginRoute.includes('sameSite: "strict"'), "reviewer session must be HttpOnly and SameSite strict");
+  assert(loginRoute.includes("sameOrigin(request)") && loginRoute.includes("learningReviewConsoleAvailable(request)"), "reviewer login must enforce origin and deployment gates");
+  assert(proxyRoute.includes("const token = jar.get(COOKIE)?.value"), "reviewer credential must be read only server-side");
+  assert(proxyRoute.includes("function allowed") && proxyRoute.includes("sameOrigin(request)"), "reviewer proxy must enforce endpoint allowlist and CSRF origin checks");
+  assert(!reviewPage.includes("localStorage") && !reviewPage.includes("sessionStorage") && !reviewPage.includes("NEXT_PUBLIC_"), "reviewer token must not enter browser storage or public env");
+  assert(reviewPage.includes("Submit verification") && reviewPage.includes("Recompute aggregates"), "reviewer console must expose guarded review operations");
 
   console.log("verify:ops-console OK");
 }
