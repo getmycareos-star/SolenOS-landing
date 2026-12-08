@@ -66,7 +66,7 @@ function reportedCapacityLevel(signals: readonly AdaptationSignal[]): "normal" |
     latest.data.respite_need === "urgent" ||
     latest.data.responsibility_difficulty === "unmanageable";
   if (severe) return "very_limited";
-  const pressureCount = [
+  const pressureDimensions: Array<[string, string[]]> = [
     ["emotional_exhaustion", ["moderate", "high", "severe"]],
     ["stress_overwhelm", ["somewhat_overwhelmed", "overwhelmed", "unable_to_manage"]],
     ["sleep", ["disrupted", "severely_disrupted"]],
@@ -76,8 +76,11 @@ function reportedCapacityLevel(signals: readonly AdaptationSignal[]): "normal" |
     ["condition_understanding", ["some_questions", "uncertain", "needs_explanation"]],
     ["responsibility_difficulty", ["difficult", "very_difficult", "unmanageable"]],
     ["respite_need", ["would_help", "needed", "urgent"]],
-  ].filter(([key, values]) => (values as string[]).includes(String(latest.data[key]))).length;
-  return pressureCount >= 2 ? "limited" : pressureCount === 1 ? "limited" : null;
+  ];
+  const pressureCount = pressureDimensions.filter(([key, values]) =>
+    values.includes(String(latest.data[key]))
+  ).length;
+  return pressureCount > 0 ? "limited" : null;
 }
 
 export function buildAdaptationPolicy(input: {
