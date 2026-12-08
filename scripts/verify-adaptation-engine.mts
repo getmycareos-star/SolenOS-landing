@@ -254,6 +254,13 @@ assert(adaptationCardSource.includes('<option value="never">Don\'t ask me</optio
   "caregivers can opt out of wellbeing prompts");
 assert(adaptationCardSource.includes("automatic wellbeing prompts are not enabled"),
   "the interface does not imply an inactive scheduler is running");
+assert(adaptationCardSource.includes("shouldOfferCheckIn"),
+  "check-in offers are gated by the caregiver's selected cadence");
+assert(adaptationCardSource.includes('checkInFrequency === "weekly"'),
+  "weekly prompts require explicit caregiver preference");
+assert(adaptationCardSource.includes('checkInFrequency === "when_needed" && capacityPressureReported'),
+  "when-needed prompts require a caregiver-reported capacity pressure state");
+
 
 assert(adaptationCardSource.includes("What SolenOS understood from your answers"),
   "caregivers can review the plain-language interpretation of their own reports");
