@@ -261,6 +261,14 @@ assert(documentReviewSource.includes("See which pages need attention"),
 assert(documentReviewSource.includes("documentExtractionIsComplete(analysis)"),
   "document extraction completeness remains a prerequisite for evidence review");
 
+const adaptationHookSource = fs.readFileSync("src/lib/adaptation-engine/use-adaptation-policy.ts", "utf8");
+assert(adaptationHookSource.includes("loadCaregiverCapacityAssessment()"),
+  "workspace adaptation consumes the correction-aware backend assessment");
+assert(adaptationHookSource.includes("capacityAssessment === null"),
+  "raw capacity events are not reused when correction-aware assessment is unavailable");
+assert(adaptationHookSource.includes("caregiverCapacityAssessment: capacityAssessment"),
+  "the backend assessment drives the shared adaptation policy");
+
 const dailyCareSource = fs.readFileSync("src/app/workspace/daily-care/page.tsx", "utf8");
 assert(dailyCareSource.includes("useCaregiverAdaptationPolicy"),
   "Daily Care uses the shared adaptation policy");
