@@ -15,6 +15,7 @@ type VoiceEntry = {
   freshness_explanation?: string | null;
   reviewed_at?: string | null;
   event_time_text?: string | null;
+  review_after_days?: number | null;
   recorded_at?: string | null;
   source_context?: { kind?: string; category?: string; source_kind?: string; contributor_label?: string; communication_method?: string | null; communication_certainty?: string | null; support_used?: string | null; support_provided?: string | null; record_kind?: string; decision_under_consideration?: string; decision_context?: string | null; participation?: string; person_expression?: string | null; outcome?: string; relationship_to_wishes?: string; rationale?: string | null; unresolved_questions?: string | null; assent_inferred?: boolean } | null;
 };
@@ -121,6 +122,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
   const [supportUsed, setSupportUsed] = useState("");
   const [contributor, setContributor] = useState("");
   const [eventDate, setEventDate] = useState("");
+  const [reviewAfterDays, setReviewAfterDays] = useState("90");
   const [decisionUnderConsideration, setDecisionUnderConsideration] = useState("");
   const [decisionParticipation, setDecisionParticipation] = useState("unable_to_determine");
   const [decisionOutcome, setDecisionOutcome] = useState("not_recorded");
@@ -245,7 +247,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
     return () => { requestVersion.current += 1; };
   }, [load]);
 
-  const resetForm = () => { setContent(""); setContributor(""); setEventDate(""); setCorrectionReason(""); setCommunicationMethod("not_recorded"); setCommunicationCertainty("not_assessed"); setSupportUsed(""); setDecisionUnderConsideration(""); setDecisionParticipation("unable_to_determine"); setDecisionOutcome("not_recorded"); setDecisionRelation("not_assessed"); setPersonExpression(""); setDecisionRationale(""); setUnresolvedQuestions(""); decisionRequestKey.current = null; decisionRequestFingerprint.current = null; setCorrecting(null); };
+  const resetForm = () => { setContent(""); setContributor(""); setEventDate(""); setReviewAfterDays("90"); setCorrectionReason(""); setCommunicationMethod("not_recorded"); setCommunicationCertainty("not_assessed"); setSupportUsed(""); setDecisionUnderConsideration(""); setDecisionParticipation("unable_to_determine"); setDecisionOutcome("not_recorded"); setDecisionRelation("not_assessed"); setPersonExpression(""); setDecisionRationale(""); setUnresolvedQuestions(""); decisionRequestKey.current = null; decisionRequestFingerprint.current = null; setCorrecting(null); };
   const save = async () => {
     const scope = personId;
     const text = content.trim();
@@ -305,6 +307,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           communication_certainty: ["direct_expression", "historical_person_statement"].includes(sourceKind) ? communicationCertainty : null,
           support_used: ["direct_expression", "historical_person_statement"].includes(sourceKind) ? supportUsed.trim() || null : null,
           event_time_text: eventDate || null,
+          review_after_days: category === "decision_participation" ? null : Number(reviewAfterDays),
           correction_reason: correctionReason.trim(),
           expected_assertion_status: correcting.assertion_status || "reported",
           expected_asserted_value: correcting.asserted_value || correcting.source_text || "",
@@ -348,6 +351,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
             support_used: ["direct_expression", "historical_person_statement"].includes(sourceKind) ? supportUsed.trim() || null : null,
           },
           event_time_text: eventDate || null,
+          review_after_days: Number(reviewAfterDays),
           epistemic_state: sourceKind === "caregiver_interpretation" ? "uncertain" : "reported",
         });
       }
@@ -457,6 +461,16 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           <input className="mt-1 w-full rounded-lg border p-2" type="date" required={sourceKind === "historical_person_statement"} value={eventDate} onChange={(event) => setEventDate(event.target.value)} />
         </label>
       </div>
+      {category !== "decision_participation" && <label className="block text-sm">When should this information be checked again?
+        <select className="mt-1 w-full rounded-lg border p-2" value={reviewAfterDays} onChange={(event) => setReviewAfterDays(event.target.value)}>
+          <option value="30">In 30 days</option>
+          <option value="90">In 90 days</option>
+          <option value="180">In 6 months</option>
+          <option value="365">In 1 year</option>
+          <option value="730">In 2 years</option>
+        </select>
+        <p className="mt-1 text-xs text-gray-600">This does not automatically expire the entry. It tells SolenOS when to ask for a fresh check.</p>
+      </label>}
       {category === "decision_participation" && <div className="grid gap-3 sm:grid-cols-2 rounded-lg border p-3">
         <label className="block text-sm sm:col-span-2">What care decision was being considered?
           <input className="mt-1 w-full rounded-lg border p-2" value={decisionUnderConsideration} onChange={(event) => setDecisionUnderConsideration(event.target.value)} maxLength={1000} placeholder="For example: Whether to change the morning routine" />
