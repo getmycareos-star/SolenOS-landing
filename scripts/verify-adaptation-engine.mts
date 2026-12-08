@@ -266,6 +266,8 @@ assert(adaptationCardSource.includes('checkInFrequency === "when_needed" && capa
 
 assert(adaptationCardSource.includes("What SolenOS understood from your answers"),
   "caregivers can review the plain-language interpretation of their own reports");
+assert(adaptationCardSource.includes("current summary couldn't be refreshed yet"),
+  "successful writes are not falsely reported as failed when a follow-up read is unavailable");
 assert(adaptationCardSource.includes("You can correct or withdraw your latest check-in below."),
   "caregivers are given a direct correction and withdrawal path");
 assert(adaptationCardSource.includes("No assumptions have been made."),
