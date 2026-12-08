@@ -16,7 +16,7 @@ type VoiceEntry = {
   reviewed_at?: string | null;
   event_time_text?: string | null;
   recorded_at?: string | null;
-  source_context?: { kind?: string; category?: string; source_kind?: string; contributor_label?: string; communication_method?: string | null; support_used?: string | null; support_provided?: string | null; record_kind?: string; decision_under_consideration?: string; decision_context?: string | null; participation?: string; person_expression?: string | null; outcome?: string; relationship_to_wishes?: string; rationale?: string | null; unresolved_questions?: string | null; assent_inferred?: boolean } | null;
+  source_context?: { kind?: string; category?: string; source_kind?: string; contributor_label?: string; communication_method?: string | null; communication_certainty?: string | null; support_used?: string | null; support_provided?: string | null; record_kind?: string; decision_under_consideration?: string; decision_context?: string | null; participation?: string; person_expression?: string | null; outcome?: string; relationship_to_wishes?: string; rationale?: string | null; unresolved_questions?: string | null; assent_inferred?: boolean } | null;
 };
 
 const CATEGORIES = [
@@ -377,6 +377,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
     setDecisionRationale(entry.source_context?.rationale || "");
     setUnresolvedQuestions(entry.source_context?.unresolved_questions || "");
     setCommunicationMethod((entry.source_context?.communication_method as (typeof COMMUNICATION_METHODS)[number][0]) || "not_recorded");
+    setCommunicationCertainty((entry.source_context?.communication_certainty as (typeof COMMUNICATION_CERTAINTIES)[number][0]) || "not_assessed");
     setSupportUsed(entry.source_context?.support_used || entry.source_context?.support_provided || "");
     setError(null); setNotice(null);
   };
@@ -557,7 +558,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
               {context.unresolved_questions && <p><strong>Unresolved:</strong> {context.unresolved_questions}</p>}
               <p className="text-amber-800">This record does not establish consent or agreement. Silence or lack of response is not treated as assent.</p>
             </div>}
-            <p className="text-xs text-muted-foreground">{sourceLabel}{context.contributor_label ? ` · ${context.contributor_label}` : ""}{context.communication_method && context.communication_method !== "not_recorded" ? ` · ${COMMUNICATION_METHODS.find(([value]) => value === context.communication_method)?.[1] || "Communication method recorded"}` : ""}{(context.support_used || context.support_provided) ? ` · Support: ${context.support_used || context.support_provided}` : ""} · Event date: {entry.event_time_text || "Not recorded"} · Saved: {displayDate(entry.recorded_at)}</p>
+            <p className="text-xs text-muted-foreground">{sourceLabel}{context.contributor_label ? ` · ${context.contributor_label}` : ""}{context.communication_method && context.communication_method !== "not_recorded" ? ` · ${COMMUNICATION_METHODS.find(([value]) => value === context.communication_method)?.[1] || "Communication method recorded"}` : ""}{context.communication_certainty ? ` · Meaning: ${COMMUNICATION_CERTAINTIES.find(([value]) => value === context.communication_certainty)?.[1] || context.communication_certainty}` : ""}{(context.support_used || context.support_provided) ? ` · Support: ${context.support_used || context.support_provided}` : ""} · Event date: {entry.event_time_text || "Not recorded"} · Saved: {displayDate(entry.recorded_at)}</p>
             {context.source_kind === "direct_expression" && <p className="text-xs text-amber-800">A caregiver recorded this as an expression from the person. The wording has not been verified as exact, and it has not been confirmed as the person’s current wish or preference.</p>}
             {context.source_kind === "historical_person_statement" && <p className="text-xs text-amber-800">This is a historical statement attributed to the person at an earlier time. It is not automatically treated as their current wish or preference.</p>}
             {(canCorrect || canWithdraw) && <div className="space-y-2">
