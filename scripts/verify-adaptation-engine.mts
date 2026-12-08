@@ -255,6 +255,10 @@ assert(adaptationCardSource.includes('<option value="never">Don\'t ask me</optio
 assert(adaptationCardSource.includes("automatic wellbeing prompts are not enabled"),
   "the interface does not imply an inactive scheduler is running");
 
+assert(adaptationCardSource.includes("What SolenOS understood from your answers"),
+  "caregivers can review the plain-language interpretation of their own reports");
+assert(adaptationCardSource.includes("You can correct or withdraw your latest check-in below."),
+  "caregivers are given a direct correction and withdrawal path");
 assert(adaptationCardSource.includes("No assumptions have been made."),
   "missing wellbeing evidence is not treated as recovery");
 assert(adaptationCardSource.includes("not app activity or psychological monitoring"),
