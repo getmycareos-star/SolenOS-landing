@@ -54,8 +54,8 @@ function reportedCapacityLevel(signals: readonly AdaptationSignal[]): "normal" |
     .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))[0];
   if (!latest) return null;
   const value = latest.data.capacity;
-  if (value === "very_limited" || value === "limited" || value === "normal") return value;
-  if (latest.kind === "recovery_reported") return null;
+  if (value === "very_limited") return "very_limited";
+  if (latest.kind === "recovery_reported") return value === "normal" ? "normal" : null;
 
   // Explicit wellbeing answers may reduce nonessential interaction load.
   // They are caregiver disclosures, never inferred from product telemetry.
@@ -80,7 +80,8 @@ function reportedCapacityLevel(signals: readonly AdaptationSignal[]): "normal" |
   const pressureCount = pressureDimensions.filter(([key, values]) =>
     values.includes(String(latest.data[key]))
   ).length;
-  return pressureCount > 0 ? "limited" : null;
+  if (pressureCount > 0 || value === "limited") return "limited";
+  return value === "normal" ? "normal" : null;
 }
 
 export function buildAdaptationPolicy(input: {
