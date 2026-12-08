@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getBackendOrigin } from "@/lib/backend-origin";
+import { learningReviewConsoleAvailable } from "@/lib/ops-console/learning-review-access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,6 +29,7 @@ function allowed(method: string, parts: string[]): boolean {
 }
 
 async function proxy(request: Request, context: { params: Promise<{ resource: string[] }> }) {
+  if (!learningReviewConsoleAvailable(request)) return NextResponse.json({ detail: "Reviewer console is disabled in this deployment." }, { status: 404 });
   if (request.method !== "GET" && !sameOrigin(request)) {
     return NextResponse.json({ detail: "Cross-origin reviewer actions are not allowed." }, { status: 403 });
   }
