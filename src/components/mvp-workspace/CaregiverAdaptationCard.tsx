@@ -168,6 +168,17 @@ export function CaregiverAdaptationCard() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const latestReportAgeMs = latestCapacityReport
+    ? Date.now() - Date.parse(latestCapacityReport.occurred_at)
+    : Number.POSITIVE_INFINITY;
+  const checkInDue = latestReportAgeMs >= 7 * 24 * 60 * 60 * 1000;
+  const capacityPressureReported = Boolean(capacityAssessment && [
+    "emerging_pressure", "increasing_strain", "sustainability_concern",
+  ].includes(capacityAssessment.state));
+  const shouldOfferCheckIn = checkInDue && (
+    checkInFrequency === "weekly" ||
+    (checkInFrequency === "when_needed" && capacityPressureReported)
+  );
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -635,6 +646,7 @@ export function CaregiverAdaptationCard() {
         <p>{family.responsibilities.explicitly_accepted} responsibilities are explicitly accepted; {family.responsibilities.pending_confirmation} still need confirmation; {family.responsibilities.identified_gaps} identified gaps; {family.responsibilities.ambiguous_or_conflicting} unclear or conflicting responsibilities.</p>
         <p>{family.interpretation}</p>
       </div>}
+      {shouldOfferCheckIn && <p className="mobile-settings-hint" role="status">Would a quick check-in about caregiving be useful? It is optional. You can skip it or change how often SolenOS asks.</p>}
       <details className="mobile-settings-hint">
         <summary><strong>How are you doing with caregiving? (Optional)</strong></summary>
         <p>You can share as much or as little as you want. SolenOS uses only the answers you choose to share. Skipping this has no effect on your access or care record.</p>
