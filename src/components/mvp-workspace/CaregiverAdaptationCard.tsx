@@ -16,8 +16,10 @@ import {
   recordWorkflowDurationBaseline,
   loadAdaptationOutcomeSummary,
   loadCaregiverCapacityAssessment,
+  loadAdaptationEvents,
   type AdaptationOutcomeSummary,
   type CaregiverCapacityAssessment,
+  type PersistedAdaptationEvent,
   loadAdaptationRevisions,
   restoreAdaptationRevision,
   type AdaptationBurdenReport,
@@ -62,6 +64,7 @@ export function CaregiverAdaptationCard() {
   const [feedback, setFeedback] = useState<"helpful" | "not_helpful" | "">("");
   const [feedbackSaving, setFeedbackSaving] = useState(false);
   const [capacityAssessment, setCapacityAssessment] = useState<CaregiverCapacityAssessment | null>(null);
+  const [latestCapacityReport, setLatestCapacityReport] = useState<PersistedAdaptationEvent | null>(null);
   const [wellbeing, setWellbeing] = useState({
     emotional_exhaustion: "unknown",
     stress_overwhelm: "unknown",
@@ -79,13 +82,14 @@ export function CaregiverAdaptationCard() {
     setError("");
     try {
       await ensureAnonymousSession();
-      const [saved, familySummary, history, availabilityReports, outcomeSummary, capacityAssessmentResult] = await Promise.all([
+      const [saved, familySummary, history, availabilityReports, outcomeSummary, capacityAssessmentResult, adaptationEvents] = await Promise.all([
         loadAdaptationProfile(),
         loadFamilyCapacitySummary().catch(() => null),
         loadAdaptationRevisions().catch(() => []),
         loadFamilyAvailabilityReports().catch(() => []),
         loadAdaptationOutcomeSummary().catch(() => null),
         loadCaregiverCapacityAssessment().catch(() => null),
+        loadAdaptationEvents().catch(() => []),
       ]);
       setProfile(saved);
       const savedCapacity = saved.capacity_state.available_time;
@@ -99,6 +103,14 @@ export function CaregiverAdaptationCard() {
       setFamilyAvailability(availabilityReports);
       setOutcomes(outcomeSummary);
       setCapacityAssessment(capacityAssessmentResult);
+      const supersededIds = new Set(adaptationEvents
+        .filter((item) => item.event_type === "capacity_check_in" && typeof item.event_data.target_event_id === "string")
+        .map((item) => String(item.event_data.target_event_id)));
+      setLatestCapacityReport(adaptationEvents.find((item) =>
+        item.event_type === "capacity_check_in" &&
+        !item.event_data.report_action &&
+        !supersededIds.has(item.id)
+      ) ?? null);
       setRevisions(history);
     } catch {
       setError("We couldn't load your support preferences. Check your connection and try again.");
@@ -222,6 +234,82 @@ export function CaregiverAdaptationCard() {
     }
   };
 
+  const refreshCapacityAssessment = async () => {
+    const [assessment, events] = await Promise.all([
+      loadCaregiverCapacityAssessment(),
+      loadAdaptationEvents(),
+    ]);
+    setCapacityAssessment(assessment);
+    const supersededIds = new Set(events
+      .filter((item) => item.event_type === "capacity_check_in" && typeof item.event_data.target_event_id === "string")
+      .map((item) => String(item.event_data.target_event_id)));
+    setLatestCapacityReport(events.find((item) =>
+      item.event_type === "capacity_check_in" &&
+      !item.event_data.report_action &&
+      !supersededIds.has(item.id)
+    ) ?? null);
+  };
+
+  const withdrawLatestCapacityReport = async () => {
+    if (!latestCapacityReport) return;
+    setFeedbackSaving(true);
+    try {
+      await recordAdaptationEvent({
+        event_type: "capacity_check_in",
+        source: "caregiver_report",
+        event_data: {
+          capacity: "unknown",
+          report_action: "withdraw",
+          target_event_id: latestCapacityReport.id,
+        },
+      });
+      await refreshCapacityAssessment();
+      show("Your latest check-in was withdrawn from the current assessment.", "success");
+    } catch {
+      show("Your check-in couldn't be withdrawn. No existing report was changed.", "error");
+    } finally {
+      setFeedbackSaving(false);
+    }
+  };
+
+  const correctLatestCapacityReport = async () => {
+    if (!latestCapacityReport) return;
+    const corrected = Object.fromEntries(
+      Object.entries(wellbeing).filter(([, value]) => value !== "unknown"),
+    );
+    if (Object.keys(corrected).length === 0) {
+      show("Choose at least one corrected answer.", "error");
+      return;
+    }
+    setFeedbackSaving(true);
+    try {
+      await recordAdaptationEvent({
+        event_type: "capacity_check_in",
+        source: "caregiver_report",
+        event_data: {
+          capacity: "unknown",
+          report_action: "correct",
+          target_event_id: latestCapacityReport.id,
+          ...corrected,
+        },
+      });
+      await refreshCapacityAssessment();
+      setWellbeing({
+        emotional_exhaustion: "unknown",
+        stress_overwhelm: "unknown",
+        care_confidence: "unknown",
+        condition_understanding: "unknown",
+        responsibility_difficulty: "unknown",
+        respite_need: "unknown",
+      });
+      show("Your correction was saved. The earlier report remains in the history but is no longer used in the current assessment.", "success");
+    } catch {
+      show("Your correction couldn't be saved. The earlier report remains unchanged.", "error");
+    } finally {
+      setFeedbackSaving(false);
+    }
+  };
+
   const saveWellbeingCheckIn = async () => {
     const reported = Object.fromEntries(
       Object.entries(wellbeing).filter(([, value]) => value !== "unknown"),
@@ -244,7 +332,7 @@ export function CaregiverAdaptationCard() {
           ...reported,
         },
       });
-      setCapacityAssessment(await loadCaregiverCapacityAssessment());
+      await refreshCapacityAssessment();
       setWellbeing({
         emotional_exhaustion: "unknown",
         stress_overwhelm: "unknown",
@@ -486,7 +574,11 @@ export function CaregiverAdaptationCard() {
             <option value="unknown">Prefer not to say</option><option value="not_needed">Not right now</option><option value="would_help">It would help</option><option value="needed">I need it</option><option value="urgent">I need help urgently</option>
           </select>
         </label>
-        <Button variant="secondary" disabled={loading || feedbackSaving} loading={feedbackSaving} onClick={() => void saveWellbeingCheckIn()}>Save optional check-in</Button>
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+          <Button variant="secondary" disabled={loading || feedbackSaving} loading={feedbackSaving} onClick={() => void saveWellbeingCheckIn()}>Save optional check-in</Button>
+          {latestCapacityReport && <Button variant="secondary" disabled={loading || feedbackSaving} onClick={() => void correctLatestCapacityReport()}>Correct latest check-in using selected answers</Button>}
+          {latestCapacityReport && <Button variant="secondary" disabled={loading || feedbackSaving} onClick={() => void withdrawLatestCapacityReport()}>Withdraw latest check-in</Button>}
+        </div>
         {capacityAssessment && <div role="status" className="mobile-settings-hint">
           <strong>What SolenOS can currently understand</strong>
           <p>{capacityAssessment.state === "insufficient_information" ? "There isn't enough recent information for an assessment. No assumptions have been made." : capacityAssessment.state === "no_current_pressure_reported" ? "Your recent answers do not report current capacity pressure. This is not a clinical assessment." : capacityAssessment.state === "emerging_pressure" ? "One area of difficulty has been reported. Would practical support help?" : capacityAssessment.state === "increasing_strain" ? "More than one area of difficulty, or a repeated concern, has been reported. Consider whether some practical support would help." : "Several serious or repeated difficulties have been reported. It may be worth discussing additional support or respite."}</p>
