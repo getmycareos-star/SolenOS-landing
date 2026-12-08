@@ -176,6 +176,22 @@ assert(adaptationCardSource.includes("recordWorkflowDurationBaseline"),
 assert(adaptationCardSource.includes("Save effort check-in"),
   "longitudinal effort evidence is caregiver-reported");
 
+assert(adaptationCardSource.includes("How emotionally exhausted have you felt?"),
+  "emotional exhaustion is voluntarily self-reported");
+assert(adaptationCardSource.includes("How confident do you feel handling the care responsibilities?"),
+  "care confidence is explicitly self-reported");
+assert(adaptationCardSource.includes("Would some time away from caregiving or extra help be useful?"),
+  "respite need is explicitly self-reported");
+assert(adaptationCardSource.includes("Correct latest check-in using selected answers"),
+  "caregivers can append a correction to their own report");
+assert(adaptationCardSource.includes("Withdraw latest check-in"),
+  "caregivers can withdraw their own report from active assessment");
+assert(adaptationCardSource.includes("No assumptions have been made."),
+  "missing wellbeing evidence is not treated as recovery");
+assert(adaptationCardSource.includes("not app activity or psychological monitoring"),
+  "the wellbeing UI discloses its non-surveillance evidence boundary");
+
+
 const naturalLanguageUpdateSource = fs.readFileSync("src/components/workflows/NaturalLanguageDailyUpdate.tsx", "utf8");
 assert(naturalLanguageUpdateSource.includes('recordProductUsageEvent("workflow_started", "daily_care"'),
   "Daily Care task timing starts when the caregiver begins an update");
