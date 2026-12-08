@@ -73,9 +73,12 @@ async function main(): Promise<void> {
   assert(!learningReviewConsoleAvailable(new Request("https://solenosai.netlify.app/api/ops/learning-review/aggregates")), "reviewer console is disabled by default in production");
   process.env.SOLENOS_LEARNING_REVIEW_CONSOLE_ENABLED = "true";
   assert(learningReviewConsoleAvailable(new Request("https://solenosai.netlify.app/api/ops/learning-review/aggregates")), "explicit production enablement permits reviewer console");
-  process.env.CONTEXT = previousContext;
-  process.env.SOLENOS_LEARNING_REVIEW_CONSOLE_ENABLED = previousConsoleEnabled;
-  process.env.NODE_ENV = previousNodeEnv;
+  if (previousContext === undefined) delete process.env.CONTEXT;
+  else process.env.CONTEXT = previousContext;
+  if (previousConsoleEnabled === undefined) delete process.env.SOLENOS_LEARNING_REVIEW_CONSOLE_ENABLED;
+  else process.env.SOLENOS_LEARNING_REVIEW_CONSOLE_ENABLED = previousConsoleEnabled;
+  if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+  else process.env.NODE_ENV = previousNodeEnv;
 
   const loginRoute = fs.readFileSync(path.join(root, "src/app/api/ops/learning-review/session/route.ts"), "utf8");
   const proxyRoute = fs.readFileSync(path.join(root, "src/app/api/ops/learning-review/[...resource]/route.ts"), "utf8");
