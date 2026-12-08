@@ -48,24 +48,49 @@ function recentSignals(signals: readonly AdaptationSignal[], now: number): Adapt
   });
 }
 
-function reportedCapacityLevel(signals: readonly AdaptationSignal[]): "normal" | "limited" | "very_limited" | null {
-  const latest = [...signals]
-    .filter((signal) => signal.source === "caregiver_report" && (signal.kind === "capacity_check_in" || signal.kind === "recovery_reported"))
-    .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))[0];
-  if (!latest) return null;
-  const value = latest.data.capacity;
-  if (value === "very_limited") return "very_limited";
-  if (latest.kind === "recovery_reported") return value === "normal" ? "normal" : null;
+export type CaregiverCapacityAssessmentSnapshot = {
+  dimensions?: Record<string, { status?: string; latest_value?: string | null }>;
+};
 
-  // Explicit wellbeing answers may reduce nonessential interaction load.
-  // They are caregiver disclosures, never inferred from product telemetry.
-  const severe = latest.data.emotional_exhaustion === "severe" ||
-    latest.data.stress_overwhelm === "unable_to_manage" ||
-    latest.data.sleep === "severely_disrupted" ||
-    latest.data.available_time === "very_limited" ||
-    latest.data.respite_need === "urgent" ||
-    latest.data.responsibility_difficulty === "unmanageable";
+function reportedCapacityLevel(
+  signals: readonly AdaptationSignal[],
+  assessment?: CaregiverCapacityAssessmentSnapshot | null,
+): "normal" | "limited" | "very_limited" | null {
+  const ordered = [...signals]
+    .filter((signal) => signal.source === "caregiver_report" && (signal.kind === "capacity_check_in" || signal.kind === "recovery_reported"))
+    .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt));
+  const latest = ordered[0];
+  const latestKnownCapacity = ordered.find((signal) =>
+    signal.data.capacity === "very_limited" ||
+    signal.data.capacity === "limited" ||
+    signal.data.capacity === "normal"
+  );
+  const dimensionValue = (key: string): string | null => {
+    if (assessment?.dimensions) {
+      const dimension = assessment.dimensions[key];
+      return dimension?.status === "reported" && typeof dimension.latest_value === "string"
+        ? dimension.latest_value
+        : null;
+    }
+    const signal = ordered.find((item) =>
+      typeof item.data[key] === "string" && item.data[key] !== "unknown"
+    );
+    return signal ? String(signal.data[key]) : null;
+  };
+
+  const availableTime = dimensionValue("available_time");
+  const severe = [
+    ["emotional_exhaustion", "severe"],
+    ["stress_overwhelm", "unable_to_manage"],
+    ["sleep", "severely_disrupted"],
+    ["available_time", "very_limited"],
+    ["care_confidence", "low"],
+    ["condition_understanding", "needs_explanation"],
+    ["responsibility_difficulty", "unmanageable"],
+    ["respite_need", "urgent"],
+  ].some(([key, value]) => dimensionValue(key) === value);
   if (severe) return "very_limited";
+
   const pressureDimensions: Array<[string, string[]]> = [
     ["emotional_exhaustion", ["moderate", "high", "severe"]],
     ["stress_overwhelm", ["somewhat_overwhelmed", "overwhelmed", "unable_to_manage"]],
@@ -78,21 +103,29 @@ function reportedCapacityLevel(signals: readonly AdaptationSignal[]): "normal" |
     ["respite_need", ["would_help", "needed", "urgent"]],
   ];
   const pressureCount = pressureDimensions.filter(([key, values]) =>
-    values.includes(String(latest.data[key]))
+    values.includes(String(dimensionValue(key)))
   ).length;
-  if (pressureCount > 0 || value === "limited") return "limited";
-  return value === "normal" ? "normal" : null;
+  if (pressureCount > 0 || availableTime === "limited" || latestKnownCapacity?.data.capacity === "limited") {
+    return "limited";
+  }
+  if (availableTime === "some" || availableTime === "available" || latestKnownCapacity?.data.capacity === "normal") {
+    return "normal";
+  }
+  if (latest?.kind === "recovery_reported" && latest.data.capacity === "normal") return "normal";
+  if (latestKnownCapacity?.data.capacity === "very_limited") return "very_limited";
+  return null;
 }
 
 export function buildAdaptationPolicy(input: {
   preferences?: AdaptationPreferences;
   signals?: readonly AdaptationSignal[];
+  caregiverCapacityAssessment?: CaregiverCapacityAssessmentSnapshot | null;
   now?: number;
 }): AdaptationPolicy {
   const now = input.now ?? Date.now();
   const preferences = input.preferences ?? {};
   const signals = recentSignals(input.signals ?? [], now);
-  const capacity = reportedCapacityLevel(signals);
+  const capacity = reportedCapacityLevel(signals, input.caregiverCapacityAssessment);
   const latestCapacitySignal = [...signals]
     .filter((signal) => signal.source === "caregiver_report" && (signal.kind === "capacity_check_in" || signal.kind === "recovery_reported"))
     .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))[0];
@@ -114,10 +147,13 @@ export function buildAdaptationPolicy(input: {
       Date.parse(latestBurdenSignal.occurredAt) > Date.parse(latestClearingCapacitySignal.occurredAt))
   );
   const caregiverNeedsUnderstanding = Boolean(
-    latestCapacitySignal &&
-    (
-      ["some_questions", "uncertain", "needs_explanation"].includes(String(latestCapacitySignal.data.condition_understanding)) ||
-      ["uncertain", "low"].includes(String(latestCapacitySignal.data.care_confidence))
+    ["some_questions", "uncertain", "needs_explanation"].includes(
+      String(input.caregiverCapacityAssessment?.dimensions?.condition_understanding?.latest_value ??
+        latestCapacitySignal?.data.condition_understanding)
+    ) ||
+    ["uncertain", "low"].includes(
+      String(input.caregiverCapacityAssessment?.dimensions?.care_confidence?.latest_value ??
+        latestCapacitySignal?.data.care_confidence)
     )
   );
   const explicitMinimal = capacity === "very_limited";
