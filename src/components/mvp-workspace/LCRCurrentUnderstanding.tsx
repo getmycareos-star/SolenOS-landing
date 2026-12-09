@@ -686,6 +686,7 @@ type FunctionalAbilityProfile = {
 
 type PersonUnderstanding = {
   engine_version?: string | null;
+  policy_version?: string | null;
   person_id: string;
   status: string;
   dimensions: Partial<Record<
