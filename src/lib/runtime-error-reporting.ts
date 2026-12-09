@@ -54,7 +54,7 @@ function createEventId(): string {
 }
 
 /**
- * Send only bounded diagnostic metadata. Never send error.message, stack,
+ * Send only bounded diagnostic metadata. Never send exception text, stack,
  * current URL/query, request/response bodies, bearer identity, or care content.
  */
 export function reportClientRuntimeError(input: RuntimeErrorInput): void {
