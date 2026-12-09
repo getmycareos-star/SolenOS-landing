@@ -511,9 +511,11 @@ export default function LearningReviewConsole() {
                         {item.status === "verified" && !executionPlans[id] && <button disabled={busy} onClick={() => void createExecutionPlan(id)}>Create execution plan</button>}
                         {item.status === "verified" && executionPlans[id] && (
                           <>
-                            {executionPlans[id].implementation_commit_sha
-                              ? <button disabled={busy} onClick={() => void authorizeRelease(id)}>Authorize release (no deploy)</button>
-                              : <button disabled={busy} onClick={() => void recordImplementation(id)}>Record implementation evidence</button>}
+                            {executionPlans[id].release_status === "not_authorized" && (
+                              executionPlans[id].implementation_commit_sha
+                                ? <button disabled={busy} onClick={() => void authorizeRelease(id)}>Authorize release (no deploy)</button>
+                                : <button disabled={busy} onClick={() => void recordImplementation(id)}>Record implementation evidence</button>
+                            )}
                             {executionPlans[id].release_status === "authorized" && <button disabled={busy} onClick={() => void updateRollback(id, "required")}>Require rollback</button>}
                             {executionPlans[id].rollback_status === "required" && <button disabled={busy} onClick={() => void updateRollback(id, "in_progress")}>Start rollback</button>}
                             {executionPlans[id].rollback_status === "in_progress" && <button disabled={busy} onClick={() => void updateRollback(id, "verified")}>Verify rollback</button>}
