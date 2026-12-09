@@ -153,6 +153,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
   const [cidePartialWarning, setCidePartialWarning] = useState(false);
   const [cideEmergencyWarning, setCideEmergencyWarning] = useState(false);
   const [cideSavingIds, setCideSavingIds] = useState<string[]>([]);
+  const [cideLifecycleReasons, setCideLifecycleReasons] = useState<Record<string, string>>({});
   const cideIdempotencyKeysRef = useRef<Map<string, string>>(new Map());
   const [patterns, setPatterns] = useState<PersistedPattern[]>([]);
   const [situations, setSituations] = useState<PersistedSituation[]>([]);
@@ -217,12 +218,15 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
     decision: CideDecision,
     eventType: CideOutcomeInput["event_type"],
     outcomeStatus: CideOutcomeInput["outcome_status"],
+    description?: string,
+    evidenceIds?: string[],
   ) => {
     if (cideSavingIds.includes(decision.id)) return;
     setCideSavingIds((current) => [...current, decision.id]);
     setCideError(null);
     try {
-      const retryKey = `${decision.id}:${eventType}:${outcomeStatus}`;
+      const linkedEvidenceIds = [...new Set((evidenceIds ?? []).filter(Boolean))].sort();
+      const retryKey = `${decision.id}:${eventType}:${outcomeStatus}:${description ?? ""}:${linkedEvidenceIds.join(",")}`;
       let idempotencyKey = cideIdempotencyKeysRef.current.get(retryKey);
       if (!idempotencyKey) {
         idempotencyKey = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
@@ -234,6 +238,8 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
         idempotency_key: idempotencyKey,
         event_type: eventType,
         outcome_status: outcomeStatus,
+        ...(description?.trim() ? { description: description.trim() } : {}),
+        ...(linkedEvidenceIds.length ? { evidence_ids: linkedEvidenceIds } : {}),
       }, personId);
       cideIdempotencyKeysRef.current.delete(retryKey);
       if (personIdRef.current !== personId) return;
@@ -787,6 +793,56 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
                     </ul>
                   </details>
                 ) : <p className="text-sm">No response or follow-up has been recorded yet.</p>}
+                <section className="space-y-2" aria-label="Decision progress">
+                  <p className="text-sm">
+                    {decision.lifecycle?.status === "resolved"
+                      ? "You marked this concern as resolved. This records your update; it does not confirm a medical resolution."
+                      : decision.lifecycle?.status === "partially_resolved"
+                        ? "You marked part of this concern as addressed. The remaining concern stays on record."
+                        : decision.lifecycle?.status === "reopened"
+                          ? "This concern has been reopened for review."
+                          : "This concern is still open."}
+                  </p>
+                  <label className="block text-sm">
+                    <span>Explain what has changed before updating this concern</span>
+                    <textarea
+                      className="mt-1 w-full"
+                      rows={2}
+                      value={cideLifecycleReasons[decision.id] ?? ""}
+                      onChange={(event) => setCideLifecycleReasons((current) => ({ ...current, [decision.id]: event.target.value }))}
+                      maxLength={4000}
+                      placeholder="For example, what was checked, what remains, or why it needs to be reviewed again."
+                    />
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {decision.lifecycle?.status === "resolved" || decision.lifecycle?.status === "partially_resolved" ? (
+                      <button
+                        type="button"
+                        className="lcr-text-action"
+                        disabled={saving || !(cideLifecycleReasons[decision.id] ?? "").trim()}
+                        onClick={() => void saveCideOutcome(decision, "decision_reopened", "reopened", cideLifecycleReasons[decision.id])}
+                      >Reopen this concern</button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className="lcr-text-action"
+                          disabled={saving || !(cideLifecycleReasons[decision.id] ?? "").trim() || !decision.evidence_ids?.length}
+                          onClick={() => void saveCideOutcome(decision, "decision_partially_resolved", "partially_resolved", cideLifecycleReasons[decision.id], decision.evidence_ids)}
+                        >Mark partly addressed</button>
+                        <button
+                          type="button"
+                          className="lcr-text-action"
+                          disabled={saving || !(cideLifecycleReasons[decision.id] ?? "").trim() || !decision.evidence_ids?.length}
+                          onClick={() => void saveCideOutcome(decision, "decision_resolved", "resolved", cideLifecycleReasons[decision.id], decision.evidence_ids)}
+                        >Mark resolved</button>
+                      </>
+                    )}
+                  </div>
+                  {!decision.evidence_ids?.length && decision.lifecycle?.status !== "resolved" && decision.lifecycle?.status !== "partially_resolved" ? (
+                    <p className="text-xs">A saved care record must be linked before this concern can be marked resolved. Add or link the supporting information first.</p>
+                  ) : null}
+                </section>
                 {decision.classification === "immediate_safety_concern" ? (
                   <details>
                     <summary>Update the person's current safety status</summary>
