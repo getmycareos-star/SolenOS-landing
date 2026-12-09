@@ -2494,6 +2494,9 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                         {record.person_voice_attribution?.currentness === "historical_not_current" && (
                           <small>This was expressed at an earlier time and is not confirmed as a current wish.</small>
                         )}
+                        {record.person_voice_attribution?.source_kind === "direct_expression" && (
+                          <small>Recorded as a direct expression; currentness has not been established.</small>
+                        )}
                         {record.information_visibility === "shared" && <small>Shared with the care team</small>}
                         {record.information_visibility === "private" && <small>Private to the caregiver who added it</small>}
                         {record.reporter_attributed && <small>Reported by a caregiver</small>}
@@ -2512,6 +2515,12 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                           <p className="lcr-entry-status">An AI-generated interpretation is awaiting review. It is not the person's own expression.</p>
                         ) : (
                           <p>{caregiverSafeAssistantText(record.content || record.title || "") || "Personal context was recorded."}</p>
+                        )}
+                        {record.person_voice_attribution?.currentness === "historical_not_current" && (
+                          <small>This was expressed at an earlier time and is not confirmed as a current wish.</small>
+                        )}
+                        {record.person_voice_attribution?.source_kind === "direct_expression" && (
+                          <small>Recorded as a direct expression; currentness has not been established.</small>
                         )}
                         {record.information_visibility === "shared" && <small>Shared with the care team</small>}
                         {record.information_visibility === "private" && <small>Private to the caregiver who added it</small>}
