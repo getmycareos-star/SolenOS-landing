@@ -43,6 +43,18 @@ import {
   withdrawResponsibilityTimeEstimate,
 } from "@/lib/adaptation-engine/persistence";
 
+function respiteRequestStatusLabel(request: AppointmentCoverageCoordination["respite_requests"][number]): string {
+  if (request.is_completed) return "Completed (caregiver-reported)";
+  switch (request.status) {
+    case "unconfirmed": return "Waiting for response";
+    case "accepted": return "Accepted";
+    case "rejected": return "Declined";
+    case "executed": return "Marked complete";
+    case "failed": return "Not completed";
+    default: return "Status unavailable";
+  }
+}
+
 function appointmentCoverageStatusLabel(status: AppointmentCoverageCoordination["items"][number]["coverage_status"]): string {
   switch (status) {
     case "no_explicit_coverage_record": return "No caregiver is listed yet";
@@ -1088,7 +1100,7 @@ export function CaregiverAdaptationCard() {
             {appointmentCoverage.respite_requests.map((request) => <li key={request.id}>
               {request.direction === "incoming" ? `From ${request.from_label}` : `To ${request.to_label}`} — {request.support_scope.replace(/_/g, " ")} for {request.planned_duration_hours} hours
               {request.effective_time ? ` starting ${new Date(request.effective_time).toLocaleString()}` : ""}
-              {" — "}{request.is_completed ? "Completed (caregiver-reported)" : request.status}
+              {" — "}{respiteRequestStatusLabel(request)}
               {request.can_respond && <>
                 <Button variant="secondary" disabled={respiteSaving} onClick={() => void respondRespiteRequest(request.id, "accept")}>Accept</Button>
                 <Button variant="secondary" disabled={respiteSaving} onClick={() => void respondRespiteRequest(request.id, "decline")}>Decline</Button>
