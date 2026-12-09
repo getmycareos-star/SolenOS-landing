@@ -444,7 +444,23 @@ export type AppointmentCoverageCoordination = {
     relationship: string;
     is_me: boolean;
   }>;
+  current_caregiver_profile_id: string | null;
+  person_id: string;
   can_manage_responsibilities: boolean;
+  can_manage_handoffs: boolean;
+  respite_requests: Array<{
+    id: string;
+    direction: "incoming" | "outgoing";
+    from_label: string;
+    to_label: string;
+    support_scope: string;
+    planned_duration_hours: number;
+    effective_time: string | null;
+    status: string;
+    is_completed: boolean;
+    can_respond: boolean;
+    can_complete: boolean;
+  }>;
   partial: boolean;
   as_of: string;
   window_days: number;
@@ -497,4 +513,39 @@ export async function completeAppointmentCoverage(
     `/caregiver/adaptation/appointments/${encodeURIComponent(appointmentId)}/coverage/${encodeURIComponent(coverageEventId)}/complete`,
     {},
   ) as { completion_evidence_status: string };
+}
+
+export async function createRespiteRequest(input: {
+  person_id: string;
+  from_caregiver_id: string;
+  to_caregiver_id: string;
+  support_scope: "night_supervision" | "daily_care" | "personal_care" | "medication_support" | "transport" | "appointment_support" | "other";
+  planned_duration_hours: number;
+  effective_time: string;
+}): Promise<{ id: string }> {
+  return await postJSON("/caregiver-handoffs", {
+    ...input,
+    responsibility_type: "respite_support",
+    handoff_kind: "respite",
+    scope: input.support_scope,
+    provenance: "caregiver_capacity_respite_request",
+  }) as { id: string };
+}
+
+export async function acceptRespiteRequest(handoffId: string): Promise<void> {
+  await postJSON(`/caregiver-handoffs/${encodeURIComponent(handoffId)}/accept`, {});
+}
+
+export async function declineRespiteRequest(handoffId: string): Promise<void> {
+  await postJSON(
+    `/caregiver-handoffs/${encodeURIComponent(handoffId)}/reject`,
+    { reason: "I am unavailable for this respite period." },
+  );
+}
+
+export async function completeRespiteRequest(handoffId: string): Promise<void> {
+  await postJSON(
+    `/caregiver-handoffs/${encodeURIComponent(handoffId)}/complete`,
+    { completion_evidence: "The assigned caregiver reports that the planned respite support was provided. This is not independently verified." },
+  );
 }
