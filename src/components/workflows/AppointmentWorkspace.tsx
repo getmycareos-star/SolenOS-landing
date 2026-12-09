@@ -808,6 +808,7 @@ export default function AppointmentWorkspace() {
         } else {
           setError("SolenOS could not confirm that your Care Record was left unchanged. Check your Care Record before relying on these suggestions.")
         }
+        completeProductUsageTask(measuredTask)
         return
       }
       setMessage((result.count || 0) + ' possible care updates were prepared from your saved appointment details. Nothing is added to your Care Record until you review and approve a suggested detail.')
