@@ -714,6 +714,7 @@ type PersonUnderstanding = {
     retrieval_complete?: boolean;
     baseline_retrieval_complete?: boolean;
     baseline_source_status?: string | null;
+    behavioural_retrieval_complete?: boolean;
     personhood_record_count?: number;
     history_coverage?: string | null;
     missing_information_count?: number;
@@ -2114,6 +2115,11 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
               This view brings together saved information about health, memory, mood, movement,
               everyday activities, treatment and what matters to the person.
             </p>
+            {projection.person_understanding.quality?.behavioural_retrieval_complete === false && (
+              <p className="lcr-entry-status">
+                Behaviour and mood records could not all be checked. This summary may miss changes in those areas.
+              </p>
+            )}
             {projection.person_understanding.quality?.baseline_retrieval_complete === false && (
               <p className="lcr-entry-status">
                 Some personal baseline records could not be checked. Usual patterns may be incomplete, so missing details should not be treated as evidence that nothing has changed.
