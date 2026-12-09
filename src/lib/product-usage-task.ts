@@ -6,6 +6,7 @@ export type ProductUsageTask = {
   workflow: MeasuredWorkflow;
   task_key: string;
   task_instance_id: string;
+  started_at_ms: number;
   adaptation_version?: string;
 };
 
@@ -29,6 +30,7 @@ export function beginProductUsageTask(
     workflow,
     task_key,
     task_instance_id: newTaskInstanceId(),
+    started_at_ms: Date.now(),
     ...(typeof properties.adaptation_version === "string"
       ? { adaptation_version: properties.adaptation_version }
       : {}),
@@ -45,8 +47,10 @@ export function completeProductUsageTask(
   task: ProductUsageTask,
   properties: Record<string, string | number | boolean> = {},
 ): void {
+  const elapsed = Date.now() - task.started_at_ms;
   recordProductUsageEvent("workflow_completed", task.workflow, {
     ...properties,
+    ...(elapsed >= 0 && elapsed <= 30 * 60 * 1000 ? { task_elapsed_ms: elapsed } : {}),
     task_key: task.task_key,
     task_instance_id: task.task_instance_id,
     ...(task.adaptation_version ? { adaptation_version: task.adaptation_version } : {}),
@@ -58,8 +62,10 @@ export function failProductUsageTask(
   failure_code: string,
   properties: Record<string, string | number | boolean> = {},
 ): void {
+  const elapsed = Date.now() - task.started_at_ms;
   recordProductUsageEvent("save_failed", task.workflow, {
     ...properties,
+    ...(elapsed >= 0 && elapsed <= 30 * 60 * 1000 ? { task_elapsed_ms: elapsed } : {}),
     task_key: task.task_key,
     task_instance_id: task.task_instance_id,
     failure_code,
