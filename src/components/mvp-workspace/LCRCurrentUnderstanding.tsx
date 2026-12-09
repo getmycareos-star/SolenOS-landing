@@ -2321,7 +2321,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                               {record.outcome_status === "no_outcome_recorded_in_complete_retrieval" ? " No outcome was found in the complete history that was checked." : ""}
                             </p>
                             {record.event_time && <small>Decision date: {formatWhen(record.event_time)}</small>}
-                            {record.reported_by && <small>Recorded by a caregiver</small>}
+                            {record.reporter_attributed && <small>Recorded by a caregiver</small>}
                             {record.recorded_at && <small>Saved: {formatWhen(record.recorded_at)}</small>}
                           </div>
                         ))}
@@ -2426,7 +2426,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                       )}
                       {record.information_visibility === "shared" && <small>Shared with the care team</small>}
                       {record.information_visibility === "private" && <small>Private to the caregiver who added it</small>}
-                      {record.reported_by && <small>Reported by a caregiver</small>}
+                      {record.reporter_attributed && <small>Reported by a caregiver</small>}
                       {record.event_time && <small>When it happened: {formatWhen(record.event_time)}</small>}
                       {record.recorded_at && <small>Saved: {formatWhen(record.recorded_at)}</small>}
                     </div>
@@ -2460,7 +2460,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                           {record.information_visibility === "private" && (
                             <small>Private to the caregiver who added it</small>
                           )}
-                          {record.reported_by && <small>Reported by a caregiver</small>}
+                          {record.reporter_attributed && <small>Reported by a caregiver</small>}
                           {record.event_time && <small>When it happened: {formatWhen(record.event_time)}</small>}
                           {record.recorded_at && <small>Saved: {formatWhen(record.recorded_at)}</small>}
                         </div>
