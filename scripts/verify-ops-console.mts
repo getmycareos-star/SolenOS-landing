@@ -87,10 +87,12 @@ async function main(): Promise<void> {
   assert(loginRoute.includes("sameOrigin(request)") && loginRoute.includes("learningReviewConsoleAvailable(request)"), "reviewer login must enforce origin and deployment gates");
   assert(proxyRoute.includes("const token = jar.get(COOKIE)?.value"), "reviewer credential must be read only server-side");
   assert(proxyRoute.includes("function allowed") && proxyRoute.includes("sameOrigin(request)"), "reviewer proxy must enforce endpoint allowlist and CSRF origin checks");
+  assert(proxyRoute.includes('"decisions"') && proxyRoute.includes("/api/v1/learning/decisions/"), "decision API must be explicitly allowlisted and routed to the governed backend");
   assert(proxyRoute.includes('"profile"') && loginRoute.includes("/api/v1/learning/reviewer/profile"), "reviewer profile must be verified server-side");
   assert(reviewPage.includes('reviewerRole === "reviewer" || reviewerRole === "admin"'), "read-only reviewers must not see mutation controls");
   assert(!reviewPage.includes("localStorage") && !reviewPage.includes("sessionStorage") && !reviewPage.includes("NEXT_PUBLIC_"), "reviewer token must not enter browser storage or public env");
   assert(reviewPage.includes("Submit verification") && reviewPage.includes("Recompute aggregates"), "reviewer console must expose guarded review operations");
+  assert(reviewPage.includes("Accept priority") && reviewPage.includes("Create controlled proposal") && reviewPage.includes("decisions/assess"), "reviewer console must expose decision assessment, disposition and proposal conversion");
   assert(reviewPage.includes("async function createImprovement") && reviewPage.includes("/api/ops/learning-review/improvements"), "reviewer console must create controlled improvement proposals");
   assert(reviewPage.includes("success_criteria") && reviewPage.includes("baseline_metrics") && reviewPage.includes("stop_conditions"), "proposal creation must capture baseline, success criteria and stop conditions");
   assert(reviewPage.includes('name="aggregate_id" required') && reviewPage.includes('(data.aggregates || []).map'), "proposal creation must select an actual qualifying aggregate");
