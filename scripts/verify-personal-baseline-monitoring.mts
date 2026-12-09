@@ -271,6 +271,8 @@ console.log("PERSONAL_BASELINE_MONITORING_CONTRACT=PASS");
   assert.match(component, /Shared with the care team/);
   assert.match(component, /Private to the caregiver who added it/);
   assert.match(component, /record\.reporter_attributed/);
+  assert.match(component, /Preferences they have shared/);
+  assert.match(component, /Other personal context recorded/);
   assert.doesNotMatch(component, /record\.reported_by/);
   assert.match(component, /covered observation period and complete available source history/);
   assert.match(component, /This comparison is provisional and does not establish a usual pattern/);
