@@ -545,12 +545,29 @@ export type CideDecision = {
   created_at: string;
   supersedes_decision_id: string | null;
   outcomes: CideDecisionOutcome[];
+  lifecycle?: {
+    status: "open" | "partially_resolved" | "resolved" | "reopened" | string;
+    history: Array<{
+      from: string;
+      to: string;
+      event_type: string;
+      outcome_status: string | null;
+      description: string;
+      observed_at: string | null;
+      recorded_at: string | null;
+      evidence_count: number;
+      source_event_count: number;
+    }>;
+    last_updated_at: string | null;
+    is_caregiver_recorded: boolean;
+    clinical_resolution_established: false;
+  };
 };
 
 export type CideOutcomeInput = {
   idempotency_key: string;
-  event_type: "caregiver_response" | "action_planned" | "action_taken" | "professional_contacted" | "outcome_observed" | "decision_corrected" | "safety_status_checked";
-  outcome_status: "acknowledged" | "planned" | "completed" | "not_followed" | "unable_to_act" | "improved" | "worsened" | "unchanged" | "unknown" | "corrected" | "happening_now" | "not_happening_now" | "emergency_services_contacted";
+  event_type: "caregiver_response" | "action_planned" | "action_taken" | "professional_contacted" | "outcome_observed" | "decision_corrected" | "safety_status_checked" | "decision_partially_resolved" | "decision_resolved" | "decision_reopened";
+  outcome_status: "acknowledged" | "planned" | "completed" | "not_followed" | "unable_to_act" | "improved" | "worsened" | "unchanged" | "unknown" | "corrected" | "happening_now" | "not_happening_now" | "emergency_services_contacted" | "partially_resolved" | "resolved" | "reopened";
   description?: string;
   evidence_ids?: string[];
   source_event_ids?: string[];
