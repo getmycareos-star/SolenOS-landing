@@ -41,6 +41,12 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = 0 }: { 
   const pendingQueueId = useRef<string | null>(null);
   const measuredTaskInstance = useRef<string | null>(null);
   const measuredTaskAdaptationVersion = useRef<number | null>(null);
+  const measuredTaskStartedAt = useRef<number | null>(null);
+  const measuredTaskElapsedProperty = () => {
+    const startedAt = measuredTaskStartedAt.current;
+    const elapsed = startedAt === null ? -1 : Date.now() - startedAt;
+    return elapsed >= 0 && elapsed <= 30 * 60 * 1000 ? { task_elapsed_ms: elapsed } : {};
+  };
 
   useEffect(() => {
     const jobId = receipt?.jobId;
@@ -148,9 +154,11 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = 0 }: { 
               task_key: "record_daily_update",
               task_instance_id: measuredTaskInstance.current,
               adaptation_version: measuredTaskAdaptationVersion.current ?? adaptationVersion,
+              ...measuredTaskElapsedProperty(),
             });
             measuredTaskInstance.current = null;
             measuredTaskAdaptationVersion.current = null;
+            measuredTaskStartedAt.current = null;
           }
           pendingQueueId.current = null;
           setPendingLocal(false);
@@ -188,6 +196,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = 0 }: { 
       const instanceId = crypto.randomUUID();
       measuredTaskInstance.current = instanceId;
       measuredTaskAdaptationVersion.current = adaptationVersion;
+      measuredTaskStartedAt.current = Date.now();
       recordProductUsageEvent("workflow_started", "daily_care", {
         task_key: "record_daily_update",
         task_instance_id: instanceId,
@@ -264,9 +273,11 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = 0 }: { 
           task_key: "record_daily_update",
           task_instance_id: measuredTaskInstance.current,
           adaptation_version: measuredTaskAdaptationVersion.current ?? adaptationVersion,
+          ...measuredTaskElapsedProperty(),
         });
         measuredTaskInstance.current = null;
         measuredTaskAdaptationVersion.current = null;
+        measuredTaskStartedAt.current = null;
       }
 
       const medicationMentioned = /\b(medication|medicine|dose|dosage|prescription)\b/i.test(report);
@@ -387,7 +398,8 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = 0 }: { 
           task_key: "record_daily_update",
           task_instance_id: measuredTaskInstance.current,
           adaptation_version: measuredTaskAdaptationVersion.current ?? adaptationVersion,
-          failure_code: definitiveServerRejection ? "server_rejected" : "save_not_confirmed",
+          ...measuredTaskElapsedProperty(),
+          failure_code: "server_rejected",
         });
       }
       if (queueId) {
