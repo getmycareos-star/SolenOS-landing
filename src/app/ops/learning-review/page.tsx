@@ -410,10 +410,12 @@ export default function LearningReviewConsole() {
                         <p><strong>Priority:</strong> {String(item.priority_band || "unrated")} · {String(item.priority_score ?? "—")}/100 · {String(item.weakness_type || "unclassified")}</p>
                         <p><strong>Observed signal:</strong> {String(evidenceSnapshot.event_count ?? "—")} events across {String(evidenceSnapshot.distinct_people ?? "—")} distinct care recipients.</p>
                         {evidenceSnapshot.attempt_denominator_available === true ? (
+                          <>
                           <p><strong>Matched task failure rate:</strong> {String(evidenceSnapshot.task_failure_rate_pct)}% ({String(evidenceSnapshot.tasks_with_failure)} of {String(evidenceSnapshot.terminal_task_count)} terminal task instances; {String(evidenceSnapshot.attempt_distinct_people)} distinct people). This measures task instances with at least one failed save, not caregiver harm or causality.</p>
                           {typeof evidenceSnapshot.median_task_elapsed_seconds === "number" && (
                             <p><strong>Median task elapsed time:</strong> {String(evidenceSnapshot.median_task_elapsed_seconds)} seconds across {String(evidenceSnapshot.elapsed_task_count)} measured tasks. This is browser wall-clock time from start to completion or rejection, not active caregiver effort or proof of improved outcomes.</p>
                           )}
+                          </>
                         ) : (
                           <p><strong>Failure rate:</strong> Not calculated. A matched, privacy-thresholded task denominator is unavailable for this signal.</p>
                         )}
