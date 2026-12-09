@@ -790,7 +790,7 @@ export default function DocumentsPage() {
             ? Number((cause as { status?: unknown }).status)
             : null;
           const definitiveServerRejection = status === 400 || status === 409 || status === 422;
-          if ((!queueId || definitiveServerRejection)) {
+          if (definitiveServerRejection) {
             recordProductUsageEvent("save_failed", "documents", {
               task_key: "document_upload",
               task_instance_id: page.ingestionKey,
