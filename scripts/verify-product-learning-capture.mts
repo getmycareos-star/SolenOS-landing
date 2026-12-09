@@ -5,6 +5,7 @@ const client = fs.readFileSync("src/api/client.ts", "utf8");
 const feedback = fs.readFileSync("src/components/mvp-workspace/HelpImproveSolenos.tsx", "utf8");
 const companionFeedback = fs.readFileSync("src/components/mvp-workspace/UnderstandingFeedbackPrompt.tsx", "utf8");
 const dailyCareReview = fs.readFileSync("src/components/workflows/DailyCareQwen.tsx", "utf8");
+const dailyUpdate = fs.readFileSync("src/components/workflows/NaturalLanguageDailyUpdate.tsx", "utf8");
 const documentReview = fs.readFileSync("src/components/DocumentIntelligenceReview.tsx", "utf8");
 const feedbackHistory = fs.readFileSync("src/components/mvp-workspace/ProductLearningHistory.tsx", "utf8");
 const settingsPage = fs.readFileSync("src/app/workspace/settings/page.tsx", "utf8");
@@ -16,6 +17,12 @@ assert.ok(client.includes("idempotency_key: idempotencyKey"), "usage events must
 assert.ok(client.includes("if (res.status === 204) return null;"), "successful feedback withdrawal must handle an empty 204 response");
 assert.ok(client.includes('event_name: successful ? "api_write_succeeded" : "api_write_failed"'), "API outcomes must distinguish success and failure");
 assert.ok(client.includes('event_name: eventName'), "explicit workflow events must retain their allowlisted event type");
+assert.ok(dailyUpdate.includes('recordProductUsageEvent("workflow_started", "daily_care"'), "natural-language updates must record task starts");
+assert.ok(dailyUpdate.includes('recordProductUsageEvent("workflow_completed", "daily_care"'), "successful natural-language updates must close the same task instance");
+assert.ok(dailyUpdate.includes('recordProductUsageEvent("save_failed", "daily_care"'), "unqueueable failed saves must be measured against the task instance");
+assert.ok(dailyUpdate.includes("if (!queueId && measuredTaskInstance.current)"), "offline-queued writes must not be misclassified as failed saves");
+assert.ok(dailyUpdate.includes("task_instance_id: measuredTaskInstance.current"), "task outcomes must retain the task-instance correlation key");
+
 
 assert.ok(feedback.includes('postJSON("/learning/feedback"'), "global caregiver feedback must use the governed learning API");
 assert.ok(feedback.includes("data_improvement_consent !== true"), "global feedback must verify explicit opt-in");
