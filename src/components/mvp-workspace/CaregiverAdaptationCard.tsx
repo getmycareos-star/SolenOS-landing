@@ -336,7 +336,7 @@ export function CaregiverAdaptationCard() {
   };
 
   const submitRespiteRequest = async () => {
-    if (!appointmentCoverage?.current_caregiver_profile_id || !appointmentCoverage.person_id) return;
+    if (!appointmentCoverage?.can_manage_handoffs) return;
     const target = appointmentAssignees["__respite__"];
     const duration = Number(respiteDurationHours);
     const effective = new Date(respiteStartTime);
@@ -355,9 +355,7 @@ export function CaregiverAdaptationCard() {
     setRespiteSaving(true);
     try {
       await createRespiteRequest({
-        person_id: appointmentCoverage.person_id,
-        from_caregiver_id: appointmentCoverage.current_caregiver_profile_id,
-        to_caregiver_id: target,
+        caregiver_profile_id: target,
         support_scope: respiteSupportScope,
         planned_duration_hours: duration,
         effective_time: effective.toISOString(),
