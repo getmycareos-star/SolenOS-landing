@@ -789,7 +789,7 @@ export default function DocumentsPage() {
           const status = typeof cause === "object" && cause !== null && "status" in cause
             ? Number((cause as { status?: unknown }).status)
             : null;
-          const definitiveServerRejection = status === 400 || status === 409 || status === 422;
+          const definitiveServerRejection = status === 400 || status === 403 || status === 404 || status === 409 || status === 422;
           if (definitiveServerRejection) {
             recordProductUsageEvent("save_failed", "documents", {
               task_key: "document_upload",
