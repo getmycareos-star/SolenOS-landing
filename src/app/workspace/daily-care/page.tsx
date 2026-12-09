@@ -147,7 +147,7 @@ export default function DailyCarePage() {
                           <span className="daily-care-capture-option-copy"><strong>Note or observation</strong><span>Save something you noticed or want to remember.</span></span>
                         </button>
                       </div>
-                    </details>
+                    </details>}
                     <p className="daily-care-muted">You can describe a visit, hospital stay, change in routine or anything else that matters to care.</p>
                   </>
                 )}
