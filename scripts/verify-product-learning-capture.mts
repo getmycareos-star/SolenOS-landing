@@ -52,12 +52,14 @@ assert.ok(dailyUpdate.includes('recordProductUsageEvent("save_failed", "daily_ca
 assert.ok(dailyUpdate.includes("if (definitiveServerRejection && measuredTaskInstance.current)"), "ambiguous network and offline-pending writes must not be counted as failed tasks");
 assert.ok(dailyUpdate.includes("status === 400 || status === 403 || status === 404 || status === 409 || status === 422"), "only definitive server rejections must count as failed saves");
 assert.ok(dailyUpdate.includes("task_instance_id: measuredTaskInstance.current"), "task outcomes must retain the task-instance correlation key");
+assert.ok(dailyUpdate.includes("...measuredTaskElapsedProperty()"), "Daily Care task terminals must include bounded elapsed time");
 assert.ok(dailyUpdate.includes("previously offline-queued update is complete only after the"), "offline task completion must be tied to durable queue delivery");
 const documentWorkspace = fs.readFileSync("src/app/workspace/documents/page.tsx", "utf8");
 assert.ok(documentWorkspace.includes('recordProductUsageEvent("workflow_started", "documents"'), "each document upload must record a correlated start");
 assert.ok(documentWorkspace.includes('recordProductUsageEvent("workflow_completed", "documents"'), "persisted document uploads must close their task instance");
 assert.ok(documentWorkspace.includes('recordProductUsageEvent("save_failed", "documents"'), "failed document uploads must be measurable");
 assert.ok(documentWorkspace.includes("task_instance_id: page.ingestionKey"), "document upload outcomes must use the ingestion key as their task instance");
+assert.ok(documentWorkspace.includes("...taskElapsedProperty()"), "document upload terminals must include bounded elapsed time");
 assert.ok(documentWorkspace.includes("if (definitiveServerRejection)"), "ambiguous document upload failures must not be counted as confirmed task failures");
 
 
