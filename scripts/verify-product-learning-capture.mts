@@ -20,7 +20,8 @@ assert.ok(client.includes('event_name: eventName'), "explicit workflow events mu
 assert.ok(dailyUpdate.includes('recordProductUsageEvent("workflow_started", "daily_care"'), "natural-language updates must record task starts");
 assert.ok(dailyUpdate.includes('recordProductUsageEvent("workflow_completed", "daily_care"'), "successful natural-language updates must close the same task instance");
 assert.ok(dailyUpdate.includes('recordProductUsageEvent("save_failed", "daily_care"'), "unqueueable failed saves must be measured against the task instance");
-assert.ok(dailyUpdate.includes("if (!queueId && measuredTaskInstance.current)"), "offline-queued writes must not be misclassified as failed saves");
+assert.ok(dailyUpdate.includes("(!queueId || definitiveServerRejection) && measuredTaskInstance.current"), "network-pending writes must be excluded while definitive rejections are counted");
+assert.ok(dailyUpdate.includes("status === 400 || status === 409 || status === 422"), "only definitive server rejections must count as failed saves");
 assert.ok(dailyUpdate.includes("task_instance_id: measuredTaskInstance.current"), "task outcomes must retain the task-instance correlation key");
 
 
