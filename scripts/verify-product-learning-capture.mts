@@ -23,6 +23,12 @@ assert.ok(dailyUpdate.includes('recordProductUsageEvent("save_failed", "daily_ca
 assert.ok(dailyUpdate.includes("(!queueId || definitiveServerRejection) && measuredTaskInstance.current"), "network-pending writes must be excluded while definitive rejections are counted");
 assert.ok(dailyUpdate.includes("status === 400 || status === 409 || status === 422"), "only definitive server rejections must count as failed saves");
 assert.ok(dailyUpdate.includes("task_instance_id: measuredTaskInstance.current"), "task outcomes must retain the task-instance correlation key");
+const documentWorkspace = fs.readFileSync("src/app/workspace/documents/page.tsx", "utf8");
+assert.ok(documentWorkspace.includes('recordProductUsageEvent("workflow_started", "documents"'), "each document upload must record a correlated start");
+assert.ok(documentWorkspace.includes('recordProductUsageEvent("workflow_completed", "documents"'), "persisted document uploads must close their task instance");
+assert.ok(documentWorkspace.includes('recordProductUsageEvent("save_failed", "documents"'), "failed document uploads must be measurable");
+assert.ok(documentWorkspace.includes("task_instance_id: page.ingestionKey"), "document upload outcomes must use the ingestion key as their task instance");
+
 
 
 assert.ok(feedback.includes('postJSON("/learning/feedback"'), "global caregiver feedback must use the governed learning API");
