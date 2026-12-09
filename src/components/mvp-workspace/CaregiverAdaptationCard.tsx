@@ -165,6 +165,7 @@ export function CaregiverAdaptationCard() {
   const [taskMinutes, setTaskMinutes] = useState("");
   const [taskOccurrences, setTaskOccurrences] = useState("");
   const [supervisionHours, setSupervisionHours] = useState("");
+  const [allocationPercent, setAllocationPercent] = useState("");
   const [estimateSaving, setEstimateSaving] = useState(false);
   const [latestCapacityReport, setLatestCapacityReport] = useState<PersistedAdaptationEvent | null>(null);
   const [capacityReportRootId, setCapacityReportRootId] = useState<string | null>(null);
@@ -299,6 +300,16 @@ export function CaregiverAdaptationCard() {
     const minutes = taskMinutes.trim() === "" ? null : Number(taskMinutes);
     const occurrences = taskOccurrences.trim() === "" ? null : Number(taskOccurrences);
     const supervision = supervisionHours.trim() === "" ? null : Number(supervisionHours);
+    const selectedItem = responsibilityEstimates?.items.find((item) => item.responsibility_id === selectedResponsibilityId);
+    const allocation = allocationPercent.trim() === "" ? null : Number(allocationPercent);
+    if (selectedItem?.is_joint && minutes !== null && allocation === null) {
+      show("For a joint responsibility, enter the share of task time that you personally cover.", "error");
+      return;
+    }
+    if (allocation !== null && (!Number.isFinite(allocation) || allocation < 0 || allocation > 100)) {
+      show("Your share must be between 0 and 100 percent.", "error");
+      return;
+    }
     if ((minutes === null) !== (occurrences === null)) {
       show("Enter both task duration and weekly frequency, or leave both blank.", "error");
       return;
@@ -318,6 +329,7 @@ export function CaregiverAdaptationCard() {
       await saveResponsibilityTimeEstimate(selectedResponsibilityId, {
         estimated_minutes_per_occurrence: minutes,
         estimated_occurrences_per_week: occurrences,
+        allocation_percent: selectedItem?.is_joint && minutes !== null ? allocation : null,
         supervision_hours_per_week: supervision,
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
       });
@@ -325,6 +337,7 @@ export function CaregiverAdaptationCard() {
       setTaskMinutes("");
       setTaskOccurrences("");
       setSupervisionHours("");
+      setAllocationPercent("");
       const assessment = await loadCaregiverCapacityAssessment().catch(() => null);
       setCapacityAssessment(assessment);
       show("Your estimate was saved. It remains separate from measured task time.", "success");
@@ -821,11 +834,14 @@ export function CaregiverAdaptationCard() {
             </select>
           </label>
           {responsibilityEstimates.items.filter((item) => item.responsibility_id === selectedResponsibilityId).map((item) => <div key={item.responsibility_id}>
-            <p>Current report: {item.estimate_status === "reported" ? `${item.estimate?.estimated_weekly_minutes ?? "Not specified"} task minutes per week; ${item.estimate?.supervision_hours_per_week ?? "Not specified"} supervision hours per week` : item.estimate_status === "withdrawn" ? "Previous estimate withdrawn" : "No time estimate reported"}.</p>
+            <p>Current report: {item.estimate_status === "reported" ? `${item.is_joint ? item.estimate?.allocated_weekly_minutes ?? "Your share not quantified" : item.estimate?.estimated_weekly_minutes ?? "Not specified"} task minutes per week for your share; ${item.estimate?.supervision_hours_per_week ?? "Not specified"} separately reported supervision hours per week` : item.estimate_status === "withdrawn" ? "Previous estimate withdrawn" : "No time estimate reported"}.</p>
             {item.is_joint && <p>This is a joint responsibility. SolenOS does not assume what share belongs to you.</p>}
             {item.acceptance_status !== "explicit" && <p>This responsibility is not explicitly accepted. Its estimate is shown separately and is not proof that you agreed to own it.</p>}
             {item.estimate_status === "reported" && <Button variant="secondary" disabled={estimateSaving} onClick={() => void withdrawResponsibilityEstimate(item.responsibility_id)}>Withdraw current estimate</Button>}
           </div>)}
+          {responsibilityEstimates.items.find((item) => item.responsibility_id === selectedResponsibilityId)?.is_joint && <label className="mobile-settings-label">What share of this task do you personally cover? (0–100%)
+            <input className="mobile-settings-input" inputMode="decimal" type="number" min="0" max="100" step="1" value={allocationPercent} disabled={estimateSaving} onChange={(event) => setAllocationPercent(event.target.value)} placeholder="e.g. 50" />
+          </label>}
           <label className="mobile-settings-label">Minutes each time (optional)
             <input className="mobile-settings-input" inputMode="numeric" type="number" min="1" max="1440" value={taskMinutes} disabled={estimateSaving} onChange={(event) => setTaskMinutes(event.target.value)} placeholder="e.g. 20" />
           </label>
