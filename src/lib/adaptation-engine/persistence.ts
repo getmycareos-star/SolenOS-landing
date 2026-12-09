@@ -391,3 +391,75 @@ export async function withdrawResponsibilityTimeEstimate(responsibilityId: strin
     {},
   );
 }
+
+export type AppointmentCoverageCoordination = {
+  items: Array<{
+    appointment_id: string;
+    title: string;
+    scheduled_at: string | null;
+    scheduled_at_timezone: string | null;
+    status: string;
+    date_unknown: boolean;
+    coverage_status: "no_explicit_coverage_record" | "awaiting_confirmation" | "some_coverage_accepted" | "coverage_declined" | "coverage_withdrawn" | "coverage_status_unknown";
+    coverage_records: Array<{
+      coverage_event_id: string;
+      caregiver_profile_id: string | null;
+      caregiver_label: string;
+      is_mine: boolean;
+      coverage_role: "attend" | "transport" | "preparation" | "follow_up" | "supervision";
+      status: "proposed" | "accepted" | "declined" | "withdrawn" | "completed";
+      effective_from: string;
+      timezone: string;
+      recorded_at: string | null;
+    }>;
+  }>;
+  caregiver_options: Array<{
+    caregiver_profile_id: string;
+    label: string;
+    relationship: string;
+    is_me: boolean;
+  }>;
+  can_manage_responsibilities: boolean;
+  partial: boolean;
+  as_of: string;
+  window_days: number;
+  interpretation: string;
+};
+
+export async function loadAppointmentCoverageCoordination(): Promise<AppointmentCoverageCoordination> {
+  return await getJSON("/caregiver/adaptation/appointment-coverage/coordination") as AppointmentCoverageCoordination;
+}
+
+export async function proposeAppointmentCoverage(
+  appointmentId: string,
+  caregiverProfileId: string,
+  coverageRole: "attend" | "transport" | "preparation" | "follow_up" | "supervision",
+  timezone: string,
+): Promise<void> {
+  await postJSON(
+    `/caregiver/adaptation/appointments/${encodeURIComponent(appointmentId)}/coverage`,
+    { caregiver_profile_id: caregiverProfileId, coverage_role: coverageRole, timezone },
+  );
+}
+
+export async function respondToAppointmentCoverage(
+  appointmentId: string,
+  coverageEventId: string,
+  decision: "accepted" | "declined",
+  timezone: string,
+): Promise<void> {
+  await postJSON(
+    `/caregiver/adaptation/appointments/${encodeURIComponent(appointmentId)}/coverage/${encodeURIComponent(coverageEventId)}/respond`,
+    { decision, timezone },
+  );
+}
+
+export async function withdrawAppointmentCoverage(
+  appointmentId: string,
+  coverageEventId: string,
+): Promise<void> {
+  await postJSON(
+    `/caregiver/adaptation/appointments/${encodeURIComponent(appointmentId)}/coverage/${encodeURIComponent(coverageEventId)}/withdraw`,
+    {},
+  );
+}
