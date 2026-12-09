@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CheckCircle2, Clock3, Inbox, RefreshCw, Share2 } from "lucide-react";
 import { ApiResponseError, ensureAnonymousSession, getJSON, postJSON, putJSON } from "@/api/client";
+import { beginProductUsageTask, completeProductUsageTask, failProductUsageTask, isDefinitiveProductUsageFailure } from "@/lib/product-usage-task";
 import Link from "next/link";
 import { caregiverReadableCaptureText, caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText, caregiverStatusLabel } from "@/lib/caregiver-language";
 import { RecordState } from "@/components/ui/RecordState";
@@ -667,6 +668,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
       setPrepareError("Choose the saved appointment this briefing is for.");
       return;
     }
+    const measuredTask = beginProductUsageTask("handoffs", "handoff_action", { action: "prepare_draft", purpose: preparePurpose });
     setPreparing(true);
     setPrepareError("");
     setPrepareNotice("");
@@ -700,7 +702,9 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
           : "Draft saved with source availability and limitations. Review the available records; no information has been shared or added to the Care Record."
       );
       onResumeDraft?.(prepared);
-    } catch {
+      completeProductUsageTask(measuredTask);
+    } catch (cause) {
+      if (isDefinitiveProductUsageFailure(cause)) failProductUsageTask(measuredTask, "server_rejected");
       // Retain the same request ID. If the server saved the draft but the
       // response was interrupted, retrying retrieves that same persisted draft.
       setPrepareError("The care summary could not be prepared. Check your connection and try again. Your Care Record has not changed.");
@@ -711,6 +715,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
 
   async function saveDraftRevision() {
     if (!draft?.draft_id) return;
+    const measuredTask = beginProductUsageTask("handoffs", "handoff_action", { action: "save_draft_revision" });
     setBusy(true);
     setError("");
     setNotice("");
@@ -741,7 +746,9 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
       onResumeDraft?.(saved);
       setNotice("Your changes were saved. They have not been approved or shared.");
       await load();
+      completeProductUsageTask(measuredTask);
     } catch (saveError) {
+      if (isDefinitiveProductUsageFailure(saveError)) failProductUsageTask(measuredTask, "server_rejected");
       setError("Your changes could not be saved. Please try again.");
     } finally {
       setBusy(false);
@@ -770,6 +777,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
       setError("Check the full summary and choose at least one caregiver before sharing.");
       return;
     }
+    const measuredTask = beginProductUsageTask("handoffs", "handoff_action", { action: "share_reviewed_family_handoff" });
     setBusy(true);
     setError("");
     setNotice("");
@@ -819,7 +827,9 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
       shareRequestId.current = null;
       shareExpiry.current = null;
       await load();
+      completeProductUsageTask(measuredTask);
     } catch (shareError) {
+      if (isDefinitiveProductUsageFailure(shareError)) failProductUsageTask(measuredTask, "server_rejected");
       setError("Your summary could not be shared. Refresh the list to check before trying again.");
     } finally {
       setBusy(false);
@@ -828,6 +838,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
 
   async function revoke(item: OutboxItem) {
     if (!window.confirm("Stop sharing this summary? The recipients will no longer be able to open it.")) return;
+    const measuredTask = beginProductUsageTask("handoffs", "handoff_action", { action: "revoke_shared_handoff" });
     setBusy(true);
     setError("");
     setNotice("");
@@ -835,7 +846,9 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
       await postJSON("/handoffs/" + encodeURIComponent(item.id) + "/revoke", {});
       setNotice("Sharing has stopped. This cannot take back information already seen or saved by a recipient.");
       await load();
-    } catch {
+      completeProductUsageTask(measuredTask);
+    } catch (cause) {
+      if (isDefinitiveProductUsageFailure(cause)) failProductUsageTask(measuredTask, "server_rejected");
       setError("SolenOS could not stop sharing this summary. Refresh the list to check its status.");
     } finally {
       setBusy(false);
@@ -866,6 +879,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
 
   async function acceptIncoming() {
     if (!activeInbox || !activeSnapshot || !incomingReviewConfirmed) return;
+    const measuredTask = beginProductUsageTask("handoffs", "handoff_action", { action: "accept_incoming_handoff" });
     setBusy(true);
     setError("");
     setNotice("");
@@ -881,7 +895,9 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
       setActiveSnapshot(null);
       setIncomingReviewConfirmed(false);
       await load();
-    } catch {
+      completeProductUsageTask(measuredTask);
+    } catch (cause) {
+      if (isDefinitiveProductUsageFailure(cause)) failProductUsageTask(measuredTask, "server_rejected");
       setError("SolenOS could not save your response. Refresh the list to check whether it was received.");
     } finally {
       setBusy(false);
