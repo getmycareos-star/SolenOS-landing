@@ -927,7 +927,7 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
     setError("");
     setNotice("");
     try {
-      const result = await postJSON(
+      await postJSON(
         "/caregiver/adaptation/responsibilities/" + encodeURIComponent(item.id) + "/time-estimates",
         {
           estimated_minutes_per_occurrence: minutes,
