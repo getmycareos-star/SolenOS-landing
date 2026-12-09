@@ -264,6 +264,9 @@ export function CaregiverAdaptationCard() {
                 ?? appointmentCoverageResult.caregiver_options[0].caregiver_profile_id;
             }
           }
+          if (!next["__respite__"]) {
+            next["__respite__"] = appointmentCoverageResult.caregiver_options.find((option) => !option.is_me)?.caregiver_profile_id ?? "";
+          }
           return next;
         });
       }
