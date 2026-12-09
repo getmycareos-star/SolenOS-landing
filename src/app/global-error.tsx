@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { reportClientRuntimeError } from "@/lib/runtime-error-reporting";
 
 type ErrorBoundaryProps = {
   error: Error & { digest?: string };
@@ -10,6 +11,12 @@ type ErrorBoundaryProps = {
 export default function GlobalError({ error, reset }: ErrorBoundaryProps) {
   useEffect(() => {
     console.error("Global application error:", error);
+    reportClientRuntimeError({
+      errorKind: "global_error",
+      errorName: error.name,
+      component: "global",
+      digest: error.digest,
+    });
   }, [error]);
 
   return (
