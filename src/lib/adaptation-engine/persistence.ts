@@ -458,6 +458,7 @@ export type AppointmentCoverageCoordination = {
     effective_time: string | null;
     status: string;
     is_completed: boolean;
+    is_expired: boolean;
     can_respond: boolean;
     can_complete: boolean;
   }>;
