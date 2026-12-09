@@ -17,6 +17,10 @@ assert.ok(client.includes("idempotency_key: idempotencyKey"), "usage events must
 assert.ok(client.includes("if (res.status === 204) return null;"), "successful feedback withdrawal must handle an empty 204 response");
 assert.ok(client.includes('event_name: successful ? "api_write_succeeded" : "api_write_failed"'), "API outcomes must distinguish success and failure");
 assert.ok(client.includes('event_name: eventName'), "explicit workflow events must retain their allowlisted event type");
+assert.ok(client.includes("  void fetch(resolveApiUrl(\"/learning/usage-events\""), "telemetry capture must be fire-and-forget");
+assert.ok(client.includes("}).catch(() => undefined);"), "telemetry network failure must be swallowed and must not block care actions");
+assert.ok(client.includes("): void {"), "workflow telemetry must not expose an awaitable dependency to care actions");
+
 assert.ok(dailyUpdate.includes('recordProductUsageEvent("workflow_started", "daily_care"'), "natural-language updates must record task starts");
 assert.ok(dailyUpdate.includes('recordProductUsageEvent("workflow_completed", "daily_care"'), "successful natural-language updates must close the same task instance");
 assert.ok(dailyUpdate.includes('recordProductUsageEvent("save_failed", "daily_care"'), "unqueueable failed saves must be measured against the task instance");
