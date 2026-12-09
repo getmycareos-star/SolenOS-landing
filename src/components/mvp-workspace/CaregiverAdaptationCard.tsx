@@ -976,7 +976,7 @@ export function CaregiverAdaptationCard() {
       </details>}
       {appointmentCoverage && <details className="mobile-settings-hint">
         <summary><strong>Appointment coverage and backup support</strong></summary>
-        <p>A caregiver is listed only after a specific role is assigned. A request is not confirmed until the assigned person accepts. Creating an appointment does not mean its creator will attend.</p>
+        <p>A caregiver is listed only after a specific role is assigned. A request is not confirmed until the assigned person accepts. Creating an appointment does not mean its creator will attend. When someone marks their part complete, that is their report, not independent verification.</p>
         {appointmentCoverage.items.length === 0 ? <p>No upcoming appointments were found in the next 90 days.</p> : <ul>
           {appointmentCoverage.items.map((appointment) => <li key={appointment.appointment_id} className="mb-3">
             <strong>{appointment.title}</strong>
