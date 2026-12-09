@@ -712,6 +712,8 @@ type PersonUnderstanding = {
   };
   quality?: {
     retrieval_complete?: boolean;
+    baseline_retrieval_complete?: boolean;
+    baseline_source_status?: string | null;
     history_coverage?: string | null;
     missing_information_count?: number;
     conflict_count?: number;
