@@ -2453,7 +2453,19 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                       <strong>{label}</strong>
                       {records.slice(0, 3).map((record, index) => (
                         <div key={record.record_id || key + index}>
-                          <p>{caregiverSafeAssistantText(record.content || "") || "A personal detail has been saved."}</p>
+                          {record.person_voice_attribution?.wording_status === "ai_generated_inference_not_person_expression" ? (
+                            <p className="lcr-entry-status">
+                              An AI-generated interpretation is awaiting review. It is not the person's own expression.
+                            </p>
+                          ) : (
+                            <p>{caregiverSafeAssistantText(record.content || "") || "A personal detail has been saved."}</p>
+                          )}
+                          {record.person_voice_attribution?.currentness === "historical_not_current" && (
+                            <small>This was expressed at an earlier time and is not confirmed as a current wish.</small>
+                          )}
+                          {record.person_voice_attribution?.source_kind === "direct_expression" && (
+                            <small>Recorded as a direct expression; currentness has not been established.</small>
+                          )}
                           {record.information_visibility === "shared" && (
                             <small>Shared with the care team</small>
                           )}
