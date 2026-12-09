@@ -123,7 +123,7 @@ export async function loadAdaptationEvents(
   const supportedTypes = new Set([
     "capacity_check_in", "burden_source_reported", "support_changed",
     "responsibility_changed", "adaptation_feedback", "recovery_reported",
-    "profile_corrected",
+    "profile_corrected", "capacity_check_in_dismissed",
   ]);
   const selectedType = supportedTypes.has(eventType) ? eventType : "capacity_check_in";
   const response = await getJSON(
