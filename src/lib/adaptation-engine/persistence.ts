@@ -234,7 +234,7 @@ export async function savePersistedCareProfileState(
 export type CaregiverCapacityAssessment = {
   contract_version: string;
   assessment_type: "caregiver_capacity_support";
-  state: "insufficient_information" | "no_current_pressure_reported" | "emerging_pressure" | "increasing_strain" | "sustainability_concern";
+  state: "insufficient_information" | "no_current_pressure_reported" | "support_or_information_need_reported" | "emerging_pressure" | "increasing_strain" | "sustainability_concern";
   state_is_diagnostic: false;
   thresholds_validated: false;
   pressure_dimensions: string[];
