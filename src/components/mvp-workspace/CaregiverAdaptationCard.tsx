@@ -27,6 +27,10 @@ import {
   type PersistedAdaptationProfile,
   type FamilyCapacitySummary,
   type FamilyAvailabilityReport,
+  type ResponsibilityTimeEstimateList,
+  loadResponsibilityTimeEstimates,
+  saveResponsibilityTimeEstimate,
+  withdrawResponsibilityTimeEstimate,
 } from "@/lib/adaptation-engine/persistence";
 
 const DEFAULT_PROFILE: PersistedAdaptationProfile = {
@@ -156,6 +160,12 @@ export function CaregiverAdaptationCard() {
   const [feedback, setFeedback] = useState<"helpful" | "not_helpful" | "">("");
   const [feedbackSaving, setFeedbackSaving] = useState(false);
   const [capacityAssessment, setCapacityAssessment] = useState<CaregiverCapacityAssessment | null>(null);
+  const [responsibilityEstimates, setResponsibilityEstimates] = useState<ResponsibilityTimeEstimateList | null>(null);
+  const [selectedResponsibilityId, setSelectedResponsibilityId] = useState("");
+  const [taskMinutes, setTaskMinutes] = useState("");
+  const [taskOccurrences, setTaskOccurrences] = useState("");
+  const [supervisionHours, setSupervisionHours] = useState("");
+  const [estimateSaving, setEstimateSaving] = useState(false);
   const [latestCapacityReport, setLatestCapacityReport] = useState<PersistedAdaptationEvent | null>(null);
   const [capacityReportRootId, setCapacityReportRootId] = useState<string | null>(null);
   const [wellbeing, setWellbeing] = useState({
@@ -186,7 +196,7 @@ export function CaregiverAdaptationCard() {
     setError("");
     try {
       await ensureAnonymousSession();
-      const [saved, familySummary, history, availabilityReports, outcomeSummary, capacityAssessmentResult, adaptationEvents] = await Promise.all([
+      const [saved, familySummary, history, availabilityReports, outcomeSummary, capacityAssessmentResult, adaptationEvents, timeEstimateResult] = await Promise.all([
         loadAdaptationProfile(),
         loadFamilyCapacitySummary().catch(() => null),
         loadAdaptationRevisions().catch(() => []),
@@ -194,6 +204,7 @@ export function CaregiverAdaptationCard() {
         loadAdaptationOutcomeSummary().catch(() => null),
         loadCaregiverCapacityAssessment().catch(() => null),
         loadAdaptationEvents().catch(() => []),
+        loadResponsibilityTimeEstimates().catch(() => null),
       ]);
       setProfile(saved);
       const savedCapacity = saved.capacity_state.available_time;
@@ -208,6 +219,13 @@ export function CaregiverAdaptationCard() {
       setFamilyAvailability(availabilityReports);
       setOutcomes(outcomeSummary);
       setCapacityAssessment(capacityAssessmentResult);
+      setResponsibilityEstimates(timeEstimateResult);
+      if (timeEstimateResult?.items.length) {
+        setSelectedResponsibilityId((current) =>
+          current && timeEstimateResult.items.some((item) => item.responsibility_id === current)
+            ? current : timeEstimateResult.items[0].responsibility_id,
+        );
+      }
       const activeCapacityReport = resolveLatestActiveCapacityReport(adaptationEvents);
       setLatestCapacityReport(activeCapacityReport.report);
       setCapacityReportRootId(activeCapacityReport.rootId);
@@ -240,6 +258,61 @@ export function CaregiverAdaptationCard() {
       show("Your preferences weren't restored.", "error");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const saveResponsibilityEstimate = async () => {
+    if (!selectedResponsibilityId) return;
+    const minutes = taskMinutes.trim() === "" ? null : Number(taskMinutes);
+    const occurrences = taskOccurrences.trim() === "" ? null : Number(taskOccurrences);
+    const supervision = supervisionHours.trim() === "" ? null : Number(supervisionHours);
+    if ((minutes === null) !== (occurrences === null)) {
+      show("Enter both task duration and weekly frequency, or leave both blank.", "error");
+      return;
+    }
+    if (minutes === null && supervision === null) {
+      show("Enter a task estimate or separate supervision hours.", "error");
+      return;
+    }
+    if ((minutes !== null && (!Number.isFinite(minutes) || minutes < 1 || minutes > 1440)) ||
+        (occurrences !== null && (!Number.isFinite(occurrences) || occurrences < 0 || occurrences > 168)) ||
+        (supervision !== null && (!Number.isFinite(supervision) || supervision < 0 || supervision > 168))) {
+      show("Check the duration, weekly frequency and supervision values.", "error");
+      return;
+    }
+    setEstimateSaving(true);
+    try {
+      await saveResponsibilityTimeEstimate(selectedResponsibilityId, {
+        estimated_minutes_per_occurrence: minutes,
+        estimated_occurrences_per_week: occurrences,
+        supervision_hours_per_week: supervision,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+      });
+      setResponsibilityEstimates(await loadResponsibilityTimeEstimates());
+      setTaskMinutes("");
+      setTaskOccurrences("");
+      setSupervisionHours("");
+      const assessment = await loadCaregiverCapacityAssessment().catch(() => null);
+      setCapacityAssessment(assessment);
+      show("Your estimate was saved. It remains separate from measured task time.", "success");
+    } catch {
+      show("The estimate could not be saved. No previous report was changed.", "error");
+    } finally {
+      setEstimateSaving(false);
+    }
+  };
+
+  const withdrawResponsibilityEstimate = async (responsibilityId: string) => {
+    setEstimateSaving(true);
+    try {
+      await withdrawResponsibilityTimeEstimate(responsibilityId);
+      setResponsibilityEstimates(await loadResponsibilityTimeEstimates());
+      setCapacityAssessment(await loadCaregiverCapacityAssessment().catch(() => null));
+      show("The estimate was withdrawn from the current workload summary.", "success");
+    } catch {
+      show("The estimate could not be withdrawn.", "error");
+    } finally {
+      setEstimateSaving(false);
     }
   };
 
@@ -705,7 +778,35 @@ export function CaregiverAdaptationCard() {
           {latestCapacityReport && <Button variant="secondary" disabled={loading || feedbackSaving} onClick={() => void correctLatestCapacityReport()}>Correct latest check-in using selected answers</Button>}
           {latestCapacityReport && <Button variant="secondary" disabled={loading || feedbackSaving} onClick={() => void withdrawLatestCapacityReport()}>Withdraw latest check-in</Button>}
         </div>
-        {capacityAssessment && <div role="status" className="mobile-settings-hint">
+        {responsibilityEstimates && <details className="mobile-settings-hint">
+        <summary><strong>Estimate the time your care responsibilities take</strong></summary>
+        <p>These are your estimates, not tracked or observed time. Task time and supervision are kept separate because they may overlap. Joint responsibilities are not divided unless you explicitly report an allocation.</p>
+        {responsibilityEstimates.items.length === 0 ? <p>No current responsibilities are assigned to your caregiver profile.</p> : <>
+          <label className="mobile-settings-label">Which responsibility would you like to estimate?
+            <select className="mobile-settings-input" value={selectedResponsibilityId} disabled={loading || estimateSaving} onChange={(event) => setSelectedResponsibilityId(event.target.value)}>
+              {responsibilityEstimates.items.map((item) => <option key={item.responsibility_id} value={item.responsibility_id}>{item.responsibility_type}{item.acceptance_status !== "explicit" ? " — not yet explicitly accepted" : ""}</option>)}
+            </select>
+          </label>
+          {responsibilityEstimates.items.filter((item) => item.responsibility_id === selectedResponsibilityId).map((item) => <div key={item.responsibility_id}>
+            <p>Current report: {item.estimate_status === "reported" ? `${item.estimate?.estimated_weekly_minutes ?? "Not specified"} task minutes per week; ${item.estimate?.supervision_hours_per_week ?? "Not specified"} supervision hours per week` : item.estimate_status === "withdrawn" ? "Previous estimate withdrawn" : "No time estimate reported"}.</p>
+            {item.is_joint && <p>This is a joint responsibility. SolenOS does not assume what share belongs to you.</p>}
+            {item.acceptance_status !== "explicit" && <p>This responsibility is not explicitly accepted. Its estimate is shown separately and is not proof that you agreed to own it.</p>}
+            {item.estimate_status === "reported" && <Button variant="secondary" disabled={estimateSaving} onClick={() => void withdrawResponsibilityEstimate(item.responsibility_id)}>Withdraw current estimate</Button>}
+          </div>)}
+          <label className="mobile-settings-label">Minutes each time (optional)
+            <input className="mobile-settings-input" inputMode="numeric" type="number" min="1" max="1440" value={taskMinutes} disabled={estimateSaving} onChange={(event) => setTaskMinutes(event.target.value)} placeholder="e.g. 20" />
+          </label>
+          <label className="mobile-settings-label">How many times per week? (required with task minutes)
+            <input className="mobile-settings-input" inputMode="decimal" type="number" min="0" max="168" step="0.25" value={taskOccurrences} disabled={estimateSaving} onChange={(event) => setTaskOccurrences(event.target.value)} placeholder="e.g. 7" />
+          </label>
+          <label className="mobile-settings-label">Separate supervision hours per week (optional)
+            <input className="mobile-settings-input" inputMode="decimal" type="number" min="0" max="168" step="0.25" value={supervisionHours} disabled={estimateSaving} onChange={(event) => setSupervisionHours(event.target.value)} placeholder="e.g. 4" />
+          </label>
+          <Button variant="secondary" disabled={loading || estimateSaving || !selectedResponsibilityId} loading={estimateSaving} onClick={() => void saveResponsibilityEstimate()}>Save time estimate</Button>
+        </>}
+        {responsibilityEstimates.partial && <p>The responsibility or estimate list is partial. Reload before relying on totals.</p>}
+      </details>}
+      {capacityAssessment && <div role="status" className="mobile-settings-hint">
           <strong>What SolenOS can currently understand</strong>
           <p>{capacityAssessment.state === "insufficient_information" ? "There isn't enough recent information for an assessment. No assumptions have been made." : capacityAssessment.state === "no_current_pressure_reported" ? "Your recent answers do not report current capacity pressure. This is not a clinical assessment." : capacityAssessment.state === "support_or_information_need_reported" ? "Your answers suggest that an explanation or more confidence may help. That does not mean your caregiving arrangement is unsustainable." : capacityAssessment.state === "emerging_pressure" ? "One area of difficulty has been reported. Would practical support help?" : capacityAssessment.state === "increasing_strain" ? "More than one area of difficulty, or a repeated concern, has been reported. Consider whether some practical support would help." : "Several serious or repeated difficulties have been reported. It may be worth discussing additional support or respite."}</p>
           <p>This is based only on your voluntary answers, not app activity or psychological monitoring. Missing answers are not treated as recovery.</p>
