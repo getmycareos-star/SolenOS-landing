@@ -28,6 +28,11 @@ import {
   type FamilyCapacitySummary,
   type FamilyAvailabilityReport,
   type ResponsibilityTimeEstimateList,
+  type AppointmentCoverageCoordination,
+  loadAppointmentCoverageCoordination,
+  proposeAppointmentCoverage,
+  respondToAppointmentCoverage,
+  withdrawAppointmentCoverage,
   loadResponsibilityTimeEstimates,
   saveResponsibilityTimeEstimate,
   withdrawResponsibilityTimeEstimate,
@@ -167,6 +172,10 @@ export function CaregiverAdaptationCard() {
   const [supervisionHours, setSupervisionHours] = useState("");
   const [allocationPercent, setAllocationPercent] = useState("");
   const [estimateSaving, setEstimateSaving] = useState(false);
+  const [appointmentCoverage, setAppointmentCoverage] = useState<AppointmentCoverageCoordination | null>(null);
+  const [appointmentAssignees, setAppointmentAssignees] = useState<Record<string, string>>({});
+  const [appointmentCoverageRole, setAppointmentCoverageRole] = useState<"attend" | "transport" | "preparation" | "follow_up" | "supervision">("attend");
+  const [appointmentCoverageSaving, setAppointmentCoverageSaving] = useState(false);
   const [latestCapacityReport, setLatestCapacityReport] = useState<PersistedAdaptationEvent | null>(null);
   const [capacityReportRootId, setCapacityReportRootId] = useState<string | null>(null);
   const [wellbeing, setWellbeing] = useState({
@@ -198,7 +207,7 @@ export function CaregiverAdaptationCard() {
     setError("");
     try {
       await ensureAnonymousSession();
-      const [saved, familySummary, history, availabilityReports, outcomeSummary, capacityAssessmentResult, adaptationEvents, timeEstimateResult, dismissalEvents] = await Promise.all([
+      const [saved, familySummary, history, availabilityReports, outcomeSummary, capacityAssessmentResult, adaptationEvents, timeEstimateResult, dismissalEvents, appointmentCoverageResult] = await Promise.all([
         loadAdaptationProfile(),
         loadFamilyCapacitySummary().catch(() => null),
         loadAdaptationRevisions().catch(() => []),
@@ -208,6 +217,7 @@ export function CaregiverAdaptationCard() {
         loadAdaptationEvents().catch(() => []),
         loadResponsibilityTimeEstimates().catch(() => null),
         loadAdaptationEvents("capacity_check_in_dismissed").catch(() => []),
+        loadAppointmentCoverageCoordination().catch(() => null),
       ]);
       setProfile(saved);
       const savedCapacity = saved.capacity_state.available_time;
@@ -223,6 +233,19 @@ export function CaregiverAdaptationCard() {
       setOutcomes(outcomeSummary);
       setCapacityAssessment(capacityAssessmentResult);
       setResponsibilityEstimates(timeEstimateResult);
+      setAppointmentCoverage(appointmentCoverageResult);
+      if (appointmentCoverageResult?.caregiver_options.length) {
+        setAppointmentAssignees((current) => {
+          const next = { ...current };
+          for (const item of appointmentCoverageResult.items) {
+            if (!next[item.appointment_id]) {
+              next[item.appointment_id] = appointmentCoverageResult.caregiver_options.find((option) => !option.is_me)?.caregiver_profile_id
+                ?? appointmentCoverageResult.caregiver_options[0].caregiver_profile_id;
+            }
+          }
+          return next;
+        });
+      }
       const latestDismissal = dismissalEvents
         .filter((item) => typeof item.event_data.cooldown_until === "string")
         .sort((a, b) => Date.parse(b.recorded_at) - Date.parse(a.recorded_at))[0];
@@ -268,6 +291,65 @@ export function CaregiverAdaptationCard() {
       show("Your preferences weren't restored.", "error");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const refreshAppointmentCoverage = async () => {
+    setAppointmentCoverage(await loadAppointmentCoverageCoordination());
+  };
+
+  const requestAppointmentCoverage = async (appointmentId: string) => {
+    const caregiverProfileId = appointmentAssignees[appointmentId];
+    if (!caregiverProfileId) return;
+    setAppointmentCoverageSaving(true);
+    try {
+      await proposeAppointmentCoverage(
+        appointmentId,
+        caregiverProfileId,
+        appointmentCoverageRole,
+        Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+      );
+      await refreshAppointmentCoverage();
+      show("Coverage request recorded. It is not confirmed until the assigned caregiver accepts.", "success");
+    } catch {
+      show("The coverage request could not be recorded. Check the latest appointment state.", "error");
+    } finally {
+      setAppointmentCoverageSaving(false);
+    }
+  };
+
+  const respondAppointmentCoverage = async (
+    appointmentId: string,
+    coverageEventId: string,
+    decision: "accepted" | "declined",
+  ) => {
+    setAppointmentCoverageSaving(true);
+    try {
+      await respondToAppointmentCoverage(
+        appointmentId,
+        coverageEventId,
+        decision,
+        Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+      );
+      await refreshAppointmentCoverage();
+      show(decision === "accepted" ? "You accepted this coverage responsibility." : "You declined this coverage request.", "success");
+    } catch {
+      show("Your response could not be saved. The request may have changed.", "error");
+    } finally {
+      setAppointmentCoverageSaving(false);
+    }
+  };
+
+  const withdrawAppointmentCoverageRecord = async (appointmentId: string, coverageEventId: string) => {
+    setAppointmentCoverageSaving(true);
+    try {
+      await withdrawAppointmentCoverage(appointmentId, coverageEventId);
+      await refreshAppointmentCoverage();
+      show("Your appointment coverage record was withdrawn.", "success");
+    } catch {
+      show("The coverage record could not be withdrawn.", "error");
+    } finally {
+      setAppointmentCoverageSaving(false);
     }
   };
 
@@ -860,6 +942,45 @@ export function CaregiverAdaptationCard() {
           <Button variant="secondary" disabled={loading || estimateSaving || !selectedResponsibilityId} loading={estimateSaving} onClick={() => void saveResponsibilityEstimate()}>Save time estimate</Button>
         </>}
         {responsibilityEstimates.partial && <p>The responsibility or estimate list is partial. Reload before relying on totals.</p>}
+      </details>}
+      {appointmentCoverage && <details className="mobile-settings-hint">
+        <summary><strong>Appointment coverage and backup support</strong></summary>
+        <p>Coverage is counted only after the assigned caregiver accepts. An appointment creator is not automatically treated as the person attending. No record means coverage has not been recorded here, not proof that nobody will attend.</p>
+        {appointmentCoverage.items.length === 0 ? <p>No upcoming appointments were found in the next 90 days.</p> : <ul>
+          {appointmentCoverage.items.map((appointment) => <li key={appointment.appointment_id} className="mb-3">
+            <strong>{appointment.title}</strong>
+            <p>{appointment.scheduled_at ? new Date(appointment.scheduled_at).toLocaleString() : "Appointment date or time not recorded"}</p>
+            <p>Coverage: {appointment.coverage_status.replaceAll("_", " ")}</p>
+            {appointment.coverage_records.length > 0 && <ul>
+              {appointment.coverage_records.map((record) => <li key={record.coverage_event_id}>
+                {record.caregiver_label}: {record.coverage_role.replaceAll("_", " ")} — {record.status}
+                {record.is_mine && record.status === "proposed" && <>
+                  <Button variant="secondary" disabled={appointmentCoverageSaving} onClick={() => void respondAppointmentCoverage(appointment.appointment_id, record.coverage_event_id, "accepted")}>Accept</Button>
+                  <Button variant="secondary" disabled={appointmentCoverageSaving} onClick={() => void respondAppointmentCoverage(appointment.appointment_id, record.coverage_event_id, "declined")}>Decline</Button>
+                </>}
+                {record.is_mine && record.status === "accepted" && <Button variant="secondary" disabled={appointmentCoverageSaving} onClick={() => void withdrawAppointmentCoverageRecord(appointment.appointment_id, record.coverage_event_id)}>Withdraw</Button>}
+              </li>)}
+            </ul>}
+            {appointmentCoverage.can_manage_responsibilities && appointmentCoverage.caregiver_options.length > 0 && <div>
+              <label className="mobile-settings-label">Assign a caregiver for a specific role
+                <select className="mobile-settings-input" value={appointmentAssignees[appointment.appointment_id] ?? ""} disabled={appointmentCoverageSaving} onChange={(event) => setAppointmentAssignees((current) => ({ ...current, [appointment.appointment_id]: event.target.value }))}>
+                  {appointmentCoverage.caregiver_options.map((option) => <option key={option.caregiver_profile_id} value={option.caregiver_profile_id}>{option.label}{option.is_me ? " (you)" : ""}</option>)}
+                </select>
+              </label>
+              <label className="mobile-settings-label">Coverage role
+                <select className="mobile-settings-input" value={appointmentCoverageRole} disabled={appointmentCoverageSaving} onChange={(event) => setAppointmentCoverageRole(event.target.value as typeof appointmentCoverageRole)}>
+                  <option value="attend">Attend</option>
+                  <option value="transport">Transport</option>
+                  <option value="preparation">Preparation</option>
+                  <option value="follow_up">Follow-up</option>
+                  <option value="supervision">Supervision</option>
+                </select>
+              </label>
+              <Button variant="secondary" disabled={appointmentCoverageSaving || !appointmentAssignees[appointment.appointment_id]} onClick={() => void requestAppointmentCoverage(appointment.appointment_id)}>Request coverage</Button>
+            </div>}
+          </li>)}
+        </ul>}
+        {appointmentCoverage.partial && <p>This list is partial. Reload before treating it as a complete coverage view.</p>}
       </details>}
       {capacityAssessment && <div role="status" className="mobile-settings-hint">
           <strong>What SolenOS can currently understand</strong>
