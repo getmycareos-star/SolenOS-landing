@@ -2481,6 +2481,47 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                     </div>
                   );
                 })}
+                {projection.person_understanding.personhood?.preferences?.length ? (
+                  <div className="lcr-current-fact">
+                    <strong>Preferences they have shared</strong>
+                    {projection.person_understanding.personhood.preferences.slice(0, 3).map((record, index) => (
+                      <div key={record.record_id || "preference-" + index}>
+                        {record.person_voice_attribution?.wording_status === "ai_generated_inference_not_person_expression" ? (
+                          <p className="lcr-entry-status">An AI-generated interpretation is awaiting review. It is not the person's own expression.</p>
+                        ) : (
+                          <p>{caregiverSafeAssistantText(record.content || record.state_value || "") || "A preference was recorded."}</p>
+                        )}
+                        {record.person_voice_attribution?.currentness === "historical_not_current" && (
+                          <small>This was expressed at an earlier time and is not confirmed as a current wish.</small>
+                        )}
+                        {record.information_visibility === "shared" && <small>Shared with the care team</small>}
+                        {record.information_visibility === "private" && <small>Private to the caregiver who added it</small>}
+                        {record.reporter_attributed && <small>Reported by a caregiver</small>}
+                        {record.event_time && <small>When it happened: {formatWhen(record.event_time)}</small>}
+                        {record.recorded_at && <small>Saved: {formatWhen(record.recorded_at)}</small>}
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+                {projection.person_understanding.personhood?.reported_context?.length ? (
+                  <div className="lcr-current-fact">
+                    <strong>Other personal context recorded</strong>
+                    {projection.person_understanding.personhood.reported_context.slice(0, 3).map((record, index) => (
+                      <div key={record.record_id || "context-" + index}>
+                        {record.person_voice_attribution?.wording_status === "ai_generated_inference_not_person_expression" ? (
+                          <p className="lcr-entry-status">An AI-generated interpretation is awaiting review. It is not the person's own expression.</p>
+                        ) : (
+                          <p>{caregiverSafeAssistantText(record.content || record.title || "") || "Personal context was recorded."}</p>
+                        )}
+                        {record.information_visibility === "shared" && <small>Shared with the care team</small>}
+                        {record.information_visibility === "private" && <small>Private to the caregiver who added it</small>}
+                        {record.reporter_attributed && <small>Reported by a caregiver</small>}
+                        {record.event_time && <small>When it happened: {formatWhen(record.event_time)}</small>}
+                        {record.recorded_at && <small>Saved: {formatWhen(record.recorded_at)}</small>}
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             )}
             <p className="lcr-footer-note">
