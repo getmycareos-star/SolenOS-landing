@@ -88,6 +88,7 @@ async function main(): Promise<void> {
   assert(proxyRoute.includes("const token = jar.get(COOKIE)?.value"), "reviewer credential must be read only server-side");
   assert(proxyRoute.includes("function allowed") && proxyRoute.includes("sameOrigin(request)"), "reviewer proxy must enforce endpoint allowlist and CSRF origin checks");
   assert(proxyRoute.includes('"decisions"') && proxyRoute.includes("/api/v1/learning/decisions/"), "decision API must be explicitly allowlisted and routed to the governed backend");
+  assert(proxyRoute.includes('["aggregate", "decisions/assess"]'), "legacy direct proposal creation must not be exposed through the reviewer proxy");
   assert(proxyRoute.includes("execution-plan") && proxyRoute.includes("release-approval") && proxyRoute.includes("rollback"), "implementation, release and rollback routes must be explicitly allowlisted");
   assert(proxyRoute.includes('"profile"') && loginRoute.includes("/api/v1/learning/reviewer/profile"), "reviewer profile must be verified server-side");
   assert(reviewPage.includes('reviewerRole === "reviewer" || reviewerRole === "admin"'), "read-only reviewers must not see mutation controls");
