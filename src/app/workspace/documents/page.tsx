@@ -700,6 +700,11 @@ export default function DocumentsPage() {
       for (let pageIndex = 0; pageIndex < reviewPages.length; pageIndex += 1) {
         if (!isCurrentScope()) return;
         const page = reviewPages[pageIndex];
+        recordProductUsageEvent("workflow_started", "documents", {
+          task_key: "document_upload",
+          task_instance_id: page.ingestionKey,
+          entry_point: page.captureMethod,
+        });
         setUploadProgress("Saving original " + (pageIndex + 1) + " of " + reviewPages.length + ": " + page.file.name);
         if (page.captureMethod === "scan" && page.file.type.startsWith("image/")) scanPageNumber += 1;
 
@@ -768,6 +773,10 @@ export default function DocumentsPage() {
           }
           saved += 1;
           completedKeys.add(page.ingestionKey);
+          recordProductUsageEvent("workflow_completed", "documents", {
+            task_key: "document_upload",
+            task_instance_id: page.ingestionKey,
+          });
           if (stored.document_processing_job_id && stored.processing_status === "completed") {
             backgroundProcessingCompleted += 1;
           } else if (stored.document_processing_job_id && ["queued", "processing"].includes(stored.processing_status || "")) {
@@ -775,8 +784,19 @@ export default function DocumentsPage() {
           } else {
             backgroundQueueUnavailable += 1;
           }
-        } catch {
+        } catch (cause) {
           if (!isCurrentScope()) return;
+          const status = typeof cause === "object" && cause !== null && "status" in cause
+            ? Number((cause as { status?: unknown }).status)
+            : null;
+          const definitiveServerRejection = status === 400 || status === 409 || status === 422;
+          if ((!queueId || definitiveServerRejection)) {
+            recordProductUsageEvent("save_failed", "documents", {
+              task_key: "document_upload",
+              task_instance_id: page.ingestionKey,
+              failure_code: definitiveServerRejection ? "server_rejected" : "save_not_confirmed",
+            });
+          }
           if (queueId) {
             // The encrypted queue owns the original bytes. Do not call this a
             // care-record save; the backend has not confirmed it yet.
