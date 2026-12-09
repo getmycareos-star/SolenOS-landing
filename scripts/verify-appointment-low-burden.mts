@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 const component = readFileSync('src/components/workflows/AppointmentWorkspace.tsx', 'utf8')
 const appointmentsPage = readFileSync('src/app/workspace/appointments/page.tsx', 'utf8')
 const companion = readFileSync('src/components/workflows/AICompanion.tsx', 'utf8')
+const appointmentCoverage = readFileSync('src/components/workflows/AppointmentCoveragePanel.tsx', 'utf8')
 
 // Preparation is generated from the existing care record; no appointment form is required.
 assert.ok(component.includes('Your visit summary'))
@@ -182,3 +183,11 @@ assert.ok(component.includes('A document is source material; it does not by itse
 
 assert.ok(component.includes('Supporting document: '), 'outcome review must identify the source document linked to a healthcare item');
 assert.ok(component.includes('healthcareEvidenceSummary(item.evidence_ids)'), 'supporting document provenance must be shown for every healthcare item type');
+
+assert.ok(component.includes("import AppointmentCoveragePanel from '@/components/workflows/AppointmentCoveragePanel'"), 'appointment workspace must expose explicit coverage controls');
+assert.ok(component.includes('<AppointmentCoveragePanel appointmentId={appointmentId} />'), 'coverage controls must be bound to the selected appointment');
+assert.ok(appointmentCoverage.includes('/caregiver/adaptation/appointment-coverage'), 'coverage panel must load persisted coverage for the authenticated caregiver');
+assert.ok(appointmentCoverage.includes('coverage_role: role'), 'coverage must distinguish attendance, transport, preparation, follow-up and supervision');
+assert.ok(appointmentCoverage.includes('decision, timezone:'), 'the assigned caregiver must explicitly accept or decline');
+assert.ok(appointmentCoverage.includes('Coverage is not confirmed until that caregiver accepts'), 'pending proposals must never be presented as confirmed coverage');
+assert.ok(appointmentCoverage.includes('appointment creator is not assumed to be the attendee'), 'appointment authorship must not imply responsibility');
