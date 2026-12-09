@@ -13,7 +13,7 @@ export type PersistedAdaptationProfile = {
 
 export type AdaptationEventInput = {
   event_type: "capacity_check_in" | "burden_source_reported" | "support_changed" |
-    "responsibility_changed" | "adaptation_feedback" | "recovery_reported" | "profile_corrected";
+    "responsibility_changed" | "adaptation_feedback" | "recovery_reported" | "profile_corrected" | "capacity_check_in_dismissed";
   source?: "caregiver_report";
   event_data: Record<string, unknown>;
   occurred_at?: string;
