@@ -272,6 +272,16 @@ export type CaregiverCapacityAssessment = {
     };
     availability: { available: number; limited: number; unavailable: number; unknown: number };
     willingness: { willing: number; not_willing: number; unknown: number };
+    handoffs?: {
+      in_scope: number;
+      accepted_outgoing: number;
+      accepted_incoming: number;
+      pending_outgoing: number;
+      pending_incoming: number;
+      rejected_or_failed: number;
+      history_truncated: boolean;
+    };
+    open_or_partially_covered_responsibility_gaps?: number;
     responsibility_data_truncated: boolean;
     availability_data_truncated: boolean;
     interpretation: string;
