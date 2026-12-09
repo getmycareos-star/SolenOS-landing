@@ -95,6 +95,7 @@ async function main(): Promise<void> {
   assert(reviewPage.includes("Submit verification") && reviewPage.includes("Recompute aggregates"), "reviewer console must expose guarded review operations");
   assert(reviewPage.includes("Accept priority") && reviewPage.includes("Create controlled proposal") && reviewPage.includes("decisions/assess"), "reviewer console must expose decision assessment, disposition and proposal conversion");
   assert(reviewPage.includes("Create execution plan") && reviewPage.includes("Record implementation evidence") && reviewPage.includes("Authorize release") && reviewPage.includes("Verify rollback"), "reviewer console must expose the gated implementation, release and rollback lifecycle");
+  assert(proxyRoute.includes("decisions/memory") && reviewPage.includes("Improvement memory"), "reviewer console must expose prior intervention outcome memory");
   assert(reviewPage.includes("async function createImprovement") && reviewPage.includes("/api/ops/learning-review/improvements"), "reviewer console must create controlled improvement proposals");
   assert(reviewPage.includes("success_criteria") && reviewPage.includes("baseline_metrics") && reviewPage.includes("stop_conditions"), "proposal creation must capture baseline, success criteria and stop conditions");
   assert(reviewPage.includes('name="aggregate_id" required') && reviewPage.includes('(data.aggregates || []).map'), "proposal creation must select an actual qualifying aggregate");
