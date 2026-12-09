@@ -382,7 +382,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = 0 }: { 
       const definitiveServerRejection = status === 400 || status === 409 || status === 422;
       // A network-pending encrypted write is not a failed save. Count only a
       // write that could not be queued or a definitive backend rejection.
-      if ((!queueId || definitiveServerRejection) && measuredTaskInstance.current) {
+      if (definitiveServerRejection && measuredTaskInstance.current) {
         recordProductUsageEvent("save_failed", "daily_care", {
           task_key: "record_daily_update",
           task_instance_id: measuredTaskInstance.current,
