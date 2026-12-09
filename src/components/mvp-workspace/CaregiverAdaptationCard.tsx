@@ -143,7 +143,7 @@ export function CaregiverAdaptationCard() {
   const [interactionDensity, setInteractionDensity] = useState<"reduced" | "standard" | "expanded">("standard");
   const [reminderTolerance, setReminderTolerance] = useState<"low" | "standard">("standard");
   const [checkInFrequency, setCheckInFrequency] = useState<"never" | "weekly" | "when_needed">("never");
-  const [checkInDismissed, setCheckInDismissed] = useState(false);
+  const [checkInSuppressedUntil, setCheckInSuppressedUntil] = useState<string | null>(null);
   const [burdenSource, setBurdenSource] = useState<AdaptationBurdenReport["source"] | "">("");
   const [burdenIntensity, setBurdenIntensity] = useState<"low" | "moderate" | "high">("moderate");
   const [family, setFamily] = useState<FamilyCapacitySummary | null>(null);
@@ -186,7 +186,8 @@ export function CaregiverAdaptationCard() {
   const capacityPressureReported = Boolean(capacityAssessment && [
     "emerging_pressure", "increasing_strain", "sustainability_concern",
   ].includes(capacityAssessment.state));
-  const shouldOfferCheckIn = !checkInDismissed && checkInDue && (
+  const checkInSuppressed = Boolean(checkInSuppressedUntil && Date.parse(checkInSuppressedUntil) > Date.now());
+  const shouldOfferCheckIn = !checkInSuppressed && checkInDue && (
     checkInFrequency === "weekly" ||
     (checkInFrequency === "when_needed" && capacityPressureReported)
   );
@@ -196,7 +197,7 @@ export function CaregiverAdaptationCard() {
     setError("");
     try {
       await ensureAnonymousSession();
-      const [saved, familySummary, history, availabilityReports, outcomeSummary, capacityAssessmentResult, adaptationEvents, timeEstimateResult] = await Promise.all([
+      const [saved, familySummary, history, availabilityReports, outcomeSummary, capacityAssessmentResult, adaptationEvents, timeEstimateResult, dismissalEvents] = await Promise.all([
         loadAdaptationProfile(),
         loadFamilyCapacitySummary().catch(() => null),
         loadAdaptationRevisions().catch(() => []),
@@ -205,6 +206,7 @@ export function CaregiverAdaptationCard() {
         loadCaregiverCapacityAssessment().catch(() => null),
         loadAdaptationEvents().catch(() => []),
         loadResponsibilityTimeEstimates().catch(() => null),
+        loadAdaptationEvents("capacity_check_in_dismissed").catch(() => []),
       ]);
       setProfile(saved);
       const savedCapacity = saved.capacity_state.available_time;
@@ -220,6 +222,13 @@ export function CaregiverAdaptationCard() {
       setOutcomes(outcomeSummary);
       setCapacityAssessment(capacityAssessmentResult);
       setResponsibilityEstimates(timeEstimateResult);
+      const latestDismissal = dismissalEvents
+        .filter((item) => typeof item.event_data.cooldown_until === "string")
+        .sort((a, b) => Date.parse(b.recorded_at) - Date.parse(a.recorded_at))[0];
+      setCheckInSuppressedUntil(
+        latestDismissal && typeof latestDismissal.event_data.cooldown_until === "string"
+          ? latestDismissal.event_data.cooldown_until : null,
+      );
       if (timeEstimateResult?.items.length) {
         setSelectedResponsibilityId((current) =>
           current && timeEstimateResult.items.some((item) => item.responsibility_id === current)
@@ -258,6 +267,30 @@ export function CaregiverAdaptationCard() {
       show("Your preferences weren't restored.", "error");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const dismissCapacityCheckIn = async () => {
+    setFeedbackSaving(true);
+    try {
+      await recordAdaptationEvent({
+        event_type: "capacity_check_in_dismissed",
+        source: "caregiver_report",
+        event_data: { cooldown_days: 7 },
+      });
+      const events = await loadAdaptationEvents("capacity_check_in_dismissed");
+      const latest = events
+        .filter((item) => typeof item.event_data.cooldown_until === "string")
+        .sort((a, b) => Date.parse(b.recorded_at) - Date.parse(a.recorded_at))[0];
+      setCheckInSuppressedUntil(
+        latest && typeof latest.event_data.cooldown_until === "string"
+          ? latest.event_data.cooldown_until : null,
+      );
+      show("We'll give you some space before offering another check-in.", "success");
+    } catch {
+      show("We couldn't save that preference. You can still skip the check-in.", "error");
+    } finally {
+      setFeedbackSaving(false);
     }
   };
 
@@ -738,7 +771,7 @@ export function CaregiverAdaptationCard() {
       </div>}
       {shouldOfferCheckIn && <div className="mobile-settings-hint" role="status">
         <p>Would a quick check-in about caregiving be useful? It is optional. You can skip it or change how often SolenOS asks.</p>
-        <Button variant="secondary" onClick={() => setCheckInDismissed(true)}>Not now</Button>
+        <Button variant="secondary" disabled={feedbackSaving} onClick={() => void dismissCapacityCheckIn()}>Not now</Button>
       </div>}
       <details className="mobile-settings-hint">
         <summary><strong>How are you doing with caregiving? (Optional)</strong></summary>
