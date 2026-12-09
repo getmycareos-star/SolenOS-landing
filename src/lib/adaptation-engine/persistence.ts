@@ -444,8 +444,6 @@ export type AppointmentCoverageCoordination = {
     relationship: string;
     is_me: boolean;
   }>;
-  current_caregiver_profile_id: string | null;
-  person_id: string;
   can_manage_responsibilities: boolean;
   can_manage_handoffs: boolean;
   respite_requests: Array<{
@@ -517,20 +515,12 @@ export async function completeAppointmentCoverage(
 }
 
 export async function createRespiteRequest(input: {
-  person_id: string;
-  from_caregiver_id: string;
-  to_caregiver_id: string;
+  caregiver_profile_id: string;
   support_scope: "night_supervision" | "daily_care" | "personal_care" | "medication_support" | "transport" | "appointment_support" | "other";
   planned_duration_hours: number;
   effective_time: string;
 }): Promise<{ id: string }> {
-  return await postJSON("/caregiver-handoffs", {
-    ...input,
-    responsibility_type: "respite_support",
-    handoff_kind: "respite",
-    scope: input.support_scope,
-    provenance: "caregiver_capacity_respite_request",
-  }) as { id: string };
+  return await postJSON("/caregiver/adaptation/respite-requests", input) as { id: string };
 }
 
 export async function acceptRespiteRequest(handoffId: string): Promise<void> {
