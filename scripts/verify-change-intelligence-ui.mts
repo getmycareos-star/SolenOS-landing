@@ -94,6 +94,9 @@ for (const [message, pattern] of [
   ["the caregiver can record a planned action", /action_planned", "planned"/],
   ["the caregiver can record an action actually taken", /action_taken", "completed"/],
   ["decision outcome history remains visible", /Earlier updates \(\{decision\.outcomes\.length\}\)/],
+  ["decision lifecycle controls require a caregiver explanation", /Explain what has changed before updating this concern/],
+  ["partial and full resolution use saved linked evidence", /decision_partially_resolved[\s\S]*?decision\.evidence_ids/],
+  ["a resolved concern can be reopened without deleting history", /decision_reopened/],
   ["decision outcomes are written through the backend API", /recordCideDecisionOutcome\(decision\.id/],
   ["decision results refresh after a saved care update without a second reconciliation", /refreshAfterSavedCareUpdate[\s\S]*?refreshCideDecisions\(false\)/],
 ]) {
