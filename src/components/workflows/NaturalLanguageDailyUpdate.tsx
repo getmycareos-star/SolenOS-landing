@@ -365,22 +365,22 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = 0 }: { 
       setRequestKey(null);
       window.dispatchEvent(new Event("careRecordUpdated"));
     } catch (cause) {
-      // Count a failed save attempt against the same task instance that was
-      // started. Queued/offline writes are not failures: they remain pending
-      // until the backend confirms or rejects delivery.
-      if (!queueId && measuredTaskInstance.current) {
+      const status = typeof cause === "object" && cause !== null && "status" in cause
+        ? Number((cause as { status?: unknown }).status)
+        : null;
+      const definitiveServerRejection = status === 400 || status === 409 || status === 422;
+      // A network-pending encrypted write is not a failed save. Count only a
+      // write that could not be queued or a definitive backend rejection.
+      if ((!queueId || definitiveServerRejection) && measuredTaskInstance.current) {
         recordProductUsageEvent("save_failed", "daily_care", {
           task_key: "record_daily_update",
           task_instance_id: measuredTaskInstance.current,
           adaptation_version: measuredTaskAdaptationVersion.current ?? adaptationVersion,
-          failure_code: "save_not_confirmed",
+          failure_code: definitiveServerRejection ? "server_rejected" : "save_not_confirmed",
         });
       }
       if (queueId) {
         setPendingLocal(true);
-        const status = typeof cause === "object" && cause !== null && "status" in cause
-          ? Number((cause as { status?: unknown }).status)
-          : null;
         const summary = await getDurableWriteSummary(personId, caregiverId).catch(() => null);
         if (summary) {
           setPendingCount(summary.pending);
