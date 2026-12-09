@@ -280,6 +280,8 @@ export type CaregiverCapacityAssessment = {
       history_truncated: boolean;
       estimate_history_truncated?: boolean;
       estimated_responsibilities?: number;
+      task_time_estimated_responsibilities?: number;
+      supervision_estimated_responsibilities?: number;
       unquantified_responsibilities?: number;
       task_time_unquantified_responsibilities?: number;
       supervision_unquantified_responsibilities?: number;
