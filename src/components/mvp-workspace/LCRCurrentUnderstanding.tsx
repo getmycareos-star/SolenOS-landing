@@ -714,6 +714,7 @@ type PersonUnderstanding = {
     retrieval_complete?: boolean;
     baseline_retrieval_complete?: boolean;
     baseline_source_status?: string | null;
+    personhood_record_count?: number;
     history_coverage?: string | null;
     missing_information_count?: number;
     conflict_count?: number;
