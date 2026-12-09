@@ -829,7 +829,13 @@ export function CaregiverAdaptationCard() {
         <p>These are your estimates, not tracked or observed time. Task time and supervision are kept separate because they may overlap. Joint responsibilities are not divided unless you explicitly report an allocation.</p>
         {responsibilityEstimates.items.length === 0 ? <p>No current responsibilities are assigned to your caregiver profile.</p> : <>
           <label className="mobile-settings-label">Which responsibility would you like to estimate?
-            <select className="mobile-settings-input" value={selectedResponsibilityId} disabled={loading || estimateSaving} onChange={(event) => setSelectedResponsibilityId(event.target.value)}>
+            <select className="mobile-settings-input" value={selectedResponsibilityId} disabled={loading || estimateSaving} onChange={(event) => {
+              setSelectedResponsibilityId(event.target.value);
+              setTaskMinutes("");
+              setTaskOccurrences("");
+              setSupervisionHours("");
+              setAllocationPercent("");
+            }}>
               {responsibilityEstimates.items.map((item) => <option key={item.responsibility_id} value={item.responsibility_id}>{item.responsibility_type}{item.acceptance_status !== "explicit" ? " — not yet explicitly accepted" : ""}</option>)}
             </select>
           </label>
