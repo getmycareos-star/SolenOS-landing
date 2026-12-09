@@ -131,6 +131,8 @@ jobs:
           echo "Backend candidate: $BACKEND_SHA"
       - name: Type-check frontend
         run: npm run typecheck
+      - name: Verify privacy-safe browser crash reporting
+        run: npm run verify:runtime-error-reporting
       - name: Verify caregiver adaptation policy and safety invariants
         run: npm run verify:adaptation-engine
       - name: Verify durable caregiver care-profile state
