@@ -265,7 +265,7 @@ export default function LearningReviewConsole() {
             </label>
             <label>Proposal title<input name="title" required minLength={5} maxLength={180} /></label>
             <label>Hypothesis<textarea name="hypothesis" required minLength={10} maxLength={3000} rows={3} /></label>
-            <label>Experiment owner<input name="owner" required minLength={2} maxLength={120} /></label>
+            <label>Experiment owner ID (use an internal slug, not a person's full name)<input name="owner" required minLength={2} maxLength={80} pattern="[A-Za-z0-9][A-Za-z0-9_.-]{1,79}" /></label>
             <label>Test window start<input name="test_window_start" type="datetime-local" required /></label>
             <label>Test window end<input name="test_window_end" type="datetime-local" required /></label>
             {([
