@@ -53,6 +53,8 @@ jobs:
 
       - name: Type-check Next.js application
         run: npm run typecheck
+      - name: Verify privacy-safe browser crash reporting
+        run: npm run verify:runtime-error-reporting
 
       - name: Verify caregiver adaptation policy and safety invariants
         run: npm run verify:adaptation-engine
