@@ -2,6 +2,7 @@
 
 import { Component, type ReactNode } from "react";
 import { caregiverSafeGeneratedText } from "@/lib/caregiver-language";
+import { reportClientRuntimeError } from "@/lib/runtime-error-reporting";
 
 type ErrorBoundaryProps = {
   children: ReactNode;
@@ -26,6 +27,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   componentDidCatch(error: Error, errorInfo: { componentStack: string }) {
     console.error(`[ErrorBoundary:${this.props.name ?? "unknown"}]`, error, errorInfo);
+    reportClientRuntimeError({
+      errorKind: "react_boundary",
+      errorName: error.name,
+      component: this.props.name ?? "unknown",
+    });
   }
 
   handleReset = () => {
