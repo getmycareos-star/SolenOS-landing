@@ -281,6 +281,8 @@ export type CaregiverCapacityAssessment = {
       estimate_history_truncated?: boolean;
       estimated_responsibilities?: number;
       unquantified_responsibilities?: number;
+      task_time_unquantified_responsibilities?: number;
+      supervision_unquantified_responsibilities?: number;
       known_task_weekly_minutes?: number;
       known_supervision_hours_weekly?: number;
       time_demand: "not_quantified" | "caregiver_reported_partial_estimate";
