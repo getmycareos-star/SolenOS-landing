@@ -29,6 +29,7 @@ type Responsibility = {
   effective_start?: string | null;
   effective_end?: string | null;
   is_joint?: boolean;
+  joint_with_caregiver_id?: string | null;
 };
 type OpenLoop = { id: string; title: string; status: string; assigned_caregiver_id?: string | null };
 type Transfer = {
@@ -1521,7 +1522,7 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
           <section style={{ display: "grid", gap: "0.5rem", paddingTop: "0.7rem", borderTop: "1px solid var(--border, #d8ded8)" }}>
             <h4 className="mobile-settings-label" style={{ margin: 0 }}>Care tasks you're handling</h4>
             <p className="mobile-settings-hint" style={{ margin: 0 }}>Keep track of the care tasks you have agreed to handle. A task stays with you until it is handed over or ended.</p>
-            {responsibilities.filter((item) => item.caregiver_id === currentProfileId).map((item) => (
+            {responsibilities.filter((item) => item.caregiver_id === currentProfileId || (item.is_joint && item.joint_with_caregiver_id === currentProfileId)).map((item) => (
               <div key={item.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
                 <span style={{ fontSize: "0.9rem" }}>
                   {caregiverFieldLabel(item.responsibility_type) || caregiverSafeAssistantText(item.responsibility_type) || "Care task"}
@@ -1535,7 +1536,7 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
                     return <span className="mobile-settings-hint"> · {estimate.allocated_weekly_minutes === null ? "Task time not quantified" : estimate.allocated_weekly_minutes + " allocated minutes/week"}{estimate.supervision_hours_per_week === null ? "" : " · " + estimate.supervision_hours_per_week + " supervision hours/week"}{report.is_joint && report.joint_allocation !== "reported" ? " · Your share is unknown" : ""}</span>;
                   })()}
                 </span>
-                <Button type="button" variant="secondary" disabled={savingResponsibility} onClick={() => void endCareResponsibility(item)}>Stop handling this task</Button>
+                {item.caregiver_id === currentProfileId && <Button type="button" variant="secondary" disabled={savingResponsibility} onClick={() => void endCareResponsibility(item)}>Stop handling this task</Button>}
                 <details style={{ flexBasis: "100%" }}>
                   <summary className="mobile-settings-hint">Add or update your time estimate</summary>
                   <form onSubmit={(event) => void saveResponsibilityTimeEstimate(event, item)} style={{ display: "grid", gap: "0.45rem", padding: "0.5rem 0" }}>
