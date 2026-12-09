@@ -853,7 +853,7 @@ export function CaregiverAdaptationCard() {
         {familyAvailability.length > 0 && <ul>
           {familyAvailability.slice(0, 6).map((item, index) => <li key={item.caregiver_id + "-" + item.support_scope + "-" + index}>
             {item.caregiver_label}: {item.is_current ? item.availability_status + "; " + (item.willingness_status === "willing" ? "willing to help" : "not willing to help") + "; until " + new Date(item.expires_at).toLocaleDateString() : item.report_status}
-            {" · "}{item.support_scope.replaceAll("_", " ")}
+            {" · "}{item.support_scope.replace(/_/g, " ")}
           </li>)}
         </ul>}
         </div>
@@ -950,10 +950,10 @@ export function CaregiverAdaptationCard() {
           {appointmentCoverage.items.map((appointment) => <li key={appointment.appointment_id} className="mb-3">
             <strong>{appointment.title}</strong>
             <p>{appointment.scheduled_at ? new Date(appointment.scheduled_at).toLocaleString() : "Appointment date or time not recorded"}</p>
-            <p>Coverage: {appointment.coverage_status.replaceAll("_", " ")}</p>
+            <p>Coverage: {appointment.coverage_status.replace(/_/g, " ")}</p>
             {appointment.coverage_records.length > 0 && <ul>
               {appointment.coverage_records.map((record) => <li key={record.coverage_event_id}>
-                {record.caregiver_label}: {record.coverage_role.replaceAll("_", " ")} — {record.status}
+                {record.caregiver_label}: {record.coverage_role.replace(/_/g, " ")} — {record.status}
                 {record.is_mine && record.status === "proposed" && <>
                   <Button variant="secondary" disabled={appointmentCoverageSaving} onClick={() => void respondAppointmentCoverage(appointment.appointment_id, record.coverage_event_id, "accepted")}>Accept</Button>
                   <Button variant="secondary" disabled={appointmentCoverageSaving} onClick={() => void respondAppointmentCoverage(appointment.appointment_id, record.coverage_event_id, "declined")}>Decline</Button>
