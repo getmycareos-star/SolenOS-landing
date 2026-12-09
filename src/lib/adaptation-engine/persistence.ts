@@ -270,6 +270,17 @@ export type CaregiverCapacityAssessment = {
       ambiguous_or_conflicting: number;
       by_type: Record<string, number>;
     };
+    authenticated_caregiver_responsibilities?: {
+      in_scope: number;
+      explicitly_accepted: number;
+      unconfirmed: number;
+      inferred_not_accepted: number;
+      unknown_acceptance: number;
+      joint_assignments: number;
+      history_truncated: boolean;
+      time_demand: "not_quantified";
+      time_demand_reason: string;
+    };
     availability: { available: number; limited: number; unavailable: number; unknown: number };
     willingness: { willing: number; not_willing: number; unknown: number };
     handoffs?: {
