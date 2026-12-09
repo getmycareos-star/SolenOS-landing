@@ -141,6 +141,17 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = 0 }: { 
           retryTimer = setTimeout(sync, 5_000);
         }
         if (pendingQueueId.current && !(await hasDurableWrite(pendingQueueId.current))) {
+          // A previously offline-queued update is complete only after the
+          // durable queue confirms delivery and removes its entry.
+          if (measuredTaskInstance.current) {
+            recordProductUsageEvent("workflow_completed", "daily_care", {
+              task_key: "record_daily_update",
+              task_instance_id: measuredTaskInstance.current,
+              adaptation_version: measuredTaskAdaptationVersion.current ?? adaptationVersion,
+            });
+            measuredTaskInstance.current = null;
+            measuredTaskAdaptationVersion.current = null;
+          }
           pendingQueueId.current = null;
           setPendingLocal(false);
           setRequestKey(null);
