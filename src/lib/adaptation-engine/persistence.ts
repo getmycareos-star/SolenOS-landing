@@ -320,3 +320,58 @@ export type CaregiverCapacityAssessment = {
 export async function loadCaregiverCapacityAssessment(): Promise<CaregiverCapacityAssessment> {
   return await getJSON("/caregiver/adaptation/capacity-intelligence") as CaregiverCapacityAssessment;
 }
+
+export type ResponsibilityTimeEstimateItem = {
+  responsibility_id: string;
+  responsibility_type: string;
+  scope: string | null;
+  acceptance_status: string;
+  is_joint: boolean;
+  joint_allocation: "not_reported";
+  schedule_pattern: string | null;
+  estimate_status: "reported" | "withdrawn" | "not_reported";
+  estimate: null | {
+    id: string;
+    estimated_minutes_per_occurrence: number | null;
+    estimated_occurrences_per_week: number | null;
+    estimated_weekly_minutes: number | null;
+    supervision_hours_per_week: number | null;
+    timezone: string;
+    effective_from: string;
+    recorded_at: string | null;
+    provenance: string;
+  };
+};
+
+export type ResponsibilityTimeEstimateList = {
+  items: ResponsibilityTimeEstimateItem[];
+  partial: boolean;
+  as_of: string;
+  interpretation: string;
+};
+
+export async function loadResponsibilityTimeEstimates(): Promise<ResponsibilityTimeEstimateList> {
+  return await getJSON("/caregiver/adaptation/responsibility-time-estimates") as ResponsibilityTimeEstimateList;
+}
+
+export async function saveResponsibilityTimeEstimate(
+  responsibilityId: string,
+  input: {
+    estimated_minutes_per_occurrence: number | null;
+    estimated_occurrences_per_week: number | null;
+    supervision_hours_per_week: number | null;
+    timezone: string;
+  },
+): Promise<{ id: string }> {
+  return await postJSON(
+    `/caregiver/adaptation/responsibilities/${encodeURIComponent(responsibilityId)}/time-estimates`,
+    input,
+  ) as { id: string };
+}
+
+export async function withdrawResponsibilityTimeEstimate(responsibilityId: string): Promise<void> {
+  await postJSON(
+    `/caregiver/adaptation/responsibilities/${encodeURIComponent(responsibilityId)}/time-estimates/withdraw`,
+    {},
+  );
+}
