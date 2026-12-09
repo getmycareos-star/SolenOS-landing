@@ -624,6 +624,17 @@ type PersonUnderstandingRecord = {
   recorded_at?: string | null;
   baseline_state?: string | null;
   state_value?: string | null;
+  confidence?: string | null;
+  coverage_status?: string | null;
+  history_completeness?: string | null;
+  observation_density?: number | null;
+  analysis_version?: string | null;
+  is_active?: boolean | null;
+  window_start?: string | null;
+  window_end?: string | null;
+  event_count?: number | null;
+  frequency_per_period?: number | null;
+  source_record_ids?: string[];
   interpretation_limit?: string | null;
 };
 
@@ -2141,9 +2152,20 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                       </small>
                     )}
                     {dimension.personal_baselines.slice(0, 1).map((baseline) => (
-                      <p key={baseline.record_id || key}>
-                        {caregiverSafeAssistantText(baseline.content || baseline.state_value || "")}
-                      </p>
+                      <div key={baseline.record_id || key}>
+                        <p>{caregiverSafeAssistantText(baseline.content || baseline.state_value || "")}</p>
+                        {baseline.baseline_state === "established" &&
+                          baseline.coverage_status === "covered" &&
+                          baseline.history_completeness === "complete" && (
+                            <small>This comparison is based on a covered observation period and complete available source history.</small>
+                          )}
+                        {baseline.baseline_state === "provisional" && (
+                          <small>This comparison is provisional and does not establish a usual pattern.</small>
+                        )}
+                        {baseline.window_start && baseline.window_end && (
+                          <small>Comparison period: {formatWhen(baseline.window_start)} to {formatWhen(baseline.window_end)}</small>
+                        )}
+                      </div>
                     ))}
                     {dimension.caregiver_designated_baselines.slice(0, 1).map((baseline) => (
                       <p key={baseline.record_id || key + "-reported"}>
