@@ -2150,7 +2150,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                     ? "Some information may be missing"
                     : "Not enough information yet";
                 const baselineLabel = dimension.baseline_status === "established"
-                  ? "A personal baseline is available"
+                  ? "A personal baseline is established for at least one specific area"
                   : dimension.baseline_status === "provisional"
                     ? "A usual pattern has been reported but is not fully established"
                     : "A usual pattern has not been established";
