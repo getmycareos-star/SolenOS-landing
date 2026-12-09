@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { ensureAnonymousSession, getJSON, postJSON, patchJSON } from '@/api/client'
+import { beginProductUsageTask, completeProductUsageTask, failProductUsageTask, isDefinitiveProductUsageFailure } from '@/lib/product-usage-task'
 import { caregiverFieldLabel, caregiverInformationAreaLabel, caregiverInformationLabel, caregiverRoleLabel, caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText, caregiverStatusLabel } from '@/lib/caregiver-language'
 import { CalendarDays, ShieldCheck } from 'lucide-react'
 import { extractAttachedDocument } from '@/components/mvp-workspace/capture/extract-attached'
@@ -791,6 +792,7 @@ export default function AppointmentWorkspace() {
 
   const prepareOutcomeReview = async () => {
     if (!record) return
+    const measuredTask = beginProductUsageTask("appointments", "appointment_action", { action: "prepare_outcome_review" })
     setProposalBusy(true)
     setError('')
     setMessage('')
@@ -809,7 +811,9 @@ export default function AppointmentWorkspace() {
         return
       }
       setMessage((result.count || 0) + ' possible care updates were prepared from your saved appointment details. Nothing is added to your Care Record until you review and approve a suggested detail.')
+      completeProductUsageTask(measuredTask)
     } catch (cause) {
+      if (isDefinitiveProductUsageFailure(cause)) failProductUsageTask(measuredTask, "server_rejected")
       setError('Appointment information could not be prepared for review. Please try again.')
     } finally {
       setProposalBusy(false)
@@ -818,6 +822,7 @@ export default function AppointmentWorkspace() {
 
   const reviewOutcomeProposal = async (proposal: OutcomeProposal, decision: 'accept' | 'correct' | 'reject') => {
     if (!record) return
+    const measuredTask = beginProductUsageTask("appointments", "appointment_action", { action: "review_outcome_proposal", decision })
     setProposalBusy(true)
     setError('')
     setMessage('')
@@ -857,7 +862,9 @@ export default function AppointmentWorkspace() {
         : decision === 'correct'
           ? 'Your correction was saved for review. It will not change your Care Record until you approve it.'
           : 'You chose not to add this detail. Your decision is saved in the review history.')
+      completeProductUsageTask(measuredTask)
     } catch (cause) {
+      if (isDefinitiveProductUsageFailure(cause)) failProductUsageTask(measuredTask, "server_rejected")
       setError('Your review could not be saved. Please try again.')
     } finally {
       setProposalBusy(false)
@@ -870,6 +877,7 @@ export default function AppointmentWorkspace() {
     setDocumentMessage('')
     setPendingDocumentEvidenceId(evidenceId)
     setPendingDocumentName(documentName)
+    const measuredTask = beginProductUsageTask("appointments", "appointment_action", { action: "link_document" })
     try {
       const nextIds = [...new Set([...attachedEvidenceIds, evidenceId])]
       const payload = {
@@ -907,8 +915,10 @@ export default function AppointmentWorkspace() {
       setMessage('Document attached to the saved appointment record.')
       window.dispatchEvent(new Event('careRecordUpdated'))
       try { await refreshSavedWorkspace() } catch { /* the persisted link remains available on reload */ }
+      completeProductUsageTask(measuredTask)
       return true
-    } catch {
+    } catch (cause) {
+      if (isDefinitiveProductUsageFailure(cause)) failProductUsageTask(measuredTask, "server_rejected")
       setDocumentMessage('The original is saved in Documents, but its appointment link could not be saved. Retry linking; do not upload it again.')
       return false
     } finally {
@@ -923,6 +933,7 @@ export default function AppointmentWorkspace() {
     setProposalBusy(true)
     setError('')
     setMessage('')
+    const measuredTask = beginProductUsageTask("appointments", "appointment_action", { action: "update_lifecycle", requested_status: status })
     try {
       const body: Record<string, unknown> = { status }
       if (status === 'rescheduled') {
@@ -937,7 +948,9 @@ export default function AppointmentWorkspace() {
             ? 'The new date is saved in the Care Record. SolenOS has not booked or confirmed it with the provider.'
             : 'The appointment is marked rescheduled, but its new date is still unknown.')
       setReloadToken(value => value + 1)
-    } catch {
+      completeProductUsageTask(measuredTask)
+    } catch (cause) {
+      if (isDefinitiveProductUsageFailure(cause)) failProductUsageTask(measuredTask, "server_rejected")
       setError('The appointment status could not be saved. The existing appointment information has not been changed.')
     } finally {
       setProposalBusy(false)
@@ -961,6 +974,7 @@ export default function AppointmentWorkspace() {
     setSaving(true)
     setError('')
     setMessage('')
+    const measuredTask = beginProductUsageTask("appointments", "appointment_action", { action: "save_appointment_note", stage })
     try {
       await ensureAnonymousSession()
       const payload = {
@@ -1028,7 +1042,9 @@ export default function AppointmentWorkspace() {
           ? 'Your note is saved. SolenOS could not finish preparing the review suggestions; you can retry.'
           : 'Your note was saved. Appointment details could not refresh; open appointment support again to retry.')
       }
+      completeProductUsageTask(measuredTask)
     } catch (cause) {
+      if (isDefinitiveProductUsageFailure(cause)) failProductUsageTask(measuredTask, "server_rejected")
       setError('Your note could not be saved. Check whether it appears before trying again.')
     } finally {
       setSaving(false)
