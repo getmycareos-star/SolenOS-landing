@@ -50,7 +50,7 @@ assert.ok(dailyUpdate.includes('recordProductUsageEvent("workflow_started", "dai
 assert.ok(dailyUpdate.includes('recordProductUsageEvent("workflow_completed", "daily_care"'), "successful natural-language updates must close the same task instance");
 assert.ok(dailyUpdate.includes('recordProductUsageEvent("save_failed", "daily_care"'), "unqueueable failed saves must be measured against the task instance");
 assert.ok(dailyUpdate.includes("if (definitiveServerRejection && measuredTaskInstance.current)"), "ambiguous network and offline-pending writes must not be counted as failed tasks");
-assert.ok(dailyUpdate.includes("status === 400 || status === 409 || status === 422"), "only definitive server rejections must count as failed saves");
+assert.ok(dailyUpdate.includes("status === 400 || status === 403 || status === 404 || status === 409 || status === 422"), "only definitive server rejections must count as failed saves");
 assert.ok(dailyUpdate.includes("task_instance_id: measuredTaskInstance.current"), "task outcomes must retain the task-instance correlation key");
 assert.ok(dailyUpdate.includes("previously offline-queued update is complete only after the"), "offline task completion must be tied to durable queue delivery");
 const documentWorkspace = fs.readFileSync("src/app/workspace/documents/page.tsx", "utf8");
