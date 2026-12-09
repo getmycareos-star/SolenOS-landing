@@ -27,6 +27,7 @@ type Responsibility = {
   status: string;
   effective_start?: string | null;
   effective_end?: string | null;
+  is_joint?: boolean;
 };
 type OpenLoop = { id: string; title: string; status: string; assigned_caregiver_id?: string | null };
 type Transfer = {
@@ -231,7 +232,7 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
   const [newResponsibilityType, setNewResponsibilityType] = useState("");
   const [newResponsibilityScope, setNewResponsibilityScope] = useState("");
   const [savingResponsibility, setSavingResponsibility] = useState(false);
-  const [timeEstimateDrafts, setTimeEstimateDrafts] = useState<Record<string, { minutes: string; frequency: string; supervision: string }>>({});
+  const [timeEstimateDrafts, setTimeEstimateDrafts] = useState<Record<string, { minutes: string; frequency: string; supervision: string; allocation: string }>>({});
   const [savingTimeEstimateId, setSavingTimeEstimateId] = useState<string | null>(null);
   const [openLoops, setOpenLoops] = useState<OpenLoop[]>([]);
   const [networkSummary, setNetworkSummary] = useState<MultiCaregiverSummary | null>(null);
@@ -911,7 +912,7 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
 
   const saveResponsibilityTimeEstimate = async (event: FormEvent<HTMLFormElement>, item: Responsibility) => {
     event.preventDefault();
-    const draft = timeEstimateDrafts[item.id] ?? { minutes: "", frequency: "", supervision: "" };
+    const draft = timeEstimateDrafts[item.id] ?? { minutes: "", frequency: "", supervision: "", allocation: "" };
     const minutes = draft.minutes.trim() ? Number(draft.minutes) : null;
     const frequency = draft.frequency.trim() ? Number(draft.frequency) : null;
     const supervision = draft.supervision.trim() ? Number(draft.supervision) : null;
@@ -919,7 +920,20 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
       setError("Enter both task duration and weekly frequency, or enter supervision hours.");
       return;
     }
-    if ([minutes, frequency, supervision].some((value) => value !== null && (!Number.isFinite(value) || value < 0))) {
+    const allocation = draft.allocation.trim() ? Number(draft.allocation) : null;
+    if (item.is_joint && minutes !== null && allocation === null) {
+      setError("This is a shared responsibility. Enter the percentage of task time you personally handle.");
+      return;
+    }
+    if (!item.is_joint && allocation !== null) {
+      setError("A time split is only needed for a shared responsibility.");
+      return;
+    }
+    if (allocation !== null && (!Number.isFinite(allocation) || allocation < 0 || allocation > 100)) {
+      setError("Enter a time allocation between 0 and 100 percent.");
+      return;
+    }
+    if ([minutes, frequency, supervision, allocation].some((value) => value !== null && (!Number.isFinite(value) || value < 0))) {
       setError("Enter valid non-negative time estimates.");
       return;
     }
@@ -932,13 +946,14 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
         {
           estimated_minutes_per_occurrence: minutes,
           estimated_occurrences_per_week: frequency,
+          allocation_percent: allocation,
           supervision_hours_per_week: supervision,
           timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
           effective_from: new Date().toISOString(),
         },
       );
       setNotice("Your time estimate was recorded. It remains your estimate and can be withdrawn.");
-      setTimeEstimateDrafts((current) => ({ ...current, [item.id]: { minutes: "", frequency: "", supervision: "" } }));
+      setTimeEstimateDrafts((current) => ({ ...current, [item.id]: { minutes: "", frequency: "", supervision: "", allocation: "" } }));
     } catch {
       setError("We couldn't save this time estimate. Your previous report remains unchanged.");
     } finally {
@@ -1508,13 +1523,16 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
                   <summary className="mobile-settings-hint">Add or update your time estimate</summary>
                   <form onSubmit={(event) => void saveResponsibilityTimeEstimate(event, item)} style={{ display: "grid", gap: "0.45rem", padding: "0.5rem 0" }}>
                     <label className="mobile-settings-label">Minutes each time you do this task
-                      <input className="mobile-settings-input" type="number" min="1" max="1440" step="1" value={timeEstimateDrafts[item.id]?.minutes ?? ""} onChange={(event) => setTimeEstimateDrafts((current) => ({ ...current, [item.id]: { minutes: event.target.value, frequency: current[item.id]?.frequency ?? "", supervision: current[item.id]?.supervision ?? "" } }))} placeholder="Leave blank if unknown" />
+                      <input className="mobile-settings-input" type="number" min="1" max="1440" step="1" value={timeEstimateDrafts[item.id]?.minutes ?? ""} onChange={(event) => setTimeEstimateDrafts((current) => ({ ...current, [item.id]: { minutes: event.target.value, frequency: current[item.id]?.frequency ?? "", supervision: current[item.id]?.supervision ?? "", allocation: current[item.id]?.allocation ?? "" } }))} placeholder="Leave blank if unknown" />
                     </label>
                     <label className="mobile-settings-label">How many times per week?
-                      <input className="mobile-settings-input" type="number" min="0" max="168" step="0.25" value={timeEstimateDrafts[item.id]?.frequency ?? ""} onChange={(event) => setTimeEstimateDrafts((current) => ({ ...current, [item.id]: { minutes: current[item.id]?.minutes ?? "", frequency: event.target.value, supervision: current[item.id]?.supervision ?? "" } }))} placeholder="Leave blank if unknown" />
+                      <input className="mobile-settings-input" type="number" min="0" max="168" step="0.25" value={timeEstimateDrafts[item.id]?.frequency ?? ""} onChange={(event) => setTimeEstimateDrafts((current) => ({ ...current, [item.id]: { minutes: current[item.id]?.minutes ?? "", frequency: event.target.value, supervision: current[item.id]?.supervision ?? "", allocation: current[item.id]?.allocation ?? "" } }))} placeholder="Leave blank if unknown" />
                     </label>
+                    {item.is_joint && <label className="mobile-settings-label">What percentage of this task do you personally handle?
+                      <input className="mobile-settings-input" type="number" min="0" max="100" step="1" value={timeEstimateDrafts[item.id]?.allocation ?? ""} onChange={(event) => setTimeEstimateDrafts((current) => ({ ...current, [item.id]: { minutes: current[item.id]?.minutes ?? "", frequency: current[item.id]?.frequency ?? "", supervision: current[item.id]?.supervision ?? "", allocation: event.target.value } }))} placeholder="Required for shared tasks" />
+                    </label>}
                     <label className="mobile-settings-label">Separate supervision hours per week (optional)
-                      <input className="mobile-settings-input" type="number" min="0" max="168" step="0.25" value={timeEstimateDrafts[item.id]?.supervision ?? ""} onChange={(event) => setTimeEstimateDrafts((current) => ({ ...current, [item.id]: { minutes: current[item.id]?.minutes ?? "", frequency: current[item.id]?.frequency ?? "", supervision: event.target.value } }))} placeholder="Leave blank if unknown" />
+                      <input className="mobile-settings-input" type="number" min="0" max="168" step="0.25" value={timeEstimateDrafts[item.id]?.supervision ?? ""} onChange={(event) => setTimeEstimateDrafts((current) => ({ ...current, [item.id]: { minutes: current[item.id]?.minutes ?? "", frequency: current[item.id]?.frequency ?? "", supervision: event.target.value, allocation: current[item.id]?.allocation ?? "" } }))} placeholder="Leave blank if unknown" />
                     </label>
                     <p className="mobile-settings-hint">These are your estimates, not measured time. Supervision is kept separate because it may overlap with other tasks.</p>
                     <div className="mobile-settings-buttons">
