@@ -45,6 +45,7 @@ import {
 
 function respiteRequestStatusLabel(request: AppointmentCoverageCoordination["respite_requests"][number]): string {
   if (request.is_completed) return "Completed (caregiver-reported)";
+  if (request.is_expired) return "Past planned time — no completion report";
   switch (request.status) {
     case "unconfirmed": return "Waiting for response";
     case "accepted": return "Accepted";
