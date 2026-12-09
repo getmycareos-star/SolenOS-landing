@@ -28,6 +28,10 @@ assert.ok(client.includes("): void {"), "workflow telemetry must not expose an a
 assert.ok(taskHelper.includes("export function beginProductUsageTask"), "shared task helper must emit correlated starts");
 assert.ok(taskHelper.includes("export function completeProductUsageTask"), "shared task helper must emit correlated terminal successes");
 assert.ok(taskHelper.includes("export function failProductUsageTask"), "shared task helper must emit correlated terminal failures");
+assert.ok(taskHelper.includes("started_at_ms: Date.now()"), "task measurement must retain a local start clock");
+assert.ok(taskHelper.includes("task_elapsed_ms: elapsed"), "terminal task events must include bounded elapsed time");
+assert.ok(taskHelper.includes("30 * 60 * 1000"), "elapsed-time outliers beyond thirty minutes must be excluded");
+
 assert.ok(taskHelper.includes("return [400, 403, 404, 409, 422].includes(status)"), "ambiguous network failures must not be counted as confirmed failed tasks");
 assert.ok(!taskHelper.includes("care_text") && !taskHelper.includes("document_name") && !taskHelper.includes("record_id"), "task telemetry helper must not capture care content or record identifiers");
 for (const [source, label, actions] of [
