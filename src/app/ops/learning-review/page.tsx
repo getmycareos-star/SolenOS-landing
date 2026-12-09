@@ -398,9 +398,25 @@ export default function LearningReviewConsole() {
             <div style={{ display: "grid", gap: 12 }}>
               {(data[section] || []).map((item, index) => {
                 const id = String(item.id || index);
+                const evidenceSnapshot = item.evidence_snapshot && typeof item.evidence_snapshot === "object" && !Array.isArray(item.evidence_snapshot)
+                  ? item.evidence_snapshot as Record<string, unknown>
+                  : {};
+                const evidenceGaps = Array.isArray(item.evidence_gaps) ? item.evidence_gaps.map(String) : [];
                 return (
                   <article key={id} style={{ border: "1px solid #8886", borderRadius: 10, padding: 16 }}>
                     <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 12 }}>{JSON.stringify(item, null, 2)}</pre>
+                    {section === "decisions" && (
+                      <div aria-label="Decision evidence summary" style={{ marginTop: 12, padding: 12, borderRadius: 8, background: "#8881" }}>
+                        <p><strong>Priority:</strong> {String(item.priority_band || "unrated")} · {String(item.priority_score ?? "—")}/100 · {String(item.weakness_type || "unclassified")}</p>
+                        <p><strong>Observed signal:</strong> {String(evidenceSnapshot.event_count ?? "—")} events across {String(evidenceSnapshot.distinct_people ?? "—")} distinct care recipients.</p>
+                        {evidenceSnapshot.attempt_denominator_available === true ? (
+                          <p><strong>Matched task failure rate:</strong> {String(evidenceSnapshot.task_failure_rate_pct)}% ({String(evidenceSnapshot.tasks_with_failure)} of {String(evidenceSnapshot.terminal_task_count)} terminal task instances; {String(evidenceSnapshot.attempt_distinct_people)} distinct people). This measures task instances with at least one failed save, not caregiver harm or causality.</p>
+                        ) : (
+                          <p><strong>Failure rate:</strong> Not calculated. A matched, privacy-thresholded task denominator is unavailable for this signal.</p>
+                        )}
+                        {evidenceGaps.length > 0 && <p><strong>Evidence gaps:</strong> {evidenceGaps.join(", ")}</p>}
+                      </div>
+                    )}
                     {canWrite && section === "decisions" && (
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                         {item.status === "candidate" && (
