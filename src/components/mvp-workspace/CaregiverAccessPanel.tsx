@@ -231,6 +231,8 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
   const [newResponsibilityType, setNewResponsibilityType] = useState("");
   const [newResponsibilityScope, setNewResponsibilityScope] = useState("");
   const [savingResponsibility, setSavingResponsibility] = useState(false);
+  const [timeEstimateDrafts, setTimeEstimateDrafts] = useState<Record<string, { minutes: string; frequency: string; supervision: string }>>({});
+  const [savingTimeEstimateId, setSavingTimeEstimateId] = useState<string | null>(null);
   const [openLoops, setOpenLoops] = useState<OpenLoop[]>([]);
   const [networkSummary, setNetworkSummary] = useState<MultiCaregiverSummary | null>(null);
   const [networkState, setNetworkState] = useState<CareNetworkState | null>(null);
@@ -319,6 +321,8 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
     setEmail("");
     setNewResponsibilityType("");
     setNewResponsibilityScope("");
+    setTimeEstimateDrafts({});
+    setSavingTimeEstimateId(null);
     setContextProximity("");
     setContextWindowStart("");
     setContextWindowEnd("");
@@ -905,6 +909,60 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
     }
   };
 
+  const saveResponsibilityTimeEstimate = async (event: FormEvent<HTMLFormElement>, item: Responsibility) => {
+    event.preventDefault();
+    const draft = timeEstimateDrafts[item.id] ?? { minutes: "", frequency: "", supervision: "" };
+    const minutes = draft.minutes.trim() ? Number(draft.minutes) : null;
+    const frequency = draft.frequency.trim() ? Number(draft.frequency) : null;
+    const supervision = draft.supervision.trim() ? Number(draft.supervision) : null;
+    if ((minutes === null) !== (frequency === null) || (minutes === null && supervision === null)) {
+      setError("Enter both task duration and weekly frequency, or enter supervision hours.");
+      return;
+    }
+    if ([minutes, frequency, supervision].some((value) => value !== null && (!Number.isFinite(value) || value < 0))) {
+      setError("Enter valid non-negative time estimates.");
+      return;
+    }
+    setSavingTimeEstimateId(item.id);
+    setError("");
+    setNotice("");
+    try {
+      const result = await postJSON(
+        "/caregiver/adaptation/responsibilities/" + encodeURIComponent(item.id) + "/time-estimates",
+        {
+          estimated_minutes_per_occurrence: minutes,
+          estimated_occurrences_per_week: frequency,
+          supervision_hours_per_week: supervision,
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+          effective_from: new Date().toISOString(),
+        },
+      );
+      setNotice("Your time estimate was recorded. It remains your estimate and can be withdrawn.");
+      setTimeEstimateDrafts((current) => ({ ...current, [item.id]: { minutes: "", frequency: "", supervision: "" } }));
+    } catch {
+      setError("We couldn't save this time estimate. Your previous report remains unchanged.");
+    } finally {
+      setSavingTimeEstimateId(null);
+    }
+  };
+
+  const withdrawResponsibilityTimeEstimate = async (item: Responsibility) => {
+    setSavingTimeEstimateId(item.id);
+    setError("");
+    setNotice("");
+    try {
+      await postJSON(
+        "/caregiver/adaptation/responsibilities/" + encodeURIComponent(item.id) + "/time-estimates/withdraw",
+        {},
+      );
+      setNotice("Your time estimate was withdrawn. The responsibility itself was not changed.");
+    } catch {
+      setError("We couldn't withdraw this time estimate.");
+    } finally {
+      setSavingTimeEstimateId(null);
+    }
+  };
+
   const endCareResponsibility = async (item: Responsibility) => {
     setSavingResponsibility(true);
     setError("");
@@ -1446,6 +1504,25 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
                   {item.scope ? <span className="mobile-settings-hint"> · {caregiverFieldLabel(item.scope) || caregiverSafeAssistantText(item.scope)}</span> : null}
                 </span>
                 <Button type="button" variant="secondary" disabled={savingResponsibility} onClick={() => void endCareResponsibility(item)}>Stop handling this task</Button>
+                <details style={{ flexBasis: "100%" }}>
+                  <summary className="mobile-settings-hint">Add or update your time estimate</summary>
+                  <form onSubmit={(event) => void saveResponsibilityTimeEstimate(event, item)} style={{ display: "grid", gap: "0.45rem", padding: "0.5rem 0" }}>
+                    <label className="mobile-settings-label">Minutes each time you do this task
+                      <input className="mobile-settings-input" type="number" min="1" max="1440" step="1" value={timeEstimateDrafts[item.id]?.minutes ?? ""} onChange={(event) => setTimeEstimateDrafts((current) => ({ ...current, [item.id]: { minutes: event.target.value, frequency: current[item.id]?.frequency ?? "", supervision: current[item.id]?.supervision ?? "" } }))} placeholder="Leave blank if unknown" />
+                    </label>
+                    <label className="mobile-settings-label">How many times per week?
+                      <input className="mobile-settings-input" type="number" min="0" max="168" step="0.25" value={timeEstimateDrafts[item.id]?.frequency ?? ""} onChange={(event) => setTimeEstimateDrafts((current) => ({ ...current, [item.id]: { minutes: current[item.id]?.minutes ?? "", frequency: event.target.value, supervision: current[item.id]?.supervision ?? "" } }))} placeholder="Leave blank if unknown" />
+                    </label>
+                    <label className="mobile-settings-label">Separate supervision hours per week (optional)
+                      <input className="mobile-settings-input" type="number" min="0" max="168" step="0.25" value={timeEstimateDrafts[item.id]?.supervision ?? ""} onChange={(event) => setTimeEstimateDrafts((current) => ({ ...current, [item.id]: { minutes: current[item.id]?.minutes ?? "", frequency: current[item.id]?.frequency ?? "", supervision: event.target.value } }))} placeholder="Leave blank if unknown" />
+                    </label>
+                    <p className="mobile-settings-hint">These are your estimates, not measured time. Supervision is kept separate because it may overlap with other tasks.</p>
+                    <div className="mobile-settings-buttons">
+                      <Button type="submit" variant="secondary" disabled={savingTimeEstimateId === item.id} loading={savingTimeEstimateId === item.id}>Save time estimate</Button>
+                      <Button type="button" variant="secondary" disabled={savingTimeEstimateId === item.id} onClick={() => void withdrawResponsibilityTimeEstimate(item)}>Withdraw estimate</Button>
+                    </div>
+                  </form>
+                </details>
               </div>
             ))}
             <form onSubmit={createCareResponsibility} style={{ display: "grid", gap: "0.5rem" }}>
