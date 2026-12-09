@@ -593,6 +593,9 @@ type PersonUnderstandingRecord = {
     source_kind?: string;
     contributor_label?: string;
     communication_method?: string;
+    communication_certainty?: string;
+    currentness?: string;
+    wording_status?: string;
     support_used?: string;
     record_kind?: string;
     decision_under_consideration?: string;
@@ -2346,6 +2349,21 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                       <strong>{readable(voice.category || record.person_voice_category || "Person's voice and choices")}</strong>
                       {voice.person_expression && (
                         <p>{caregiverSafeAssistantText(voice.person_expression)}</p>
+                      )}
+                      {voice.currentness === "historical_not_current" && (
+                        <p className="lcr-entry-status">
+                          This was expressed at an earlier time. It has not been confirmed as a current wish.
+                        </p>
+                      )}
+                      {voice.wording_status === "ai_generated_inference_not_person_expression" && (
+                        <p className="lcr-entry-status">
+                          An AI-generated interpretation is awaiting review. It is not the person's own expression.
+                        </p>
+                      )}
+                      {voice.source_kind === "direct_expression" && (
+                        <p className="lcr-footer-note">
+                          Recorded as a direct expression; currentness and exact wording have not been independently verified.
+                        </p>
                       )}
                       {voice.communication_method && (
                         <p>How they communicated: {readable(voice.communication_method)}</p>
