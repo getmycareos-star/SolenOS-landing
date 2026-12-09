@@ -273,6 +273,8 @@ console.log("PERSONAL_BASELINE_MONITORING_CONTRACT=PASS");
   assert.match(component, /covered observation period and complete available source history/);
   assert.match(component, /This comparison is provisional and does not establish a usual pattern/);
   assert.match(component, /Comparison period:/);
+  assert.match(component, /Some personal baseline records could not be checked/);
+  assert.match(component, /missing details should not be treated as evidence that nothing has changed/);
   assert.match(component, /Reported by a caregiver/);
   assert.match(component, /When it happened:/);
   assert.match(component, /Saved:/);
