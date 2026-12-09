@@ -341,7 +341,7 @@ export function CaregiverAdaptationCard() {
     const duration = Number(respiteDurationHours);
     const effective = new Date(respiteStartTime);
     if (!target || appointmentCoverage.caregiver_options.find((option) => option.caregiver_profile_id === target)?.is_me) {
-      show("Choose another authorised caregiver for respite support.", "error");
+      show("Choose another authorized caregiver for respite support.", "error");
       return;
     }
     if (!Number.isInteger(duration) || duration < 1 || duration > 168) {
@@ -1066,9 +1066,9 @@ export function CaregiverAdaptationCard() {
       </details>}
       {appointmentCoverage && <details className="mobile-settings-hint">
         <summary><strong>Request temporary respite support</strong></summary>
-        <p>Send a time-limited request to another authorised caregiver. It remains a request until they accept. Completion is reported by the assigned caregiver and is not independently verified.</p>
+        <p>Send a time-limited request to another authorized caregiver. It remains a request until they accept. Completion is reported by the assigned caregiver and is not independently verified.</p>
         {!appointmentCoverage.can_manage_handoffs ? <p>You do not have permission to create caregiver handoffs.</p> :
-          appointmentCoverage.caregiver_options.filter((option) => !option.is_me && option.can_manage_handoffs).length === 0 ? <p>No other authorised caregiver with permission to accept handoffs is available in this care team yet.</p> : <>
+          appointmentCoverage.caregiver_options.filter((option) => !option.is_me && option.can_manage_handoffs).length === 0 ? <p>No other authorized caregiver with permission to accept handoffs is available in this care team yet.</p> : <>
             <label className="mobile-settings-label">Ask
               <select className="mobile-settings-input" value={appointmentAssignees["__respite__"] ?? ""} disabled={respiteSaving} onChange={(event) => setAppointmentAssignees((current) => ({ ...current, __respite__: event.target.value }))}>
                 {appointmentCoverage.caregiver_options.filter((option) => !option.is_me && option.can_manage_handoffs).map((option) => <option key={option.caregiver_profile_id} value={option.caregiver_profile_id}>{option.label} ({option.relationship})</option>)}
