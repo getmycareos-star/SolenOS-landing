@@ -700,6 +700,11 @@ export default function DocumentsPage() {
       for (let pageIndex = 0; pageIndex < reviewPages.length; pageIndex += 1) {
         if (!isCurrentScope()) return;
         const page = reviewPages[pageIndex];
+        const taskStartedAt = Date.now();
+        const taskElapsedProperty = () => {
+          const elapsed = Date.now() - taskStartedAt;
+          return elapsed >= 0 && elapsed <= 30 * 60 * 1000 ? { task_elapsed_ms: elapsed } : {};
+        };
         recordProductUsageEvent("workflow_started", "documents", {
           task_key: "document_upload",
           task_instance_id: page.ingestionKey,
@@ -776,6 +781,7 @@ export default function DocumentsPage() {
           recordProductUsageEvent("workflow_completed", "documents", {
             task_key: "document_upload",
             task_instance_id: page.ingestionKey,
+            ...taskElapsedProperty(),
           });
           if (stored.document_processing_job_id && stored.processing_status === "completed") {
             backgroundProcessingCompleted += 1;
@@ -794,7 +800,8 @@ export default function DocumentsPage() {
             recordProductUsageEvent("save_failed", "documents", {
               task_key: "document_upload",
               task_instance_id: page.ingestionKey,
-              failure_code: definitiveServerRejection ? "server_rejected" : "save_not_confirmed",
+              ...taskElapsedProperty(),
+              failure_code: "server_rejected",
             });
           }
           if (queueId) {
