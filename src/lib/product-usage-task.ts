@@ -66,3 +66,9 @@ export function failProductUsageTask(
     ...(task.adaptation_version ? { adaptation_version: task.adaptation_version } : {}),
   });
 }
+
+export function isDefinitiveProductUsageFailure(error: unknown): boolean {
+  if (!error || typeof error !== "object" || !("status" in error)) return false;
+  const status = Number((error as { status?: unknown }).status);
+  return [400, 403, 404, 409, 422].includes(status);
+}
