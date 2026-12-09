@@ -17,11 +17,17 @@ function sameOrigin(request: Request): boolean {
 
 function allowed(method: string, parts: string[]): boolean {
   const path = parts.join("/");
-  if (method === "GET") return ["profile", "aggregates", "improvements", "signals", "feedback", "decisions"].includes(path);
-  if (method === "POST") return ["aggregate", "improvements", "decisions/assess"].includes(path) || (parts.length === 3 && parts[0] === "decisions" && ID.test(parts[1]) && parts[2] === "proposal");
+  if (method === "GET") {
+    return ["profile", "aggregates", "improvements", "signals", "feedback", "decisions"].includes(path) ||
+      (parts.length === 3 && parts[0] === "improvements" && ID.test(parts[1]) && parts[2] === "execution-plan");
+  }
+  if (method === "POST") return ["aggregate", "improvements", "decisions/assess"].includes(path) ||
+    (parts.length === 3 && parts[0] === "decisions" && ID.test(parts[1]) && parts[2] === "proposal") ||
+    (parts.length === 3 && parts[0] === "improvements" && ID.test(parts[1]) &&
+      ["execution-plan", "implementation", "release-approval"].includes(parts[2]));
   if (method === "PATCH") {
     return (
-      (parts.length === 2 && ["feedback", "signals", "improvements", "decisions"].includes(parts[0]) && ID.test(parts[1])) ||
+      (parts.length === 2 && ["feedback", "signals", "improvements", "decisions"].includes(parts[0]) && ID.test(parts[1])) ||\n      (parts.length === 3 && parts[0] === "improvements" && ID.test(parts[1]) && parts[2] === "rollback") ||
       (parts.length === 3 && parts[0] === "improvements" && ID.test(parts[1]) && parts[2] === "design")
     );
   }
