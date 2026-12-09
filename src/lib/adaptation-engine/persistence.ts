@@ -364,9 +364,9 @@ export type ResponsibilityTimeEstimateItem = {
   scope: string | null;
   acceptance_status: string;
   is_joint: boolean;
-  joint_allocation: "not_applicable" | "not_reported" | "reported";
+  joint_allocation: "not_applicable" | "not_reported" | "reported" | "stale";
   schedule_pattern: string | null;
-  estimate_status: "reported" | "withdrawn" | "not_reported";
+  estimate_status: "reported" | "stale" | "withdrawn" | "not_reported";
   estimate: null | {
     id: string;
     estimated_minutes_per_occurrence: number | null;
