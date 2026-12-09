@@ -97,7 +97,6 @@ async function main(): Promise<void> {
   assert(reviewPage.includes("Create execution plan") && reviewPage.includes("Record implementation evidence") && reviewPage.includes("Authorize release") && reviewPage.includes("Verify rollback"), "reviewer console must expose the gated implementation, release and rollback lifecycle");
   assert(proxyRoute.includes("decisions/memory") && reviewPage.includes("Improvement memory"), "reviewer console must expose prior intervention outcome memory");
   assert(!reviewPage.includes("async function createImprovement") && reviewPage.includes("createDecisionProposal") && reviewPage.includes("/decisions/"), "production proposals must originate from accepted evidence-ranked decisions");
-  assert(reviewPage.includes("success_criteria") && reviewPage.includes("baseline_metrics") && reviewPage.includes("stop_conditions"), "proposal creation must capture baseline, success criteria and stop conditions");
   assert(reviewPage.includes("success_criteria") && reviewPage.includes("baseline_metrics") && reviewPage.includes("stop_conditions"), "decision-derived proposals must capture measurable outcomes and guardrails");
   assert(reviewPage.includes('autoComplete="off"'), "reviewer credentials must not be offered as reusable browser passwords");
 
