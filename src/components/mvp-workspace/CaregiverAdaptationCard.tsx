@@ -34,6 +34,10 @@ import {
   respondToAppointmentCoverage,
   withdrawAppointmentCoverage,
   completeAppointmentCoverage,
+  createRespiteRequest,
+  acceptRespiteRequest,
+  declineRespiteRequest,
+  completeRespiteRequest,
   loadResponsibilityTimeEstimates,
   saveResponsibilityTimeEstimate,
   withdrawResponsibilityTimeEstimate,
@@ -189,6 +193,10 @@ export function CaregiverAdaptationCard() {
   const [appointmentAssignees, setAppointmentAssignees] = useState<Record<string, string>>({});
   const [appointmentCoverageRole, setAppointmentCoverageRole] = useState<"attend" | "transport" | "preparation" | "follow_up" | "supervision">("attend");
   const [appointmentCoverageSaving, setAppointmentCoverageSaving] = useState(false);
+  const [respiteSupportScope, setRespiteSupportScope] = useState<"night_supervision" | "daily_care" | "personal_care" | "medication_support" | "transport" | "appointment_support" | "other">("night_supervision");
+  const [respiteDurationHours, setRespiteDurationHours] = useState("4");
+  const [respiteStartTime, setRespiteStartTime] = useState("");
+  const [respiteSaving, setRespiteSaving] = useState(false);
   const [latestCapacityReport, setLatestCapacityReport] = useState<PersistedAdaptationEvent | null>(null);
   const [capacityReportRootId, setCapacityReportRootId] = useState<string | null>(null);
   const [wellbeing, setWellbeing] = useState({
@@ -304,6 +312,74 @@ export function CaregiverAdaptationCard() {
       show("Your preferences weren't restored.", "error");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const refreshRespiteCoordination = async () => {
+    setAppointmentCoverage(await loadAppointmentCoverageCoordination());
+  };
+
+  const submitRespiteRequest = async () => {
+    if (!appointmentCoverage?.current_caregiver_profile_id || !appointmentCoverage.person_id) return;
+    const target = appointmentAssignees["__respite__"];
+    const duration = Number(respiteDurationHours);
+    const effective = new Date(respiteStartTime);
+    if (!target || appointmentCoverage.caregiver_options.find((option) => option.caregiver_profile_id === target)?.is_me) {
+      show("Choose another authorised caregiver for respite support.", "error");
+      return;
+    }
+    if (!Number.isInteger(duration) || duration < 1 || duration > 168) {
+      show("Choose a duration between 1 and 168 hours.", "error");
+      return;
+    }
+    if (!respiteStartTime || !Number.isFinite(effective.getTime()) || effective.getTime() < Date.now() - 5 * 60 * 1000) {
+      show("Choose a valid start time that is not in the past.", "error");
+      return;
+    }
+    setRespiteSaving(true);
+    try {
+      await createRespiteRequest({
+        person_id: appointmentCoverage.person_id,
+        from_caregiver_id: appointmentCoverage.current_caregiver_profile_id,
+        to_caregiver_id: target,
+        support_scope: respiteSupportScope,
+        planned_duration_hours: duration,
+        effective_time: effective.toISOString(),
+      });
+      await refreshRespiteCoordination();
+      setRespiteStartTime("");
+      show("Respite request sent. It is not planned coverage until the other caregiver accepts.", "success");
+    } catch {
+      show("The respite request could not be sent. Check the care-team access and start time.", "error");
+    } finally {
+      setRespiteSaving(false);
+    }
+  };
+
+  const respondRespiteRequest = async (handoffId: string, action: "accept" | "decline") => {
+    setRespiteSaving(true);
+    try {
+      if (action === "accept") await acceptRespiteRequest(handoffId);
+      else await declineRespiteRequest(handoffId);
+      await refreshRespiteCoordination();
+      show(action === "accept" ? "You accepted the respite request." : "You declined the respite request.", "success");
+    } catch {
+      show("Your respite response could not be saved. The request may have changed.", "error");
+    } finally {
+      setRespiteSaving(false);
+    }
+  };
+
+  const completeRespiteSupport = async (handoffId: string) => {
+    setRespiteSaving(true);
+    try {
+      await completeRespiteRequest(handoffId);
+      await refreshRespiteCoordination();
+      show("The respite support was marked complete based on the assigned caregiver's report.", "success");
+    } catch {
+      show("The respite request could not be marked complete.", "error");
+    } finally {
+      setRespiteSaving(false);
     }
   };
 
@@ -973,6 +1049,51 @@ export function CaregiverAdaptationCard() {
           <Button variant="secondary" disabled={loading || estimateSaving || !selectedResponsibilityId} loading={estimateSaving} onClick={() => void saveResponsibilityEstimate()}>Save time estimate</Button>
         </>}
         {responsibilityEstimates.partial && <p>The responsibility or estimate list is partial. Reload before relying on totals.</p>}
+      </details>}
+      {appointmentCoverage && <details className="mobile-settings-hint">
+        <summary><strong>Request temporary respite support</strong></summary>
+        <p>Send a time-limited request to another authorised caregiver. It remains a request until they accept. Completion is reported by the assigned caregiver and is not independently verified.</p>
+        {!appointmentCoverage.can_manage_handoffs ? <p>You do not have permission to create caregiver handoffs.</p> :
+          appointmentCoverage.caregiver_options.filter((option) => !option.is_me).length === 0 ? <p>No other authorised caregiver is available in this care team yet.</p> : <>
+            <label className="mobile-settings-label">Ask
+              <select className="mobile-settings-input" value={appointmentAssignees["__respite__"] ?? ""} disabled={respiteSaving} onChange={(event) => setAppointmentAssignees((current) => ({ ...current, __respite__: event.target.value }))}>
+                {appointmentCoverage.caregiver_options.filter((option) => !option.is_me).map((option) => <option key={option.caregiver_profile_id} value={option.caregiver_profile_id}>{option.label} ({option.relationship})</option>)}
+              </select>
+            </label>
+            <label className="mobile-settings-label">What support is needed?
+              <select className="mobile-settings-input" value={respiteSupportScope} disabled={respiteSaving} onChange={(event) => setRespiteSupportScope(event.target.value as typeof respiteSupportScope)}>
+                <option value="night_supervision">Night supervision</option>
+                <option value="daily_care">Daily care</option>
+                <option value="personal_care">Personal care</option>
+                <option value="medication_support">Medication support</option>
+                <option value="transport">Transport</option>
+                <option value="appointment_support">Appointment support</option>
+                <option value="other">Other support</option>
+              </select>
+            </label>
+            <label className="mobile-settings-label">How many hours?
+              <input className="mobile-settings-input" type="number" min="1" max="168" step="1" value={respiteDurationHours} disabled={respiteSaving} onChange={(event) => setRespiteDurationHours(event.target.value)} />
+            </label>
+            <label className="mobile-settings-label">When should it start?
+              <input className="mobile-settings-input" type="datetime-local" value={respiteStartTime} disabled={respiteSaving} onChange={(event) => setRespiteStartTime(event.target.value)} />
+            </label>
+            <Button variant="secondary" disabled={respiteSaving || !respiteStartTime || !appointmentAssignees["__respite__"]} loading={respiteSaving} onClick={() => void submitRespiteRequest()}>Send respite request</Button>
+          </>}
+        {appointmentCoverage.respite_requests.length > 0 && <div>
+          <strong>Respite requests</strong>
+          <ul>
+            {appointmentCoverage.respite_requests.map((request) => <li key={request.id}>
+              {request.direction === "incoming" ? `From ${request.from_label}` : `To ${request.to_label}`} — {request.support_scope.replace(/_/g, " ")} for {request.planned_duration_hours} hours
+              {request.effective_time ? ` starting ${new Date(request.effective_time).toLocaleString()}` : ""}
+              {" — "}{request.is_completed ? "Completed (caregiver-reported)" : request.status}
+              {request.can_respond && <>
+                <Button variant="secondary" disabled={respiteSaving} onClick={() => void respondRespiteRequest(request.id, "accept")}>Accept</Button>
+                <Button variant="secondary" disabled={respiteSaving} onClick={() => void respondRespiteRequest(request.id, "decline")}>Decline</Button>
+              </>}
+              {request.can_complete && <Button variant="secondary" disabled={respiteSaving} onClick={() => void completeRespiteSupport(request.id)}>Mark respite complete</Button>}
+            </li>)}
+          </ul>
+        </div>}
       </details>}
       {appointmentCoverage && <details className="mobile-settings-hint">
         <summary><strong>Appointment coverage and backup support</strong></summary>
