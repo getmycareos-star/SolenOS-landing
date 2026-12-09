@@ -31,7 +31,7 @@ export default function LearningReviewConsole() {
       if (!profileResponse.ok) throw new Error(profile.detail || "Reviewer profile could not be loaded.");
       setReviewerRole(profile.role);
       setReviewerId(profile.reviewer_id);
-      const names = ["aggregates", "improvements", "signals", "feedback"];
+      const names = ["aggregates", "decisions", "improvements", "signals", "feedback"];
       const responses = await Promise.all(names.map((name) =>
         fetch(`/api/ops/learning-review/${name}`, { cache: "no-store" })
       ));
@@ -92,6 +92,9 @@ export default function LearningReviewConsole() {
       const response = await fetch("/api/ops/learning-review/aggregate", { method: "POST" });
       const body = await response.json();
       if (!response.ok) throw new Error(body.detail || "Aggregate refresh failed.");
+      const decisionsResponse = await fetch("/api/ops/learning-review/decisions/assess", { method: "POST" });
+      const decisionsBody = await decisionsResponse.json();
+      if (!decisionsResponse.ok) throw new Error(decisionsBody.detail || "Decision assessment failed.");
       await load();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Aggregate refresh failed.");
@@ -198,6 +201,56 @@ export default function LearningReviewConsole() {
     }
   }
 
+
+  async function setDecision(id: string, status: "accepted" | "deferred" | "rejected") {
+    const decision_note = window.prompt("Required rationale for this decision:");
+    if (!decision_note || decision_note.trim().length < 8) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/ops/learning-review/decisions/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status, decision_note }),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.detail || "Decision update failed.");
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Decision update failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function createDecisionProposal(id: string, aggregateId: string) {
+    const raw = window.prompt(
+      "Enter proposal JSON with title, hypothesis, owner, test_window_start, test_window_end, cohort, guardrails, stop_conditions, evaluation_plan, success_criteria and baseline_metrics. Dates must be ISO 8601."
+    );
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("Expected a proposal JSON object.");
+      }
+      const payload = { ...parsed, aggregate_id: aggregateId };
+      setBusy(true);
+      setError("");
+      const response = await fetch(`/api/ops/learning-review/decisions/${encodeURIComponent(id)}/proposal`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.detail || "Proposal creation failed.");
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Proposal creation failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function review(kind: "feedback" | "signals", id: string, status: string) {
     const resolution_note = status === "resolved" || status === "rejected"
       ? window.prompt("Required resolution note:") || ""
@@ -283,7 +336,7 @@ export default function LearningReviewConsole() {
           </form>
         </details>
       )}
-      {(["aggregates", "improvements", "signals", "feedback"] as const).map((section) => (
+      {(["aggregates", "decisions", "improvements", "signals", "feedback"] as const).map((section) => (
         <section key={section} style={{ marginTop: 32 }}>
           <h2>{section.replaceAll("_", " ")}</h2>
           {(data[section] || []).length === 0 ? <p>No records available.</p> : (
@@ -293,6 +346,20 @@ export default function LearningReviewConsole() {
                 return (
                   <article key={id} style={{ border: "1px solid #8886", borderRadius: 10, padding: 16 }}>
                     <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 12 }}>{JSON.stringify(item, null, 2)}</pre>
+                    {canWrite && section === "decisions" && (
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                        {item.status === "candidate" && (
+                          <>
+                            <button disabled={busy} onClick={() => void setDecision(id, "accepted")}>Accept priority</button>
+                            <button disabled={busy} onClick={() => void setDecision(id, "deferred")}>Defer</button>
+                            <button disabled={busy} onClick={() => void setDecision(id, "rejected")}>Reject</button>
+                          </>
+                        )}
+                        {item.status === "accepted" && (
+                          <button disabled={busy} onClick={() => void createDecisionProposal(id, String(item.aggregate_id || ""))}>Create controlled proposal</button>
+                        )}
+                      </div>
+                    )}
                     {canWrite && (section === "feedback" || section === "signals") && (
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                         <button disabled={busy} onClick={() => void review(section, id, "triaged")}>Triage</button>
