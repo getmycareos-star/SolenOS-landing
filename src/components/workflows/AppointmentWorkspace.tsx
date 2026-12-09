@@ -5,6 +5,7 @@ import { ensureAnonymousSession, getJSON, postJSON, patchJSON } from '@/api/clie
 import { caregiverFieldLabel, caregiverInformationAreaLabel, caregiverInformationLabel, caregiverRoleLabel, caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText, caregiverStatusLabel } from '@/lib/caregiver-language'
 import { CalendarDays, ShieldCheck } from 'lucide-react'
 import { extractAttachedDocument } from '@/components/mvp-workspace/capture/extract-attached'
+import AppointmentCoveragePanel from '@/components/workflows/AppointmentCoveragePanel'
 
 type Stage = 'prepare' | 'during' | 'after'
 type PreparationBrief = {
@@ -1060,6 +1061,7 @@ export default function AppointmentWorkspace() {
       </div>
 
       {open && <>
+        {appointmentId && <AppointmentCoveragePanel appointmentId={appointmentId} />}
         <div className="appointment-boundary"><ShieldCheck size={17} aria-hidden="true" /><span>You do not have to fill in forms before, during or after a visit. Notes are optional. Your reports stay marked as yours, and nothing here changes your Care Record without your approval.</span></div>
         <nav className="guided-stages" aria-label="Appointment stages">
           {([['prepare', 'Before'], ['during', 'During'], ['after', 'After']] as const).map(([key, label]) => (
