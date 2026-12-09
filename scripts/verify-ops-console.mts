@@ -93,6 +93,7 @@ async function main(): Promise<void> {
   assert(reviewPage.includes("Submit verification") && reviewPage.includes("Recompute aggregates"), "reviewer console must expose guarded review operations");
   assert(reviewPage.includes("async function createImprovement") && reviewPage.includes("/api/ops/learning-review/improvements"), "reviewer console must create controlled improvement proposals");
   assert(reviewPage.includes("success_criteria") && reviewPage.includes("baseline_metrics") && reviewPage.includes("stop_conditions"), "proposal creation must capture baseline, success criteria and stop conditions");
+  assert(reviewPage.includes('name="aggregate_id" required') && reviewPage.includes('(data.aggregates || []).map'), "proposal creation must select an actual qualifying aggregate");
   assert(reviewPage.includes('autoComplete="off"'), "reviewer credentials must not be offered as reusable browser passwords");
 
   console.log("verify:ops-console OK");
