@@ -27,7 +27,8 @@ function allowed(method: string, parts: string[]): boolean {
       ["execution-plan", "implementation", "release-approval"].includes(parts[2]));
   if (method === "PATCH") {
     return (
-      (parts.length === 2 && ["feedback", "signals", "improvements", "decisions"].includes(parts[0]) && ID.test(parts[1])) ||\n      (parts.length === 3 && parts[0] === "improvements" && ID.test(parts[1]) && parts[2] === "rollback") ||
+      (parts.length === 2 && ["feedback", "signals", "improvements", "decisions"].includes(parts[0]) && ID.test(parts[1])) ||
+      (parts.length === 3 && parts[0] === "improvements" && ID.test(parts[1]) && parts[2] === "rollback") ||
       (parts.length === 3 && parts[0] === "improvements" && ID.test(parts[1]) && parts[2] === "design")
     );
   }
@@ -49,7 +50,10 @@ async function proxy(request: Request, context: { params: Promise<{ resource: st
 
   try {
     const incoming = new URL(request.url);
-    const upstreamPath = resource[0] === "decisions"\n      ? `/api/v1/learning/decisions/${resource.slice(1).map(encodeURIComponent).join("/")}`\n      : `/api/v1/learning/reviewer/${resource.map(encodeURIComponent).join("/")}`;\n    const target = new URL(`${upstreamPath}${incoming.search}`, getBackendOrigin());
+    const upstreamPath = resource[0] === "decisions"
+      ? `/api/v1/learning/decisions/${resource.slice(1).map(encodeURIComponent).join("/")}`
+      : `/api/v1/learning/reviewer/${resource.map(encodeURIComponent).join("/")}`;
+    const target = new URL(`${upstreamPath}${incoming.search}`, getBackendOrigin());
     const headers = new Headers({
       "X-SolenOS-Learning-Reviewer-Token": token,
       Accept: "application/json",
