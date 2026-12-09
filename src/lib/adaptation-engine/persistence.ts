@@ -340,7 +340,7 @@ export type ResponsibilityTimeEstimateItem = {
   scope: string | null;
   acceptance_status: string;
   is_joint: boolean;
-  joint_allocation: "not_reported";
+  joint_allocation: "not_applicable" | "not_reported" | "reported";
   schedule_pattern: string | null;
   estimate_status: "reported" | "withdrawn" | "not_reported";
   estimate: null | {
@@ -348,6 +348,8 @@ export type ResponsibilityTimeEstimateItem = {
     estimated_minutes_per_occurrence: number | null;
     estimated_occurrences_per_week: number | null;
     estimated_weekly_minutes: number | null;
+    allocation_percent: number | null;
+    allocated_weekly_minutes: number | null;
     supervision_hours_per_week: number | null;
     timezone: string;
     effective_from: string;
@@ -372,6 +374,7 @@ export async function saveResponsibilityTimeEstimate(
   input: {
     estimated_minutes_per_occurrence: number | null;
     estimated_occurrences_per_week: number | null;
+    allocation_percent: number | null;
     supervision_hours_per_week: number | null;
     timezone: string;
   },
