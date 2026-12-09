@@ -379,7 +379,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = 0 }: { 
       const status = typeof cause === "object" && cause !== null && "status" in cause
         ? Number((cause as { status?: unknown }).status)
         : null;
-      const definitiveServerRejection = status === 400 || status === 409 || status === 422;
+      const definitiveServerRejection = status === 400 || status === 403 || status === 404 || status === 409 || status === 422;
       // A network-pending encrypted write is not a failed save. Count only a
       // write that could not be queued or a definitive backend rejection.
       if (definitiveServerRejection && measuredTaskInstance.current) {
