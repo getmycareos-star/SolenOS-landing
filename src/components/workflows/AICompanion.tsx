@@ -4,6 +4,7 @@
 import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react'
 import { ArrowUp, CheckCircle2, Clock3, FileText, Lightbulb, MessageCircle, Plus, ShieldCheck, Sparkles } from 'lucide-react'
 import { ApiResponseError, ensureAnonymousSession, getJSON, postJSON } from '@/api/client'
+import { beginProductUsageTask, completeProductUsageTask, failProductUsageTask, isDefinitiveProductUsageFailure } from '@/lib/product-usage-task'
 import { isEmergencyCompanionResponse, shouldShowCompanionCoverage } from '@/lib/companion-safety'
 import { caregiverFieldLabel, caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText, caregiverStatusLabel } from '@/lib/caregiver-language'
 import { RecordState } from '@/components/ui/RecordState'
@@ -816,6 +817,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
     if (sendingRef.current) return
     if (!submittedText || loading || loadingOlderMessages || loadingConversationHistory) return
     sendingRef.current = true
+    const measuredTask = beginProductUsageTask("companion", "companion_action", { action: "send_message" })
     const requestScopeSequence = conversationScopeSequenceRef.current
     const initialScopeKey = activeCompanionConversationStorageKey()
     const isCurrentScopeRequest = () => requestScopeSequence === conversationScopeSequenceRef.current
@@ -966,9 +968,10 @@ export default function Companion({ home = false, initialPrompt = null }: { home
       // Conversation turns remain conversation-only. Pending care reports are
       // loaded on entry and refreshed after the caregiver explicitly saves a
       // message for review; ordinary chat must not poll for nonexistent proposals.
-
+      completeProductUsageTask(measuredTask)
 
     } catch (error) {
+      if (isCurrentScopeRequest() && isDefinitiveProductUsageFailure(error)) failProductUsageTask(measuredTask, "server_rejected")
       if (!isCurrentScopeRequest()) {
         setMessages(previous => previous.filter(message => message !== userMsg))
         return
@@ -1019,6 +1022,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
   const createCareReport = async (messageId: string) => {
     const isCurrentCareScope = captureCareScope()
     if (savingCareReportId) return
+    const measuredTask = beginProductUsageTask("companion", "companion_action", { action: "create_care_report" })
     setSavingCareReportId(messageId)
     setCareUpdateError(null)
     setCareUpdateNotice(null)
@@ -1045,7 +1049,9 @@ export default function Companion({ home = false, initialPrompt = null }: { home
               ? 'This report was previously corrected. Review the updated suggestion before adding anything to your Care Record.'
               : 'Saved for review. It will not enter your Care Record unless you accept it below.')
       await loadPendingCareUpdates()
-    } catch {
+      completeProductUsageTask(measuredTask)
+    } catch (cause) {
+      if (isCurrentCareScope() && isDefinitiveProductUsageFailure(cause)) failProductUsageTask(measuredTask, "server_rejected")
       if (isCurrentCareScope()) setCareUpdateError('We couldn’t confirm whether this was saved for review. Nothing has been added to your Care Record. Refresh care suggestions before trying again.')
     } finally {
       if (isCurrentCareScope()) setSavingCareReportId(null)
@@ -1055,6 +1061,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
   const reviewCareUpdate = async (proposalId: string, decision: 'accept' | 'reject' | 'withdraw') => {
     const isCurrentCareScope = captureCareScope()
     if (reviewingCareUpdateId) return
+    const measuredTask = beginProductUsageTask("companion", "companion_action", { action: "review_care_update", decision })
     setReviewingCareUpdateId(proposalId)
     setCareUpdateError(null)
     setCareUpdateNotice(null)
@@ -1086,7 +1093,9 @@ export default function Companion({ home = false, initialPrompt = null }: { home
           ? 'This suggestion was declined. Nothing was added to the Care Record.'
           : 'This suggestion was withdrawn. Nothing was added to the Care Record.')
       if (showReviewedCareUpdates) await loadReviewedCareUpdates()
-    } catch {
+      completeProductUsageTask(measuredTask)
+    } catch (cause) {
+      if (isCurrentCareScope() && isDefinitiveProductUsageFailure(cause)) failProductUsageTask(measuredTask, "server_rejected")
       if (isCurrentCareScope()) setCareUpdateError('We couldn’t confirm whether this review was saved. Refresh the suggestions and Care Record before trying again.')
     } finally {
       if (isCurrentCareScope()) setReviewingCareUpdateId(null)
@@ -1097,6 +1106,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
     const isCurrentCareScope = captureCareScope()
     const correctedText = correctedCareUpdateText.trim()
     if (!correctedText || reviewingCareUpdateId) return
+    const measuredTask = beginProductUsageTask("companion", "companion_action", { action: "correct_care_update" })
     setReviewingCareUpdateId(proposalId)
     setCareUpdateError(null)
     setCareUpdateNotice(null)
@@ -1125,7 +1135,9 @@ export default function Companion({ home = false, initialPrompt = null }: { home
       setCareUpdateNotice('Correction saved as a new review item. Nothing has been added to your Care Record yet.')
       await loadPendingCareUpdates()
       if (showReviewedCareUpdates) await loadReviewedCareUpdates()
-    } catch {
+      completeProductUsageTask(measuredTask)
+    } catch (cause) {
+      if (isCurrentCareScope() && isDefinitiveProductUsageFailure(cause)) failProductUsageTask(measuredTask, "server_rejected")
       if (isCurrentCareScope()) setCareUpdateError('The correction could not be confirmed. The original report remains unchanged; refresh the suggestions before trying again.')
     } finally {
       if (isCurrentCareScope()) setReviewingCareUpdateId(null)
