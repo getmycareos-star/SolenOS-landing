@@ -313,6 +313,17 @@ export type CaregiverCapacityAssessment = {
       history_truncated: boolean;
     };
     open_or_partially_covered_responsibility_gaps?: number;
+    appointment_coverage?: {
+      in_scope: number;
+      accepted: number;
+      pending: number;
+      declined: number;
+      completed: number;
+      withdrawn: number;
+      appointments_with_unknown_time: number;
+      history_truncated: boolean;
+      interpretation: string;
+    };
     responsibility_data_truncated: boolean;
     availability_data_truncated: boolean;
     interpretation: string;
