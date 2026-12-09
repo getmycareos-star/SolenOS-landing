@@ -2113,6 +2113,11 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
               This view brings together saved information about health, memory, mood, movement,
               everyday activities, treatment and what matters to the person.
             </p>
+            {projection.person_understanding.quality?.baseline_retrieval_complete === false && (
+              <p className="lcr-entry-status">
+                Some personal baseline records could not be checked. Usual patterns may be incomplete, so missing details should not be treated as evidence that nothing has changed.
+              </p>
+            )}
             {projection.person_understanding.status !== "available" && (
               <p className="lcr-entry-status">
                 {projection.person_understanding.status === "partial"
