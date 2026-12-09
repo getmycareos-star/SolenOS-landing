@@ -618,7 +618,7 @@ type PersonUnderstandingRecord = {
   information_visibility?: "private" | "shared" | string | null;
   is_promoted_to_shared?: boolean | null;
   content?: string | null;
-  reported_by?: string | null;
+  reporter_attributed?: boolean;
   epistemic_status?: string | null;
   event_time?: string | null;
   recorded_at?: string | null;
@@ -2333,7 +2333,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                               {record.decision_link_status === "verified_same_person" ? " Linked to a recorded decision." : " Not confirmed as linked to a recorded decision."}
                             </p>
                             {record.event_time && <small>When it happened: {formatWhen(record.event_time)}</small>}
-                            {record.reported_by && <small>Reported by a caregiver</small>}
+                            {record.reporter_attributed && <small>Reported by a caregiver</small>}
                             {record.recorded_at && <small>Saved: {formatWhen(record.recorded_at)}</small>}
                           </div>
                         ))}
