@@ -91,6 +91,9 @@ async function main(): Promise<void> {
   assert(reviewPage.includes('reviewerRole === "reviewer" || reviewerRole === "admin"'), "read-only reviewers must not see mutation controls");
   assert(!reviewPage.includes("localStorage") && !reviewPage.includes("sessionStorage") && !reviewPage.includes("NEXT_PUBLIC_"), "reviewer token must not enter browser storage or public env");
   assert(reviewPage.includes("Submit verification") && reviewPage.includes("Recompute aggregates"), "reviewer console must expose guarded review operations");
+  assert(reviewPage.includes("async function createImprovement") && reviewPage.includes("/api/ops/learning-review/improvements"), "reviewer console must create controlled improvement proposals");
+  assert(reviewPage.includes("success_criteria") && reviewPage.includes("baseline_metrics") && reviewPage.includes("stop_conditions"), "proposal creation must capture baseline, success criteria and stop conditions");
+  assert(reviewPage.includes('autoComplete="off"'), "reviewer credentials must not be offered as reusable browser passwords");
 
   console.log("verify:ops-console OK");
 }
