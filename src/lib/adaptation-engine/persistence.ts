@@ -265,6 +265,11 @@ export type CaregiverCapacityAssessment = {
     potential_mismatch: boolean;
     unresolved_coverage_signal: boolean;
     accepted_incoming_handoffs_count_as_demand: number;
+    accepted_appointment_coverage_count_as_demand: number;
+    pending_appointment_coverage: number;
+    declined_appointment_coverage: number;
+    withdrawn_appointment_coverage: number;
+    appointments_with_unknown_time: number;
     capacity_state: string;
     explicitly_accepted_responsibilities: number;
     unconfirmed_or_inferred_responsibilities: number;
@@ -287,7 +292,7 @@ export type CaregiverCapacityAssessment = {
     responsibility_history_truncated: boolean;
     open_loop_history_truncated: boolean;
     partial: boolean;
-    scope: "authenticated_caregiver_only";
+    scope: "caregiver_scoped_reports_plus_person_level_coordination";
     limitations: string[];
   };
   care_coordination?: {
