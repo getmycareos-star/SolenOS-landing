@@ -278,7 +278,7 @@ export function CaregiverAdaptationCard() {
             }
           }
           if (!next["__respite__"]) {
-            next["__respite__"] = appointmentCoverageResult.caregiver_options.find((option) => !option.is_me)?.caregiver_profile_id ?? "";
+            next["__respite__"] = appointmentCoverageResult.caregiver_options.find((option) => !option.is_me && option.can_manage_handoffs)?.caregiver_profile_id ?? "";
           }
           return next;
         });
@@ -1068,10 +1068,10 @@ export function CaregiverAdaptationCard() {
         <summary><strong>Request temporary respite support</strong></summary>
         <p>Send a time-limited request to another authorised caregiver. It remains a request until they accept. Completion is reported by the assigned caregiver and is not independently verified.</p>
         {!appointmentCoverage.can_manage_handoffs ? <p>You do not have permission to create caregiver handoffs.</p> :
-          appointmentCoverage.caregiver_options.filter((option) => !option.is_me).length === 0 ? <p>No other authorised caregiver is available in this care team yet.</p> : <>
+          appointmentCoverage.caregiver_options.filter((option) => !option.is_me && option.can_manage_handoffs).length === 0 ? <p>No other authorised caregiver with permission to accept handoffs is available in this care team yet.</p> : <>
             <label className="mobile-settings-label">Ask
               <select className="mobile-settings-input" value={appointmentAssignees["__respite__"] ?? ""} disabled={respiteSaving} onChange={(event) => setAppointmentAssignees((current) => ({ ...current, __respite__: event.target.value }))}>
-                {appointmentCoverage.caregiver_options.filter((option) => !option.is_me).map((option) => <option key={option.caregiver_profile_id} value={option.caregiver_profile_id}>{option.label} ({option.relationship})</option>)}
+                {appointmentCoverage.caregiver_options.filter((option) => !option.is_me && option.can_manage_handoffs).map((option) => <option key={option.caregiver_profile_id} value={option.caregiver_profile_id}>{option.label} ({option.relationship})</option>)}
               </select>
             </label>
             <label className="mobile-settings-label">What support is needed?
