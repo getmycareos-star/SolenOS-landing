@@ -95,6 +95,7 @@ async function main(): Promise<void> {
   assert(!reviewPage.includes("localStorage") && !reviewPage.includes("sessionStorage") && !reviewPage.includes("NEXT_PUBLIC_"), "reviewer token must not enter browser storage or public env");
   assert(reviewPage.includes("Submit verification") && reviewPage.includes("Recompute aggregates"), "reviewer console must expose guarded review operations");
   assert(reviewPage.includes("Accept priority") && reviewPage.includes("Create controlled proposal") && reviewPage.includes("decisions/assess"), "reviewer console must expose decision assessment, disposition and proposal conversion");
+  assert(reviewPage.includes("Matched task failure rate") && reviewPage.includes("A matched, privacy-thresholded task denominator is unavailable"), "decision cards must show measured task denominators or explicitly withhold failure rates");
   assert(reviewPage.includes("Create execution plan") && reviewPage.includes("Record implementation evidence") && reviewPage.includes("Authorize release") && reviewPage.includes("Verify rollback"), "reviewer console must expose the gated implementation, release and rollback lifecycle");
   assert(proxyRoute.includes("decisions/memory") && reviewPage.includes("Improvement memory"), "reviewer console must expose prior intervention outcome memory");
   assert(!reviewPage.includes("async function createImprovement") && reviewPage.includes("createDecisionProposal") && reviewPage.includes("/decisions/"), "production proposals must originate from accepted evidence-ranked decisions");
