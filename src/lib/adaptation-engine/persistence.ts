@@ -260,6 +260,36 @@ export type CaregiverCapacityAssessment = {
   };
   limitations: string[];
   suggested_next_step: string | null;
+  care_demand_reconciliation?: {
+    state: string;
+    potential_mismatch: boolean;
+    unresolved_coverage_signal: boolean;
+    accepted_incoming_handoffs_count_as_demand: number;
+    capacity_state: string;
+    explicitly_accepted_responsibilities: number;
+    unconfirmed_or_inferred_responsibilities: number;
+    responsibility_gaps_or_rejections: number;
+    assigned_unresolved_open_loops: number;
+    high_or_urgent_open_loops: number;
+    past_deadline_open_loops: number;
+    handoffs_in_scope: number;
+    accepted_or_executed_handoffs: number;
+    accepted_outgoing_handoffs: number;
+    accepted_incoming_handoffs: number;
+    pending_handoffs: number;
+    pending_outgoing_handoffs: number;
+    pending_incoming_handoffs: number;
+    rejected_or_failed_handoffs: number;
+    completed_handoffs: number;
+    open_or_partially_covered_responsibility_gaps: number;
+    handoff_history_truncated: boolean;
+    responsibility_gap_history_truncated: boolean;
+    responsibility_history_truncated: boolean;
+    open_loop_history_truncated: boolean;
+    partial: boolean;
+    scope: "authenticated_caregiver_only";
+    limitations: string[];
+  };
   care_coordination?: {
     responsibilities: {
       explicitly_accepted: number;
@@ -288,17 +318,6 @@ export type CaregiverCapacityAssessment = {
       known_task_weekly_minutes?: number;
       known_supervision_hours_weekly?: number;
       time_demand: "not_quantified" | "caregiver_reported_partial_estimate";
-      time_demand_reason: string;
-    };
-    authenticated_caregiver_responsibilities?: {
-      in_scope: number;
-      explicitly_accepted: number;
-      unconfirmed: number;
-      inferred_not_accepted: number;
-      unknown_acceptance: number;
-      joint_assignments: number;
-      history_truncated: boolean;
-      time_demand: "not_quantified";
       time_demand_reason: string;
     };
     availability: { available: number; limited: number; unavailable: number; unknown: number };
