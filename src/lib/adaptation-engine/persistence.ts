@@ -117,8 +117,18 @@ export type PersistedAdaptationEvent = {
   recorded_at: string;
 };
 
-export async function loadAdaptationEvents(): Promise<PersistedAdaptationEvent[]> {
-  const response = await getJSON("/caregiver/adaptation/events?limit=100") as {
+export async function loadAdaptationEvents(
+  eventType: string = "capacity_check_in",
+): Promise<PersistedAdaptationEvent[]> {
+  const supportedTypes = new Set([
+    "capacity_check_in", "burden_source_reported", "support_changed",
+    "responsibility_changed", "adaptation_feedback", "recovery_reported",
+    "profile_corrected",
+  ]);
+  const selectedType = supportedTypes.has(eventType) ? eventType : "capacity_check_in";
+  const response = await getJSON(
+    `/caregiver/adaptation/events?limit=250&event_type=${encodeURIComponent(selectedType)}`,
+  ) as {
     items?: PersistedAdaptationEvent[];
   };
   return Array.isArray(response.items) ? response.items : [];
