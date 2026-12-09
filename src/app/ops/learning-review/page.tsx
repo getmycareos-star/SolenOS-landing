@@ -253,7 +253,16 @@ export default function LearningReviewConsole() {
           <summary style={{ cursor: "pointer", fontWeight: 600 }}>Create controlled improvement proposal</summary>
           <p>Choose a qualifying aggregate above. This creates a proposal only; it does not change product behavior, prompts, models or care records.</p>
           <form onSubmit={createImprovement} style={{ display: "grid", gap: 12, maxWidth: 760 }}>
-            <label>Aggregate ID<input name="aggregate_id" required maxLength={36} /></label>
+            <label>Evidence aggregate
+              <select name="aggregate_id" required defaultValue="" style={{ display: "block", width: "100%", padding: 10 }}>
+                <option value="" disabled>Choose a qualifying aggregate</option>
+                {(data.aggregates || []).map((aggregate, index) => (
+                  <option key={String(aggregate.id || index)} value={String(aggregate.id || "")}>
+                    {String(aggregate.workflow || "workflow")} · {String(aggregate.event_name || "signal")} · {String(aggregate.event_count || 0)} events / {String(aggregate.distinct_people || 0)} people · {String(aggregate.id || "")}
+                  </option>
+                ))}
+              </select>
+            </label>
             <label>Proposal title<input name="title" required minLength={5} maxLength={180} /></label>
             <label>Hypothesis<textarea name="hypothesis" required minLength={10} maxLength={3000} rows={3} /></label>
             <label>Experiment owner<input name="owner" required minLength={2} maxLength={120} /></label>
