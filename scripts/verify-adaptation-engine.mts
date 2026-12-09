@@ -318,3 +318,7 @@ assert(dailyCareSource.includes("const visibleCaptureOptions = adaptationLoading
   "Daily Care does not reduce choices while adaptation state is loading");
 
 console.log("Adaptation Engine policy and workflow integration checks passed.");
+
+assert.match(persistence, /accepted_outgoing/);
+assert.match(persistence, /open_or_partially_covered_responsibility_gaps/);
+assert.match(card, /Handoffs involving you in the last 90 days/);
