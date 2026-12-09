@@ -278,6 +278,22 @@ export type CaregiverCapacityAssessment = {
       unknown_acceptance: number;
       joint_assignments: number;
       history_truncated: boolean;
+      estimate_history_truncated?: boolean;
+      estimated_responsibilities?: number;
+      unquantified_responsibilities?: number;
+      known_task_weekly_minutes?: number;
+      known_supervision_hours_weekly?: number;
+      time_demand: "not_quantified" | "caregiver_reported_partial_estimate";
+      time_demand_reason: string;
+    };
+    authenticated_caregiver_responsibilities?: {
+      in_scope: number;
+      explicitly_accepted: number;
+      unconfirmed: number;
+      inferred_not_accepted: number;
+      unknown_acceptance: number;
+      joint_assignments: number;
+      history_truncated: boolean;
       time_demand: "not_quantified";
       time_demand_reason: string;
     };
