@@ -26,6 +26,8 @@ export default function LearningReviewConsole() {
         setAuthenticated(false);
         setReviewerRole(null);
         setReviewerId(null);
+        setExecutionPlans({});
+        setImprovementMemory([]);
         setData({});
         throw new Error("Your reviewer session expired. Sign in again.");
       }
@@ -41,6 +43,8 @@ export default function LearningReviewConsole() {
       for (let i = 0; i < names.length; i++) {
         if (responses[i].status === 401) {
           setAuthenticated(false);
+          setExecutionPlans({});
+          setImprovementMemory([]);
           setData({});
           throw new Error("Your reviewer session expired. Sign in again.");
         }
@@ -64,7 +68,13 @@ export default function LearningReviewConsole() {
         if (result) plans[result[0]] = result[1];
       }
       const memoryResponse = await fetch("/api/ops/learning-review/decisions/memory", { cache: "no-store" });
-      if (memoryResponse.status === 401) throw new Error("Your reviewer session expired. Sign in again.");
+      if (memoryResponse.status === 401) {
+        setAuthenticated(false);
+        setExecutionPlans({});
+        setImprovementMemory([]);
+        setData({});
+        throw new Error("Your reviewer session expired. Sign in again.");
+      }
       const memoryBody = await memoryResponse.json();
       if (!memoryResponse.ok) throw new Error(memoryBody.detail || "Improvement memory could not be loaded.");
       setImprovementMemory(memoryBody.memory || []);
