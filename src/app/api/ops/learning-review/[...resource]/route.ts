@@ -17,11 +17,11 @@ function sameOrigin(request: Request): boolean {
 
 function allowed(method: string, parts: string[]): boolean {
   const path = parts.join("/");
-  if (method === "GET") return ["profile", "aggregates", "improvements", "signals", "feedback"].includes(path);
-  if (method === "POST") return ["aggregate", "improvements"].includes(path);
+  if (method === "GET") return ["profile", "aggregates", "improvements", "signals", "feedback", "decisions"].includes(path);
+  if (method === "POST") return ["aggregate", "improvements", "decisions/assess"].includes(path) || (parts.length === 3 && parts[0] === "decisions" && ID.test(parts[1]) && parts[2] === "proposal");
   if (method === "PATCH") {
     return (
-      (parts.length === 2 && ["feedback", "signals", "improvements"].includes(parts[0]) && ID.test(parts[1])) ||
+      (parts.length === 2 && ["feedback", "signals", "improvements", "decisions"].includes(parts[0]) && ID.test(parts[1])) ||
       (parts.length === 3 && parts[0] === "improvements" && ID.test(parts[1]) && parts[2] === "design")
     );
   }
@@ -43,7 +43,7 @@ async function proxy(request: Request, context: { params: Promise<{ resource: st
 
   try {
     const incoming = new URL(request.url);
-    const target = new URL(`/api/v1/learning/reviewer/${resource.map(encodeURIComponent).join("/")}${incoming.search}`, getBackendOrigin());
+    const upstreamPath = resource[0] === "decisions"\n      ? `/api/v1/learning/decisions/${resource.slice(1).map(encodeURIComponent).join("/")}`\n      : `/api/v1/learning/reviewer/${resource.map(encodeURIComponent).join("/")}`;\n    const target = new URL(`${upstreamPath}${incoming.search}`, getBackendOrigin());
     const headers = new Headers({
       "X-SolenOS-Learning-Reviewer-Token": token,
       Accept: "application/json",
