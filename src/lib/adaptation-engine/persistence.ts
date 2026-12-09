@@ -443,6 +443,8 @@ export type AppointmentCoverageCoordination = {
     label: string;
     relationship: string;
     is_me: boolean;
+    can_manage_responsibilities: boolean;
+    can_manage_handoffs: boolean;
   }>;
   can_manage_responsibilities: boolean;
   can_manage_handoffs: boolean;
