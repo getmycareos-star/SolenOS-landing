@@ -50,8 +50,9 @@ async function proxy(request: Request, context: { params: Promise<{ resource: st
 
   try {
     const incoming = new URL(request.url);
+    const decisionSuffix = resource.slice(1).map(encodeURIComponent).join("/");
     const upstreamPath = resource[0] === "decisions"
-      ? `/api/v1/learning/decisions/${resource.slice(1).map(encodeURIComponent).join("/")}`
+      ? `/api/v1/learning/decisions${decisionSuffix ? `/${decisionSuffix}` : ""}`
       : `/api/v1/learning/reviewer/${resource.map(encodeURIComponent).join("/")}`;
     const target = new URL(`${upstreamPath}${incoming.search}`, getBackendOrigin());
     const headers = new Headers({
