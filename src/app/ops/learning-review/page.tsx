@@ -13,6 +13,7 @@ export default function LearningReviewConsole() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [data, setData] = useState<Record<string, Data[]>>({});
+  const [executionPlans, setExecutionPlans] = useState<Record<string, Data>>({});
   const canWrite = reviewerRole === "reviewer" || reviewerRole === "admin";
 
   const load = useCallback(async () => {
@@ -46,6 +47,22 @@ export default function LearningReviewConsole() {
         if (!responses[i].ok) throw new Error(body.detail || `Could not load ${names[i]}.`);
         next[names[i]] = body[names[i]] || [];
       }
+      const plans: Record<string, Data> = {};
+      const verifiedImprovements = (next.improvements || []).filter((item) => item.status === "verified");
+      const planResults = await Promise.all(verifiedImprovements.map(async (item) => {
+        const id = String(item.id || "");
+        if (!id) return null;
+        const response = await fetch(`/api/ops/learning-review/improvements/${encodeURIComponent(id)}/execution-plan`, { cache: "no-store" });
+        if (response.status === 404) return null;
+        if (response.status === 401) throw new Error("Your reviewer session expired. Sign in again.");
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.detail || "Execution plan could not be loaded.");
+        return [id, body] as const;
+      }));
+      for (const result of planResults) {
+        if (result) plans[result[0]] = result[1];
+      }
+      setExecutionPlans(plans);
       setData(next);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Reviewer data could not be loaded.");
@@ -251,6 +268,103 @@ export default function LearningReviewConsole() {
     }
   }
 
+
+  async function createExecutionPlan(id: string) {
+    const raw = window.prompt(
+      "Enter execution-plan JSON: change_class, root_cause_summary, affected_components, implementation_spec, affected_quality_contracts, required_test_nodes, rollback_plan."
+    );
+    if (!raw) return;
+    try {
+      const payload = JSON.parse(raw);
+      if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new Error("Expected an execution-plan JSON object.");
+      setBusy(true);
+      setError("");
+      const response = await fetch(`/api/ops/learning-review/improvements/${encodeURIComponent(id)}/execution-plan`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.detail || "Execution plan could not be created.");
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Execution plan could not be created.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function recordImplementation(id: string) {
+    const raw = window.prompt("Paste structured exact-main GitHub Actions verification evidence JSON.");
+    if (!raw) return;
+    try {
+      const evidence = JSON.parse(raw);
+      if (!evidence || typeof evidence !== "object" || Array.isArray(evidence)) throw new Error("Expected verification evidence JSON.");
+      setBusy(true);
+      setError("");
+      const response = await fetch(`/api/ops/learning-review/improvements/${encodeURIComponent(id)}/implementation`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ evidence }),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.detail || "Implementation evidence could not be recorded.");
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Implementation evidence could not be recorded.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function authorizeRelease(id: string) {
+    if (!window.confirm("Authorize release governance for this verified implementation? This action does not deploy.")) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/ops/learning-review/improvements/${encodeURIComponent(id)}/release-approval`, { method: "POST" });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.detail || "Release authorization failed.");
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Release authorization failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function updateRollback(id: string, status: "required" | "in_progress" | "verified") {
+    const note = window.prompt("Required rollback governance note (at least 20 characters):");
+    if (!note || note.trim().length < 20) return;
+    const payload: Record<string, unknown> = { status, note };
+    if (status === "verified") {
+      const raw = window.prompt("Paste exact-commit GitHub Actions rollback verification evidence JSON:");
+      if (!raw) return;
+      try {
+        payload.evidence = JSON.parse(raw);
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "Invalid rollback evidence JSON.");
+        return;
+      }
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/ops/learning-review/improvements/${encodeURIComponent(id)}/rollback`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.detail || "Rollback update failed.");
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Rollback update failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function review(kind: "feedback" | "signals", id: string, status: string) {
     const resolution_note = status === "resolved" || status === "rejected"
       ? window.prompt("Required resolution note:") || ""
@@ -373,6 +487,17 @@ export default function LearningReviewConsole() {
                         {item.status === "approved" && <button disabled={busy} onClick={() => void updateImprovement(id, "testing")}>Start testing</button>}
                         {item.status === "testing" && <button disabled={busy} onClick={() => void updateImprovement(id, "verified")}>Submit verification</button>}
                         {!["verified", "rejected"].includes(String(item.status)) && <button disabled={busy} onClick={() => void updateImprovement(id, "rejected")}>Reject proposal</button>}
+                        {item.status === "verified" && !executionPlans[id] && <button disabled={busy} onClick={() => void createExecutionPlan(id)}>Create execution plan</button>}
+                        {item.status === "verified" && executionPlans[id] && (
+                          <>
+                            {executionPlans[id].implementation_commit_sha
+                              ? <button disabled={busy} onClick={() => void authorizeRelease(id)}>Authorize release (no deploy)</button>
+                              : <button disabled={busy} onClick={() => void recordImplementation(id)}>Record implementation evidence</button>}
+                            {executionPlans[id].release_status === "authorized" && <button disabled={busy} onClick={() => void updateRollback(id, "required")}>Require rollback</button>}
+                            {executionPlans[id].rollback_status === "required" && <button disabled={busy} onClick={() => void updateRollback(id, "in_progress")}>Start rollback</button>}
+                            {executionPlans[id].rollback_status === "in_progress" && <button disabled={busy} onClick={() => void updateRollback(id, "verified")}>Verify rollback</button>}
+                          </>
+                        )}
                       </div>
                     )}
                   </article>
