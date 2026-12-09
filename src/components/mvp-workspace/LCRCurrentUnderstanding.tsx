@@ -617,6 +617,7 @@ type PersonUnderstandingRecord = {
   claim_type?: string | null;
   information_visibility?: "private" | "shared" | string | null;
   is_promoted_to_shared?: boolean | null;
+  promotion_attributed?: boolean;
   content?: string | null;
   reporter_attributed?: boolean;
   epistemic_status?: string | null;
