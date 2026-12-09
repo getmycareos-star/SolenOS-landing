@@ -9,6 +9,11 @@ const dailyUpdate = fs.readFileSync("src/components/workflows/NaturalLanguageDai
 const documentReview = fs.readFileSync("src/components/DocumentIntelligenceReview.tsx", "utf8");
 const feedbackHistory = fs.readFileSync("src/components/mvp-workspace/ProductLearningHistory.tsx", "utf8");
 const settingsPage = fs.readFileSync("src/app/workspace/settings/page.tsx", "utf8");
+const taskHelper = fs.readFileSync("src/lib/product-usage-task.ts", "utf8");
+const appointmentActions = fs.readFileSync("src/components/workflows/AppointmentWorkspace.tsx", "utf8");
+const handoffActions = fs.readFileSync("src/components/workflows/CareHandoffSharing.tsx", "utf8");
+const companionActions = fs.readFileSync("src/components/workflows/AICompanion.tsx", "utf8");
+
 
 
 assert.ok(client.includes("export function recordProductUsageEvent"), "workflow event capture must be exported");
@@ -20,6 +25,22 @@ assert.ok(client.includes('event_name: eventName'), "explicit workflow events mu
 assert.ok(client.includes("  void fetch(resolveApiUrl(\"/learning/usage-events\""), "telemetry capture must be fire-and-forget");
 assert.ok(client.includes("}).catch(() => undefined);"), "telemetry network failure must be swallowed and must not block care actions");
 assert.ok(client.includes("): void {"), "workflow telemetry must not expose an awaitable dependency to care actions");
+assert.ok(taskHelper.includes("export function beginProductUsageTask"), "shared task helper must emit correlated starts");
+assert.ok(taskHelper.includes("export function completeProductUsageTask"), "shared task helper must emit correlated terminal successes");
+assert.ok(taskHelper.includes("export function failProductUsageTask"), "shared task helper must emit correlated terminal failures");
+assert.ok(taskHelper.includes("return [400, 403, 404, 409, 422].includes(status)"), "ambiguous network failures must not be counted as confirmed failed tasks");
+assert.ok(!taskHelper.includes("care_text") && !taskHelper.includes("document_name") && !taskHelper.includes("record_id"), "task telemetry helper must not capture care content or record identifiers");
+for (const [source, label, actions] of [
+  [appointmentActions, "appointment", ["save_appointment_note", "update_lifecycle", "review_outcome_proposal", "prepare_outcome_review", "link_document"]],
+  [handoffActions, "handoff", ["prepare_draft", "save_draft_revision", "share_reviewed_family_handoff", "revoke_shared_handoff", "accept_incoming_handoff"]],
+  [companionActions, "Companion", ["send_message", "create_care_report", "review_care_update", "correct_care_update"]],
+] as const) {
+  assert.ok(source.includes('beginProductUsageTask("' + (label === "appointment" ? "appointments" : label === "handoff" ? "handoffs" : "companion") + '"'), label + " actions must record task starts");
+  assert.ok(source.includes("completeProductUsageTask(measuredTask)"), label + " actions must record task completion");
+  assert.ok(source.includes("failProductUsageTask(measuredTask, \"server_rejected\")"), label + " actions must record definitive task failures");
+  for (const action of actions) assert.ok(source.includes('action: "' + action + '"'), label + " must instrument " + action);
+}
+
 
 assert.ok(dailyUpdate.includes('recordProductUsageEvent("workflow_started", "daily_care"'), "natural-language updates must record task starts");
 assert.ok(dailyUpdate.includes('recordProductUsageEvent("workflow_completed", "daily_care"'), "successful natural-language updates must close the same task instance");
