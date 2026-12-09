@@ -45,7 +45,7 @@ for (const [source, label, actions] of [
 assert.ok(dailyUpdate.includes('recordProductUsageEvent("workflow_started", "daily_care"'), "natural-language updates must record task starts");
 assert.ok(dailyUpdate.includes('recordProductUsageEvent("workflow_completed", "daily_care"'), "successful natural-language updates must close the same task instance");
 assert.ok(dailyUpdate.includes('recordProductUsageEvent("save_failed", "daily_care"'), "unqueueable failed saves must be measured against the task instance");
-assert.ok(dailyUpdate.includes("(!queueId || definitiveServerRejection) && measuredTaskInstance.current"), "network-pending writes must be excluded while definitive rejections are counted");
+assert.ok(dailyUpdate.includes("if (definitiveServerRejection && measuredTaskInstance.current)"), "ambiguous network and offline-pending writes must not be counted as failed tasks");
 assert.ok(dailyUpdate.includes("status === 400 || status === 409 || status === 422"), "only definitive server rejections must count as failed saves");
 assert.ok(dailyUpdate.includes("task_instance_id: measuredTaskInstance.current"), "task outcomes must retain the task-instance correlation key");
 assert.ok(dailyUpdate.includes("previously offline-queued update is complete only after the"), "offline task completion must be tied to durable queue delivery");
@@ -54,6 +54,7 @@ assert.ok(documentWorkspace.includes('recordProductUsageEvent("workflow_started"
 assert.ok(documentWorkspace.includes('recordProductUsageEvent("workflow_completed", "documents"'), "persisted document uploads must close their task instance");
 assert.ok(documentWorkspace.includes('recordProductUsageEvent("save_failed", "documents"'), "failed document uploads must be measurable");
 assert.ok(documentWorkspace.includes("task_instance_id: page.ingestionKey"), "document upload outcomes must use the ingestion key as their task instance");
+assert.ok(documentWorkspace.includes("if (definitiveServerRejection)"), "ambiguous document upload failures must not be counted as confirmed task failures");
 
 
 
