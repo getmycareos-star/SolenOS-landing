@@ -324,3 +324,7 @@ const caregiverAdaptationCard = fs.readFileSync("src/components/mvp-workspace/Ca
 assert.match(caregiverCapacityPersistence, /accepted_outgoing/);
 assert.match(caregiverCapacityPersistence, /open_or_partially_covered_responsibility_gaps/);
 assert.match(caregiverAdaptationCard, /Handoffs involving you in the last 90 days/);
+assert.match(caregiverCapacityPersistence, /care_demand_reconciliation/);
+assert.match(caregiverCapacityPersistence, /assigned_unresolved_open_loops/);
+assert.match(caregiverAdaptationCard, /Care-demand cross-check/);
+assert.match(caregiverAdaptationCard, /pending handoffs from you/);
