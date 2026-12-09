@@ -14,6 +14,7 @@ export default function LearningReviewConsole() {
   const [error, setError] = useState("");
   const [data, setData] = useState<Record<string, Data[]>>({});
   const [executionPlans, setExecutionPlans] = useState<Record<string, Data>>({});
+  const [improvementMemory, setImprovementMemory] = useState<Data[]>([]);
   const canWrite = reviewerRole === "reviewer" || reviewerRole === "admin";
 
   const load = useCallback(async () => {
@@ -62,6 +63,11 @@ export default function LearningReviewConsole() {
       for (const result of planResults) {
         if (result) plans[result[0]] = result[1];
       }
+      const memoryResponse = await fetch("/api/ops/learning-review/decisions/memory", { cache: "no-store" });
+      if (memoryResponse.status === 401) throw new Error("Your reviewer session expired. Sign in again.");
+      const memoryBody = await memoryResponse.json();
+      if (!memoryResponse.ok) throw new Error(memoryBody.detail || "Improvement memory could not be loaded.");
+      setImprovementMemory(memoryBody.memory || []);
       setExecutionPlans(plans);
       setData(next);
     } catch (cause) {
@@ -181,6 +187,8 @@ export default function LearningReviewConsole() {
     setAuthenticated(false);
     setReviewerRole(null);
     setReviewerId(null);
+    setExecutionPlans({});
+    setImprovementMemory([]);
     setData({});
   }
 
@@ -450,6 +458,19 @@ export default function LearningReviewConsole() {
           </form>
         </details>
       )}
+      <section style={{ marginTop: 32 }}>
+        <h2>Improvement memory</h2>
+        <p>Prior interventions and their recorded outcomes. Rejected proposals are not treated as verified product failures.</p>
+        {improvementMemory.length === 0 ? <p>No linked intervention history yet.</p> : (
+          <div style={{ display: "grid", gap: 12 }}>
+            {improvementMemory.map((item, index) => (
+              <article key={String(item.decision_id || index)} style={{ border: "1px solid #8886", borderRadius: 10, padding: 16 }}>
+                <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 12 }}>{JSON.stringify(item, null, 2)}</pre>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
       {(["aggregates", "decisions", "improvements", "signals", "feedback"] as const).map((section) => (
         <section key={section} style={{ marginTop: 32 }}>
           <h2>{section.replaceAll("_", " ")}</h2>
