@@ -284,7 +284,8 @@
     "verify:handoff-completion-ui": "tsx scripts/verify-handoff-completion-ui.mts",
     "verify:personal-baseline-monitoring": "tsx scripts/verify-personal-baseline-monitoring.mts",
     "verify:product-learning-capture": "tsx scripts/verify-product-learning-capture.mts",
-    "verify:medication-continuity": "tsx scripts/verify-medication-continuity.mts"
+    "verify:medication-continuity": "tsx scripts/verify-medication-continuity.mts",
+    "verify:runtime-error-reporting": "tsx scripts/verify-runtime-error-reporting.mts"
   },
   "dependencies": {
     "@aws-sdk/client-polly": "^3.1100.0",
