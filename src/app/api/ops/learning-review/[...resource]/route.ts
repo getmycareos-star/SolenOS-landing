@@ -21,7 +21,7 @@ function allowed(method: string, parts: string[]): boolean {
     return ["profile", "aggregates", "improvements", "signals", "feedback", "decisions", "decisions/memory"].includes(path) ||
       (parts.length === 3 && parts[0] === "improvements" && ID.test(parts[1]) && parts[2] === "execution-plan");
   }
-  if (method === "POST") return ["aggregate", "improvements", "decisions/assess"].includes(path) ||
+  if (method === "POST") return ["aggregate", "decisions/assess"].includes(path) ||
     (parts.length === 3 && parts[0] === "decisions" && ID.test(parts[1]) && parts[2] === "proposal") ||
     (parts.length === 3 && parts[0] === "improvements" && ID.test(parts[1]) &&
       ["execution-plan", "implementation", "release-approval"].includes(parts[2]));
