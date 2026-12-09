@@ -317,4 +317,5 @@ console.log("PERSONAL_BASELINE_MONITORING_CONTRACT=PASS");
   assert.match(component, /clinical urgency has not been assessed/);
   assert.match(component, /dimension\.status === "unknown"/);
   assert.match(component, /personhood_record_count\?: number/);
+  assert.match(component, /policy_version\?: string \| null/);
 }
