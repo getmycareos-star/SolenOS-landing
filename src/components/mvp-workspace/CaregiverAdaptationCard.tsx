@@ -671,7 +671,7 @@ export function CaregiverAdaptationCard() {
         <select className="mobile-settings-input" value={checkInFrequency} disabled={loading || saving} onChange={(event) => setCheckInFrequency(event.target.value as typeof checkInFrequency)}>
           <option value="never">Don't ask me</option>
           <option value="weekly">About once a week</option>
-          <option value="when_needed">Only when I choose to check in</option>
+          <option value="when_needed">When I have reported that extra support may help</option>
         </select>
         <span className="mobile-settings-hint">When you choose weekly or when needed, SolenOS may show a quiet in-app check-in. It will not send notifications or monitor your activity.</span>
       </label>
