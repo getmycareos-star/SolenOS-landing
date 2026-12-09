@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { ensureAnonymousSession, getAnonymousAccessToken, getJSON, postJSON, patchJSON, deleteJSON } from "@/api/client";
 import { caregiverFieldLabel, caregiverSafeAssistantText, caregiverStatusLabel } from "@/lib/caregiver-language";
 import PrivacyIndicator from "@/components/trust/PrivacyIndicator";
+import { loadResponsibilityTimeEstimates, type ResponsibilityTimeEstimateList } from "@/lib/adaptation-engine/persistence";
 
 type Member = {
   caregiver_id: string;
@@ -234,6 +235,7 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
   const [savingResponsibility, setSavingResponsibility] = useState(false);
   const [timeEstimateDrafts, setTimeEstimateDrafts] = useState<Record<string, { minutes: string; frequency: string; supervision: string; allocation: string }>>({});
   const [savingTimeEstimateId, setSavingTimeEstimateId] = useState<string | null>(null);
+  const [responsibilityTimeEstimateList, setResponsibilityTimeEstimateList] = useState<ResponsibilityTimeEstimateList | null>(null);
   const [openLoops, setOpenLoops] = useState<OpenLoop[]>([]);
   const [networkSummary, setNetworkSummary] = useState<MultiCaregiverSummary | null>(null);
   const [networkState, setNetworkState] = useState<CareNetworkState | null>(null);
@@ -324,6 +326,7 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
     setNewResponsibilityScope("");
     setTimeEstimateDrafts({});
     setSavingTimeEstimateId(null);
+    setResponsibilityTimeEstimateList(null);
     setContextProximity("");
     setContextWindowStart("");
     setContextWindowEnd("");
@@ -384,6 +387,7 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
         perspectiveResult,
         roleResult,
         activityResult,
+        timeEstimateResult,
       ] = await Promise.allSettled([
         getJSON("/caregiver-access/responsibility-transfers") as Promise<Transfer[]>,
         getJSON("/caregiver-access/primary-transfers") as Promise<PrimaryTransfer[]>,
@@ -399,6 +403,7 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
         getJSON("/caregiver-perspectives/" + encodeURIComponent(personId) + "?caregiver_id=" + encodeURIComponent(caregiverId)) as Promise<CaregiverPrivatePerspective[]>,
         getJSON("/caregiver-roles/" + encodeURIComponent(personId)) as Promise<CaregiverRole[]>,
         getJSON("/caregiver-activities/" + encodeURIComponent(personId) + "?limit=30") as Promise<CaregiverActivity[]>,
+        loadResponsibilityTimeEstimates(),
       ]);
       if (!isCurrentRequest()) return;
 
@@ -444,6 +449,8 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
       if (responsibilityResult.status === "fulfilled" && Array.isArray(responsibilityResult.value)) {
         setResponsibilities(responsibilityResult.value.filter((item) => item.status !== "historical" && item.status !== "gap"));
       } else warnings.push("assigned care responsibilities");
+      if (timeEstimateResult.status === "fulfilled") setResponsibilityTimeEstimateList(timeEstimateResult.value);
+      else warnings.push("your responsibility time estimates");
       if (loopResult.status === "fulfilled" && Array.isArray(loopResult.value?.items)) setOpenLoops(loopResult.value.items);
       else warnings.push("open care follow-ups");
 
@@ -954,6 +961,7 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
       );
       setNotice("Your time estimate was recorded. It remains your estimate and can be withdrawn.");
       setTimeEstimateDrafts((current) => ({ ...current, [item.id]: { minutes: "", frequency: "", supervision: "", allocation: "" } }));
+      setResponsibilityTimeEstimateList(await loadResponsibilityTimeEstimates());
     } catch {
       setError("We couldn't save this time estimate. Your previous report remains unchanged.");
     } finally {
@@ -971,6 +979,7 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
         {},
       );
       setNotice("Your time estimate was withdrawn. The responsibility itself was not changed.");
+      setResponsibilityTimeEstimateList(await loadResponsibilityTimeEstimates());
     } catch {
       setError("We couldn't withdraw this time estimate.");
     } finally {
@@ -1517,6 +1526,14 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
                 <span style={{ fontSize: "0.9rem" }}>
                   {caregiverFieldLabel(item.responsibility_type) || caregiverSafeAssistantText(item.responsibility_type) || "Care task"}
                   {item.scope ? <span className="mobile-settings-hint"> · {caregiverFieldLabel(item.scope) || caregiverSafeAssistantText(item.scope)}</span> : null}
+                  {(() => {
+                    const report = responsibilityTimeEstimateList?.items.find((entry) => entry.responsibility_id === item.id);
+                    if (!report || report.estimate_status === "not_reported") return <span className="mobile-settings-hint"> · Time demand not reported</span>;
+                    if (report.estimate_status === "withdrawn") return <span className="mobile-settings-hint"> · Time estimate withdrawn</span>;
+                    const estimate = report.estimate;
+                    if (!estimate) return <span className="mobile-settings-hint"> · Time estimate unavailable</span>;
+                    return <span className="mobile-settings-hint"> · {estimate.allocated_weekly_minutes === null ? "Task time not quantified" : estimate.allocated_weekly_minutes + " allocated minutes/week"}{estimate.supervision_hours_per_week === null ? "" : " · " + estimate.supervision_hours_per_week + " supervision hours/week"}{report.is_joint && report.joint_allocation !== "reported" ? " · Your share is unknown" : ""}</span>;
+                  })()}
                 </span>
                 <Button type="button" variant="secondary" disabled={savingResponsibility} onClick={() => void endCareResponsibility(item)}>Stop handling this task</Button>
                 <details style={{ flexBasis: "100%" }}>
