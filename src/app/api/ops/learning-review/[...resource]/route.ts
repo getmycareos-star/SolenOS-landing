@@ -18,7 +18,7 @@ function sameOrigin(request: Request): boolean {
 function allowed(method: string, parts: string[]): boolean {
   const path = parts.join("/");
   if (method === "GET") {
-    return ["profile", "aggregates", "improvements", "signals", "feedback", "decisions"].includes(path) ||
+    return ["profile", "aggregates", "improvements", "signals", "feedback", "decisions", "decisions/memory"].includes(path) ||
       (parts.length === 3 && parts[0] === "improvements" && ID.test(parts[1]) && parts[2] === "execution-plan");
   }
   if (method === "POST") return ["aggregate", "improvements", "decisions/assess"].includes(path) ||
