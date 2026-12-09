@@ -38,6 +38,17 @@ import {
   withdrawResponsibilityTimeEstimate,
 } from "@/lib/adaptation-engine/persistence";
 
+function appointmentCoverageStatusLabel(status: AppointmentCoverageCoordination["items"][number]["coverage_status"]): string {
+  switch (status) {
+    case "no_explicit_coverage_record": return "No caregiver is listed yet";
+    case "awaiting_confirmation": return "Waiting for a caregiver to respond";
+    case "some_coverage_accepted": return "At least one caregiver has accepted a role";
+    case "coverage_declined": return "A caregiver declined a request";
+    case "coverage_withdrawn": return "An assignment was withdrawn";
+    default: return "Coverage status unavailable";
+  }
+}
+
 const DEFAULT_PROFILE: PersistedAdaptationProfile = {
   version: 0,
   care_profile_version: 0,
@@ -945,12 +956,12 @@ export function CaregiverAdaptationCard() {
       </details>}
       {appointmentCoverage && <details className="mobile-settings-hint">
         <summary><strong>Appointment coverage and backup support</strong></summary>
-        <p>Coverage is counted only after the assigned caregiver accepts. An appointment creator is not automatically treated as the person attending. No record means coverage has not been recorded here, not proof that nobody will attend.</p>
+        <p>A caregiver is listed only after a specific role is assigned. A request is not confirmed until the assigned person accepts. Creating an appointment does not mean its creator will attend.</p>
         {appointmentCoverage.items.length === 0 ? <p>No upcoming appointments were found in the next 90 days.</p> : <ul>
           {appointmentCoverage.items.map((appointment) => <li key={appointment.appointment_id} className="mb-3">
             <strong>{appointment.title}</strong>
             <p>{appointment.scheduled_at ? new Date(appointment.scheduled_at).toLocaleString() : "Appointment date or time not recorded"}</p>
-            <p>Coverage: {appointment.coverage_status.replace(/_/g, " ")}</p>
+            <p>{appointmentCoverageStatusLabel(appointment.coverage_status)}</p>
             {appointment.coverage_records.length > 0 && <ul>
               {appointment.coverage_records.map((record) => <li key={record.coverage_event_id}>
                 {record.caregiver_label}: {record.coverage_role.replace(/_/g, " ")} — {record.status}
@@ -976,7 +987,7 @@ export function CaregiverAdaptationCard() {
                   <option value="supervision">Supervision</option>
                 </select>
               </label>
-              <Button variant="secondary" disabled={appointmentCoverageSaving || !appointmentAssignees[appointment.appointment_id]} onClick={() => void requestAppointmentCoverage(appointment.appointment_id)}>Request coverage</Button>
+              <Button variant="secondary" disabled={appointmentCoverageSaving || !appointmentAssignees[appointment.appointment_id]} onClick={() => void requestAppointmentCoverage(appointment.appointment_id)}>Send request</Button>
             </div>}
           </li>)}
         </ul>}
