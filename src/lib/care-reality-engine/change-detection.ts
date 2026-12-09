@@ -54,7 +54,8 @@ export function detectChangesFromComparison(params: {
     first_observed_at?: string;
     last_observed_at?: string;
     source_event_id?: string;
-  }[]>;
+    domain?: string | null;
+  }[];
   conflictNote?: string | null;
   evidenceIds?: string[];
 }): ChangeDetectionResult {
