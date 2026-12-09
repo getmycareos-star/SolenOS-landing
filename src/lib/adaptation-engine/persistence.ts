@@ -419,7 +419,7 @@ export type AppointmentCoverageCoordination = {
     scheduled_at_timezone: string | null;
     status: string;
     date_unknown: boolean;
-    coverage_status: "no_explicit_coverage_record" | "awaiting_confirmation" | "some_coverage_accepted" | "coverage_declined" | "coverage_withdrawn" | "coverage_status_unknown";
+    coverage_status: "no_explicit_coverage_record" | "awaiting_confirmation" | "some_coverage_accepted" | "some_coverage_completed" | "coverage_declined" | "coverage_withdrawn" | "coverage_status_unknown";
     coverage_records: Array<{
       coverage_event_id: string;
       caregiver_profile_id: string | null;
@@ -481,4 +481,14 @@ export async function withdrawAppointmentCoverage(
     `/caregiver/adaptation/appointments/${encodeURIComponent(appointmentId)}/coverage/${encodeURIComponent(coverageEventId)}/withdraw`,
     {},
   );
+}
+
+export async function completeAppointmentCoverage(
+  appointmentId: string,
+  coverageEventId: string,
+): Promise<{ completion_evidence_status: string }> {
+  return await postJSON(
+    `/caregiver/adaptation/appointments/${encodeURIComponent(appointmentId)}/coverage/${encodeURIComponent(coverageEventId)}/complete`,
+    {},
+  ) as { completion_evidence_status: string };
 }
