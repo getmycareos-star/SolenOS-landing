@@ -33,6 +33,7 @@ import {
   proposeAppointmentCoverage,
   respondToAppointmentCoverage,
   withdrawAppointmentCoverage,
+  completeAppointmentCoverage,
   loadResponsibilityTimeEstimates,
   saveResponsibilityTimeEstimate,
   withdrawResponsibilityTimeEstimate,
@@ -43,6 +44,7 @@ function appointmentCoverageStatusLabel(status: AppointmentCoverageCoordination[
     case "no_explicit_coverage_record": return "No caregiver is listed yet";
     case "awaiting_confirmation": return "Waiting for a caregiver to respond";
     case "some_coverage_accepted": return "At least one caregiver has accepted a role";
+    case "some_coverage_completed": return "A caregiver marked a role complete";
     case "coverage_declined": return "A caregiver declined a request";
     case "coverage_withdrawn": return "An assignment was withdrawn";
     default: return "Coverage status unavailable";
@@ -346,6 +348,24 @@ export function CaregiverAdaptationCard() {
       show(decision === "accepted" ? "You accepted this coverage responsibility." : "You declined this coverage request.", "success");
     } catch {
       show("Your response could not be saved. The request may have changed.", "error");
+    } finally {
+      setAppointmentCoverageSaving(false);
+    }
+  };
+
+  const completeAppointmentCoverageRecord = async (appointmentId: string, coverageEventId: string) => {
+    setAppointmentCoverageSaving(true);
+    try {
+      const result = await completeAppointmentCoverage(appointmentId, coverageEventId);
+      await refreshAppointmentCoverage();
+      show(
+        result.completion_evidence_status === "caregiver_reported_not_independently_verified"
+          ? "Your part is marked complete. This is your report, not independent verification."
+          : "Your appointment role was marked complete.",
+        "success",
+      );
+    } catch {
+      show("This role could not be marked complete. It may have changed since you opened it.", "error");
     } finally {
       setAppointmentCoverageSaving(false);
     }
@@ -969,7 +989,10 @@ export function CaregiverAdaptationCard() {
                   <Button variant="secondary" disabled={appointmentCoverageSaving} onClick={() => void respondAppointmentCoverage(appointment.appointment_id, record.coverage_event_id, "accepted")}>Accept</Button>
                   <Button variant="secondary" disabled={appointmentCoverageSaving} onClick={() => void respondAppointmentCoverage(appointment.appointment_id, record.coverage_event_id, "declined")}>Decline</Button>
                 </>}
-                {record.is_mine && record.status === "accepted" && <Button variant="secondary" disabled={appointmentCoverageSaving} onClick={() => void withdrawAppointmentCoverageRecord(appointment.appointment_id, record.coverage_event_id)}>Withdraw</Button>}
+                {record.is_mine && record.status === "accepted" && <>
+                  <Button variant="secondary" disabled={appointmentCoverageSaving} onClick={() => void completeAppointmentCoverageRecord(appointment.appointment_id, record.coverage_event_id)}>Mark my part complete</Button>
+                  <Button variant="secondary" disabled={appointmentCoverageSaving} onClick={() => void withdrawAppointmentCoverageRecord(appointment.appointment_id, record.coverage_event_id)}>Withdraw</Button>
+                </>}
               </li>)}
             </ul>}
             {appointmentCoverage.can_manage_responsibilities && appointmentCoverage.caregiver_options.length > 0 && <div>
