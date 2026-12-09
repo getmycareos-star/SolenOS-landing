@@ -2483,7 +2483,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                 })}
                 {projection.person_understanding.personhood?.preferences?.length ? (
                   <div className="lcr-current-fact">
-                    <strong>Preferences they have shared</strong>
+                    <strong>Preferences recorded</strong>
                     {projection.person_understanding.personhood.preferences.slice(0, 3).map((record, index) => (
                       <div key={record.record_id || "preference-" + index}>
                         {record.person_voice_attribution?.wording_status === "ai_generated_inference_not_person_expression" ? (
