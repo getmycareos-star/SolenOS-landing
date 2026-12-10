@@ -91,7 +91,7 @@ async function createAppointmentMedicationQuestion(identity, reportText, key, ex
   );
   const accepted = await request(
     `/api/v1/appointment-workspaces/${recordId}/outcome-proposals/${proposal.id}/review`,
-    { token: identity.token, method: "POST", body: { decision: "accept" } },
+    { token: identity.token, method: "POST", body: { decision: "accept", understanding_confirmed: true } },
   );
   assert.equal(accepted.status, 200, JSON.stringify(accepted.payload));
 
