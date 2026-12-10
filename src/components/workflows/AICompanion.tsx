@@ -365,7 +365,20 @@ export default function Companion({ home = false, initialPrompt = null }: { home
   const careUpdateLoadSequenceRef = useRef(0)
   const [reviewingCareUpdateId, setReviewingCareUpdateId] = useState<string | null>(null)
   const [confirmingCareReportId, setConfirmingCareReportId] = useState<string | null>(null)
-  const [cuafInteractionIds, setCuafInteractionIds] = useState<Record<string, string>>({})
+  const [cuafInteractions, setCuafInteractions] = useState<Record<string, {
+    id: string
+    state?: string
+    interpretation_status?: string
+    interpretation?: {
+      summary?: string
+      subject_reference?: string | null
+      observations?: Array<{ statement?: string; duration?: string | null; event_time?: string | null }>
+      uncertainties?: string[]
+    }
+    ambiguity_items?: string[]
+    missing_context?: string[]
+  }>>({})
+  const [cuafCorrectionDrafts, setCuafCorrectionDrafts] = useState<Record<string, string>>({})
   const [startingCuafUnderstandingId, setStartingCuafUnderstandingId] = useState<string | null>(null)
   const [savingCareReportId, setSavingCareReportId] = useState<string | null>(null)
   const [careUpdateError, setCareUpdateError] = useState<string | null>(null)
@@ -1032,20 +1045,36 @@ export default function Companion({ home = false, initialPrompt = null }: { home
         channel: 'companion',
         source_text: exactText,
         intent: 'save_as_care_note',
-        understanding_status: 'understood',
-        interpretation: {
-          summary: 'You want to preserve this exact message as a caregiver-reported care note.',
-          original_statement: exactText,
-          subject: 'Not yet confirmed. The caregiver must confirm whether this report concerns the current care recipient.',
-          source: 'Caregiver-authored message',
-          limits: 'The original wording will be preserved. No diagnosis, verification, or additional fact will be inferred.',
-        },
-      }) as { id?: string; state?: string }
-      if (!isCurrentCareScope()) return
-      if (!response?.id || response.state !== 'awaiting_understanding_confirmation') {
-        throw new Error('SolenOS could not prepare the understanding check.')
+      }) as {
+        id?: string
+        state?: string
+        interpretation_status?: string
+        interpretation?: {
+          summary?: string
+          subject_reference?: string | null
+          observations?: Array<{ statement?: string; duration?: string | null; event_time?: string | null }>
+          uncertainties?: string[]
+        }
+        ambiguity_items?: string[]
+        missing_context?: string[]
       }
-      setCuafInteractionIds(current => ({ ...current, [messageId]: response.id! }))
+      if (!isCurrentCareScope()) return
+      if (!response?.id) throw new Error('SolenOS could not prepare the understanding check.')
+      setCuafInteractions(current => ({
+        ...current,
+        [messageId]: {
+          id: response.id!,
+          state: response.state,
+          interpretation_status: response.interpretation_status,
+          interpretation: response.interpretation,
+          ambiguity_items: response.ambiguity_items || [],
+          missing_context: response.missing_context || [],
+        },
+      }))
+      setCuafCorrectionDrafts(current => ({
+        ...current,
+        [messageId]: response.interpretation?.summary || '',
+      }))
       setConfirmingCareReportId(messageId)
     } catch {
       if (isCurrentCareScope()) setCareUpdateError('SolenOS couldn’t prepare the understanding check. Your message remains a conversation message and nothing has been added to your Care Record.')
@@ -1055,7 +1084,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
   }
 
   const cancelCareReportUnderstanding = async (messageId: string) => {
-    const interactionId = cuafInteractionIds[messageId]
+    const interactionId = cuafInteractions[messageId]?.id
     const isCurrentCareScope = captureCareScope()
     if (interactionId) {
       try {
@@ -1066,7 +1095,12 @@ export default function Companion({ home = false, initialPrompt = null }: { home
     }
     if (isCurrentCareScope()) {
       setConfirmingCareReportId(null)
-      setCuafInteractionIds(current => {
+      setCuafInteractions(current => {
+        const next = { ...current }
+        delete next[messageId]
+        return next
+      })
+      setCuafCorrectionDrafts(current => {
         const next = { ...current }
         delete next[messageId]
         return next
@@ -1074,12 +1108,68 @@ export default function Companion({ home = false, initialPrompt = null }: { home
     }
   }
 
+  const correctCareReportUnderstanding = async (messageId: string, exactText: string) => {
+    const isCurrentCareScope = captureCareScope()
+    const interaction = cuafInteractions[messageId]
+    const correction = (cuafCorrectionDrafts[messageId] || '').trim()
+    if (!interaction?.id || !correction || savingCareReportId) return
+    setSavingCareReportId(messageId)
+    setCareUpdateError(null)
+    try {
+      const response = await postJSON('/cuaf/interactions/' + encodeURIComponent(interaction.id) + '/confirm', {
+        confirmed: false,
+        clarification_response: correction,
+        corrected_interpretation: {
+          summary: correction,
+          original_statement: exactText,
+          subject_reference: interaction.interpretation?.subject_reference || null,
+          observations: [{ statement: correction, duration: null, event_time: null, epistemic_status: 'reported', source: 'caregiver_authored_correction' }],
+          interpretation_source: 'caregiver_authored_correction',
+        },
+      }) as {
+        id?: string
+        state?: string
+        interpretation_status?: string
+        interpretation?: {
+          summary?: string
+          subject_reference?: string | null
+          observations?: Array<{ statement?: string; duration?: string | null; event_time?: string | null }>
+          uncertainties?: string[]
+        }
+        ambiguity_items?: string[]
+        missing_context?: string[]
+      }
+      if (!isCurrentCareScope()) return
+      if (response?.state !== 'awaiting_understanding_confirmation' || response.interpretation_status !== 'understood') {
+        throw new Error('The correction was not saved as a new interpretation revision.')
+      }
+      setCuafInteractions(current => ({
+        ...current,
+        [messageId]: {
+          id: interaction.id,
+          state: response.state,
+          interpretation_status: response.interpretation_status,
+          interpretation: response.interpretation,
+          ambiguity_items: response.ambiguity_items || [],
+          missing_context: response.missing_context || [],
+        },
+      }))
+      setCuafCorrectionDrafts(current => ({ ...current, [messageId]: response.interpretation?.summary || correction }))
+      setCareUpdateNotice('Your correction is saved as a new interpretation. Review it below and confirm it before continuing.')
+    } catch {
+      if (isCurrentCareScope()) setCareUpdateError('SolenOS could not save that correction. Nothing was added to the Care Record.')
+    } finally {
+      if (isCurrentCareScope()) setSavingCareReportId(null)
+    }
+  }
+
   const createCareReport = async (messageId: string) => {
     const isCurrentCareScope = captureCareScope()
     if (savingCareReportId) return
-    const interactionId = cuafInteractionIds[messageId]
-    if (!interactionId) {
-      setCareUpdateError('Confirm the understanding check before saving this message for review.')
+    const interaction = cuafInteractions[messageId]
+    const interactionId = interaction?.id
+    if (!interactionId || interaction.interpretation_status !== 'understood') {
+      setCareUpdateError('SolenOS needs a clear, confirmed interpretation before this report can be proposed.')
       return
     }
     const measuredTask = beginProductUsageTask("companion", "companion_action", { action: "create_care_report" })
@@ -1424,12 +1514,28 @@ export default function Companion({ home = false, initialPrompt = null }: { home
                       )}
                     </div>
                     {isUser && msg.source_message_id && <div className="companion-care-report-action">
-                      {confirmingCareReportId === msg.source_message_id ? <div className="companion-care-report-confirm" role="group" aria-label="Confirm SolenOS understood this message">
-                        <p><strong>What I will do:</strong> Preserve this exact message as a caregiver-reported observation. I will not infer facts beyond your wording.</p>
+                      {confirmingCareReportId === msg.source_message_id ? <div className="companion-care-report-confirm" role="group" aria-label="Review SolenOS understanding">
+                        <p><strong>What SolenOS understood:</strong> {cuafInteractions[msg.source_message_id]?.interpretation?.summary || 'No reliable interpretation is available yet.'}</p>
+                        {cuafInteractions[msg.source_message_id]?.interpretation?.subject_reference ? <p><strong>Person or thing mentioned:</strong> {cuafInteractions[msg.source_message_id]!.interpretation!.subject_reference}</p> : null}
+                        {cuafInteractions[msg.source_message_id]?.interpretation?.observations?.length ? <ul>{cuafInteractions[msg.source_message_id]!.interpretation!.observations!.map((item, index) => <li key={index}>{item.statement}{item.duration ? ' — ' + item.duration : ''}{item.event_time ? ' — ' + item.event_time : ''}</li>)}</ul> : null}
+                        {cuafInteractions[msg.source_message_id]?.ambiguity_items?.length ? <p><strong>Needs clarification:</strong> {cuafInteractions[msg.source_message_id]!.ambiguity_items!.join(' ')}</p> : null}
+                        {cuafInteractions[msg.source_message_id]?.missing_context?.length ? <p><strong>Missing information:</strong> {cuafInteractions[msg.source_message_id]!.missing_context!.join(' ')}</p> : null}
                         <blockquote>{caregiverSourceText(msg.text)}</blockquote>
-                        <p>Your original wording will be kept. I will not turn it into a diagnosis or treat it as independently verified.</p>
-                        <p><strong>Who is this about?</strong> This report will be attached to the current care recipient’s Care Record. Is that the person you are describing?</p>
-                        <button type="button" onClick={() => void createCareReport(msg.source_message_id!)} disabled={savingCareReportId === msg.source_message_id}>{savingCareReportId === msg.source_message_id ? 'Saving for review…' : 'Yes, that is the right person and statement'}</button>
+                        <p>Your original wording will be kept. SolenOS will not turn it into a diagnosis or treat it as independently verified.</p>
+                        {cuafInteractions[msg.source_message_id]?.interpretation_status === 'understood' ? <>
+                          <p><strong>Who is this about?</strong> This report will be attached to the current care recipient’s Care Record. Is that the person you are describing?</p>
+                          <button type="button" onClick={() => void createCareReport(msg.source_message_id!)} disabled={savingCareReportId === msg.source_message_id}>{savingCareReportId === msg.source_message_id ? 'Saving for review…' : 'Yes, that is the right person and interpretation'}</button>
+                        </> : <>
+                          <p>SolenOS is not confident that it understood the statement. Correct the interpretation below. It cannot continue until the meaning is clear.</p>
+                          <textarea
+                            value={cuafCorrectionDrafts[msg.source_message_id] ?? ''}
+                            onChange={event => setCuafCorrectionDrafts(current => ({ ...current, [msg.source_message_id!]: event.target.value }))}
+                            rows={3}
+                            aria-label="Correct SolenOS understanding"
+                            placeholder="Write what you meant in your own words"
+                          />
+                          <button type="button" onClick={() => void correctCareReportUnderstanding(msg.source_message_id!, msg.text)} disabled={savingCareReportId === msg.source_message_id || !(cuafCorrectionDrafts[msg.source_message_id] || '').trim()}>{savingCareReportId === msg.source_message_id ? 'Saving correction…' : 'Submit correction'}</button>
+                        </>}
                         <button type="button" className="is-secondary" onClick={() => void cancelCareReportUnderstanding(msg.source_message_id!)} disabled={Boolean(savingCareReportId)}>No, don’t save this message</button>
                       </div> : <button type="button" onClick={() => void beginCareReportUnderstanding(msg.source_message_id!, msg.text)} disabled={Boolean(savingCareReportId) || startingCuafUnderstandingId === msg.source_message_id}>{startingCuafUnderstandingId === msg.source_message_id ? 'Preparing…' : 'Save as a care note'}</button>}
                     </div>}
