@@ -151,6 +151,7 @@ export default function DocumentIntelligenceReview({ refreshToken = 0, documents
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [corrections, setCorrections] = useState<Record<string, { subject: string; observation: string }>>({});
+  const [understandingConfirmed, setUnderstandingConfirmed] = useState<Record<string, boolean>>({});
   const [textLoading, setTextLoading] = useState<Record<string, boolean>>({});
   const [textErrors, setTextErrors] = useState<Record<string, string>>({});
   const [historyLoading, setHistoryLoading] = useState<Record<string, boolean>>({});
@@ -283,7 +284,11 @@ export default function DocumentIntelligenceReview({ refreshToken = 0, documents
   };
 
   const decide = async (analysis: Analysis, candidate: Candidate, candidateIndex: number, decision: "accept" | "reject" | "correct") => {
-    const key = analysis.analysis_id + ":" + candidateIndex;
+    const key = analysis.analysis_id + ":" + (candidate.canonical_candidate?.candidate_id || candidateIndex + ":" + candidate.subject + ":" + candidate.observation + ":" + candidate.source_quote);
+    if (decision !== "reject" && understandingConfirmed[key] !== true) {
+      setError("Review the extracted wording and source quotation before approving or correcting this detail.");
+      return;
+    }
     setBusy(key);
     setError(null);
     try {
@@ -302,6 +307,7 @@ export default function DocumentIntelligenceReview({ refreshToken = 0, documents
         expected_observation: candidate.observation,
         expected_candidate_id: candidate.canonical_candidate?.candidate_id,
         expected_review_status: candidate.review_status,
+        understanding_confirmed: decision !== "reject" && understandingConfirmed[key] === true,
         ...(decision === "correct" ? {
           corrected_subject: correctedSubject,
           corrected_observation: sourceQuote,
@@ -322,6 +328,11 @@ export default function DocumentIntelligenceReview({ refreshToken = 0, documents
         }
         window.dispatchEvent(new Event("careRecordUpdated"));
       }
+      setUnderstandingConfirmed((old) => {
+        const next = { ...old };
+        delete next[key];
+        return next;
+      });
       await load();
       if (decision === "accept" && reviewResult.longitudinal_retrieval_status !== "verified") {
         setError("Your choice was saved, but SolenOS could not confirm that it appears in your Care Record. Refresh your Care Record before relying on it.");
@@ -529,9 +540,18 @@ export default function DocumentIntelligenceReview({ refreshToken = 0, documents
                 <label style={{ display: "grid", gap: 4, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Short label for this detail<input value={correction.subject} placeholder="For example, mobility, sleep or medicine." maxLength={120} onChange={(event) => setCorrections((old) => ({ ...old, [key]: { ...correction, subject: event.target.value } }))} style={{ minHeight: 38, padding: 8, border: "1px solid var(--border)", borderRadius: 7, background: "var(--surface)", color: "var(--text)" }} /></label>
                 <label style={{ display: "grid", gap: 4, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Text SolenOS read from the document<textarea value={sourceQuote} readOnly rows={3} style={{ padding: 8, border: "1px solid var(--border)", borderRadius: 7, background: "var(--surface)", color: "var(--text)", resize: "vertical" }} /></label>
                 <p style={{ margin: 0, fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "var(--text-secondary)" }}>This text stays unchanged in this review. Check the original document before adding anything to your Care Record.</p>
+                <label style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.45 }}>
+                  <input
+                    type="checkbox"
+                    checked={understandingConfirmed[key] === true}
+                    onChange={(event) => setUnderstandingConfirmed((old) => ({ ...old, [key]: event.target.checked }))}
+                    style={{ marginTop: 2 }}
+                  />
+                  I reviewed the extracted wording and source quotation. I understand this is a proposed extraction, not a verified care fact.
+                </label>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                  <button type="button" disabled={busy !== null || candidateNeedsRewrite || sourcePageUnresolved} onClick={() => void decide(analysis, candidate, candidateIndex, "accept")} style={{ minHeight: 38, padding: "7px 11px", border: "1px solid #8eae8a", borderRadius: 8, background: "#b9d5b5", color: "#17251c", fontWeight: 700 }} data-testid={`accept-document-candidate-${candidateIndex}`}>Add to Care Record</button>
-                  <button type="button" disabled={busy !== null || !hasCorrectionSubject || sourcePageUnresolved} onClick={() => void decide(analysis, candidate, candidateIndex, "correct")} style={{ minHeight: 38, padding: "7px 11px", border: "1px solid var(--border)", borderRadius: 8, background: "var(--surface)", color: "var(--text)" }} data-testid={`correct-document-candidate-${candidateIndex}`}>Suggest a correction</button>
+                  <button type="button" disabled={busy !== null || candidateNeedsRewrite || sourcePageUnresolved || understandingConfirmed[key] !== true} onClick={() => void decide(analysis, candidate, candidateIndex, "accept")} style={{ minHeight: 38, padding: "7px 11px", border: "1px solid #8eae8a", borderRadius: 8, background: "#b9d5b5", color: "#17251c", fontWeight: 700 }} data-testid={`accept-document-candidate-${candidateIndex}`}>Add to Care Record</button>
+                  <button type="button" disabled={busy !== null || !hasCorrectionSubject || sourcePageUnresolved || understandingConfirmed[key] !== true} onClick={() => void decide(analysis, candidate, candidateIndex, "correct")} style={{ minHeight: 38, padding: "7px 11px", border: "1px solid var(--border)", borderRadius: 8, background: "var(--surface)", color: "var(--text)" }} data-testid={`correct-document-candidate-${candidateIndex}`}>Suggest a correction</button>
                   <button type="button" disabled={busy !== null} onClick={() => void decide(analysis, candidate, candidateIndex, "reject")} style={{ minHeight: 38, padding: "7px 11px", border: "1px solid var(--border)", borderRadius: 8, background: "var(--surface)", color: "var(--text)" }} data-testid={`reject-document-candidate-${candidateIndex}`}>Do not add</button>
                 </div>
               </>}
