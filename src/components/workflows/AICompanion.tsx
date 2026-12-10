@@ -365,6 +365,8 @@ export default function Companion({ home = false, initialPrompt = null }: { home
   const careUpdateLoadSequenceRef = useRef(0)
   const [reviewingCareUpdateId, setReviewingCareUpdateId] = useState<string | null>(null)
   const [confirmingCareReportId, setConfirmingCareReportId] = useState<string | null>(null)
+  const [cuafInteractionIds, setCuafInteractionIds] = useState<Record<string, string>>({})
+  const [startingCuafUnderstandingId, setStartingCuafUnderstandingId] = useState<string | null>(null)
   const [savingCareReportId, setSavingCareReportId] = useState<string | null>(null)
   const [careUpdateError, setCareUpdateError] = useState<string | null>(null)
   const [careUpdateNotice, setCareUpdateNotice] = useState<string | null>(null)
@@ -1019,15 +1021,84 @@ export default function Companion({ home = false, initialPrompt = null }: { home
     }
   }
 
+  const beginCareReportUnderstanding = async (messageId: string, exactText: string) => {
+    const isCurrentCareScope = captureCareScope()
+    if (startingCuafUnderstandingId || savingCareReportId) return
+    setStartingCuafUnderstandingId(messageId)
+    setCareUpdateError(null)
+    setCareUpdateNotice(null)
+    try {
+      const response = await postJSON('/cuaf/interactions', {
+        channel: 'companion',
+        source_text: exactText,
+        intent: 'save_as_care_note',
+        understanding_status: 'understood',
+        interpretation: {
+          summary: 'You want to preserve this exact message as a caregiver-reported care note.',
+          original_statement: exactText,
+          subject: 'The care recipient in this Companion conversation',
+          source: 'Caregiver-authored message',
+          limits: 'The original wording will be preserved. No diagnosis, verification, or additional fact will be inferred.',
+        },
+      }) as { id?: string; state?: string }
+      if (!isCurrentCareScope()) return
+      if (!response?.id || response.state !== 'awaiting_understanding_confirmation') {
+        throw new Error('SolenOS could not prepare the understanding check.')
+      }
+      setCuafInteractionIds(current => ({ ...current, [messageId]: response.id! }))
+      setConfirmingCareReportId(messageId)
+    } catch {
+      if (isCurrentCareScope()) setCareUpdateError('SolenOS couldn’t prepare the understanding check. Your message remains a conversation message and nothing has been added to your Care Record.')
+    } finally {
+      if (isCurrentCareScope()) setStartingCuafUnderstandingId(null)
+    }
+  }
+
+  const cancelCareReportUnderstanding = async (messageId: string) => {
+    const interactionId = cuafInteractionIds[messageId]
+    const isCurrentCareScope = captureCareScope()
+    if (interactionId) {
+      try {
+        await postJSON('/cuaf/interactions/' + encodeURIComponent(interactionId) + '/confirm', { confirmed: false })
+      } catch {
+        // Cancellation is local-first; a stale, unconfirmed interaction cannot create a care report.
+      }
+    }
+    if (isCurrentCareScope()) {
+      setConfirmingCareReportId(null)
+      setCuafInteractionIds(current => {
+        const next = { ...current }
+        delete next[messageId]
+        return next
+      })
+    }
+  }
+
   const createCareReport = async (messageId: string) => {
     const isCurrentCareScope = captureCareScope()
     if (savingCareReportId) return
+    const interactionId = cuafInteractionIds[messageId]
+    if (!interactionId) {
+      setCareUpdateError('Confirm the understanding check before saving this message for review.')
+      return
+    }
     const measuredTask = beginProductUsageTask("companion", "companion_action", { action: "create_care_report" })
     setSavingCareReportId(messageId)
     setCareUpdateError(null)
     setCareUpdateNotice(null)
     try {
-      const response = await postJSON('/companion/care-updates/from-message/' + encodeURIComponent(messageId), { confirm_care_report: true }) as {
+      const understanding = await postJSON('/cuaf/interactions/' + encodeURIComponent(interactionId) + '/confirm', { confirmed: true }) as {
+        id?: string
+        state?: string
+      }
+      if (!isCurrentCareScope()) return
+      if (understanding?.state !== 'understood_confirmed') {
+        throw new Error('SolenOS did not confirm the caregiver understanding state.')
+      }
+      const response = await postJSON('/companion/care-updates/from-message/' + encodeURIComponent(messageId), {
+        confirm_care_report: true,
+        cuaf_interaction_id: interactionId,
+      }) as {
         proposal?: { id?: string; status?: string }
       }
       if (!isCurrentCareScope()) return
@@ -1039,6 +1110,11 @@ export default function Companion({ home = false, initialPrompt = null }: { home
         throw new Error('The server did not confirm a saved care report for review.')
       }
       setConfirmingCareReportId(null)
+      setCuafInteractionIds(current => {
+        const next = { ...current }
+        delete next[messageId]
+        return next
+      })
       setCareUpdateNotice(proposalStatus === 'accepted'
         ? 'This report is already in your Care Record.'
         : proposalStatus === 'rejected'
@@ -1331,11 +1407,14 @@ export default function Companion({ home = false, initialPrompt = null }: { home
                       )}
                     </div>
                     {isUser && msg.source_message_id && <div className="companion-care-report-action">
-                      {confirmingCareReportId === msg.source_message_id ? <div className="companion-care-report-confirm" role="group" aria-label="Confirm this care report">
-                        <p>Only continue if this describes something that happened or something you were told — not a question, possibility or guess.</p>
-                        <button type="button" onClick={() => void createCareReport(msg.source_message_id!)} disabled={savingCareReportId === msg.source_message_id}>{savingCareReportId === msg.source_message_id ? 'Saving…' : 'Yes, save for review'}</button>
-                        <button type="button" className="is-secondary" onClick={() => setConfirmingCareReportId(null)} disabled={Boolean(savingCareReportId)}>Cancel</button>
-                      </div> : <button type="button" onClick={() => setConfirmingCareReportId(msg.source_message_id || null)} disabled={Boolean(savingCareReportId)}>Save as a care note</button>}
+                      {confirmingCareReportId === msg.source_message_id ? <div className="companion-care-report-confirm" role="group" aria-label="Confirm SolenOS understood this message">
+                        <p><strong>What I understand:</strong> You want to preserve this exact message as a caregiver-reported care note.</p>
+                        <blockquote>{caregiverSourceText(msg.text)}</blockquote>
+                        <p>Your original wording will be kept. I will not turn it into a diagnosis, treat it as independently verified, or add facts you did not provide.</p>
+                        <p>Is that what you want this message to mean?</p>
+                        <button type="button" onClick={() => void createCareReport(msg.source_message_id!)} disabled={savingCareReportId === msg.source_message_id}>{savingCareReportId === msg.source_message_id ? 'Saving for review…' : 'Yes, that is what I meant'}</button>
+                        <button type="button" className="is-secondary" onClick={() => void cancelCareReportUnderstanding(msg.source_message_id!)} disabled={Boolean(savingCareReportId)}>Let me correct that</button>
+                      </div> : <button type="button" onClick={() => void beginCareReportUnderstanding(msg.source_message_id!, msg.text)} disabled={Boolean(savingCareReportId) || startingCuafUnderstandingId === msg.source_message_id}>{startingCuafUnderstandingId === msg.source_message_id ? 'Preparing…' : 'Save as a care note'}</button>}
                     </div>}
                     {!isUser && msg.ai_generated === false && <section className="companion-provenance" role="status" aria-label="Response note">
                       <p>{msg.response_mode === 'deterministic_product_identity'
