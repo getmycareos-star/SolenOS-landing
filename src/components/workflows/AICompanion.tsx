@@ -1413,7 +1413,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
                         <p>Your original wording will be kept. I will not turn it into a diagnosis, treat it as independently verified, or add facts you did not provide.</p>
                         <p>Is that what you want this message to mean?</p>
                         <button type="button" onClick={() => void createCareReport(msg.source_message_id!)} disabled={savingCareReportId === msg.source_message_id}>{savingCareReportId === msg.source_message_id ? 'Saving for review…' : 'Yes, that is what I meant'}</button>
-                        <button type="button" className="is-secondary" onClick={() => void cancelCareReportUnderstanding(msg.source_message_id!)} disabled={Boolean(savingCareReportId)}>Let me correct that</button>
+                        <button type="button" className="is-secondary" onClick={() => void cancelCareReportUnderstanding(msg.source_message_id!)} disabled={Boolean(savingCareReportId)}>No, don’t save this message</button>
                       </div> : <button type="button" onClick={() => void beginCareReportUnderstanding(msg.source_message_id!, msg.text)} disabled={Boolean(savingCareReportId) || startingCuafUnderstandingId === msg.source_message_id}>{startingCuafUnderstandingId === msg.source_message_id ? 'Preparing…' : 'Save as a care note'}</button>}
                     </div>}
                     {!isUser && msg.ai_generated === false && <section className="companion-provenance" role="status" aria-label="Response note">
