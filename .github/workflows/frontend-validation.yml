@@ -241,6 +241,8 @@ jobs:
           if-no-files-found: ignore
       - name: Verify caregiver-facing language boundary
         run: npm run verify:caregiver-language-boundary
+      - name: Verify CUAF Companion understanding and approval gates
+        run: npm run verify:cuaf-understanding
       - name: Confirm both main branches still match the tested source revisions
         shell: bash
         env:
