@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const companion = readFileSync("src/components/workflows/AICompanion.tsx", "utf8");
+const documents = readFileSync("src/components/DocumentIntelligenceReview.tsx", "utf8");
 
 assert.match(companion, /postJSON\('\/cuaf\/interactions'/,
   "Companion must create a persisted CUAF interaction before proposing a care report");
@@ -30,4 +31,11 @@ assert.match(companion, /Yes, that is what I meant/,
 assert.match(companion, /reviewCareUpdate/,
   "the separate proposal review/approval gate must remain available");
 
-console.log("CUAF_COMPANION_UNDERSTANDING_VERIFIED");
+assert.match(documents, /I reviewed the extracted wording and source quotation/,
+  "document extraction must have a separate understanding acknowledgement");
+assert.match(documents, /understanding_confirmed:\s*decision !== "reject"/,
+  "document review must send the server-verifiable understanding decision");
+assert.match(documents, /understandingConfirmed\[key\] !== true/,
+  "document acceptance and correction must remain disabled until understanding is confirmed");
+
+console.log("CUAF_UNDERSTANDING_AND_APPROVAL_GATES_VERIFIED");
