@@ -67,6 +67,7 @@ export default function DailyCareQwen() {
   const [error, setError] = useState("");
   const [result, setResult] = useState<AskResult | null>(null);
   const [corrections, setCorrections] = useState<Record<number, string>>({});
+  const [understandingConfirmedByProposal, setUnderstandingConfirmedByProposal] = useState<Record<number, boolean>>({});
   const [feedback, setFeedback] = useState("");
 
   async function ask() {
@@ -102,6 +103,10 @@ export default function DailyCareQwen() {
   async function review(index: number, decision: "accept" | "correct" | "reject") {
     if (!result?.proposal_analysis_id || reviewing !== null) return;
     const correctedValue = corrections[index]?.trim();
+    if (decision !== "reject" && understandingConfirmedByProposal[index] !== true) {
+      setError("Review the suggested interpretation and its source records before accepting or correcting it.");
+      return;
+    }
     if (decision === "correct" && !correctedValue) {
       setError("Enter the corrected wording before saving a correction.");
       return;
@@ -115,6 +120,7 @@ export default function DailyCareQwen() {
         {
           person_id: getPersonId(),
           decision,
+          understanding_confirmed: decision !== "reject" && understandingConfirmedByProposal[index] === true,
           corrected_value: decision === "correct" ? correctedValue : undefined,
         },
       )) as { proposal: Proposal; written_to_lcr: boolean; message: string };
@@ -123,6 +129,11 @@ export default function DailyCareQwen() {
         "daily_care",
         { stage: "proposal_review", ...(decision === "correct" ? { correction_kind: "caregiver_correction" } : {}) },
       );
+      setUnderstandingConfirmedByProposal((current) => {
+        const next = { ...current };
+        delete next[index];
+        return next;
+      });
       setResult((current) => {
         if (!current) return current;
         const proposals = [...current.proposals];
@@ -234,6 +245,14 @@ export default function DailyCareQwen() {
                     <p className="daily-care-qwen__status">{caregiverStatusLabel(proposal.review_status) ?? "Review status unavailable"}</p>
                     {!final ? (
                       <>
+                        <label className="daily-care-qwen__understanding">
+                          <input
+                            type="checkbox"
+                            checked={understandingConfirmedByProposal[index] === true}
+                            onChange={(event) => setUnderstandingConfirmedByProposal((current) => ({ ...current, [index]: event.target.checked }))}
+                          />
+                          I reviewed the suggested interpretation and its source records. I understand this is an AI proposal, not a verified fact.
+                        </label>
                         <label htmlFor={`daily-care-qwen-correction-${index}`}>Correct the wording (optional)</label>
                         <textarea
                           id={`daily-care-qwen-correction-${index}`}
@@ -244,8 +263,8 @@ export default function DailyCareQwen() {
                           placeholder="Enter corrected wording, then choose Save correction."
                         />
                         <div className="daily-care-qwen__actions">
-                          <button type="button" disabled={reviewing !== null} onClick={() => void review(index, "correct")}>Save correction</button>
-                          <button type="button" disabled={reviewing !== null} onClick={() => void review(index, "accept")}>
+                          <button type="button" disabled={reviewing !== null || understandingConfirmedByProposal[index] !== true} onClick={() => void review(index, "correct")}>Save correction</button>
+                          <button type="button" disabled={reviewing !== null || understandingConfirmedByProposal[index] !== true} onClick={() => void review(index, "accept")}>
                             {reviewing === index ? "Saving…" : "Approve and add to Care Record"}
                           </button>
                           <button type="button" disabled={reviewing !== null} onClick={() => void review(index, "reject")}>Reject</button>
