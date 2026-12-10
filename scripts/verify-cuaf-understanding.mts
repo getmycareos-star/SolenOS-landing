@@ -7,6 +7,7 @@ const appointments = readFileSync("src/components/workflows/AppointmentWorkspace
 const clarification = readFileSync("src/components/ClarificationWorkflowPanel.tsx", "utf8");
 const dailyCaptureReview = readFileSync("src/components/workflows/CaptureAnalysisReview.tsx", "utf8");
 const structuredDailyCapture = readFileSync("src/components/workflows/StructuredDailyCapture.tsx", "utf8");
+const dailyCareQwen = readFileSync("src/components/workflows/DailyCareQwen.tsx", "utf8");
 
 assert.match(companion, /postJSON\('\/cuaf\/interactions'/,
   "Companion must create a persisted CUAF interaction before proposing a care report");
@@ -64,5 +65,12 @@ assert.match(structuredDailyCapture, /understanding_confirmed:/,
   "The primary Daily Care capture flow must send the understanding acknowledgement");
 assert.match(structuredDailyCapture, /understandingConfirmedByCandidate\[index\] !== true/,
   "Daily Care candidate acceptance must be blocked until understanding is confirmed");
+
+assert.match(dailyCareQwen, /I reviewed the suggested interpretation and its source records/,
+  "Daily Care intelligence proposals must have a separate understanding acknowledgement");
+assert.match(dailyCareQwen, /understanding_confirmed:/,
+  "Daily Care intelligence review must send the acknowledgement to the backend");
+assert.match(dailyCareQwen, /understandingConfirmedByProposal\[index\] !== true/,
+  "Daily Care intelligence acceptance must be blocked until understanding is confirmed");
 
 console.log("CUAF_UNDERSTANDING_AND_APPROVAL_GATES_VERIFIED");
