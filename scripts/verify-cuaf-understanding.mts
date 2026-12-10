@@ -5,6 +5,8 @@ const companion = readFileSync("src/components/workflows/AICompanion.tsx", "utf8
 const documents = readFileSync("src/components/DocumentIntelligenceReview.tsx", "utf8");
 const appointments = readFileSync("src/components/workflows/AppointmentWorkspace.tsx", "utf8");
 const clarification = readFileSync("src/components/ClarificationWorkflowPanel.tsx", "utf8");
+const dailyCaptureReview = readFileSync("src/components/workflows/CaptureAnalysisReview.tsx", "utf8");
+const structuredDailyCapture = readFileSync("src/components/workflows/StructuredDailyCapture.tsx", "utf8");
 
 assert.match(companion, /postJSON\('\/cuaf\/interactions'/,
   "Companion must create a persisted CUAF interaction before proposing a care report");
@@ -53,5 +55,14 @@ assert.match(clarification, /understanding_confirmed:\s*decision === "accepted"/
   "clarification review must send the understanding decision to the backend");
 assert.match(clarification, /!understandingConfirmed/,
   "clarification acceptance must remain blocked until understanding is confirmed");
+
+assert.match(dailyCaptureReview, /I reviewed the extracted wording and original quotation/,
+  "Daily Care candidate review must have a separate understanding acknowledgement");
+assert.match(dailyCaptureReview, /understanding_confirmed:/,
+  "Daily Care candidate review must send the acknowledgement to the backend");
+assert.match(structuredDailyCapture, /understanding_confirmed:/,
+  "The primary Daily Care capture flow must send the understanding acknowledgement");
+assert.match(structuredDailyCapture, /understandingConfirmedByCandidate\[index\] !== true/,
+  "Daily Care candidate acceptance must be blocked until understanding is confirmed");
 
 console.log("CUAF_UNDERSTANDING_AND_APPROVAL_GATES_VERIFIED");
