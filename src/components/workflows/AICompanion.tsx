@@ -1036,7 +1036,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
         interpretation: {
           summary: 'You want to preserve this exact message as a caregiver-reported care note.',
           original_statement: exactText,
-          subject: 'The care recipient in this Companion conversation',
+          subject: 'Not yet confirmed. The caregiver must confirm whether this report concerns the current care recipient.',
           source: 'Caregiver-authored message',
           limits: 'The original wording will be preserved. No diagnosis, verification, or additional fact will be inferred.',
         },
@@ -1087,7 +1087,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
     setCareUpdateError(null)
     setCareUpdateNotice(null)
     try {
-      const understanding = await postJSON('/cuaf/interactions/' + encodeURIComponent(interactionId) + '/confirm', { confirmed: true }) as {
+      const understanding = await postJSON('/cuaf/interactions/' + encodeURIComponent(interactionId) + '/confirm', { confirmed: true, subject_confirmed: true }) as {
         id?: string
         state?: string
       }
@@ -1425,11 +1425,11 @@ export default function Companion({ home = false, initialPrompt = null }: { home
                     </div>
                     {isUser && msg.source_message_id && <div className="companion-care-report-action">
                       {confirmingCareReportId === msg.source_message_id ? <div className="companion-care-report-confirm" role="group" aria-label="Confirm SolenOS understood this message">
-                        <p><strong>What I understand:</strong> You want to preserve this exact message as a caregiver-reported care note.</p>
+                        <p><strong>What I will do:</strong> Preserve this exact message as a caregiver-reported observation. I will not infer facts beyond your wording.</p>
                         <blockquote>{caregiverSourceText(msg.text)}</blockquote>
-                        <p>Your original wording will be kept. I will not turn it into a diagnosis, treat it as independently verified, or add facts you did not provide.</p>
-                        <p>Is that what you want this message to mean?</p>
-                        <button type="button" onClick={() => void createCareReport(msg.source_message_id!)} disabled={savingCareReportId === msg.source_message_id}>{savingCareReportId === msg.source_message_id ? 'Saving for review…' : 'Yes, that is what I meant'}</button>
+                        <p>Your original wording will be kept. I will not turn it into a diagnosis or treat it as independently verified.</p>
+                        <p><strong>Who is this about?</strong> This report will be attached to the current care recipient’s Care Record. Is that the person you are describing?</p>
+                        <button type="button" onClick={() => void createCareReport(msg.source_message_id!)} disabled={savingCareReportId === msg.source_message_id}>{savingCareReportId === msg.source_message_id ? 'Saving for review…' : 'Yes, that is the right person and statement'}</button>
                         <button type="button" className="is-secondary" onClick={() => void cancelCareReportUnderstanding(msg.source_message_id!)} disabled={Boolean(savingCareReportId)}>No, don’t save this message</button>
                       </div> : <button type="button" onClick={() => void beginCareReportUnderstanding(msg.source_message_id!, msg.text)} disabled={Boolean(savingCareReportId) || startingCuafUnderstandingId === msg.source_message_id}>{startingCuafUnderstandingId === msg.source_message_id ? 'Preparing…' : 'Save as a care note'}</button>}
                     </div>}
