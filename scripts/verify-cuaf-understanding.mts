@@ -15,8 +15,12 @@ assert.match(companion, /context\?\.potential_conflicts/,
   "Companion must surface potentially conflicting LCR context before approval");
 assert.match(companion, /context\?\.status === 'retrieved_complete'/,
   "Companion must distinguish a completed context retrieval from a failed or partial retrieval");
-assert.match(companion, /original_statement:\s*exactText/,
-  "the interpretation preview must retain the exact original caregiver wording");
+assert.match(companion, /What SolenOS understood/,
+  "Companion must show the model's proposed interpretation for caregiver review");
+assert.match(companion, /correctCareReportUnderstanding/,
+  "uncertain or ambiguous interpretations must have a caregiver correction path");
+assert.match(companion, /subject_confirmed:\s*true/,
+  "Companion must explicitly confirm the care-record subject");
 assert.match(companion, /No diagnosis, verification, or additional fact will be inferred/,
   "the understanding preview must state its interpretation limits");
 assert.match(companion, /Nothing has been added to your Care Record/,
