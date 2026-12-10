@@ -475,7 +475,7 @@ export default function DocumentIntelligenceReview({ refreshToken = 0, documents
           {analysis.intelligence_status === "available" && analysis.observations.length === 0 && <p style={{ margin: 0, fontSize: "calc(13px * var(--solenos-text-scale, 1))", color: "var(--text-secondary)" }}>No care-related details were found in this document. Nothing was added to your Care Record.</p>}
           {documentExtractionIsComplete(analysis) ? analysis.observations.map((candidate, index) => {
             const candidateIndex = typeof candidate.candidate_index === "number" ? candidate.candidate_index : index;
-            const key = analysis.analysis_id + ":" + candidateIndex;
+            const key = analysis.analysis_id + ":" + (candidate.canonical_candidate?.candidate_id || candidateIndex + ":" + candidate.subject + ":" + candidate.observation + ":" + candidate.source_quote);
             const pending = candidate.review_status === "pending_review" || candidate.review_status === "corrected_pending_approval";
             const caregiverCorrected = candidate.review_status === "corrected_pending_approval";
             const safeSubject = caregiverCorrected ? candidate.subject : caregiverSafeGeneratedText(candidate.subject);
