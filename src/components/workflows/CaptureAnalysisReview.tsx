@@ -57,6 +57,7 @@ export default function CaptureAnalysisReview({
   const [drafts, setDrafts] = useState<Record<number, { subject: string; observation: string }>>({});
   const [feedback, setFeedback] = useState("");
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [understandingConfirmed, setUnderstandingConfirmed] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
     let active = true;
@@ -84,6 +85,10 @@ export default function CaptureAnalysisReview({
       subject: values.subject,
       observation: values.observation,
     };
+    if (decision !== "reject" && understandingConfirmed[index] !== true) {
+      setFeedback("Review the extracted wording and source quotation before accepting or correcting this suggestion.");
+      return;
+    }
     if (decision === "accept" && values.needsRewrite) {
       setFeedback("Check the original note and correct this suggestion before adding it to your Care Record.");
       return;
@@ -106,6 +111,7 @@ export default function CaptureAnalysisReview({
         const result = await postJSON(`/capture/analyses/${encodeURIComponent(analysisId)}/review`, {
           candidate_index: index,
           decision,
+          understanding_confirmed: decision !== "reject" && understandingConfirmed[index] === true,
           // Bind the caregiver decision to the exact source suggestion shown.
           // The backend compares all three values to reject stale review snapshots.
           expected_source_quote: candidate.source_quote ?? "",
@@ -239,10 +245,20 @@ export default function CaptureAnalysisReview({
               <p style={{ color: "var(--text-secondary)", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>The original quotation is not available in this review.</p>
             )}
             {!final ? (
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              <>
+                <label style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.45, margin: "10px 0" }}>
+                  <input
+                    type="checkbox"
+                    checked={understandingConfirmed[index] === true}
+                    onChange={(event) => setUnderstandingConfirmed((current) => ({ ...current, [index]: event.target.checked }))}
+                    style={{ marginTop: 2 }}
+                  />
+                  I reviewed the extracted wording and original quotation. I understand this is a suggested report, not a verified care fact.
+                </label>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {editingIndex === index ? (
                   <>
-                    <button type="button" disabled={busyIndex !== null || !draft.subject.trim() || !draft.observation.trim()} onClick={() => void review(index, "correct")}>
+                    <button type="button" disabled={busyIndex !== null || understandingConfirmed[index] !== true || !draft.subject.trim() || !draft.observation.trim()} onClick={() => void review(index, "correct")}>
                       Save correction
                     </button>
                     <button
@@ -264,7 +280,7 @@ export default function CaptureAnalysisReview({
                   </>
                 ) : (
                   <>
-                    <button type="button" disabled={busyIndex !== null || values.needsRewrite} onClick={() => void review(index, "accept")}>
+                    <button type="button" disabled={busyIndex !== null || values.needsRewrite || understandingConfirmed[index] !== true} onClick={() => void review(index, "accept")}>
                       Accept and add to care record
                     </button>
                     <button type="button" disabled={busyIndex !== null} onClick={() => setEditingIndex(index)}>
@@ -275,7 +291,8 @@ export default function CaptureAnalysisReview({
                     </button>
                   </>
                 )}
-              </div>
+                </div>
+              </>
             ) : null}
           </article>
         );
