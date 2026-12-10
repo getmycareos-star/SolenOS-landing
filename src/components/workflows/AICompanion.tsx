@@ -1100,6 +1100,12 @@ export default function Companion({ home = false, initialPrompt = null }: { home
         cuaf_interaction_id: interactionId,
       }) as {
         proposal?: { id?: string; status?: string }
+        context_verification?: {
+          status?: string
+          exact_source_matches?: unknown[]
+          potential_conflicts?: unknown[]
+          partial_sources?: string[]
+        }
       }
       if (!isCurrentCareScope()) return
       const proposalStatus = response?.proposal?.status
@@ -1115,7 +1121,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
         delete next[messageId]
         return next
       })
-      setCareUpdateNotice(proposalStatus === 'accepted'
+      const baseNotice = proposalStatus === 'accepted'
         ? 'This report is already in your Care Record.'
         : proposalStatus === 'rejected'
           ? 'This report was previously declined and was not added to your Care Record.'
@@ -1123,7 +1129,18 @@ export default function Companion({ home = false, initialPrompt = null }: { home
             ? 'This report was previously withdrawn and was not added to your Care Record.'
             : proposalStatus === 'corrected'
               ? 'This report was previously corrected. Review the updated suggestion before adding anything to your Care Record.'
-              : 'Saved for review. It will not enter your Care Record unless you accept it below.')
+              : 'Saved for review. It will not enter your Care Record unless you accept it below.'
+      const context = response.context_verification
+      const contextNotice = context?.potential_conflicts?.length
+        ? 'SolenOS found care entries with potentially different information. Review the existing information before accepting this note.'
+        : context?.exact_source_matches?.length
+          ? 'Similar wording already appears in your Care Record. Review it before accepting this note.'
+          : context?.partial_sources?.length || context?.status === 'retrieved_partial'
+            ? 'Some parts of the Care Record could not be checked. Review the available information before accepting this note.'
+            : context?.status === 'retrieved_complete'
+              ? 'The relevant Care Record context was checked. This does not independently verify the report.'
+              : ''
+      setCareUpdateNotice(contextNotice ? baseNotice + ' ' + contextNotice : baseNotice)
       await loadPendingCareUpdates()
       completeProductUsageTask(measuredTask)
     } catch (cause) {
