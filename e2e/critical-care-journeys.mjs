@@ -2893,6 +2893,7 @@ await record("04 scanned document upload, original bytes, page tracking, idempot
       body: {
         candidate_index: typeof candidate.candidate_index === "number" ? candidate.candidate_index : 0,
         decision: "accept",
+        understanding_confirmed: true,
         expected_source_quote: candidate.source_quote ?? "",
         expected_subject: candidate.subject ?? "",
         expected_observation: candidate.observation ?? "",
