@@ -188,6 +188,7 @@ export default function ClarificationWorkflowPanel({ personId }: { personId?: st
   const [reviewEvents, setReviewEvents] = useState<ReviewEvent[]>([]);
   const [reviewRationale, setReviewRationale] = useState("I reviewed this caregiver answer and accept it as a source-attributed report, not as independent verification.");
   const [reviewAfterDays, setReviewAfterDays] = useState("30");
+  const [understandingConfirmed, setUnderstandingConfirmed] = useState(false);
   const [reviewSaving, setReviewSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -466,6 +467,10 @@ export default function ClarificationWorkflowPanel({ personId }: { personId?: st
     }
     const latestAnswer = history[history.length - 1];
     if (!latestAnswer) return;
+    if (decision === "accepted" && !understandingConfirmed) {
+      setError("Review and confirm what this answer says before saving it to the Care Record.");
+      return;
+    }
     if (decision === "accepted" && !latestAnswer.evidence_ids?.length) {
       setError("There is no saved note or document to support this answer, so it cannot be added to your Care Record.");
       return;
@@ -484,6 +489,7 @@ export default function ClarificationWorkflowPanel({ personId }: { personId?: st
         `/uncertainty/questions/${encodeURIComponent(selectedQuestion.id)}/reviews`,
         {
           decision,
+          understanding_confirmed: decision === "accepted" && understandingConfirmed,
           rationale: reviewRationale.trim(),
           ...(decision === "accepted" && selectedClaim?.assertion_kind === "current_state"
             ? { review_after_days: interval }
@@ -493,6 +499,7 @@ export default function ClarificationWorkflowPanel({ personId }: { personId?: st
       if (!result?.id || result.question_id !== selectedQuestion.id || result.person_id !== scopePersonId) {
         throw new Error("Review response did not match the selected question.");
       }
+      if (decision === "accepted") setUnderstandingConfirmed(false);
       setNotice(
         decision === "accepted"
           ? result.care_continuity_execution?.stages?.reconciliation === "committed" || result.resulting_claim_id
@@ -537,6 +544,7 @@ SolenOS only asks when a missing detail could change what happens next. You can 
               type="button"
               onClick={() => {
                 setSelectedQuestionId(item.id);
+                setUnderstandingConfirmed(false);
                 setAnswer("");
                 setAnswerProvenance("");
                 setAnswerEntryOpen(false);
@@ -741,6 +749,10 @@ SolenOS only asks when a missing detail could change what happens next. You can 
                 <p style={{ fontSize: "calc(13px * var(--solenos-text-scale, 1))", color: "var(--text-secondary)" }}>
                   Accepting saves the answer as something someone shared. It does not mean a care professional has checked that it is correct.
                 </p>
+                <label style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: "calc(13px * var(--solenos-text-scale, 1))", marginBottom: 8 }}>
+                  <input type="checkbox" checked={understandingConfirmed} onChange={(event) => setUnderstandingConfirmed(event.target.checked)} style={{ marginTop: 2 }} />
+                  I reviewed this answer and understand it will be saved as a reported statement, not a verified fact.
+                </label>
                 <label style={{ display: "block", fontSize: "calc(13px * var(--solenos-text-scale, 1))", marginBottom: 8 }}>Why are you accepting or declining this answer?
                   <textarea style={{ ...field, minHeight: 55, marginTop: 4 }} value={reviewRationale} onChange={(event) => setReviewRationale(event.target.value)} />
                 </label>
@@ -750,7 +762,7 @@ SolenOS only asks when a missing detail could change what happens next. You can 
                   </label>
                 )}
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                  <button type="button" style={button} onClick={() => void reviewAnswer("accepted")} disabled={reviewSaving}>
+                  <button type="button" style={button} onClick={() => void reviewAnswer("accepted")} disabled={reviewSaving || !understandingConfirmed}>
                     {reviewSaving ? "Saving…" : "Save this as a care update"}
                   </button>
                   <button type="button" style={button} onClick={() => void reviewAnswer("needs_clarification")} disabled={reviewSaving}>Need more information</button>
