@@ -84,6 +84,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
     workflow?: string;
   } | null>(null);
   const [reviewDrafts, setReviewDrafts] = useState<Record<number, { subject: string; observation: string }>>({});
+  const [understandingConfirmedByCandidate, setUnderstandingConfirmedByCandidate] = useState<Record<number, boolean>>({});
   const [reviewingCandidate, setReviewingCandidate] = useState<number | null>(null);
   const [reviewFeedback, setReviewFeedback] = useState<string | null>(null);
   const [vitalError, setVitalError] = useState<string | null>(null);
@@ -858,6 +859,10 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
       observation: correctedObservation ?? safeObservation ?? '',
     };
     const candidateNeedsRewrite = !(correctedSubject || safeSubject) || !(correctedObservation || safeObservation);
+    if (decision !== 'reject' && understandingConfirmedByCandidate[index] !== true) {
+      setReviewFeedback('Review the extracted wording and original quotation before accepting or correcting this suggestion.');
+      return;
+    }
     if (decision === 'accept' && candidateNeedsRewrite) {
       setReviewFeedback('Check the original note and correct this suggestion before adding it to your Care Record.');
       return;
@@ -872,6 +877,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
       const result = await postJSON(`/capture/analyses/${encodeURIComponent(analysisId)}/review`, {
         candidate_index: index,
         decision,
+        understanding_confirmed: decision !== 'reject' && understandingConfirmedByCandidate[index] === true,
         // Bind the caregiver decision to the exact suggestion shown in the review.
         expected_source_quote: candidate.source_quote ?? '',
         expected_subject: candidate.subject ?? '',
@@ -895,6 +901,11 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
       if (!result?.candidate || result.written_to_lcr !== (decision === 'accept')) {
         throw new Error('The backend did not confirm the requested review outcome. Your saved observation remains unchanged.');
       }
+      setUnderstandingConfirmedByCandidate(current => {
+        const next = { ...current };
+        delete next[index];
+        return next;
+      });
       setQwenAnalysis(current => {
         if (!current || !Array.isArray(current.candidates?.observations)) return current;
         const observations = [...current.candidates.observations];
@@ -1644,11 +1655,22 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
                       </div>
                     )}
                     {!alreadyReviewed && (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                        <button type="button" className="workspace-primary" style={{ minHeight: 44, padding: '9px 12px', borderRadius: 8 }} disabled={reviewingCandidate !== null || !qwenAnalysis.analysisId || candidateNeedsRewrite} onClick={() => void reviewCaptureCandidate(index, 'accept')}>Add to Care Record</button>
-                        <button type="button" className="workspace-primary" style={{ minHeight: 44, padding: '9px 12px', borderRadius: 8 }} disabled={reviewingCandidate !== null || !qwenAnalysis.analysisId || !draft.subject.trim() || !draft.observation.trim()} onClick={() => void reviewCaptureCandidate(index, 'correct')}>Save correction</button>
+                      <>
+                        <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, margin: '10px 0', fontSize: 'calc(12px * var(--solenos-text-scale, 1))', lineHeight: 1.45 }}>
+                          <input
+                            type="checkbox"
+                            checked={understandingConfirmedByCandidate[index] === true}
+                            onChange={event => setUnderstandingConfirmedByCandidate(current => ({ ...current, [index]: event.target.checked }))}
+                            style={{ marginTop: 2 }}
+                          />
+                          I reviewed the extracted wording and original quotation. I understand this is a suggested report, not a verified care fact.
+                        </label>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                        <button type="button" className="workspace-primary" style={{ minHeight: 44, padding: '9px 12px', borderRadius: 8 }} disabled={reviewingCandidate !== null || !qwenAnalysis.analysisId || candidateNeedsRewrite || understandingConfirmedByCandidate[index] !== true} onClick={() => void reviewCaptureCandidate(index, 'accept')}>Add to Care Record</button>
+                        <button type="button" className="workspace-primary" style={{ minHeight: 44, padding: '9px 12px', borderRadius: 8 }} disabled={reviewingCandidate !== null || !qwenAnalysis.analysisId || !draft.subject.trim() || !draft.observation.trim() || understandingConfirmedByCandidate[index] !== true} onClick={() => void reviewCaptureCandidate(index, 'correct')}>Save correction</button>
                         <button type="button" className="workspace-primary" style={{ minHeight: 44, padding: '9px 12px', borderRadius: 8 }} disabled={reviewingCandidate !== null || !qwenAnalysis.analysisId} onClick={() => void reviewCaptureCandidate(index, 'reject')}>Dismiss suggestion</button>
-                      </div>
+                        </div>
+                      </>
                     )}
                   </li>
                 );
