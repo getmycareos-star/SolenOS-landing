@@ -1520,6 +1520,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
                         {cuafInteractions[msg.source_message_id]?.interpretation?.observations?.length ? <ul>{cuafInteractions[msg.source_message_id]!.interpretation!.observations!.map((item, index) => <li key={index}>{item.statement}{item.duration ? ' — ' + item.duration : ''}{item.event_time ? ' — ' + item.event_time : ''}</li>)}</ul> : null}
                         {cuafInteractions[msg.source_message_id]?.ambiguity_items?.length ? <p><strong>Needs clarification:</strong> {cuafInteractions[msg.source_message_id]!.ambiguity_items!.join(' ')}</p> : null}
                         {cuafInteractions[msg.source_message_id]?.missing_context?.length ? <p><strong>Missing information:</strong> {cuafInteractions[msg.source_message_id]!.missing_context!.join(' ')}</p> : null}
+                        {cuafInteractions[msg.source_message_id]?.interpretation?.uncertainties?.length ? <p><strong>Uncertain:</strong> {cuafInteractions[msg.source_message_id]!.interpretation!.uncertainties!.join(' ')}</p> : null}
                         <blockquote>{caregiverSourceText(msg.text)}</blockquote>
                         <p>Your original wording will be kept. SolenOS will not turn it into a diagnosis or treat it as independently verified.</p>
                         {cuafInteractions[msg.source_message_id]?.interpretation_status === 'understood' ? <>
