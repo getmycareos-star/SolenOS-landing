@@ -23,11 +23,11 @@ assert.match(companion, /correctCareReportUnderstanding/,
   "uncertain or ambiguous interpretations must have a caregiver correction path");
 assert.match(companion, /subject_confirmed:\s*true/,
   "Companion must explicitly confirm the care-record subject");
-assert.match(companion, /No diagnosis, verification, or additional fact will be inferred/,
+assert.match(companion, /will not turn it into a diagnosis or treat it as independently verified/,
   "the understanding preview must state its interpretation limits");
 assert.match(companion, /Nothing has been added to your Care Record/,
   "failed or ambiguous requests must not claim a Care Record write");
-assert.match(companion, /Yes, that is what I meant/,
+assert.match(companion, /Yes, that is the right person and interpretation/,
   "caregivers must explicitly confirm understanding before creating the proposal");
 assert.match(companion, /reviewCareUpdate/,
   "the separate proposal review/approval gate must remain available");
