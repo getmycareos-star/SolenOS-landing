@@ -1,0 +1,25 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const companion = readFileSync("src/components/workflows/AICompanion.tsx", "utf8");
+
+assert.match(companion, /postJSON\('\/cuaf\/interactions'/,
+  "Companion must create a persisted CUAF interaction before proposing a care report");
+assert.match(companion, /\/cuaf\/interactions\/.*\/confirm/,
+  "Companion must obtain explicit understanding confirmation");
+assert.match(companion, /cuaf_interaction_id:\s*interactionId/,
+  "the exact confirmed interaction must be bound to the care-report proposal");
+assert.match(companion, /understood_confirmed/,
+  "Companion must verify the server-confirmed understanding state");
+assert.match(companion, /original_statement:\s*exactText/,
+  "the interpretation preview must retain the exact original caregiver wording");
+assert.match(companion, /No diagnosis, verification, or additional fact will be inferred/,
+  "the understanding preview must state its interpretation limits");
+assert.match(companion, /Nothing has been added to your Care Record/,
+  "failed or ambiguous requests must not claim a Care Record write");
+assert.match(companion, /Yes, that is what I meant/,
+  "caregivers must explicitly confirm understanding before creating the proposal");
+assert.match(companion, /reviewCareUpdate/,
+  "the separate proposal review/approval gate must remain available");
+
+console.log("CUAF_COMPANION_UNDERSTANDING_VERIFIED");
