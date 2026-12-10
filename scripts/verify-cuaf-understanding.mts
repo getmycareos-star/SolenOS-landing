@@ -8,6 +8,7 @@ const clarification = readFileSync("src/components/ClarificationWorkflowPanel.ts
 const dailyCaptureReview = readFileSync("src/components/workflows/CaptureAnalysisReview.tsx", "utf8");
 const structuredDailyCapture = readFileSync("src/components/workflows/StructuredDailyCapture.tsx", "utf8");
 const dailyCareQwen = readFileSync("src/components/workflows/DailyCareQwen.tsx", "utf8");
+const personVoice = readFileSync("src/components/mvp-workspace/PersonVoicePanel.tsx", "utf8");
 
 assert.match(companion, /postJSON\('\/cuaf\/interactions'/,
   "Companion must create a persisted CUAF interaction before proposing a care report");
@@ -72,5 +73,12 @@ assert.match(dailyCareQwen, /understanding_confirmed:/,
   "Daily Care intelligence review must send the acknowledgement to the backend");
 assert.match(dailyCareQwen, /understandingConfirmedByProposal\[index\] !== true/,
   "Daily Care intelligence acceptance must be blocked until understanding is confirmed");
+
+assert.match(personVoice, /understanding_confirmed: correctionUnderstandingConfirmed/,
+  "Person's Voice corrections must send a separate understanding acknowledgement");
+assert.match(personVoice, /I reviewed the original and corrected wording/,
+  "Person's Voice corrections must show the exact correction acknowledgement");
+assert.match(personVoice, /correcting && !correctionUnderstandingConfirmed/,
+  "Person's Voice correction submission must be blocked until acknowledged");
 
 console.log("CUAF_UNDERSTANDING_AND_APPROVAL_GATES_VERIFIED");
