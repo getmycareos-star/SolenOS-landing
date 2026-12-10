@@ -382,6 +382,7 @@ export default function AppointmentWorkspace() {
   const [proposalBusy, setProposalBusy] = useState(false)
   const [correctionDrafts, setCorrectionDrafts] = useState<Record<string, string>>({})
   const [correctionContexts, setCorrectionContexts] = useState<Record<string, string>>({})
+  const [understandingConfirmedByProposal, setUnderstandingConfirmedByProposal] = useState<Record<string, boolean>>({})
   const [note, setNote] = useState('')
   const [professionalStatement, setProfessionalStatement] = useState('')
   const [recordedDecisions, setRecordedDecisions] = useState('')
@@ -823,12 +824,16 @@ export default function AppointmentWorkspace() {
 
   const reviewOutcomeProposal = async (proposal: OutcomeProposal, decision: 'accept' | 'correct' | 'reject') => {
     if (!record) return
+    if (decision !== 'reject' && understandingConfirmedByProposal[proposal.id] !== true) {
+      setError('Review and confirm what SolenOS understood before accepting or correcting this appointment report.')
+      return
+    }
     const measuredTask = beginProductUsageTask("appointments", "appointment_action", { action: "review_outcome_proposal", decision })
     setProposalBusy(true)
     setError('')
     setMessage('')
     try {
-      const body: Record<string, string> = { decision }
+      const body: Record<string, string | boolean> = { decision, understanding_confirmed: decision !== 'reject' && understandingConfirmedByProposal[proposal.id] === true }
       if (decision === 'correct') {
         body.corrected_text = correctionDrafts[proposal.id] || ''
         body.correction_context = correctionContexts[proposal.id] || ''
@@ -843,6 +848,11 @@ export default function AppointmentWorkspace() {
         reconciliation?: { stages?: Record<string, string> } | null;
       }
       if (result.written_to_lcr === true) window.dispatchEvent(new Event("careRecordUpdated"))
+      setUnderstandingConfirmedByProposal(current => {
+        const next = { ...current }
+        delete next[proposal.id]
+        return next
+      })
       setOutcomeProposals(current => {
         const updated = current.map(item => item.id === proposal.id ? result.proposal : item)
         return result.corrected_proposal && !updated.some(item => item.id === result.corrected_proposal?.id)
@@ -1627,6 +1637,14 @@ export default function AppointmentWorkspace() {
                 {item.proposed_change.asserted_value !== item.proposed_change.source_quote && <p><small>Original saved wording: {caregiverSourceText(item.proposed_change.source_quote) || "The original wording is saved in your Care Record."}</small></p>}
                 <small>{caregiverStatusLabel(item.status) || 'Not recorded'} · Shared by a caregiver · not confirmed by a healthcare professional</small>
                 {item.status === 'pending_authorization' && <>
+                  <label className="guided-capture-label">
+                    <input
+                      type="checkbox"
+                      checked={understandingConfirmedByProposal[item.id] === true}
+                      onChange={event => setUnderstandingConfirmedByProposal(current => ({ ...current, [item.id]: event.target.checked }))}
+                    />
+                    I reviewed the appointment source wording and understand this is a caregiver report, not a clinically verified finding.
+                  </label>
                   <label className="guided-capture-label">Correction, if needed
                     <textarea rows={2} value={correctionDrafts[item.id] || ''} onChange={event => setCorrectionDrafts(current => ({ ...current, [item.id]: event.target.value }))} placeholder="Enter the corrected statement." />
                   </label>
@@ -1634,8 +1652,8 @@ export default function AppointmentWorkspace() {
                     <textarea rows={2} value={correctionContexts[item.id] || ''} onChange={event => setCorrectionContexts(current => ({ ...current, [item.id]: event.target.value }))} placeholder="Record the caregiver's correction context. The corrected statement must appear here." />
                   </label>
                   <div className="guided-actions">
-                    <button className="guided-primary" type="button" disabled={proposalBusy} onClick={() => void reviewOutcomeProposal(item, 'accept')}>Accept as caregiver report</button>
-                    <button className="guided-secondary" type="button" disabled={proposalBusy || !(correctionDrafts[item.id] || '').trim() || !(correctionContexts[item.id] || '').includes((correctionDrafts[item.id] || '').trim())} onClick={() => void reviewOutcomeProposal(item, 'correct')}>Save correction</button>
+                    <button className="guided-primary" type="button" disabled={proposalBusy || understandingConfirmedByProposal[item.id] !== true} onClick={() => void reviewOutcomeProposal(item, 'accept')}>Accept as caregiver report</button>
+                    <button className="guided-secondary" type="button" disabled={proposalBusy || understandingConfirmedByProposal[item.id] !== true || !(correctionDrafts[item.id] || '').trim() || !(correctionContexts[item.id] || '').includes((correctionDrafts[item.id] || '').trim())} onClick={() => void reviewOutcomeProposal(item, 'correct')}>Save correction</button>
                     <button className="guided-secondary" type="button" disabled={proposalBusy} onClick={() => void reviewOutcomeProposal(item, 'reject')}>Reject suggestion</button>
                   </div>
                 </>}
