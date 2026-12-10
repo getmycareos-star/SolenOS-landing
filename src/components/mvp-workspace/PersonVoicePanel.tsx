@@ -131,6 +131,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
   const [unresolvedQuestions, setUnresolvedQuestions] = useState("");
   const [correcting, setCorrecting] = useState<VoiceEntry | null>(null);
   const [correctionReason, setCorrectionReason] = useState("");
+  const [correctionUnderstandingConfirmed, setCorrectionUnderstandingConfirmed] = useState(false);
   const [historyCursor, setHistoryCursor] = useState<{ recorded_at: string; id: string } | null>(null);
   const [hasMoreEntries, setHasMoreEntries] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -246,7 +247,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
     return () => { requestVersion.current += 1; };
   }, [load]);
 
-  const resetForm = () => { setContent(""); setContributor(""); setEventDate(""); setReviewAfterDays("90"); setCorrectionReason(""); setCommunicationMethod("not_recorded"); setCommunicationCertainty("not_assessed"); setSupportUsed(""); setDecisionUnderConsideration(""); setDecisionParticipation("unable_to_determine"); setDecisionOutcome("not_recorded"); setDecisionRelation("not_assessed"); setPersonExpression(""); setDecisionRationale(""); setUnresolvedQuestions(""); decisionRequestKey.current = null; decisionRequestFingerprint.current = null; setCorrecting(null); };
+  const resetForm = () => { setContent(""); setContributor(""); setEventDate(""); setReviewAfterDays("90"); setCorrectionReason(""); setCorrectionUnderstandingConfirmed(false); setCommunicationMethod("not_recorded"); setCommunicationCertainty("not_assessed"); setSupportUsed(""); setDecisionUnderConsideration(""); setDecisionParticipation("unable_to_determine"); setDecisionOutcome("not_recorded"); setDecisionRelation("not_assessed"); setPersonExpression(""); setDecisionRationale(""); setUnresolvedQuestions(""); decisionRequestKey.current = null; decisionRequestFingerprint.current = null; setCorrecting(null); };
   const save = async () => {
     const scope = personId;
     const text = content.trim();
@@ -308,6 +309,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
           event_time_text: eventDate || null,
           review_after_days: category === "decision_participation" ? null : Number(reviewAfterDays),
           correction_reason: correctionReason.trim(),
+          understanding_confirmed: correctionUnderstandingConfirmed,
           expected_assertion_status: correcting.assertion_status || "reported",
           expected_asserted_value: correcting.asserted_value || correcting.source_text || "",
         });
@@ -368,7 +370,7 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
     }
   };
   const beginCorrection = (entry: VoiceEntry) => {
-    setCorrecting(entry); setContent(entry.asserted_value || entry.source_text || "");
+    setCorrecting(entry); setCorrectionUnderstandingConfirmed(false); setContent(entry.asserted_value || entry.source_text || "");
     setCategory((entry.source_context?.category as (typeof CATEGORIES)[number][0]) || "personal_preferences");
     setSourceKind((entry.source_context?.source_kind as (typeof SOURCES)[number][0]) || "caregiver_observation");
     setContributor(entry.source_context?.contributor_label || ""); setEventDate(entry.event_time_text || ""); setCorrectionReason("");
@@ -537,8 +539,9 @@ export default function PersonVoicePanel({ personId }: { personId: string }) {
       {correcting && <label className="block text-sm">What needed correcting?
         <textarea className="mt-1 w-full rounded-lg border p-2" value={correctionReason} onChange={(event) => setCorrectionReason(event.target.value)} rows={2} maxLength={1000} placeholder="Explain why the earlier entry needs to be replaced." />
       </label>}
+      {correcting && <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={correctionUnderstandingConfirmed} onChange={(event) => setCorrectionUnderstandingConfirmed(event.target.checked)} className="mt-1" />I reviewed the original and corrected wording. I want to replace the existing Person's Voice entry with this correction.</label>}
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={saving} onClick={() => void save()} className="rounded-lg border px-4 py-2 disabled:opacity-50">{saving ? "Saving…" : correcting ? "Save correction" : "Save entry"}</button>
+        <button type="button" disabled={saving || Boolean(correcting && !correctionUnderstandingConfirmed)} onClick={() => void save()} className="rounded-lg border px-4 py-2 disabled:opacity-50">{saving ? "Saving…" : correcting ? "Save correction" : "Save entry"}</button>
         {correcting && <button type="button" disabled={saving} onClick={resetForm} className="rounded-lg border px-4 py-2">Cancel correction</button>}
       </div>
     </div>
