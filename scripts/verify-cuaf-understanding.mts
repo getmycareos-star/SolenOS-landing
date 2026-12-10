@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 
 const companion = readFileSync("src/components/workflows/AICompanion.tsx", "utf8");
 const documents = readFileSync("src/components/DocumentIntelligenceReview.tsx", "utf8");
+const appointments = readFileSync("src/components/workflows/AppointmentWorkspace.tsx", "utf8");
 
 assert.match(companion, /postJSON\('\/cuaf\/interactions'/,
   "Companion must create a persisted CUAF interaction before proposing a care report");
@@ -37,5 +38,12 @@ assert.match(documents, /understanding_confirmed:\s*decision !== "reject"/,
   "document review must send the server-verifiable understanding decision");
 assert.match(documents, /understandingConfirmed\[key\] !== true/,
   "document acceptance and correction must remain disabled until understanding is confirmed");
+
+assert.match(appointments, /I reviewed the appointment source wording/,
+  "appointment outcome review must have a separate understanding acknowledgement");
+assert.match(appointments, /understanding_confirmed:\s*decision !== 'reject'/,
+  "appointment review must send the understanding decision to the backend");
+assert.match(appointments, /understandingConfirmedByProposal\[item.id\] !== true/,
+  "appointment acceptance and correction must remain disabled until understanding is confirmed");
 
 console.log("CUAF_UNDERSTANDING_AND_APPROVAL_GATES_VERIFIED");
