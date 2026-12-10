@@ -1515,27 +1515,27 @@ export default function Companion({ home = false, initialPrompt = null }: { home
                     </div>
                     {isUser && msg.source_message_id && <div className="companion-care-report-action">
                       {confirmingCareReportId === msg.source_message_id ? <div className="companion-care-report-confirm" role="group" aria-label="Review SolenOS understanding">
-                        <p><strong>What SolenOS understood:</strong> {cuafInteractions[msg.source_message_id]?.interpretation?.summary || 'No reliable interpretation is available yet.'}</p>
-                        {cuafInteractions[msg.source_message_id]?.interpretation?.subject_reference ? <p><strong>Person or thing mentioned:</strong> {cuafInteractions[msg.source_message_id]!.interpretation!.subject_reference}</p> : null}
-                        {cuafInteractions[msg.source_message_id]?.interpretation?.observations?.length ? <ul>{cuafInteractions[msg.source_message_id]!.interpretation!.observations!.map((item, index) => <li key={index}>{item.statement}{item.duration ? ' — ' + item.duration : ''}{item.event_time ? ' — ' + item.event_time : ''}</li>)}</ul> : null}
-                        {cuafInteractions[msg.source_message_id]?.ambiguity_items?.length ? <p><strong>Needs clarification:</strong> {cuafInteractions[msg.source_message_id]!.ambiguity_items!.join(' ')}</p> : null}
-                        {cuafInteractions[msg.source_message_id]?.missing_context?.length ? <p><strong>Missing information:</strong> {cuafInteractions[msg.source_message_id]!.missing_context!.join(' ')}</p> : null}
-                        {cuafInteractions[msg.source_message_id]?.interpretation?.uncertainties?.length ? <p><strong>Uncertain:</strong> {cuafInteractions[msg.source_message_id]!.interpretation!.uncertainties!.join(' ')}</p> : null}
+                        <p><strong>What SolenOS understood:</strong> {cuafInteractions[msg.source_message_id!]?.interpretation?.summary || 'No reliable interpretation is available yet.'}</p>
+                        {cuafInteractions[msg.source_message_id!]?.interpretation?.subject_reference ? <p><strong>Person or thing mentioned:</strong> {cuafInteractions[msg.source_message_id!]!.interpretation!.subject_reference}</p> : null}
+                        {cuafInteractions[msg.source_message_id!]?.interpretation?.observations?.length ? <ul>{cuafInteractions[msg.source_message_id!]!.interpretation!.observations!.map((item, index) => <li key={index}>{item.statement}{item.duration ? ' — ' + item.duration : ''}{item.event_time ? ' — ' + item.event_time : ''}</li>)}</ul> : null}
+                        {cuafInteractions[msg.source_message_id!]?.ambiguity_items?.length ? <p><strong>Needs clarification:</strong> {cuafInteractions[msg.source_message_id!]!.ambiguity_items!.join(' ')}</p> : null}
+                        {cuafInteractions[msg.source_message_id!]?.missing_context?.length ? <p><strong>Missing information:</strong> {cuafInteractions[msg.source_message_id!]!.missing_context!.join(' ')}</p> : null}
+                        {cuafInteractions[msg.source_message_id!]?.interpretation?.uncertainties?.length ? <p><strong>Uncertain:</strong> {cuafInteractions[msg.source_message_id!]!.interpretation!.uncertainties!.join(' ')}</p> : null}
                         <blockquote>{caregiverSourceText(msg.text)}</blockquote>
                         <p>Your original wording will be kept. SolenOS will not turn it into a diagnosis or treat it as independently verified.</p>
-                        {cuafInteractions[msg.source_message_id]?.interpretation_status === 'understood' ? <>
+                        {cuafInteractions[msg.source_message_id!]?.interpretation_status === 'understood' ? <>
                           <p><strong>Who is this about?</strong> This report will be attached to the current care recipient’s Care Record. Is that the person you are describing?</p>
                           <button type="button" onClick={() => void createCareReport(msg.source_message_id!)} disabled={savingCareReportId === msg.source_message_id}>{savingCareReportId === msg.source_message_id ? 'Saving for review…' : 'Yes, that is the right person and interpretation'}</button>
                         </> : <>
                           <p>SolenOS is not confident that it understood the statement. Correct the interpretation below. It cannot continue until the meaning is clear.</p>
                           <textarea
-                            value={cuafCorrectionDrafts[msg.source_message_id] ?? ''}
+                            value={cuafCorrectionDrafts[msg.source_message_id!] ?? ''}
                             onChange={event => setCuafCorrectionDrafts(current => ({ ...current, [msg.source_message_id!]: event.target.value }))}
                             rows={3}
                             aria-label="Correct SolenOS understanding"
                             placeholder="Write what you meant in your own words"
                           />
-                          <button type="button" onClick={() => void correctCareReportUnderstanding(msg.source_message_id!, msg.text)} disabled={savingCareReportId === msg.source_message_id || !(cuafCorrectionDrafts[msg.source_message_id] || '').trim()}>{savingCareReportId === msg.source_message_id ? 'Saving correction…' : 'Submit correction'}</button>
+                          <button type="button" onClick={() => void correctCareReportUnderstanding(msg.source_message_id!, msg.text)} disabled={savingCareReportId === msg.source_message_id || !(cuafCorrectionDrafts[msg.source_message_id!] || '').trim()}>{savingCareReportId === msg.source_message_id ? 'Saving correction…' : 'Submit correction'}</button>
                         </>}
                         <button type="button" className="is-secondary" onClick={() => void cancelCareReportUnderstanding(msg.source_message_id!)} disabled={Boolean(savingCareReportId)}>No, don’t save this message</button>
                       </div> : <button type="button" onClick={() => void beginCareReportUnderstanding(msg.source_message_id!, msg.text)} disabled={Boolean(savingCareReportId) || startingCuafUnderstandingId === msg.source_message_id}>{startingCuafUnderstandingId === msg.source_message_id ? 'Preparing…' : 'Save as a care note'}</button>}
