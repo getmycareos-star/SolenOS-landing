@@ -11,6 +11,10 @@ assert.match(companion, /cuaf_interaction_id:\s*interactionId/,
   "the exact confirmed interaction must be bound to the care-report proposal");
 assert.match(companion, /understood_confirmed/,
   "Companion must verify the server-confirmed understanding state");
+assert.match(companion, /context_verification\?\.potential_conflicts/,
+  "Companion must surface potentially conflicting LCR context before approval");
+assert.match(companion, /context\?\.status === 'retrieved_complete'/,
+  "Companion must distinguish a completed context retrieval from a failed or partial retrieval");
 assert.match(companion, /original_statement:\s*exactText/,
   "the interpretation preview must retain the exact original caregiver wording");
 assert.match(companion, /No diagnosis, verification, or additional fact will be inferred/,
