@@ -246,6 +246,7 @@ type TaskContextExpectation = {
 };
 type TaskContextReference = { type: string; id: string; label?: string };
 type TaskContextSource = { type: string; id: string; availability: string; status?: string | null; label?: string | null; epistemic_status?: string | null; occurred_at?: string | null; recorded_at?: string | null; version?: number | null };
+type TaskContextEvidenceOption = { id: string; label: string; source_type?: string | null; epistemic_status?: string | null; status: string; availability: string; occurred_at?: string | null; recorded_at?: string | null };
 type TaskContextIntelligence = {
   configured: boolean;
   task_statement?: string;
@@ -281,6 +282,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
   const [expectations, setExpectations] = useState<TaskContextExpectation[]>([]);
   const [contextRefsText, setContextRefsText] = useState("");
   const [assignableMembers, setAssignableMembers] = useState<Array<{ caregiver_id: string; name: string }>>([]);
+  const [evidenceOptions, setEvidenceOptions] = useState<TaskContextEvidenceOption[]>([]);
   const [ownerId, setOwnerId] = useState("");
   const [dueAt, setDueAt] = useState("");
   const [loading, setLoading] = useState(true);
@@ -294,19 +296,25 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
     Promise.all([
       getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence"),
       getJSON("/caregiver-access/assignable-members").catch(() => []),
+      getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence/evidence-options?limit=75").catch(() => ({ items: [] })),
     ])
-      .then(([value, members]) => {
+      .then(([value, members, evidenceResult]) => {
         if (!active) return;
         const data = value as TaskContextIntelligence;
         setAssignableMembers(Array.isArray(members) ? members as Array<{ caregiver_id: string; name: string }> : []);
+        const evidenceData = evidenceResult as { items?: TaskContextEvidenceOption[] };
+        setEvidenceOptions(Array.isArray(evidenceData.items) ? evidenceData.items : []);
         setRecord(data);
         setTask(data.task_statement || loop.title);
         setContext(data.context_note || "");
-        setExpectations((data.expectations || []).map((item) => ({
+        setExpectations((data.expectations || []).length ? (data.expectations || []).map((item) => ({
           ...item,
           acceptance_criteria: [...(item.acceptance_criteria || [])],
           evidence_ids: [...(item.evidence_ids || [])],
-        })));
+        })) : [{
+          id: "outcome-1", outcome: "", acceptance_criteria: [],
+          status: "pending", evidence_ids: [], rationale: null,
+        }]);
         setContextRefsText((data.context_refs || []).map((ref) => ref.type + ":" + ref.id).join(", "));
         setOwnerId(data.owner_caregiver_id || "");
         setDueAt(data.due_at ? (() => {
@@ -422,8 +430,24 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
             <option value="not_applicable">No longer applicable</option>
           </select>
           {item.status === "satisfied" && <>
-            <label htmlFor={"tce-evidence-" + loop.id + "-" + index}>Evidence IDs supporting this outcome (comma-separated)</label>
-            <input id={"tce-evidence-" + loop.id + "-" + index} value={item.evidence_ids.join(", ")} onChange={(event) => updateExpectation(index, { evidence_ids: event.target.value.split(",") })} placeholder="Only evidence confirming this result" />
+            <label>Saved notes and documents supporting this outcome</label>
+            {evidenceOptions.length > 0 ? <div className="followup-detail">
+              {evidenceOptions.map((source) => <label key={source.id} style={{ display: "flex", gap: 8, alignItems: "flex-start", margin: "8px 0" }}>
+                <input
+                  type="checkbox"
+                  checked={item.evidence_ids.includes(source.id)}
+                  disabled={source.availability !== "available"}
+                  onChange={(event) => updateExpectation(index, {
+                    evidence_ids: event.target.checked
+                      ? [...new Set([...item.evidence_ids, source.id])]
+                      : item.evidence_ids.filter((id) => id !== source.id),
+                  })}
+                />
+                <span>{source.label} <small>({source.availability === "available" ? source.epistemic_status || source.status : "Not available to support an outcome"})</small></span>
+              </label>)}
+            </div> : <p>No saved evidence options could be loaded. You can still enter saved evidence IDs below.</p>}
+            <label htmlFor={"tce-evidence-" + loop.id + "-" + index}>Evidence IDs (for sources not shown above)</label>
+            <input id={"tce-evidence-" + loop.id + "-" + index} value={item.evidence_ids.join(", ")} onChange={(event) => updateExpectation(index, { evidence_ids: event.target.value.split(",").map((value) => value.trim()).filter(Boolean) })} placeholder="Paste saved evidence IDs if needed" />
           </>}
           {item.status === "not_applicable" && <>
             <label htmlFor={"tce-rationale-" + loop.id + "-" + index}>Why does this outcome no longer apply?</label>
