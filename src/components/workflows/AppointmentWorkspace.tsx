@@ -516,10 +516,10 @@ export default function AppointmentWorkspace() {
         completed_at: typeof value.completed_at === 'string' ? localDateTimeInput(value.completed_at) : undefined,
       }
     }) : []
-    setInvestigations((restoreEventTimes(restoreDueDates(interaction.investigations)) as HealthcareInvestigation[]).map(item => ({
+    setInvestigations((restoreEventTimes(restoreDueDates(interaction.investigations)) as unknown as HealthcareInvestigation[]).map(item => ({
       ...item, status: typeof item.status === 'string' ? item.status : 'unknown',
     })))
-    setReferrals((restoreEventTimes(restoreDueDates(interaction.referrals)) as HealthcareReferral[]).map(item => ({
+    setReferrals((restoreEventTimes(restoreDueDates(interaction.referrals)) as unknown as HealthcareReferral[]).map(item => ({
       ...item, status: typeof item.status === 'string' ? item.status : 'unknown',
     })))
     setRecommendations(restoreDueDates(interaction.recommendations) as HealthcareInstruction[])
