@@ -1523,7 +1523,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
                         {cuafInteractions[msg.source_message_id!]?.interpretation?.uncertainties?.length ? <p><strong>Uncertain:</strong> {cuafInteractions[msg.source_message_id!]!.interpretation!.uncertainties!.join(' ')}</p> : null}
                         <blockquote>{caregiverSourceText(msg.text)}</blockquote>
                         <p>Your original wording will be kept. SolenOS will not turn it into a diagnosis or treat it as independently verified.</p>
-                        {cuafInteractions[msg.source_message_id!]?.interpretation_status === 'understood' ? <>
+                        {cuafInteractions[msg.source_message_id!]?.interpretation_status === 'understood' && !(cuafInteractions[msg.source_message_id!]?.ambiguity_items?.length) && !(cuafInteractions[msg.source_message_id!]?.missing_context?.length) ? <>
                           <p><strong>Who is this about?</strong> This report will be attached to the current care recipient’s Care Record. Is that the person you are describing?</p>
                           <button type="button" onClick={() => void createCareReport(msg.source_message_id!)} disabled={savingCareReportId === msg.source_message_id}>{savingCareReportId === msg.source_message_id ? 'Saving for review…' : 'Yes, that is the right person and interpretation'}</button>
                         </> : <>
