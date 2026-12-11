@@ -1,0 +1,130 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ensureAnonymousSession, getJSON } from "@/api/client";
+
+type BoardItem = {
+  responsibility: {
+    id: string;
+    title: string;
+    description: string;
+    status: string;
+    priority: string;
+    deadline_at?: string | null;
+    source_type?: string | null;
+    dependency_blocked?: boolean;
+    dependency_review_required?: boolean;
+    missing_information?: string[];
+  };
+  configured: boolean;
+  plan?: {
+    task_statement: string;
+    context_note?: string | null;
+    expectations: Array<{
+      id: string;
+      outcome: string;
+      acceptance_criteria: string[];
+      status: string;
+      evidence_ids: string[];
+    }>;
+    owner_caregiver_id?: string | null;
+    due_at?: string | null;
+    revision: number;
+  } | null;
+  context_sources: Array<{ type: string; id: string; availability: string; label?: string | null }>;
+  supporting_sources: Array<{ evidence_id: string; availability: string }>;
+  evaluation: { state: string; completion_is_proven: boolean; satisfied?: number; total?: number };
+};
+
+export default function CareResponsibilitiesPanel() {
+  const [items, setItems] = useState<BoardItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [unavailable, setUnavailable] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    ensureAnonymousSession()
+      .then(() => getJSON("/open-loops/intelligence/board?limit=50&offset=0"))
+      .then((result) => {
+        if (!active) return;
+        const data = result as { items?: BoardItem[]; total?: number };
+        setItems(Array.isArray(data.items) ? data.items : []);
+        setTotal(typeof data.total === "number" ? data.total : 0);
+      })
+      .catch(() => { if (active) setUnavailable(true); })
+      .finally(() => { if (active) setLoading(false); });
+    const refresh = () => {
+      if (!active) return;
+      setLoading(true);
+      getJSON("/open-loops/intelligence/board?limit=50&offset=0")
+        .then((result) => {
+          if (!active) return;
+          const data = result as { items?: BoardItem[]; total?: number };
+          setItems(Array.isArray(data.items) ? data.items : []);
+          setTotal(typeof data.total === "number" ? data.total : 0);
+          setUnavailable(false);
+        })
+        .catch(() => { if (active) setUnavailable(true); })
+        .finally(() => { if (active) setLoading(false); });
+    };
+    window.addEventListener("focus", refresh);
+    window.addEventListener("personIdChanged", refresh);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("personIdChanged", refresh);
+    };
+  }, []);
+
+  if (loading && !items.length) return null;
+  if (unavailable || (!total && !items.length)) return null;
+
+  const outstanding = items.filter((item) => !item.evaluation?.completion_is_proven);
+  const dateLabel = (value?: string | null) => {
+    if (!value) return "No due date recorded";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "Due date unavailable" : "Due " + date.toLocaleString();
+  };
+
+  return (
+    <section className="care-responsibilities-panel" aria-labelledby="care-responsibilities-title">
+      <div className="care-responsibilities-panel__header">
+        <div>
+          <p className="care-responsibilities-panel__eyebrow">CARE CONTINUITY</p>
+          <h2 id="care-responsibilities-title">Responsibilities in progress</h2>
+          <p>{total} saved {total === 1 ? "responsibility" : "responsibilities"} across the care journey. Actions are not treated as completed outcomes.</p>
+        </div>
+        <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded}>
+          {expanded ? "Hide" : "Review"}
+        </button>
+      </div>
+      {expanded && (
+        <div className="care-responsibilities-panel__items">
+          {outstanding.slice(0, 5).map((item) => (
+            <article key={item.responsibility.id} className="care-responsibilities-panel__item">
+              <h3>{item.plan?.task_statement || item.responsibility.title}</h3>
+              <p>{dateLabel(item.plan?.due_at || item.responsibility.deadline_at)}</p>
+              {item.responsibility.dependency_blocked && <p>This responsibility is waiting for another care step.</p>}
+              {item.responsibility.dependency_review_required && <p>A related care change needs review before this can be considered complete.</p>}
+              {!item.configured && <p>The intended outcome and success conditions still need to be defined.</p>}
+              {item.configured && item.plan?.expectations.map((expectation) => (
+                <div key={expectation.id} className="care-responsibilities-panel__outcome">
+                  <strong>{expectation.outcome}</strong>
+                  <p>{expectation.status === "satisfied" && item.evaluation.completion_is_proven ? "Evidence currently supports this outcome." : expectation.status === "in_progress" ? "In progress — not yet confirmed." : expectation.status === "not_applicable" ? "Marked no longer applicable; review the recorded reason." : "Still needs to be addressed."}</p>
+                  {expectation.acceptance_criteria.map((criterion, index) => <p key={expectation.id + ":" + index}>• {criterion}</p>)}
+                </div>
+              ))}
+              {item.context_sources.length > 0 && <p>{item.context_sources.filter((source) => source.availability === "available").length} related care sources currently available; {item.context_sources.filter((source) => source.availability !== "available").length} need review.</p>}
+            </article>
+          ))}
+          {outstanding.length > 5 && <p>Showing 5 of {outstanding.length} responsibilities still needing attention.</p>}
+          {outstanding.length === 0 && <p>All listed outcomes currently have supporting evidence. A caregiver still needs to review each care matter before closure.</p>}
+          <Link href="/workspace/open-loops">Review all care responsibilities</Link>
+        </div>
+      )}
+    </section>
+  );
+}
