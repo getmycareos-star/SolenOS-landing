@@ -247,6 +247,7 @@ type TaskContextExpectation = {
 type TaskContextReference = { type: string; id: string; label?: string };
 type TaskContextSource = { type: string; id: string; availability: string; status?: string | null; label?: string | null; epistemic_status?: string | null; occurred_at?: string | null; recorded_at?: string | null; version?: number | null };
 type TaskContextEvidenceOption = { id: string; label: string; source_type?: string | null; epistemic_status?: string | null; status: string; availability: string; occurred_at?: string | null; recorded_at?: string | null };
+type TaskContextRevision = { revision: number; actor_caregiver_id?: string | null; change_reason?: string | null; created_at: string; snapshot: { task_statement?: string; expectations?: TaskContextExpectation[]; context_note?: string | null } };
 type TaskContextIntelligence = {
   configured: boolean;
   task_statement?: string;
@@ -283,6 +284,8 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
   const [contextRefsText, setContextRefsText] = useState("");
   const [assignableMembers, setAssignableMembers] = useState<Array<{ caregiver_id: string; name: string }>>([]);
   const [evidenceOptions, setEvidenceOptions] = useState<TaskContextEvidenceOption[]>([]);
+  const [history, setHistory] = useState<TaskContextRevision[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
   const [ownerId, setOwnerId] = useState("");
   const [dueAt, setDueAt] = useState("");
   const [loading, setLoading] = useState(true);
@@ -297,13 +300,15 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
       getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence"),
       getJSON("/caregiver-access/assignable-members").catch(() => []),
       getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence/evidence-options?limit=75").catch(() => ({ items: [] })),
+      getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence/history").catch(() => []),
     ])
-      .then(([value, members, evidenceResult]) => {
+      .then(([value, members, evidenceResult, historyResult]) => {
         if (!active) return;
         const data = value as TaskContextIntelligence;
         setAssignableMembers(Array.isArray(members) ? members as Array<{ caregiver_id: string; name: string }> : []);
         const evidenceData = evidenceResult as { items?: TaskContextEvidenceOption[] };
         setEvidenceOptions(Array.isArray(evidenceData.items) ? evidenceData.items : []);
+        setHistory(Array.isArray(historyResult) ? historyResult as TaskContextRevision[] : []);
         setRecord(data);
         setTask(data.task_statement || loop.title);
         setContext(data.context_note || "");
@@ -460,6 +465,14 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
       {record?.context_sources && <p>Related care sources: {record.context_sources.filter((source) => source.availability === "available").length} current, {record.context_sources.filter((source) => source.availability !== "available").length} missing or historical. Their status is checked again whenever this plan is opened.</p>}
       {record?.supporting_sources && <p>Outcome evidence: {record.supporting_sources.filter((source) => source.availability === "available").length} available, {record.supporting_sources.filter((source) => source.availability !== "available").length} missing, retired or blocked by review.</p>}
       {record?.evaluation && <p role="status">Outcome review: {record.evaluation.satisfied} of {record.evaluation.total} outcomes supported. {record.evaluation.completion_is_proven ? "Evidence requirements are met; caregiver review is still required." : "This care matter remains unresolved."}</p>}
+      {history.length > 0 && <>
+        <button type="button" className="followup-text-button" onClick={() => setShowHistory((value) => !value)}>{showHistory ? "Hide change history" : "View change history (" + history.length + ")"}</button>
+        {showHistory && <ol>{history.map((entry) => <li key={entry.revision}>
+          <strong>Revision {entry.revision}</strong> · {new Date(entry.created_at).toLocaleString()}
+          <p>{entry.change_reason || "Care plan updated."}</p>
+          <p>{entry.snapshot.task_statement || "Responsibility updated"} · {(entry.snapshot.expectations || []).length} intended outcome(s)</p>
+        </li>)}</ol>}
+      </>}
       <p>{message || "A recorded action is progress, not proof of the intended outcome. Every supported outcome needs its own current saved evidence."}</p>
     </div>}
   </section>;
