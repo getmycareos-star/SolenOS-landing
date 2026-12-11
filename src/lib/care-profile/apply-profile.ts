@@ -22,7 +22,6 @@ import type {
   CareProfileLayerResult,
   CareProfileState,
   CareProfileVersion,
-  CareProfileState,
 } from "./types";
 
 export type ProcessCareProfileLayerParams = {
