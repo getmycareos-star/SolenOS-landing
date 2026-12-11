@@ -271,6 +271,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
   const [ownerId, setOwnerId] = useState("");
   const [dueAt, setDueAt] = useState("");
   const [status, setStatus] = useState<TaskContextExpectation["status"]>("pending");
+  const [rationale, setRationale] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -302,6 +303,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
           return local.toISOString().slice(0, 16);
         })() : "");
         setStatus(expectation?.status || "pending");
+        setRationale(expectation?.rationale || "");
       })
       .catch(() => { if (active) setMessage("The saved outcome plan could not be loaded. Try again."); })
       .finally(() => { if (active) setLoading(false); });
@@ -318,7 +320,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
       acceptance_criteria: criteria.split("\n").map((value) => value.trim()).filter(Boolean),
       status,
       evidence_ids: status === "satisfied" ? refs : [],
-      rationale: status === "not_applicable" ? "Caregiver reviewed and marked this outcome not applicable." : null,
+      rationale: status === "not_applicable" ? rationale.trim() : null,
     };
     if (!task.trim() || !expectation.outcome || !expectation.acceptance_criteria.length) {
       setMessage("Add the responsibility, intended outcome and at least one success condition.");
@@ -326,6 +328,10 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
     }
     if (status === "satisfied" && !refs.length) {
       setMessage("Add persisted care-record evidence before marking an outcome as supported.");
+      return;
+    }
+    if (status === "not_applicable" && !rationale.trim()) {
+      setMessage("Explain why this outcome no longer applies.");
       return;
     }
     setSaving(true);
@@ -379,6 +385,10 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
         <input id={"tce-context-evidence-" + loop.id} value={contextEvidenceIds} onChange={(event) => setContextEvidenceIds(event.target.value)} placeholder="Link notes or documents that explain the situation" />
         <label htmlFor={"tce-evidence-" + loop.id}>Evidence IDs that support this outcome (comma-separated)</label>
         <input id={"tce-evidence-" + loop.id} value={evidenceIds} onChange={(event) => setEvidenceIds(event.target.value)} placeholder="Only add evidence that confirms the intended result" />
+        {status === "not_applicable" && <>
+          <label htmlFor={"tce-rationale-" + loop.id}>Why does this outcome no longer apply?</label>
+          <textarea id={"tce-rationale-" + loop.id} rows={2} maxLength={1000} value={rationale} onChange={(event) => setRationale(event.target.value)} placeholder="Record what changed and who reviewed it…" />
+        </>}
         <label htmlFor={"tce-status-" + loop.id}>Outcome status</label>
         <select id={"tce-status-" + loop.id} value={status} onChange={(event) => setStatus(event.target.value as TaskContextExpectation["status"])}>
           <option value="pending">Not yet addressed</option>
