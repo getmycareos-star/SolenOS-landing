@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, AlertCircle, Clock3, FileText, MessageCircle, RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
-import { ApiResponseError, ensureAnonymousSession, getCaregiverId, getPersonId, getJSON, postJSON } from "@/api/client";
+import { ApiResponseError, ensureAnonymousSession, getCaregiverId, getPersonId, getJSON, postJSON, putJSON } from "@/api/client";
 import { caregiverInformationAreaLabel, caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText, caregiverStatusLabel } from "@/lib/caregiver-language";
 import { useCaregiverAdaptationPolicy } from "@/lib/adaptation-engine/use-adaptation-policy";
 
@@ -234,6 +234,135 @@ function uniqueEvidenceIds(item: AttentionDecision): string[] {
     ...(item.evidence_ids || []),
     ...((item.records || []).flatMap((record) => record.evidence_ids || [])),
   ])];
+}
+
+type TaskContextExpectation = {
+  id: string;
+  outcome: string;
+  acceptance_criteria: string[];
+  status: "pending" | "in_progress" | "satisfied" | "not_applicable";
+  evidence_ids: string[];
+  rationale?: string | null;
+};
+type TaskContextIntelligence = {
+  configured: boolean;
+  task_statement?: string;
+  context_note?: string | null;
+  context_refs?: Array<{ type: string; id: string; label?: string }>;
+  expectations?: TaskContextExpectation[];
+  owner_caregiver_id?: string | null;
+  due_at?: string | null;
+  revision?: number;
+  evaluation?: { state: string; total: number; satisfied: number; unresolved_expectation_ids: string[]; completion_is_proven: boolean; rule: string };
+};
+
+function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
+  const [record, setRecord] = useState<TaskContextIntelligence | null>(null);
+  const [task, setTask] = useState("");
+  const [context, setContext] = useState("");
+  const [outcome, setOutcome] = useState("");
+  const [criteria, setCriteria] = useState("");
+  const [evidenceIds, setEvidenceIds] = useState("");
+  const [status, setStatus] = useState<TaskContextExpectation["status"]>("pending");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence")
+      .then((value) => {
+        if (!active) return;
+        const data = value as TaskContextIntelligence;
+        setRecord(data);
+        const expectation = data.expectations?.[0];
+        setTask(data.task_statement || loop.title);
+        setContext(data.context_note || "");
+        setOutcome(expectation?.outcome || "");
+        setCriteria((expectation?.acceptance_criteria || []).join("\n"));
+        setEvidenceIds((expectation?.evidence_ids || []).join(", "));
+        setStatus(expectation?.status || "pending");
+      })
+      .catch(() => { if (active) setMessage("The saved outcome plan could not be loaded. Try again."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [loop.id, loop.title]);
+
+  async function save(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const refs = [...new Set(evidenceIds.split(",").map((value) => value.trim()).filter(Boolean))];
+    const expectation: TaskContextExpectation = {
+      id: "outcome-1",
+      outcome: outcome.trim(),
+      acceptance_criteria: criteria.split("\n").map((value) => value.trim()).filter(Boolean),
+      status,
+      evidence_ids: status === "satisfied" ? refs : [],
+      rationale: status === "not_applicable" ? "Caregiver reviewed and marked this outcome not applicable." : null,
+    };
+    if (!task.trim() || !expectation.outcome || !expectation.acceptance_criteria.length) {
+      setMessage("Add the responsibility, intended outcome and at least one success condition.");
+      return;
+    }
+    if (status === "satisfied" && !refs.length) {
+      setMessage("Add persisted care-record evidence before marking an outcome as supported.");
+      return;
+    }
+    setSaving(true);
+    setMessage("");
+    try {
+      const saved = await putJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence", {
+        task_statement: task.trim(),
+        context_note: context.trim() || null,
+        context_refs: refs.map((id) => ({ type: "evidence", id })),
+        expectations: [expectation],
+        expected_revision: record?.revision ?? null,
+        change_reason: "Caregiver reviewed the task, context and intended outcome.",
+      }) as TaskContextIntelligence;
+      setRecord(saved);
+      setMessage(saved.evaluation?.completion_is_proven
+        ? "Outcome evidence is linked. Review the care matter before closing it."
+        : "Saved. The outcome remains unresolved until its evidence requirements are met.");
+    } catch (error) {
+      setMessage(error instanceof ApiResponseError && error.status === 409
+        ? "This plan changed elsewhere. Refresh this care matter before editing."
+        : error instanceof Error ? error.message : "The plan could not be saved.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return <section className="followup-update-area">
+    <button type="button" className="followup-text-button" onClick={() => setExpanded((value) => !value)}>
+      {expanded ? "Hide task, context and outcome" : "Define what success looks like"}
+    </button>
+    {expanded && <div className="followup-detail">
+      {loop && <TaskContextExpectationsPanel loop={loop} />}
+      {loading ? <p>Loading the saved outcome plan…</p> : <form onSubmit={(event) => void save(event)}>
+        <label htmlFor={"tce-task-" + loop.id}>What needs to happen?</label>
+        <textarea id={"tce-task-" + loop.id} rows={2} maxLength={4000} value={task} onChange={(event) => setTask(event.target.value)} />
+        <label htmlFor={"tce-context-" + loop.id}>Why does it matter? Add the relevant care context.</label>
+        <textarea id={"tce-context-" + loop.id} rows={3} maxLength={8000} value={context} onChange={(event) => setContext(event.target.value)} placeholder="Record the circumstances and what is still unknown. Do not add assumptions." />
+        <label htmlFor={"tce-outcome-" + loop.id}>What should be true when this is addressed?</label>
+        <textarea id={"tce-outcome-" + loop.id} rows={2} maxLength={1000} value={outcome} onChange={(event) => setOutcome(event.target.value)} placeholder="Describe the intended outcome…" />
+        <label htmlFor={"tce-criteria-" + loop.id}>How will you know? One success condition per line.</label>
+        <textarea id={"tce-criteria-" + loop.id} rows={3} maxLength={4000} value={criteria} onChange={(event) => setCriteria(event.target.value)} placeholder="Appointment date and provider are recorded…" />
+        <label htmlFor={"tce-evidence-" + loop.id}>Care-record evidence IDs (comma-separated)</label>
+        <input id={"tce-evidence-" + loop.id} value={evidenceIds} onChange={(event) => setEvidenceIds(event.target.value)} placeholder="Paste saved evidence IDs" />
+        <label htmlFor={"tce-status-" + loop.id}>Outcome status</label>
+        <select id={"tce-status-" + loop.id} value={status} onChange={(event) => setStatus(event.target.value as TaskContextExpectation["status"])}>
+          <option value="pending">Not yet addressed</option>
+          <option value="in_progress">In progress</option>
+          <option value="satisfied">Evidence linked — outcome supported</option>
+          <option value="not_applicable">No longer applicable</option>
+        </select>
+        <div className="followup-actions"><button type="submit" className="followup-primary-button" disabled={saving || loading}>{saving ? "Saving…" : "Save outcome plan"}</button></div>
+      </form>}
+      {record?.evaluation && <p role="status">Outcome review: {record.evaluation.satisfied} of {record.evaluation.total} outcomes supported. {record.evaluation.completion_is_proven ? "Evidence requirements are met; caregiver review is still required." : "This care matter remains unresolved."}</p>}
+      <p>{message || "A recorded action is progress, not proof of the intended outcome. Only evidence linked to this care record can support an outcome."}</p>
+    </div>}
+  </section>;
 }
 
 function AttentionCard({ item, loops, onUpdate, onAction, onReviewDependency, onHistory, onCreate, busy, history, occurrences }: {
