@@ -9,7 +9,7 @@ import { extractAttachedDocument } from '@/components/mvp-workspace/capture/extr
 import AppointmentCoveragePanel from '@/components/workflows/AppointmentCoveragePanel'
 
 type Stage = 'prepare' | 'during' | 'after'
-type LinkedCalendarEvent = { id: string; title: string; start?: { dateTime?: string; date?: string }; end?: { dateTime?: string; date?: string }; location?: string; source: string; verification: string; schedule_mismatch?: boolean }
+type LinkedCalendarEvent = { id: string; title: string; start?: { dateTime?: string; date?: string }; end?: { dateTime?: string; date?: string }; location?: string; source: string; verification: string; schedule_mismatch?: boolean; last_successful_sync_at?: string | null; sync_status?: string }
 type PreparationBrief = {
   snapshot_at: string
   facts: Array<{ source_id: string; fact_type: string; value: string | null; epistemic_status: string; effective_at?: string | null }>
@@ -1140,7 +1140,8 @@ export default function AppointmentWorkspace() {
             <p>{event.start?.dateTime ? new Date(event.start.dateTime).toLocaleString() : event.start?.date || 'Time not provided'}</p>
             {event.location && <p>{caregiverSourceText(event.location)}</p>}
             {event.schedule_mismatch && <p className="guided-muted" role="status">The calendar time differs from the appointment time saved in SolenOS. Review both before relying on the schedule.</p>}
-            <small>{event.source} · externally supplied · not independently verified</small>
+            <small>{event.source} · externally supplied · not independently verified{event.last_successful_sync_at ? ' · Last checked ' + new Date(event.last_successful_sync_at).toLocaleString() : ''}</small>
+            {event.sync_status && event.sync_status !== 'succeeded' && <p className="guided-footnote">The latest calendar check did not complete successfully. Treat this schedule detail as potentially out of date.</p>}
           </article>)}
         </section>}
         {linkedCalendarStatus === 'unavailable' && <p className="guided-footnote" role="status">Linked calendar details could not be checked. Your saved appointment and Care Record information are unchanged.</p>}
