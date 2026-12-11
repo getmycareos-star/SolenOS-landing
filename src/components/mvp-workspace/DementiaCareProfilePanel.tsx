@@ -289,9 +289,9 @@ export default function DementiaCareProfilePanel({
       try {
         await patchJSON(`/care-continuity/assertions/${encodeURIComponent(existing.id)}/status`, {
           assertion_status: "accepted",
-          expected_assertion_status: typeof savedRecord.assertion_status === "string" ? savedRecord.assertion_status : "reported",
-          ...(typeof savedRecord.asserted_value === "string" ? { expected_asserted_value: savedRecord.asserted_value } : {}),
-          expected_review_after_days: typeof savedRecord.review_after_days === "number" ? savedRecord.review_after_days : selectedReviewDays,
+          expected_assertion_status: typeof existing.assertion_status === "string" ? existing.assertion_status : "reported",
+          ...(typeof existing.asserted_value === "string" ? { expected_asserted_value: existing.asserted_value } : {}),
+          expected_review_after_days: typeof existing.review_after_days === "number" ? existing.review_after_days : selectedReviewDays,
           review_after_days: selectedReviewDays,
         });
         window.dispatchEvent(new Event("careRecordUpdated"));
