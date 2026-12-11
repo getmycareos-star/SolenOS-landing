@@ -1035,6 +1035,7 @@ export default function AppointmentWorkspace() {
         }) as WorkspaceRecord
       }
       setRecord(saved)
+      window.dispatchEvent(new Event('careResponsibilitiesChanged'))
       setSaveRetry(null)
       setMessage('Your note is saved as a caregiver report.')
       // Saving after-visit notes is not itself an attendance confirmation.
