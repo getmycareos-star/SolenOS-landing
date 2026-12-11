@@ -701,9 +701,11 @@ export default function DocumentsPage() {
         if (!isCurrentScope()) return;
         const page = reviewPages[pageIndex];
         const taskStartedAt = Date.now();
-        const taskElapsedProperty = () => {
+        const taskElapsedProperty = (): Record<string, string | number | boolean> => {
           const elapsed = Date.now() - taskStartedAt;
-          return elapsed >= 0 && elapsed <= 30 * 60 * 1000 ? { task_elapsed_ms: elapsed } : {};
+          const properties: Record<string, string | number | boolean> = {};
+          if (elapsed >= 0 && elapsed <= 30 * 60 * 1000) properties.task_elapsed_ms = elapsed;
+          return properties;
         };
         recordProductUsageEvent("workflow_started", "documents", {
           task_key: "document_upload",
