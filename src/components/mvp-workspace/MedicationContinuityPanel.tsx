@@ -111,6 +111,9 @@ type MedicationIntelligence = {
   source_coverage?: {
     assertions_may_be_truncated?: boolean;
     events_may_be_truncated?: boolean;
+    appointment_workspaces_may_be_truncated?: boolean;
+    appointment_records_may_be_truncated?: boolean;
+    appointment_workspace_revisions_may_be_truncated?: boolean;
   };
   question_coverage?: {
     may_be_truncated?: boolean;
@@ -391,7 +394,7 @@ export function MedicationContinuityPanel() {
                         <p>{question.question}</p>
                         <p>Reported change: {(question.reported_change_kinds || []).map((value) => value.replace(/_/g, " ")).join(", ") || "not specified"}. Use this only after speaking with the doctor or pharmacist. Choose what they told you. This saves what you told us about that conversation. SolenOS has not checked the prescription itself.</p>
                         {(question.source_fields || []).length > 0 && (
-                          <small>Information being checked: {question.source_fields.map((field) => FIELD_LABELS[field] || field.replace(/_/g, " ")).join(", ")}.</small>
+                          <small>Information being checked: {(question.source_fields || []).map((field) => FIELD_LABELS[field] || field.replace(/_/g, " ")).join(", ")}.</small>
                         )}
                         <label>
                           Status the doctor or pharmacist confirmed
@@ -489,7 +492,7 @@ export function MedicationContinuityPanel() {
                     <p><strong>{reportedName || "Medicine name not recorded"}</strong></p>
                     <p>{question.question}</p>
                     {(question.reported_change_kinds || []).length > 0 && (
-                      <small>Reported change: {question.reported_change_kinds.map((value) => value.replace(/_/g, " ")).join(", ")}.</small>
+                      <small>Reported change: {(question.reported_change_kinds || []).map((value) => value.replace(/_/g, " ")).join(", ")}.</small>
                     )}
                     {exactMatches.length > 0 ? (
                       <>
