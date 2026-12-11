@@ -5,7 +5,7 @@ import { ensureAnonymousSession } from "@/api/client";
 import { buildAdaptationPolicy, type AdaptationPolicy, type AdaptationSignal } from "./index";
 import { loadAdaptationEvents, loadAdaptationProfile, loadCaregiverCapacityAssessment } from "./persistence";
 
-const STANDARD_POLICY = buildAdaptationPolicy();
+const STANDARD_POLICY = buildAdaptationPolicy({});
 
 export function useCaregiverAdaptationPolicy() {
   const [policy, setPolicy] = useState<AdaptationPolicy>(STANDARD_POLICY);
