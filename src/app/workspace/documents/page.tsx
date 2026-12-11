@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import CareResponsibilitiesPanel from "@/components/workflows/CareResponsibilitiesPanel";
 import {
   AlertCircle,
   Camera,
@@ -1089,6 +1090,7 @@ export default function DocumentsPage() {
         <h1>Documents</h1>
         <p>One reliable place for care letters, discharge papers, prescriptions, appointment notes and other important files.</p>
       </header>
+      <CareResponsibilitiesPanel />
       <section className="documents-upload-actions" aria-label="Add care files and photos">
         <input ref={uploadInputRef} type="file" multiple accept="image/*,application/pdf,text/*,.doc,.docx,.rtf,.odt,.eml,.msg,.csv,.json,.xml,.yaml,.yml" className="documents-file-input" onChange={(event) => { const files = Array.from(event.currentTarget.files || []); event.currentTarget.value = ""; if (!consumeFileSelectionScope()) { setUploadMessage({ kind: "error", text: "The active care record changed while you were choosing a file. Choose the file again for the current person." }); return; } setIntakeMode("upload"); void handleFiles(files, [], null, "upload"); }} />
         <input ref={snapInputRef} type="file" accept="image/*" capture="environment" className="documents-file-input" onChange={(event) => { const files = Array.from(event.currentTarget.files || []); event.currentTarget.value = ""; if (!consumeFileSelectionScope()) { setUploadMessage({ kind: "error", text: "The active care record changed while you were taking a photo. Choose the photo again for the current person." }); return; } setRecoveryPageNumbers([]); setRecoverySourceEvidenceId(null); setIntakeMode("capture"); void handleFiles(files, [], null, "snap"); }} />
