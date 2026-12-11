@@ -125,6 +125,20 @@ export default function CareResponsibilitiesPanel() {
           <Link href="/workspace/open-loops">Review all care responsibilities</Link>
         </div>
       )}
+      <style jsx global>{`
+        .care-responsibilities-panel { margin: 12px 0 18px; padding: 14px; border: 1px solid var(--theme-panel-border, #d8e2dc); border-radius: 14px; background: var(--bg, #fff); color: var(--text, #24352b); }
+        .care-responsibilities-panel__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+        .care-responsibilities-panel__eyebrow { margin: 0 0 4px; font-size: 11px; letter-spacing: .08em; font-weight: 700; opacity: .72; }
+        .care-responsibilities-panel h2 { margin: 0; font-size: 16px; }
+        .care-responsibilities-panel__header p { margin: 5px 0 0; font-size: 13px; }
+        .care-responsibilities-panel button { border: 1px solid var(--theme-panel-border, #d8e2dc); border-radius: 8px; padding: 7px 11px; background: transparent; color: inherit; font-weight: 600; }
+        .care-responsibilities-panel__items { display: grid; gap: 12px; margin-top: 12px; }
+        .care-responsibilities-panel__item { border-top: 1px solid var(--theme-panel-border, #d8e2dc); padding-top: 10px; }
+        .care-responsibilities-panel__item h3 { margin: 0; font-size: 14px; }
+        .care-responsibilities-panel__item p { margin: 5px 0; font-size: 13px; }
+        .care-responsibilities-panel__outcome { margin: 9px 0; padding-left: 10px; border-left: 2px solid var(--theme-panel-border, #d8e2dc); }
+        .care-responsibilities-panel__items a { font-size: 13px; font-weight: 600; text-decoration: underline; }
+      `}</style>
     </section>
   );
 }
