@@ -789,6 +789,8 @@ export function CaregiverAdaptationCard() {
     try {
       const next = await saveAdaptationProfile({
         version: profile.version,
+        care_profile_version: profile.care_profile_version,
+        revision_version: profile.revision_version,
         preferences: {
           ...profile.preferences,
           response_length: responseLength,
@@ -893,7 +895,7 @@ export function CaregiverAdaptationCard() {
       </label>
       <label className="mobile-settings-row" style={{ flexDirection: "column", alignItems: "stretch", gap: "0.35rem" }}>
         <span className="mobile-settings-label">Is anything taking more effort than usual? (Optional)</span>
-        <select className="mobile-settings-input" value={burdenSource} disabled={loading || saving} onChange={(event) => setBurdenSource(event.target.value)}>
+        <select className="mobile-settings-input" value={burdenSource} disabled={loading || saving} onChange={(event) => setBurdenSource(event.target.value as typeof burdenSource)}>
           <option value="">Skip this</option>
           <option value="night_supervision">Nighttime supervision</option>
           <option value="medication">Medication</option>
