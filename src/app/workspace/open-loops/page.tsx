@@ -398,7 +398,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
         </select>
         <div className="followup-actions"><button type="submit" className="followup-primary-button" disabled={saving || loading}>{saving ? "Saving…" : "Save outcome plan"}</button></div>
       </form>}
-      {record?.context_sources && <p>Living Care Record sources refreshed: {record.context_sources.filter((source) => source.availability === "available").length} available, {record.context_sources.filter((source) => source.availability !== "available").length} missing. Source status is checked again whenever this plan is opened.</p>}
+      {record?.context_sources && <p>Living Care Record sources refreshed: {record.context_sources.filter((source) => source.availability === "available").length} available, {record.context_sources.filter((source) => source.availability !== "available").length} missing or retired. Source status is checked again whenever this plan is opened.</p>}
       {record?.evaluation && <p role="status">Outcome review: {record.evaluation.satisfied} of {record.evaluation.total} outcomes supported. {record.evaluation.completion_is_proven ? "Evidence requirements are met; caregiver review is still required." : "This care matter remains unresolved."}</p>}
       <p>{message || "A recorded action is progress, not proof of the intended outcome. Only evidence linked to this care record can support an outcome."}</p>
     </div>}
