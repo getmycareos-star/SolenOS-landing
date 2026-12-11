@@ -1114,6 +1114,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
       // Reset medication form
       setMedicationForm({
         medication_name: '',
+        medication_id: null,
         status: '',
         dose: null,
         scheduled_for: null,
