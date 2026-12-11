@@ -6,7 +6,17 @@ import { ensureAnonymousSession, getJSON, postJSON, deleteJSON } from "@/api/cli
 type Plugin = { id: string; name: string; description: string; status: string; access_mode: string; connected_at?: string | null; last_sync_at?: string | null };
 type Calendar = { id: string; name: string; primary: boolean; access_role: string };
 type Permission = { id: string; integration: string; capability: string; resource_scope: Record<string, unknown>; expires_at?: string | null; revoked_at?: string | null };
-type CalendarEvent = { id: string; summary: string; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; location?: string; status: string; updated?: string; source: string; record_status: string };
+type CalendarEvent = { id: string; title: string; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; start_at?: string | null; end_at?: string | null; location?: string; status: string; classification: string; confidence: string; classification_evidence: Array<{ field?: string; matched_term?: string }>; understanding_status: string; caregiver_confirmed_category?: string | null; requires_clarification: boolean; verification: string };
+const EVENT_CATEGORIES = [
+  ["medical_appointment", "Medical appointment"],
+  ["medication_related", "Medication-related"],
+  ["therapy", "Therapy"],
+  ["daily_care", "Daily care"],
+  ["caregiver_coordination", "Caregiver coordination"],
+  ["administrative", "Care administration"],
+  ["personal", "Personal"],
+  ["unknown", "Not sure"],
+] as const;
 type Activity = { event_type: string; outcome: string; occurred_at?: string | null };
 
 function eventDate(value: CalendarEvent["start"]): string {
@@ -22,6 +32,8 @@ export default function PluginsPage() {
   const [calendars, setCalendars] = useState<Calendar[]>([]);
   const [permissions, setPermissions] = useState<Permission[]>([]);
   const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [syncStatus, setSyncStatus] = useState<{ status: string; last_success_at?: string | null; last_error_code?: string | null } | null>(null);
+  const [eventCategoryDrafts, setEventCategoryDrafts] = useState<Record<string, string>>({});
   const [activity, setActivity] = useState<Activity[]>([]);
   const [selectedCalendar, setSelectedCalendar] = useState("");
   const [loading, setLoading] = useState(true);
@@ -38,7 +50,7 @@ export default function PluginsPage() {
       const current = result.plugins?.find((item) => item.id === "google_calendar") ?? null;
       setPlugin(current);
       if (current?.status === "connected") {
-        const [calendarResult, permissionResult] = await Promise.all([
+        const [calendarResult, permissionResult, activityResult] = await Promise.all([
           getJSON("/plugins/google/calendars") as Promise<{ calendars?: Calendar[] }>,
           getJSON("/cuaf/permissions") as Promise<{ items?: Permission[] }>,
           getJSON("/plugins/activity") as Promise<{ items?: Activity[] }>,
@@ -50,6 +62,7 @@ export default function PluginsPage() {
         setCalendars([]);
         setPermissions([]);
         setEvents([]);
+        setSyncStatus(null);
         setActivity([]);
       }
     } catch {
@@ -124,18 +137,51 @@ export default function PluginsPage() {
   const openCalendar = async (calendarId: string) => {
     setSelectedCalendar(calendarId);
     setEvents([]);
+    setSyncStatus(null);
     setWorking(true);
     setError("");
+    setNotice("");
     try {
       if (!hasPermission(calendarId)) {
         await postJSON(`/plugins/google/calendars/${encodeURIComponent(calendarId)}/permission`, {});
         const updated = await getJSON("/cuaf/permissions") as { items?: Permission[] };
         setPermissions(updated.items ?? []);
       }
-      const result = await getJSON(`/plugins/google/events?calendar_id=${encodeURIComponent(calendarId)}`) as { events?: CalendarEvent[] };
+      const sync = await postJSON(`/calendar-intelligence/calendars/${encodeURIComponent(calendarId)}/sync`, {}) as { status?: string; events_processed?: number };
+      if (sync.status !== "succeeded") throw new Error("Sync was not confirmed");
+      const result = await getJSON(`/calendar-intelligence/calendars/${encodeURIComponent(calendarId)}/events`) as { events?: CalendarEvent[]; sync?: { status: string; last_success_at?: string | null; last_error_code?: string | null } };
       setEvents(result.events ?? []);
+      setSyncStatus(result.sync ?? null);
+      setNotice(`Calendar checked. ${sync.events_processed ?? 0} event changes processed.`);
+      const activityResult = await getJSON("/plugins/activity") as { items?: Activity[] };
+      setActivity(activityResult.items ?? []);
     } catch {
-      setError("We couldn't read this calendar. Check its access and try again.");
+      setError("Calendar sync did not complete. Your last successful sync, if any, has been kept.");
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const confirmEventCategory = async (event: CalendarEvent, decision: "confirm" | "correct" | "not_care_related" = "confirm") => {
+    const category = eventCategoryDrafts[event.id] || event.classification || "unknown";
+    setWorking(true);
+    setError("");
+    try {
+      const result = await postJSON(`/calendar-intelligence/events/${encodeURIComponent(event.id)}/understanding`, {
+        category: decision === "not_care_related" ? "personal" : category,
+        decision,
+      }) as { recorded?: boolean; understanding_status?: string; classification?: string };
+      if (!result.recorded) throw new Error("Caregiver understanding was not recorded");
+      setEvents(current => current.map(item => item.id === event.id ? {
+        ...item,
+        classification: result.classification || category,
+        caregiver_confirmed_category: result.classification || category,
+        understanding_status: result.understanding_status || "confirmed",
+        requires_clarification: false,
+      } : item));
+      setNotice("Your event understanding has been saved. The Living Care Record was not changed.");
+    } catch {
+      setError("We couldn't save your event understanding. Please try again.");
     } finally {
       setWorking(false);
     }
@@ -229,7 +275,7 @@ export default function PluginsPage() {
                       </div>
                       <div className="flex items-center gap-3">
                         <button type="button" disabled={working} onClick={() => void openCalendar(calendar.id)} className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 disabled:opacity-50">
-                          {allowed ? "View events" : "Approve and view"}
+                          {allowed ? "Sync and review" : "Approve access and sync"}
                         </button>
                         {allowed && <button type="button" disabled={working} onClick={() => void revokeCalendar(calendar.id)} className="text-xs font-medium text-rose-700 underline disabled:opacity-50">Revoke</button>}
                       </div>
@@ -260,22 +306,48 @@ export default function PluginsPage() {
       )}
       {selectedCalendar && (
         <section className="mt-5 rounded-xl border border-slate-200 bg-white p-5">
-          <h2 className="font-semibold text-slate-900">Upcoming events</h2>
-          <p className="mt-1 text-xs text-slate-500">External calendar information · Not part of the Living Care Record</p>
+          <h2 className="font-semibold text-slate-900">Calendar events</h2>
+          <p className="mt-1 text-xs text-slate-500">External information · Not part of the Living Care Record unless you separately record and approve a care update.</p>
+          {syncStatus && <p className="mt-2 text-xs text-slate-500">Sync: {syncStatus.status}{syncStatus.last_success_at ? ` · Last successful check ${new Date(syncStatus.last_success_at).toLocaleString()}` : ""}</p>}
           <div className="mt-4 divide-y divide-slate-100">
-            {events.map((event) => (
-              <article key={event.id} className="py-3">
-                <h3 className="text-sm font-medium text-slate-900">{event.summary}</h3>
-                <p className="mt-1 text-sm text-slate-600">{eventDate(event.start)}</p>
-                {event.location && <p className="mt-1 text-xs text-slate-500">{event.location}</p>}
-              </article>
-            ))}
-            {events.length === 0 && <p className="py-3 text-sm text-slate-500">{working ? "Loading events…" : "No upcoming events were found in this date range."}</p>}
+            {events.map((event) => {
+              const suggested = event.classification || "unknown";
+              const chosen = eventCategoryDrafts[event.id] || suggested;
+              const confirmed = ["confirmed", "corrected"].includes(event.understanding_status);
+              return (
+                <article key={event.id} className="py-4">
+                  <h3 className="text-sm font-medium text-slate-900">{event.title}</h3>
+                  <p className="mt-1 text-sm text-slate-600">{eventDate(event.start)}</p>
+                  {event.location && <p className="mt-1 text-xs text-slate-500">{event.location}</p>}
+                  <p className="mt-2 text-xs text-slate-500">SolenOS suggestion: {EVENT_CATEGORIES.find(([key]) => key === suggested)?.[1] || "Not sure"} · {event.confidence} confidence</p>
+                  {event.classification_evidence.length > 0 && <p className="mt-1 text-xs text-slate-500">Reason: {event.classification_evidence.map(item => item.matched_term).filter(Boolean).join(", ")}</p>}
+                  {confirmed ? (
+                    <p className="mt-2 text-xs font-medium text-emerald-700">You confirmed: {EVENT_CATEGORIES.find(([key]) => key === event.caregiver_confirmed_category)?.[1] || "Event understanding saved"}</p>
+                  ) : (
+                    <div className="mt-3 rounded-lg bg-slate-50 p-3">
+                      <p className="text-sm text-slate-700">Does this describe a care-related activity?</p>
+                      <label className="mt-2 block text-xs font-medium text-slate-600">
+                        Choose the event type
+                        <select value={chosen} onChange={e => setEventCategoryDrafts(current => ({ ...current, [event.id]: e.target.value }))} disabled={working} className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
+                          {EVENT_CATEGORIES.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                        </select>
+                      </label>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <button type="button" disabled={working || chosen === "unknown"} onClick={() => void confirmEventCategory(event, chosen === suggested ? "confirm" : "correct")} className="rounded-md bg-emerald-700 px-3 py-2 text-xs font-medium text-white disabled:opacity-50">Confirm event type</button>
+                        <button type="button" disabled={working} onClick={() => void confirmEventCategory(event, "not_care_related")} className="rounded-md border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 disabled:opacity-50">Not about care</button>
+                      </div>
+                    </div>
+                  )}
+                  <p className="mt-2 text-xs text-slate-500">Source: Google Calendar · External and not independently verified</p>
+                </article>
+              );
+            })}
+            {events.length === 0 && <p className="py-3 text-sm text-slate-500">{working ? "Checking Google Calendar…" : "No events were returned by the last successful sync."}</p>}
           </div>
         </section>
       )}
       <p className="mt-5 text-xs leading-5 text-slate-500">
-        SolenOS requests read-only Google Calendar access. Calendar access is approved separately for each calendar and expires after 90 days unless renewed. Disconnecting revokes all calendar permissions.
+        SolenOS requests read-only Google Calendar access. Calendar access is approved separately for each calendar and expires after 90 days unless renewed. Sync stores encrypted external event details and change history for this care workspace. Confirming an event category records your understanding only; it does not create or change a Living Care Record assertion. Disconnecting revokes all calendar permissions.
       </p>
     </main>
   );
