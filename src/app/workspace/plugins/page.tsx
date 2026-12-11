@@ -156,7 +156,15 @@ export default function PluginsPage() {
       const activityResult = await getJSON("/plugins/activity") as { items?: Activity[] };
       setActivity(activityResult.items ?? []);
     } catch {
-      setError("Calendar sync did not complete. Your last successful sync, if any, has been kept.");
+      // A failed provider request must not hide the last successful local snapshot.
+      try {
+        const cached = await getJSON(`/calendar-intelligence/calendars/${encodeURIComponent(calendarId)}/events`) as { events?: CalendarEvent[]; sync?: { status: string; last_success_at?: string | null; last_error_code?: string | null } };
+        setEvents(cached.events ?? []);
+        setSyncStatus(cached.sync ?? null);
+        setError("Google Calendar could not be refreshed. Showing the last successfully saved calendar information; it may be out of date.");
+      } catch {
+        setError("Calendar sync did not complete. We could not load the last saved calendar information.");
+      }
     } finally {
       setWorking(false);
     }
@@ -264,6 +272,7 @@ export default function PluginsPage() {
                 <p className="text-sm font-medium text-slate-800">Choose a calendar</p>
                 <button type="button" disabled={working} onClick={disconnect} className="text-sm font-medium text-rose-700 underline disabled:opacity-50">Disconnect Google Calendar</button>
               </div>
+              <p className="mt-2 text-xs leading-5 text-slate-500">Approving a calendar lets SolenOS read its event titles, dates, times and available details for up to 90 days. This does not authorize changes to the Living Care Record, messages to other people or calendar edits. You can revoke access at any time; revoking also deletes that calendar's locally stored event details and sync history.</p>
               <div className="mt-3 grid gap-2">
                 {calendars.map((calendar) => {
                   const allowed = hasPermission(calendar.id);
@@ -292,7 +301,7 @@ export default function PluginsPage() {
       {plugin?.status === "connected" && (
         <section className="mt-5 rounded-xl border border-slate-200 bg-white p-5">
           <h2 className="font-semibold text-slate-900">Recent activity</h2>
-          <p className="mt-1 text-xs text-slate-500">A record of connection and permission changes.</p>
+          <p className="mt-1 text-xs text-slate-500">A record of connection, permission and synchronization activity.</p>
           <div className="mt-3 divide-y divide-slate-100">
             {activity.map((item, index) => (
               <div key={`${item.event_type}-${item.occurred_at ?? index}`} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
