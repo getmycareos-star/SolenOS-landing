@@ -86,7 +86,7 @@ export default function CareResponsibilitiesPanel() {
   if (loading && !items.length) return null;
   if (unavailable || (!total && !items.length)) return null;
 
-  const outstanding = items.filter((item) => !item.evaluation?.completion_is_proven);
+  const outstanding = items;
   const dateLabel = (value?: string | null) => {
     if (!value) return "No due date recorded";
     const date = new Date(value);
@@ -136,7 +136,7 @@ export default function CareResponsibilitiesPanel() {
               {item.configured && item.plan?.expectations.map((expectation) => (
                 <div key={expectation.id} className="care-responsibilities-panel__outcome">
                   <strong>{expectation.outcome}</strong>
-                  <p>{expectation.status === "satisfied" && item.evaluation.completion_is_proven ? "Evidence currently supports this outcome." : expectation.status === "in_progress" ? "In progress — not yet confirmed." : expectation.status === "not_applicable" ? "Marked no longer applicable; review the recorded reason." : "Still needs to be addressed."}</p>
+                  <p>{expectation.status === "satisfied" && item.evaluation.completion_is_proven ? "Evidence supports this outcome; caregiver review is still required before closure." : expectation.status === "in_progress" ? "In progress — not yet confirmed." : expectation.status === "not_applicable" ? "Marked no longer applicable; review the recorded reason." : "Still needs to be addressed."}</p>
                   {expectation.acceptance_criteria.map((criterion, index) => <p key={expectation.id + ":" + index}>• {criterion}</p>)}
                 </div>
               ))}
@@ -144,7 +144,7 @@ export default function CareResponsibilitiesPanel() {
             </article>
           ))}
           {outstanding.length > 5 && <p>Showing 5 of {outstanding.length} responsibilities still needing attention.</p>}
-          {outstanding.length === 0 && <p>All listed outcomes currently have supporting evidence. A caregiver still needs to review each care matter before closure.</p>}
+          {outstanding.length === 0 && <p>No open care responsibilities need attention right now.</p>}
           <Link href="/workspace/open-loops">Review all care responsibilities</Link>
         </div>
       )}
