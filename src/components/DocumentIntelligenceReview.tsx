@@ -327,6 +327,7 @@ export default function DocumentIntelligenceReview({ refreshToken = 0, documents
           throw new Error("SolenOS could not confirm that this detail was saved to your Care Record.");
         }
         window.dispatchEvent(new Event("careRecordUpdated"));
+        window.dispatchEvent(new Event("careResponsibilitiesChanged"));
       }
       setUnderstandingConfirmed((old) => {
         const next = { ...old };
