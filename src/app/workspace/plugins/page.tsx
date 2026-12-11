@@ -396,7 +396,7 @@ export default function PluginsPage() {
                             <button type="button" disabled={working || !event.start_at} onClick={() => void createAppointmentFromEvent(event)} className="rounded-md bg-emerald-700 px-3 py-2 text-xs font-medium text-white disabled:opacity-50">Add as new appointment</button>
                           </div>
                           {!event.start_at && <p className="mt-2 text-xs text-slate-500">This event has no specific start time, so SolenOS will not create an appointment with an invented time. You can add it manually in Appointments.</p>}
-                          <p className="mt-2 text-xs text-slate-500">Both actions require your explicit choice. They create or link an appointment record only; they do not add clinical care facts.</p>
+                          <p className="mt-2 text-xs text-slate-500">Linking an existing appointment does not change care facts. Adding a new appointment copies the displayed title, date/time and location into this person's care appointment list, where caregivers authorized for the care record can see it. Your separate approval is required; no clinical history is added.</p>
                         </div>
                       ) : null}
                     </div>
