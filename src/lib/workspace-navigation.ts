@@ -1,4 +1,4 @@
-import { AlertCircle, Bell, CalendarDays, Clock3, FileText, Handshake, History, Home, MessageCircle, MoreHorizontal, Plus, Settings, type LucideIcon } from "lucide-react";
+import { AlertCircle, Bell, CalendarDays, Clock3, FileText, Handshake, History, Home, MessageCircle, MoreHorizontal, Plus, Plug, Settings, type LucideIcon } from "lucide-react";
 
 export type WorkspaceNavigationItem = {
   id: string;
@@ -112,6 +112,13 @@ export const CARE_INFORMATION_NAVIGATION: WorkspaceNavigationItem[] = [
 
 /** More is reserved for application and account management destinations. */
 export const WORKSPACE_SECONDARY_NAVIGATION: WorkspaceNavigationItem[] = [
+  {
+    id: "plugins",
+    href: "/workspace/plugins",
+    label: "Connected apps",
+    description: "Manage apps connected to your care workspace",
+    icon: Plug,
+  },
   {
     id: "settings",
     href: "/workspace/settings",
