@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import AppointmentWorkspace from "@/components/workflows/AppointmentWorkspace";
+import CareResponsibilitiesPanel from "@/components/workflows/CareResponsibilitiesPanel";
 import { recordProductUsageEvent } from "@/api/client";
 
 export default function AppointmentsPage() {
@@ -21,6 +22,7 @@ export default function AppointmentsPage() {
         <h1>Appointments</h1>
         <p>Prepare for a visit, keep notes from it together, and remember the questions or next steps that matter.</p>
       </header>
+      <CareResponsibilitiesPanel />
       <AppointmentWorkspace key={scopeEpoch} />
     </section>
   );
