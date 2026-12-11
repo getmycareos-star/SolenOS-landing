@@ -279,10 +279,14 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence")
-      .then((value) => {
+    Promise.all([
+      getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence"),
+      getJSON("/caregiver-access/assignable-members").catch(() => []),
+    ])
+      .then(([value, members]) => {
         if (!active) return;
         const data = value as TaskContextIntelligence;
+        setAssignableMembers(Array.isArray(members) ? members as Array<{ caregiver_id: string; name: string }> : []);
         setRecord(data);
         const expectation = data.expectations?.[0];
         setTask(data.task_statement || loop.title);
@@ -355,7 +359,6 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
       {expanded ? "Hide task, context and outcome" : "Define what success looks like"}
     </button>
     {expanded && <div className="followup-detail">
-      {loop && <TaskContextExpectationsPanel loop={loop} />}
       {loading ? <p>Loading the saved outcome plan…</p> : <form onSubmit={(event) => void save(event)}>
         <label htmlFor={"tce-task-" + loop.id}>What needs to happen?</label>
         <textarea id={"tce-task-" + loop.id} rows={2} maxLength={4000} value={task} onChange={(event) => setTask(event.target.value)} />
@@ -453,6 +456,7 @@ function AttentionCard({ item, loops, onUpdate, onAction, onReviewDependency, on
       {loop?.appointment_id && <span>Related to a saved appointment</span>}
     </div>
     {expanded && <div className="followup-detail">
+      {loop && <TaskContextExpectationsPanel loop={loop} />}
       <p><strong>{item.category === "can_wait_with_documented_basis" ? "Why this is being monitored" : item.category === "needs_clarification" ? "What still needs checking" : "Why this needs attention"}</strong><br />{reasonLines.length ? reasonLines.join("; ") : reasonCandidates.length ? "Some explanation could not be shown clearly. Check the saved care information before relying on it." : "The reason is not clear from the saved information yet."}</p>
       {loop?.blocking_prerequisites && loop.blocking_prerequisites.length > 0 && <section>
         <strong>What needs to happen first</strong>
