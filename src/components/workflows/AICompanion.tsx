@@ -1206,7 +1206,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
         throw new Error('The server did not confirm a saved care report for review.')
       }
       setConfirmingCareReportId(null)
-      setCuafInteractionIds(current => {
+      setCuafInteractions(current => {
         const next = { ...current }
         delete next[messageId]
         return next
