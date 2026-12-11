@@ -2943,8 +2943,8 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
           <h3 id="lcr-decision-follow-up-heading">Decisions to check back on</h3>
           <p>A result has not been recorded for these decisions in the saved history. This does not mean the decision failed or that the action did not happen.</p>
           <ul className="lcr-current-facts">
-            {(projection.decision_support?.follow_up_candidates ?? []).slice(0, 2).map((item) => (
-              <li key={item.decision_id}>
+            {(projection.decision_support?.follow_up_candidates ?? []).slice(0, 2).map((item, index) => (
+              <li key={item.record_id ?? `decision-${index}`}>
                 <strong>{caregiverSafeAssistantText(item.title) || "Recorded care decision"}</strong>
                 <p>No result has been recorded for this decision in the saved care history.</p>
                 <small>{caregiverSafeAssistantText(item.caregiver_action) || "Check whether an update needs to be recorded."}</small>
