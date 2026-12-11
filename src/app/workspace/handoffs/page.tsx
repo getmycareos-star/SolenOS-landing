@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { CareHandoffSharing } from "@/components/workflows/CareHandoffSharing";
 import { CaregiverHandoverInbox } from "@/components/mvp-workspace/CaregiverHandoverInbox";
+import CareResponsibilitiesPanel from "@/components/workflows/CareResponsibilitiesPanel";
 import { recordProductUsageEvent } from "@/api/client";
 
 type HandoffDraft = NonNullable<Parameters<typeof CareHandoffSharing>[0]["draft"]>;
@@ -57,6 +58,7 @@ export default function HandoffsPage() {
 
       </header>
 
+      <CareResponsibilitiesPanel />
       <aside className="workspace-handoffs-boundary" role="note">
         <ShieldCheck size={20} aria-hidden="true" />
         <p>
