@@ -10,7 +10,8 @@ type CalendarEvent = { id: string; summary: string; start: { dateTime?: string; 
 type Activity = { event_type: string; outcome: string; occurred_at?: string | null };
 
 function eventDate(value: CalendarEvent["start"]): string {
-  const raw = value?.dateTime || value?.date;
+  if (value?.date) return value.date;
+  const raw = value?.dateTime;
   if (!raw) return "Time not provided";
   const parsed = new Date(raw);
   return Number.isNaN(parsed.getTime()) ? raw : parsed.toLocaleString();
@@ -40,13 +41,16 @@ export default function PluginsPage() {
         const [calendarResult, permissionResult] = await Promise.all([
           getJSON("/plugins/google/calendars") as Promise<{ calendars?: Calendar[] }>,
           getJSON("/cuaf/permissions") as Promise<{ items?: Permission[] }>,
+          getJSON("/plugins/activity") as Promise<{ items?: Activity[] }>,
         ]);
         setCalendars(calendarResult.calendars ?? []);
         setPermissions(permissionResult.items ?? []);
+        setActivity(activityResult.items ?? []);
       } else {
         setCalendars([]);
         setPermissions([]);
         setEvents([]);
+        setActivity([]);
       }
     } catch {
       setError("We couldn't load connected apps. Check your connection and try again.");
