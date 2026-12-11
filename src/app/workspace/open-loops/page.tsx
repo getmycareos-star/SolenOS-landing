@@ -385,8 +385,12 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
       }) as TaskContextIntelligence;
       setRecord(saved);
       setExpectations(saved.expectations || normalizedExpectations);
-      const updatedHistory = await getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence/history");
-      setHistory(Array.isArray(updatedHistory) ? updatedHistory as TaskContextRevision[] : []);
+      try {
+        const updatedHistory = await getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence/history");
+        setHistory(Array.isArray(updatedHistory) ? updatedHistory as TaskContextRevision[] : []);
+      } catch {
+        // The saved contract is authoritative; a history refresh failure must not report the save as failed.
+      }
       window.dispatchEvent(new Event("careResponsibilitiesChanged"));
       setMessage(saved.evaluation?.completion_is_proven
         ? "Outcome evidence is linked. Review the care matter before closing it."
