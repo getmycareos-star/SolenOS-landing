@@ -50,7 +50,7 @@ function careDateLabel(item: CurrentCareItem): string {
   if (item.time_provenance === "server_recorded_at" || item.time_provenance === "entry_time_defaulted") {
     return item.recorded_at || item.reported_at
       ? `Added ${formatDate(item.recorded_at || item.reported_at)}`
-      : "Event time not provided";
+      : "When this happened was not recorded";
   }
   const date = item.occurred_at || item.reported_at || item.recorded_at;
   return date ? `Happened ${formatDate(date)}` : "Date not recorded";
