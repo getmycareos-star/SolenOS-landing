@@ -22,7 +22,7 @@ import { ensureAnonymousSession, getCaregiverId, getPersonId, getJSON, postJSON 
 const CareChangeHistoryPanel = dynamic(() => import("@/components/mvp-workspace/CareChangeHistoryPanel"), { ssr: false, loading: () => <p role="status">Loading saved care changes…</p> });
 const ChangeIntelligencePanel = dynamic(() => import("@/components/mvp-workspace/ChangeIntelligencePanel").then((module) => module.ChangeIntelligencePanel), { ssr: false, loading: () => <p role="status">Loading care changes…</p> });
 const BehaviouralIntelligencePanel = dynamic(() => import("@/components/mvp-workspace/BehaviouralIntelligencePanel").then((module) => module.BehaviouralIntelligencePanel), { ssr: false, loading: () => <p role="status">Loading behaviour patterns…</p> });
-const PersonalBaselineMonitoringPanel = dynamic(() => import("@/components/mvp-workspace/PersonalBaselineMonitoringPanel").then((module) => module.PersonalBaselineMonitoringPanel), { ssr: false, loading: () => <p role="status">Loading personal baseline…</p> });
+const PersonalBaselineMonitoringPanel = dynamic(() => import("@/components/mvp-workspace/PersonalBaselineMonitoringPanel").then((module) => module.PersonalBaselineMonitoringPanel), { ssr: false, loading: () => <p role="status">Loading usual care patterns…</p> });
 
 type CareEvent = {
   id: string;
