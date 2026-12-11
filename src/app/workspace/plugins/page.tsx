@@ -6,7 +6,7 @@ import { ensureAnonymousSession, getJSON, postJSON, deleteJSON } from "@/api/cli
 type Plugin = { id: string; name: string; description: string; status: string; access_mode: string; connected_at?: string | null; last_sync_at?: string | null };
 type Calendar = { id: string; name: string; primary: boolean; access_role: string };
 type Permission = { id: string; integration: string; capability: string; resource_scope: Record<string, unknown>; expires_at?: string | null; revoked_at?: string | null };
-type CalendarEvent = { id: string; summary: string; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; location?: string; status: string; updated?: string; source: string; record_status: string };
+type CalendarEvent = { id: string; summary: string; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; location?: string; status: string; updated?: string; source: string; record_status: string };\ntype Activity = { event_type: string; outcome: string; occurred_at?: string | null };
 
 function eventDate(value: CalendarEvent["start"]): string {
   const raw = value?.dateTime || value?.date;
@@ -19,7 +19,7 @@ export default function PluginsPage() {
   const [plugin, setPlugin] = useState<Plugin | null>(null);
   const [calendars, setCalendars] = useState<Calendar[]>([]);
   const [permissions, setPermissions] = useState<Permission[]>([]);
-  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [events, setEvents] = useState<CalendarEvent[]>([]);\n  const [activity, setActivity] = useState<Activity[]>([]);
   const [selectedCalendar, setSelectedCalendar] = useState("");
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
@@ -237,6 +237,21 @@ export default function PluginsPage() {
         </section>
       )}
 
+      {plugin?.status === "connected" && (
+        <section className="mt-5 rounded-xl border border-slate-200 bg-white p-5">
+          <h2 className="font-semibold text-slate-900">Recent activity</h2>
+          <p className="mt-1 text-xs text-slate-500">A record of connection and permission changes.</p>
+          <div className="mt-3 divide-y divide-slate-100">
+            {activity.map((item, index) => (
+              <div key={`${item.event_type}-${item.occurred_at ?? index}`} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
+                <span className="text-slate-700">{item.event_type.replaceAll(".", " ")}</span>
+                <span className="text-slate-500">{item.outcome}{item.occurred_at ? ` · ${new Date(item.occurred_at).toLocaleString()}` : ""}</span>
+              </div>
+            ))}
+            {activity.length === 0 && <p className="py-2 text-sm text-slate-500">No activity has been recorded yet.</p>}
+          </div>
+        </section>
+      )}
       {selectedCalendar && (
         <section className="mt-5 rounded-xl border border-slate-200 bg-white p-5">
           <h2 className="font-semibold text-slate-900">Upcoming events</h2>
