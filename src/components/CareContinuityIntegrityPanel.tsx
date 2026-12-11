@@ -117,7 +117,6 @@ function simpleRecordLabel(value?: string | null): string {
     within_review_window: "Recently checked",
     needs_confirmation: "Needs a fresh check",
     not_reviewed: "Not reviewed",
-    undetermined: "Review date unavailable",
     historical_observation: "Earlier observation",
   } as Record<string, string>)[value] ?? "Status not available";
 }
