@@ -13,6 +13,7 @@ import NaturalLanguageDailyUpdate from "@/components/workflows/NaturalLanguageDa
 import DailyCareOfflineQueueNotice from "@/components/workflows/DailyCareOfflineQueueNotice";
 import DailyCarePhotoCapture from "@/components/workflows/DailyCarePhotoCapture";
 import DailyCareRecentDocuments from "@/components/workflows/DailyCareRecentDocuments";
+import CareResponsibilitiesPanel from "@/components/workflows/CareResponsibilitiesPanel";
 import { useCaregiverAdaptationPolicy } from "@/lib/adaptation-engine/use-adaptation-policy";
 
 type StructuredCaptureMode = "medicine" | "measurement" | "note";
@@ -78,6 +79,7 @@ export default function DailyCarePage() {
         </div>
       </header>
 
+      <CareResponsibilitiesPanel />
       <DailyCareOfflineQueueNotice />
       <DailyCareRecentDocuments />
 
