@@ -9,6 +9,7 @@ import { extractAttachedDocument } from '@/components/mvp-workspace/capture/extr
 import AppointmentCoveragePanel from '@/components/workflows/AppointmentCoveragePanel'
 
 type Stage = 'prepare' | 'during' | 'after'
+type LinkedCalendarEvent = { id: string; title: string; start?: { dateTime?: string; date?: string }; end?: { dateTime?: string; date?: string }; location?: string; source: string; verification: string }
 type PreparationBrief = {
   snapshot_at: string
   facts: Array<{ source_id: string; fact_type: string; value: string | null; epistemic_status: string; effective_at?: string | null }>
@@ -377,6 +378,8 @@ export default function AppointmentWorkspace() {
   const [brief, setBrief] = useState<PreparationBrief | null>(null)
   const [record, setRecord] = useState<WorkspaceRecord | null>(null)
   const [appointmentId, setAppointmentId] = useState('')
+  const [linkedCalendarEvents, setLinkedCalendarEvents] = useState<LinkedCalendarEvent[]>([])
+  const [linkedCalendarStatus, setLinkedCalendarStatus] = useState<'idle' | 'loaded' | 'unavailable'>('idle')
   const [outcome, setOutcome] = useState<OutcomeDraft | null>(null)
   const [outcomeProposals, setOutcomeProposals] = useState<OutcomeProposal[]>([])
   const [proposalBusy, setProposalBusy] = useState(false)
@@ -716,6 +719,32 @@ export default function AppointmentWorkspace() {
     })()
     return () => { cancelled = true }
   }, [open, reloadToken])
+
+  useEffect(() => {
+    if (!open || !appointmentId) {
+      setLinkedCalendarEvents([])
+      setLinkedCalendarStatus('idle')
+      return
+    }
+    let cancelled = false
+    setLinkedCalendarStatus('idle')
+    void (async () => {
+      try {
+        await ensureAnonymousSession()
+        const result = await getJSON('/calendar-intelligence/appointments/' + encodeURIComponent(appointmentId) + '/external-events') as { events?: LinkedCalendarEvent[] }
+        if (!cancelled) {
+          setLinkedCalendarEvents(result.events || [])
+          setLinkedCalendarStatus('loaded')
+        }
+      } catch {
+        if (!cancelled) {
+          setLinkedCalendarEvents([])
+          setLinkedCalendarStatus('unavailable')
+        }
+      }
+    })()
+    return () => { cancelled = true }
+  }, [open, appointmentId, reloadToken])
 
   const refreshOutcome = async (recordId: string) => {
     setError('')
@@ -1091,6 +1120,16 @@ export default function AppointmentWorkspace() {
       {open && <>
         {appointmentId && <AppointmentCoveragePanel appointmentId={appointmentId} />}
         <div className="appointment-boundary"><ShieldCheck size={17} aria-hidden="true" /><span>You do not have to fill in forms before, during or after a visit. Notes are optional. Your reports stay marked as yours, and nothing here changes your Care Record without your approval.</span></div>
+        {linkedCalendarEvents.length > 0 && <section className="guided-panel" aria-label="Linked calendar schedule">
+          <div className="guided-panel-heading"><div><h4>Schedule details</h4><p>Linked from a calendar you approved. This does not confirm that the visit took place.</p></div><span className="guided-state">External source</span></div>
+          {linkedCalendarEvents.map(event => <article key={event.id} className="guided-outcome">
+            <strong>{caregiverSourceText(event.title) || 'Calendar event'}</strong>
+            <p>{event.start?.dateTime ? new Date(event.start.dateTime).toLocaleString() : event.start?.date || 'Time not provided'}</p>
+            {event.location && <p>{caregiverSourceText(event.location)}</p>}
+            <small>{event.source} · externally supplied · not independently verified</small>
+          </article>)}
+        </section>}
+        {linkedCalendarStatus === 'unavailable' && <p className="guided-footnote" role="status">Linked calendar details could not be checked. Your saved appointment and Care Record information are unchanged.</p>}
         <nav className="guided-stages" aria-label="Appointment stages">
           {([['prepare', 'Before'], ['during', 'During'], ['after', 'After']] as const).map(([key, label]) => (
             <button key={key} type="button" className={stage === key ? 'is-active' : ''} aria-pressed={stage === key} onClick={() => setStage(key)}>{label}</button>
