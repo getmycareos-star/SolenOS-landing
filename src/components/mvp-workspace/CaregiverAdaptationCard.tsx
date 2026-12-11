@@ -64,7 +64,7 @@ function appointmentCoverageStatusLabel(status: AppointmentCoverageCoordination[
     case "some_coverage_completed": return "A caregiver marked a role complete";
     case "coverage_declined": return "A caregiver declined a request";
     case "coverage_withdrawn": return "An assignment was withdrawn";
-    default: return "Coverage status unavailable";
+    default: return "Caregiver arrangements are not available";
   }
 }
 
