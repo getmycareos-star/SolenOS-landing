@@ -35,7 +35,7 @@ type BoardItem = {
     due_at?: string | null;
     revision: number;
   } | null;
-  context_sources: Array<{ type: string; id: string; availability: string; label?: string | null }>;
+  context_sources: Array<{ type: string; id: string; availability: string; status?: string | null; label?: string | null; epistemic_status?: string | null }>;
   supporting_sources: Array<{ evidence_id: string; availability: string }>;
   evaluation: { state: string; completion_is_proven: boolean; satisfied?: number; total?: number };
   actual_progress?: { latest_event_type?: string | null; latest_event_at?: string | null; outcome_status?: string | null; status?: string | null };
@@ -143,7 +143,10 @@ export default function CareResponsibilitiesPanel() {
                   {expectation.acceptance_criteria.map((criterion, index) => <p key={expectation.id + ":" + index}>• {criterion}</p>)}
                 </div>
               ))}
-              {item.context_sources.length > 0 && <p>{item.context_sources.filter((source) => source.availability === "available").length} related care sources currently available; {item.context_sources.filter((source) => source.availability !== "available").length} need review.</p>}
+              {item.context_sources.length > 0 && <>
+                <p>{item.context_sources.filter((source) => source.availability === "available").length} related care sources currently available; {item.context_sources.filter((source) => source.availability !== "available").length} need review.</p>
+                {item.context_sources.slice(0, 3).map((source) => <p key={source.type + ":" + source.id}>{source.label || source.type.replaceAll("_", " ")} · {source.status || source.epistemic_status || source.availability}</p>)}
+              </>}
             </article>
           ))}
           {outstanding.length > 5 && <p>Showing 5 of {outstanding.length} responsibilities still needing attention.</p>}
