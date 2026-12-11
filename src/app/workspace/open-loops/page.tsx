@@ -263,6 +263,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
   const [context, setContext] = useState("");
   const [outcome, setOutcome] = useState("");
   const [criteria, setCriteria] = useState("");
+  const [contextEvidenceIds, setContextEvidenceIds] = useState("");
   const [evidenceIds, setEvidenceIds] = useState("");
   const [status, setStatus] = useState<TaskContextExpectation["status"]>("pending");
   const [loading, setLoading] = useState(true);
@@ -283,7 +284,8 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
         setContext(data.context_note || "");
         setOutcome(expectation?.outcome || "");
         setCriteria((expectation?.acceptance_criteria || []).join("\n"));
-        setEvidenceIds([...new Set([...(data.context_refs || []).map((ref) => ref.id), ...(expectation?.evidence_ids || [])])].join(", "));
+        setContextEvidenceIds((data.context_refs || []).map((ref) => ref.id).join(", "));
+        setEvidenceIds((expectation?.evidence_ids || []).join(", "));
         setStatus(expectation?.status || "pending");
       })
       .catch(() => { if (active) setMessage("The saved outcome plan could not be loaded. Try again."); })
@@ -293,6 +295,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const contextRefs = [...new Set(contextEvidenceIds.split(",").map((value) => value.trim()).filter(Boolean))];
     const refs = [...new Set(evidenceIds.split(",").map((value) => value.trim()).filter(Boolean))];
     const expectation: TaskContextExpectation = {
       id: "outcome-1",
@@ -316,7 +319,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
       const saved = await putJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence", {
         task_statement: task.trim(),
         context_note: context.trim() || null,
-        context_refs: refs.map((id) => ({ type: "evidence", id })),
+        context_refs: contextRefs.map((id) => ({ type: "evidence", id })),
         expectations: [expectation],
         expected_revision: record?.revision ?? null,
         change_reason: "Caregiver reviewed the task, context and intended outcome.",
@@ -349,8 +352,10 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
         <textarea id={"tce-outcome-" + loop.id} rows={2} maxLength={1000} value={outcome} onChange={(event) => setOutcome(event.target.value)} placeholder="Describe the intended outcome…" />
         <label htmlFor={"tce-criteria-" + loop.id}>How will you know? One success condition per line.</label>
         <textarea id={"tce-criteria-" + loop.id} rows={3} maxLength={4000} value={criteria} onChange={(event) => setCriteria(event.target.value)} placeholder="Appointment date and provider are recorded…" />
-        <label htmlFor={"tce-evidence-" + loop.id}>Care-record evidence IDs (comma-separated)</label>
-        <input id={"tce-evidence-" + loop.id} value={evidenceIds} onChange={(event) => setEvidenceIds(event.target.value)} placeholder="Paste saved evidence IDs" />
+        <label htmlFor={"tce-context-evidence-" + loop.id}>Related care-record sources (evidence IDs, comma-separated)</label>
+        <input id={"tce-context-evidence-" + loop.id} value={contextEvidenceIds} onChange={(event) => setContextEvidenceIds(event.target.value)} placeholder="Link notes or documents that explain the situation" />
+        <label htmlFor={"tce-evidence-" + loop.id}>Evidence IDs that support this outcome (comma-separated)</label>
+        <input id={"tce-evidence-" + loop.id} value={evidenceIds} onChange={(event) => setEvidenceIds(event.target.value)} placeholder="Only add evidence that confirms the intended result" />
         <label htmlFor={"tce-status-" + loop.id}>Outcome status</label>
         <select id={"tce-status-" + loop.id} value={status} onChange={(event) => setStatus(event.target.value as TaskContextExpectation["status"])}>
           <option value="pending">Not yet addressed</option>
