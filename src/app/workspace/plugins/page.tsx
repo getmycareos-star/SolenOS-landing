@@ -6,7 +6,8 @@ import { ensureAnonymousSession, getJSON, postJSON, deleteJSON } from "@/api/cli
 type Plugin = { id: string; name: string; description: string; status: string; access_mode: string; connected_at?: string | null; last_sync_at?: string | null };
 type Calendar = { id: string; name: string; primary: boolean; access_role: string };
 type Permission = { id: string; integration: string; capability: string; resource_scope: Record<string, unknown>; expires_at?: string | null; revoked_at?: string | null };
-type CalendarEvent = { id: string; title: string; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; start_at?: string | null; end_at?: string | null; location?: string; status: string; classification: string; confidence: string; classification_evidence: Array<{ field?: string; matched_term?: string }>; understanding_status: string; caregiver_confirmed_category?: string | null; requires_clarification: boolean; verification: string };
+type CalendarEvent = { id: string; title: string; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; start_at?: string | null; end_at?: string | null; location?: string; status: string; classification: string; confidence: string; classification_evidence: Array<{ field?: string; matched_term?: string }>; understanding_status: string; caregiver_confirmed_category?: string | null; requires_clarification: boolean; appointment_id?: string | null; verification: string };
+type AppointmentOption = { id: string; title: string; scheduled_at?: string | null; status: string; location?: string | null };
 const EVENT_CATEGORIES = [
   ["medical_appointment", "Medical appointment"],
   ["medication_related", "Medication-related"],
@@ -34,6 +35,8 @@ export default function PluginsPage() {
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [syncStatus, setSyncStatus] = useState<{ status: string; last_success_at?: string | null; last_error_code?: string | null } | null>(null);
   const [eventCategoryDrafts, setEventCategoryDrafts] = useState<Record<string, string>>({});
+  const [appointments, setAppointments] = useState<AppointmentOption[]>([]);
+  const [appointmentDrafts, setAppointmentDrafts] = useState<Record<string, string>>({});
   const [activity, setActivity] = useState<Activity[]>([]);
   const [selectedCalendar, setSelectedCalendar] = useState("");
   const [loading, setLoading] = useState(true);
@@ -50,20 +53,23 @@ export default function PluginsPage() {
       const current = result.plugins?.find((item) => item.id === "google_calendar") ?? null;
       setPlugin(current);
       if (current?.status === "connected") {
-        const [calendarResult, permissionResult, activityResult] = await Promise.all([
+        const [calendarResult, permissionResult, activityResult, appointmentResult] = await Promise.all([
           getJSON("/plugins/google/calendars") as Promise<{ calendars?: Calendar[] }>,
           getJSON("/cuaf/permissions") as Promise<{ items?: Permission[] }>,
           getJSON("/plugins/activity") as Promise<{ items?: Activity[] }>,
+          getJSON("/calendar-intelligence/appointments") as Promise<{ appointments?: AppointmentOption[] }>,
         ]);
         setCalendars(calendarResult.calendars ?? []);
         setPermissions(permissionResult.items ?? []);
         setActivity(activityResult.items ?? []);
+        setAppointments(appointmentResult.appointments ?? []);
       } else {
         setCalendars([]);
         setPermissions([]);
         setEvents([]);
         setSyncStatus(null);
         setActivity([]);
+        setAppointments([]);
       }
     } catch {
       setError("We couldn't load connected apps. Check your connection and try again.");
@@ -190,6 +196,25 @@ export default function PluginsPage() {
       setNotice("Your event understanding has been saved. The Living Care Record was not changed.");
     } catch {
       setError("We couldn't save your event understanding. Please try again.");
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const linkEventToAppointment = async (event: CalendarEvent) => {
+    const appointmentId = appointmentDrafts[event.id];
+    if (!appointmentId) return;
+    setWorking(true);
+    setError("");
+    try {
+      const result = await postJSON(`/calendar-intelligence/events/${encodeURIComponent(event.id)}/link-appointment`, {
+        appointment_id: appointmentId,
+      }) as { linked?: boolean; appointment_id?: string };
+      if (!result.linked) throw new Error("Appointment link was not confirmed");
+      setEvents(current => current.map(item => item.id === event.id ? { ...item, appointment_id: result.appointment_id || appointmentId } : item));
+      setNotice("This calendar event is now linked to the selected SolenOS appointment. No care facts were added or changed.");
+    } catch {
+      setError("We couldn't link this event to the appointment. Check your permission and try again.");
     } finally {
       setWorking(false);
     }
@@ -331,7 +356,24 @@ export default function PluginsPage() {
                   <p className="mt-2 text-xs text-slate-500">SolenOS suggestion: {EVENT_CATEGORIES.find(([key]) => key === suggested)?.[1] || "Not sure"} · {event.confidence} confidence</p>
                   {event.classification_evidence.length > 0 && <p className="mt-1 text-xs text-slate-500">Reason: {event.classification_evidence.map(item => item.matched_term).filter(Boolean).join(", ")}</p>}
                   {confirmed ? (
-                    <p className="mt-2 text-xs font-medium text-emerald-700">You confirmed: {EVENT_CATEGORIES.find(([key]) => key === event.caregiver_confirmed_category)?.[1] || "Event understanding saved"}</p>
+                    <div className="mt-2">
+                      <p className="text-xs font-medium text-emerald-700">You confirmed: {EVENT_CATEGORIES.find(([key]) => key === event.caregiver_confirmed_category)?.[1] || "Event understanding saved"}</p>
+                      {event.appointment_id ? (
+                        <p className="mt-2 text-xs text-slate-600">Linked to: {appointments.find(item => item.id === event.appointment_id)?.title || "An existing SolenOS appointment"}</p>
+                      ) : event.caregiver_confirmed_category && !["personal", "unknown"].includes(event.caregiver_confirmed_category) ? (
+                        <div className="mt-3 rounded-lg bg-slate-50 p-3">
+                          <label className="block text-xs font-medium text-slate-600">
+                            Link to an existing care appointment
+                            <select value={appointmentDrafts[event.id] || ""} onChange={e => setAppointmentDrafts(current => ({ ...current, [event.id]: e.target.value }))} disabled={working || appointments.length === 0} className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
+                              <option value="">Choose an appointment</option>
+                              {appointments.map(item => <option key={item.id} value={item.id}>{item.title}{item.scheduled_at ? ` · ${new Date(item.scheduled_at).toLocaleDateString()}` : ""}</option>)}
+                            </select>
+                          </label>
+                          <button type="button" disabled={working || !appointmentDrafts[event.id]} onClick={() => void linkEventToAppointment(event)} className="mt-2 rounded-md border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 disabled:opacity-50">Link appointment</button>
+                          <p className="mt-2 text-xs text-slate-500">Linking connects the external schedule entry to an appointment you already keep in SolenOS. It does not create or change care facts.</p>
+                        </div>
+                      ) : null}
+                    </div>
                   ) : (
                     <div className="mt-3 rounded-lg bg-slate-50 p-3">
                       <p className="text-sm text-slate-700">Does this describe a care-related activity?</p>
