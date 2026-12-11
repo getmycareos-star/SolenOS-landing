@@ -6,7 +6,7 @@ import { ensureAnonymousSession, getJSON, postJSON, deleteJSON } from "@/api/cli
 type Plugin = { id: string; name: string; description: string; status: string; access_mode: string; connected_at?: string | null; last_sync_at?: string | null };
 type Calendar = { id: string; name: string; primary: boolean; access_role: string };
 type Permission = { id: string; integration: string; capability: string; resource_scope: Record<string, unknown>; expires_at?: string | null; revoked_at?: string | null };
-type CalendarEvent = { id: string; title: string; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; start_at?: string | null; end_at?: string | null; location?: string; status: string; classification: string; confidence: string; classification_evidence: Array<{ field?: string; matched_term?: string }>; understanding_status: string; caregiver_confirmed_category?: string | null; requires_clarification: boolean; appointment_id?: string | null; verification: string };
+type CalendarEvent = { id: string; title: string; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; start_at?: string | null; end_at?: string | null; location?: string; status: string; classification: string; confidence: string; classification_evidence: Array<{ field?: string; evidence_type?: string }>; understanding_status: string; caregiver_confirmed_category?: string | null; requires_clarification: boolean; appointment_id?: string | null; verification: string };
 type AppointmentOption = { id: string; title: string; scheduled_at?: string | null; status: string; location?: string | null };
 const EVENT_CATEGORIES = [
   ["medical_appointment", "Medical appointment"],
@@ -354,7 +354,7 @@ export default function PluginsPage() {
                   <p className="mt-1 text-sm text-slate-600">{eventDate(event.start)}</p>
                   {event.location && <p className="mt-1 text-xs text-slate-500">{event.location}</p>}
                   <p className="mt-2 text-xs text-slate-500">SolenOS suggestion: {EVENT_CATEGORIES.find(([key]) => key === suggested)?.[1] || "Not sure"} · {event.confidence} confidence</p>
-                  {event.classification_evidence.length > 0 && <p className="mt-1 text-xs text-slate-500">Reason: {event.classification_evidence.map(item => item.matched_term).filter(Boolean).join(", ")}</p>}
+                  {event.classification_evidence.length > 0 && <p className="mt-1 text-xs text-slate-500">Suggested from: {Array.from(new Set(event.classification_evidence.map(item => item.field).filter(Boolean))).join(", ")}. Please check the event details before confirming.</p>}
                   {confirmed ? (
                     <div className="mt-2">
                       <p className="text-xs font-medium text-emerald-700">You confirmed: {EVENT_CATEGORIES.find(([key]) => key === event.caregiver_confirmed_category)?.[1] || "Event understanding saved"}</p>
