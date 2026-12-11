@@ -253,6 +253,8 @@ type TaskContextIntelligence = {
   owner_caregiver_id?: string | null;
   due_at?: string | null;
   revision?: number;
+  owner_caregiver_id?: string | null;
+  due_at?: string | null;
   context_sources?: Array<{ evidence_id: string; availability: string; evidence_status?: string | null; epistemic_status?: string | null; source_type?: string | null; occurred_at?: string | null; recorded_at?: string | null }>;
   evaluation?: { state: string; total: number; satisfied: number; unresolved_expectation_ids: string[]; completion_is_proven: boolean; rule: string };
 };
@@ -265,6 +267,9 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
   const [criteria, setCriteria] = useState("");
   const [contextEvidenceIds, setContextEvidenceIds] = useState("");
   const [evidenceIds, setEvidenceIds] = useState("");
+  const [assignableMembers, setAssignableMembers] = useState<Array<{ caregiver_id: string; name: string }>>([]);
+  const [ownerId, setOwnerId] = useState("");
+  const [dueAt, setDueAt] = useState("");
   const [status, setStatus] = useState<TaskContextExpectation["status"]>("pending");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -286,6 +291,12 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
         setCriteria((expectation?.acceptance_criteria || []).join("\n"));
         setContextEvidenceIds((data.context_refs || []).map((ref) => ref.id).join(", "));
         setEvidenceIds((expectation?.evidence_ids || []).join(", "));
+        setOwnerId(data.owner_caregiver_id || "");
+        setDueAt(data.due_at ? (() => {
+          const date = new Date(data.due_at);
+          const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+          return local.toISOString().slice(0, 16);
+        })() : "");
         setStatus(expectation?.status || "pending");
       })
       .catch(() => { if (active) setMessage("The saved outcome plan could not be loaded. Try again."); })
@@ -321,6 +332,8 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
         context_note: context.trim() || null,
         context_refs: contextRefs.map((id) => ({ type: "evidence", id })),
         expectations: [expectation],
+        owner_caregiver_id: ownerId || null,
+        due_at: dueAt ? new Date(dueAt).toISOString() : null,
         expected_revision: record?.revision ?? null,
         change_reason: "Caregiver reviewed the task, context and intended outcome.",
       }) as TaskContextIntelligence;
@@ -348,6 +361,13 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
         <textarea id={"tce-task-" + loop.id} rows={2} maxLength={4000} value={task} onChange={(event) => setTask(event.target.value)} />
         <label htmlFor={"tce-context-" + loop.id}>Why does it matter? Add the relevant care context.</label>
         <textarea id={"tce-context-" + loop.id} rows={3} maxLength={8000} value={context} onChange={(event) => setContext(event.target.value)} placeholder="Record the circumstances and what is still unknown. Do not add assumptions." />
+        <label htmlFor={"tce-owner-" + loop.id}>Who is responsible?</label>
+        <select id={"tce-owner-" + loop.id} value={ownerId} onChange={(event) => setOwnerId(event.target.value)}>
+          <option value="">No one assigned</option>
+          {assignableMembers.map((member) => <option key={member.caregiver_id} value={member.caregiver_id}>{member.name}</option>)}
+        </select>
+        <label htmlFor={"tce-due-" + loop.id}>When should this be addressed? (optional)</label>
+        <input id={"tce-due-" + loop.id} type="datetime-local" value={dueAt} onChange={(event) => setDueAt(event.target.value)} />
         <label htmlFor={"tce-outcome-" + loop.id}>What should be true when this is addressed?</label>
         <textarea id={"tce-outcome-" + loop.id} rows={2} maxLength={1000} value={outcome} onChange={(event) => setOutcome(event.target.value)} placeholder="Describe the intended outcome…" />
         <label htmlFor={"tce-criteria-" + loop.id}>How will you know? One success condition per line.</label>
