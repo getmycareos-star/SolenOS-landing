@@ -201,6 +201,27 @@ export default function PluginsPage() {
     }
   };
 
+  const createAppointmentFromEvent = async (event: CalendarEvent) => {
+    setWorking(true);
+    setError("");
+    try {
+      const result = await postJSON(`/calendar-intelligence/events/${encodeURIComponent(event.id)}/create-appointment`, {}) as { created?: boolean; appointment_id?: string; title?: string; scheduled_at?: string };
+      if (!result.created || !result.appointment_id) throw new Error("Appointment creation was not confirmed");
+      setEvents(current => current.map(item => item.id === event.id ? { ...item, appointment_id: result.appointment_id } : item));
+      setAppointments(current => [...current, {
+        id: result.appointment_id!,
+        title: result.title || event.title,
+        scheduled_at: result.scheduled_at || event.start_at || null,
+        status: "scheduled",
+      }]);
+      setNotice("The appointment was added to SolenOS from your confirmed calendar event. No clinical care facts were created.");
+    } catch {
+      setError("We couldn't add this event as an appointment. Check your permission and make sure it has a specific start time.");
+    } finally {
+      setWorking(false);
+    }
+  };
+
   const linkEventToAppointment = async (event: CalendarEvent) => {
     const appointmentId = appointmentDrafts[event.id];
     if (!appointmentId) return;
@@ -362,15 +383,20 @@ export default function PluginsPage() {
                         <p className="mt-2 text-xs text-slate-600">Linked to: {appointments.find(item => item.id === event.appointment_id)?.title || "An existing SolenOS appointment"}</p>
                       ) : event.caregiver_confirmed_category && !["personal", "unknown"].includes(event.caregiver_confirmed_category) ? (
                         <div className="mt-3 rounded-lg bg-slate-50 p-3">
-                          <label className="block text-xs font-medium text-slate-600">
+                          <p className="text-xs text-slate-600">This is confirmed as a care-related calendar event. You can connect it to an existing appointment or add it as a new appointment.</p>
+                          <label className="mt-2 block text-xs font-medium text-slate-600">
                             Link to an existing care appointment
                             <select value={appointmentDrafts[event.id] || ""} onChange={e => setAppointmentDrafts(current => ({ ...current, [event.id]: e.target.value }))} disabled={working || appointments.length === 0} className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
                               <option value="">Choose an appointment</option>
                               {appointments.map(item => <option key={item.id} value={item.id}>{item.title}{item.scheduled_at ? ` · ${new Date(item.scheduled_at).toLocaleDateString()}` : ""}</option>)}
                             </select>
                           </label>
-                          <button type="button" disabled={working || !appointmentDrafts[event.id]} onClick={() => void linkEventToAppointment(event)} className="mt-2 rounded-md border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 disabled:opacity-50">Link appointment</button>
-                          <p className="mt-2 text-xs text-slate-500">Linking connects the external schedule entry to an appointment you already keep in SolenOS. It does not create or change care facts.</p>
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            <button type="button" disabled={working || !appointmentDrafts[event.id]} onClick={() => void linkEventToAppointment(event)} className="rounded-md border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 disabled:opacity-50">Link existing appointment</button>
+                            <button type="button" disabled={working || !event.start_at} onClick={() => void createAppointmentFromEvent(event)} className="rounded-md bg-emerald-700 px-3 py-2 text-xs font-medium text-white disabled:opacity-50">Add as new appointment</button>
+                          </div>
+                          {!event.start_at && <p className="mt-2 text-xs text-slate-500">This event has no specific start time, so SolenOS will not create an appointment with an invented time. You can add it manually in Appointments.</p>}
+                          <p className="mt-2 text-xs text-slate-500">Both actions require your explicit choice. They create or link an appointment record only; they do not add clinical care facts.</p>
                         </div>
                       ) : null}
                     </div>
