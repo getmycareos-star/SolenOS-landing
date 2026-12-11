@@ -92,6 +92,23 @@ export default function CareResponsibilitiesPanel() {
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? "Due date unavailable" : "Due " + date.toLocaleString();
   };
+  const progressLabel = (eventType?: string | null, outcomeStatus?: string | null) => {
+    const labels: Record<string, string> = {
+      created: "Responsibility recorded",
+      created_from_appointment_follow_up: "Follow-up recorded from an appointment",
+      created_from_document_review: "Follow-up recorded from a reviewed document",
+      source_reconciled: "Related care information updated",
+      action_recorded: "An action was recorded",
+      outcome_reported: "Caregiver reported an outcome; it is not yet verified",
+      closure_verified: "Caregiver verified the responsibility outcome",
+      dependency_review_confirmed: "A prerequisite review was recorded",
+      reopened: "Responsibility reopened",
+      cancelled: "Responsibility cancelled, not resolved",
+    };
+    if (outcomeStatus === "outcome_reported") return "Caregiver reported an outcome; it is not yet verified";
+    if (outcomeStatus === "outcome_verified") return "A verified outcome is recorded";
+    return labels[eventType || ""] || "Care record updated";
+  };
 
   return (
     <section className="care-responsibilities-panel" aria-labelledby="care-responsibilities-title">
@@ -113,7 +130,7 @@ export default function CareResponsibilitiesPanel() {
               <p>{dateLabel(item.plan?.due_at || item.responsibility.deadline_at)}</p>
               {item.responsibility.dependency_blocked && <p>This responsibility is waiting for another care step.</p>}
               {item.responsibility.dependency_review_required && <p>A related care change needs review before this can be considered complete.</p>}
-              {item.actual_progress?.latest_event_at && <p>Last recorded update: {new Date(item.actual_progress.latest_event_at).toLocaleString()}.</p>}
+              {item.actual_progress && <p>{progressLabel(item.actual_progress.latest_event_type, item.actual_progress.outcome_status)}{item.actual_progress.latest_event_at ? " · " + new Date(item.actual_progress.latest_event_at).toLocaleString() : ""}.</p>}
               {item.deviations && item.deviations.length > 0 && <ul>{item.deviations.map((deviation) => <li key={deviation.kind}>{deviation.detail}</li>)}</ul>}
               {!item.configured && <p>The intended outcome and success conditions still need to be defined.</p>}
               {item.configured && item.plan?.expectations.map((expectation) => (
