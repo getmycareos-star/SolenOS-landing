@@ -42,10 +42,12 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = 0 }: { 
   const measuredTaskInstance = useRef<string | null>(null);
   const measuredTaskAdaptationVersion = useRef<number | null>(null);
   const measuredTaskStartedAt = useRef<number | null>(null);
-  const measuredTaskElapsedProperty = () => {
+  const measuredTaskElapsedProperty = (): Record<string, string | number | boolean> => {
     const startedAt = measuredTaskStartedAt.current;
     const elapsed = startedAt === null ? -1 : Date.now() - startedAt;
-    return elapsed >= 0 && elapsed <= 30 * 60 * 1000 ? { task_elapsed_ms: elapsed } : {};
+    const properties: Record<string, string | number | boolean> = {};
+    if (elapsed >= 0 && elapsed <= 30 * 60 * 1000) properties.task_elapsed_ms = elapsed;
+    return properties;
   };
 
   useEffect(() => {
