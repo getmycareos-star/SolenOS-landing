@@ -8,6 +8,7 @@ import { beginProductUsageTask, completeProductUsageTask, failProductUsageTask, 
 import { isEmergencyCompanionResponse, shouldShowCompanionCoverage } from '@/lib/companion-safety'
 import { caregiverFieldLabel, caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText, caregiverStatusLabel } from '@/lib/caregiver-language'
 import { RecordState } from '@/components/ui/RecordState'
+import CareResponsibilitiesPanel from '@/components/workflows/CareResponsibilitiesPanel'
 
 interface ClaimSourceReference {
   record_type: string
@@ -1430,6 +1431,8 @@ export default function Companion({ home = false, initialPrompt = null }: { home
         {(messages.length > 0 || sessionId) && <button className="companion-history-toggle" type="button" onClick={() => { const next = !showConversationHistory; setShowConversationHistory(next); if (next) void loadConversationHistory() }} disabled={loading || loadingOlderMessages || loadingConversationHistory}>Conversation history</button>}
         {messages.length > 0 && <button className="companion-new" type="button" onClick={startNewSession} disabled={loading || loadingOlderMessages || loadingConversationHistory}><Plus size={17} aria-hidden="true" /><span>New conversation</span></button>}
       </header>
+
+      <CareResponsibilitiesPanel />
 
       {showConversationHistory && <section className="companion-history-panel" aria-label="Saved conversations">
         <div className="companion-history-panel-heading"><strong>Saved conversations</strong><button type="button" onClick={() => setShowConversationHistory(false)} aria-label="Close conversation history">Close</button></div>
