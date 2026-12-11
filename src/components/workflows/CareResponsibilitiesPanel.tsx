@@ -11,6 +11,9 @@ type BoardItem = {
     description: string;
     status: string;
     priority: string;
+    owner_label?: string | null;
+    assigned_caregiver_id?: string | null;
+    owner_caregiver_id?: string | null;
     deadline_at?: string | null;
     source_type?: string | null;
     dependency_blocked?: boolean;
@@ -127,7 +130,7 @@ export default function CareResponsibilitiesPanel() {
           {outstanding.slice(0, 5).map((item) => (
             <article key={item.responsibility.id} className="care-responsibilities-panel__item">
               <h3>{item.plan?.task_statement || item.responsibility.title}</h3>
-              <p>{dateLabel(item.plan?.due_at || item.responsibility.deadline_at)}</p>
+              <p>{dateLabel(item.plan?.due_at || item.responsibility.deadline_at)}{item.responsibility.owner_label ? " · " + item.responsibility.owner_label : ""}</p>
               {item.responsibility.dependency_blocked && <p>This responsibility is waiting for another care step.</p>}
               {item.responsibility.dependency_review_required && <p>A related care change needs review before this can be considered complete.</p>}
               {item.actual_progress && <p>{progressLabel(item.actual_progress.latest_event_type, item.actual_progress.outcome_status)}{item.actual_progress.latest_event_at ? " · " + new Date(item.actual_progress.latest_event_at).toLocaleString() : ""}.</p>}
