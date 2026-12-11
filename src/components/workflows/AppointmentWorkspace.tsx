@@ -739,6 +739,7 @@ export default function AppointmentWorkspace() {
       return
     }
     let cancelled = false
+    setLinkedCalendarEvents([])
     setLinkedCalendarStatus('idle')
     void (async () => {
       try {
