@@ -35,6 +35,8 @@ type BoardItem = {
   context_sources: Array<{ type: string; id: string; availability: string; label?: string | null }>;
   supporting_sources: Array<{ evidence_id: string; availability: string }>;
   evaluation: { state: string; completion_is_proven: boolean; satisfied?: number; total?: number };
+  actual_progress?: { latest_event_type?: string | null; latest_event_at?: string | null; outcome_status?: string | null; status?: string | null };
+  deviations?: Array<{ kind: string; severity: string; detail: string }>;
 };
 
 export default function CareResponsibilitiesPanel() {
@@ -109,6 +111,8 @@ export default function CareResponsibilitiesPanel() {
               <p>{dateLabel(item.plan?.due_at || item.responsibility.deadline_at)}</p>
               {item.responsibility.dependency_blocked && <p>This responsibility is waiting for another care step.</p>}
               {item.responsibility.dependency_review_required && <p>A related care change needs review before this can be considered complete.</p>}
+              {item.actual_progress?.latest_event_at && <p>Last recorded update: {new Date(item.actual_progress.latest_event_at).toLocaleString()}.</p>}
+              {item.deviations && item.deviations.length > 0 && <ul>{item.deviations.map((deviation) => <li key={deviation.kind}>{deviation.detail}</li>)}</ul>}
               {!item.configured && <p>The intended outcome and success conditions still need to be defined.</p>}
               {item.configured && item.plan?.expectations.map((expectation) => (
                 <div key={expectation.id} className="care-responsibilities-panel__outcome">
