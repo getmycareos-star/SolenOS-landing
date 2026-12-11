@@ -216,7 +216,7 @@ function handoffPurposeLabel(value: string): string {
   if (value === "family_transition" || value === "return_to_care") return "Taking over today";
   if (value === "professional_appointment") return "Doctor’s appointment";
   if (value === "period_summary") return "Full care overview";
-  if (value === "hospital_discharge") return "Hospital discharge";
+  if (value === "hospital_discharge") return "Leaving the hospital";
   return "Care summary";
 }
 
