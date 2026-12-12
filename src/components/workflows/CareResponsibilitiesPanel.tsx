@@ -38,12 +38,26 @@ type BoardItem = {
     due_at?: string | null;
     revision: number;
   } | null;
-  context_sources: Array<{ type: string; id: string; availability: string; status?: string | null; label?: string | null; epistemic_status?: string | null }>;
+  context_sources: Array<{ type: string; id: string; availability: string; status?: string | null; label?: string | null; epistemic_status?: string | null; occurred_at?: string | null; recorded_at?: string | null; validation_status?: string | null }>;
   supporting_sources: Array<{ evidence_id: string; availability: string }>;
   evaluation: { state: string; completion_is_proven: boolean; satisfied?: number; total?: number };
   actual_progress?: { latest_event_type?: string | null; latest_event_at?: string | null; outcome_status?: string | null; status?: string | null };
   deviations?: Array<{ kind: string; severity: string; detail: string }>;
 };
+
+function sourceTimeLabel(occurredAt?: string | null, recordedAt?: string | null) {
+  const format = (value?: string | null) => {
+    if (!value) return null;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date.toLocaleString();
+  };
+  const occurred = format(occurredAt);
+  const recorded = format(recordedAt);
+  if (occurred && recorded) return "Care time " + occurred + " · saved " + recorded;
+  if (occurred) return "Care time " + occurred;
+  if (recorded) return "Saved " + recorded + " · care time not recorded";
+  return "Care time not recorded";
+}
 
 export default function CareResponsibilitiesPanel() {
   const [items, setItems] = useState<BoardItem[]>([]);
@@ -176,7 +190,7 @@ export default function CareResponsibilitiesPanel() {
               ))}
               {item.context_sources.length > 0 && <>
                 <p>{item.context_sources.filter((source) => source.availability === "available").length} related care sources currently available; {item.context_sources.filter((source) => source.availability !== "available").length} need review.</p>
-                {item.context_sources.slice(0, 3).map((source) => <p key={source.type + ":" + source.id}>{source.label || source.type.replaceAll("_", " ")} · {source.status || source.epistemic_status || source.availability}</p>)}
+                {item.context_sources.slice(0, 3).map((source) => <p key={source.type + ":" + source.id}>{source.label || source.type.replaceAll("_", " ")} · {source.status || source.epistemic_status || source.availability}{source.validation_status ? " · Validation: " + source.validation_status.replaceAll("_", " ") : ""}<small style={{ display: "block" }}>{sourceTimeLabel(source.occurred_at, source.recorded_at)}</small></p>)}
               </>}
             </article>
           ))}
