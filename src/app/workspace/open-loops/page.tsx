@@ -270,6 +270,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
   const [contextRefs, setContextRefs] = useState<TaskContextReference[]>([]);
   const [assignableMembers, setAssignableMembers] = useState<Array<{ caregiver_id: string; name: string }>>([]);
   const [evidenceOptions, setEvidenceOptions] = useState<TaskContextEvidenceOption[]>([]);
+  const [contextOptions, setContextOptions] = useState<TaskContextSource[]>([]);
   const [history, setHistory] = useState<TaskContextRevision[]>([]);
   const [showHistory, setShowHistory] = useState(false);
   const [ownerId, setOwnerId] = useState("");
@@ -289,14 +290,17 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
       getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence"),
       getJSON("/caregiver-access/assignable-members").catch(() => []),
       getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence/evidence-options?limit=75").catch(() => ({ items: [] })),
+      getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence/context-options?limit=100").catch(() => ({ items: [] })),
       getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence/history").catch(() => []),
     ])
-      .then(([value, members, evidenceResult, historyResult]) => {
+      .then(([value, members, evidenceResult, contextResult, historyResult]) => {
         if (!active || personId !== getPersonId() || caregiverId !== getCaregiverId()) return;
         const data = value as TaskContextIntelligence;
         setAssignableMembers(Array.isArray(members) ? members as Array<{ caregiver_id: string; name: string }> : []);
         const evidenceData = evidenceResult as { items?: TaskContextEvidenceOption[] };
         setEvidenceOptions(Array.isArray(evidenceData.items) ? evidenceData.items : []);
+        const contextData = contextResult as { items?: TaskContextSource[] };
+        setContextOptions(Array.isArray(contextData.items) ? contextData.items : []);
         setHistory(Array.isArray(historyResult) ? historyResult as TaskContextRevision[] : []);
         setRecord(data);
         setTask(data.task_statement || loop.title);
@@ -459,22 +463,23 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
                 <small style={{ display: "block" }}>{sourceTimeLabel(source.occurred_at, source.recorded_at, source.scheduled_at, source.event_time_text)}</small>
               </li>)}</ul>
             : <p>No linked care sources have been identified yet.</p>}
-          <strong>Add a saved note or document as context</strong>
-          {evidenceOptions.slice(0, 20).map((source) => {
-            const selected = contextRefs.some((ref) => ref.type === "evidence" && ref.id === source.id);
-            return <label key={"context-" + source.id} style={{ display: "flex", gap: 8, alignItems: "flex-start", margin: "8px 0" }}>
+          <strong>Add saved care context</strong>
+          <p>Choose from notes, documents, care events, questions, contradictions, handoffs and related care records already saved for this person.</p>
+          {contextOptions.slice(0, 30).map((source) => {
+            const selected = contextRefs.some((ref) => ref.type === source.type && ref.id === source.id);
+            return <label key={"context-" + source.type + "-" + source.id} style={{ display: "flex", gap: 8, alignItems: "flex-start", margin: "8px 0" }}>
               <input
                 type="checkbox"
                 checked={selected}
                 disabled={!selected && contextRefs.length >= 50}
                 onChange={(event) => setContextRefs((current) => event.target.checked
-                  ? [...current, { type: "evidence", id: source.id }]
-                  : current.filter((ref) => !(ref.type === "evidence" && ref.id === source.id)))}
+                  ? [...current, { type: source.type, id: source.id }]
+                  : current.filter((ref) => !(ref.type === source.type && ref.id === source.id)))}
               />
-              <span>{source.label} <small>({source.availability === "available" ? source.epistemic_status || source.status : source.availability.replaceAll("_", " ")})</small><small style={{ display: "block" }}>{sourceTimeLabel(source.occurred_at, source.recorded_at)}</small></span>
+              <span>{source.label || source.type.replaceAll("_", " ")} <small>({source.availability === "available" ? source.epistemic_status || source.status || source.type.replaceAll("_", " ") : source.availability.replaceAll("_", " ")})</small><small style={{ display: "block" }}>{sourceTimeLabel(source.occurred_at, source.recorded_at, source.scheduled_at, source.event_time_text)}</small></span>
             </label>;
           })}
-          {evidenceOptions.length > 20 && <p>Showing the 20 most recent saved sources. More can be linked from the Documents or Care Record view.</p>}
+          {contextOptions.length > 30 && <p>Showing the 30 most recent saved sources. Existing relationships and sources remain attached to this responsibility.</p>}
           {contextRefs.length >= 50 && <p>You have reached the maximum of 50 linked context sources for this responsibility.</p>}
         </fieldset>
         <div className="followup-actions">
