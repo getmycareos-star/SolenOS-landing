@@ -347,6 +347,20 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
     setExpectations((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item));
   }
 
+  function sourceTimeLabel(occurredAt?: string | null, recordedAt?: string | null) {
+    const format = (value?: string | null) => {
+      if (!value) return null;
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? null : date.toLocaleString();
+    };
+    const occurred = format(occurredAt);
+    const recorded = format(recordedAt);
+    if (occurred && recorded) return "Care time " + occurred + " · saved " + recorded;
+    if (occurred) return "Care time " + occurred;
+    if (recorded) return "Saved " + recorded + " · care time not recorded";
+    return "Care time not recorded";
+  }
+
   function addExpectation() {
     setExpectations((current) => [...current, {
       id: "outcome-" + String(Date.now()),
@@ -437,6 +451,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
           {record?.context_sources && record.context_sources.length > 0
             ? <ul>{record.context_sources.map((source) => <li key={source.type + ":" + source.id}>
                 {source.label || source.type.replaceAll("_", " ")} · {source.status || source.epistemic_status || source.availability}
+                <small style={{ display: "block" }}>{sourceTimeLabel(source.occurred_at, source.recorded_at)}</small>
               </li>)}</ul>
             : <p>No linked care sources have been identified yet.</p>}
           <strong>Add a saved note or document as context</strong>
@@ -451,7 +466,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
                   ? [...current, { type: "evidence", id: source.id }]
                   : current.filter((ref) => !(ref.type === "evidence" && ref.id === source.id)))}
               />
-              <span>{source.label} <small>({source.availability === "available" ? source.epistemic_status || source.status : source.availability.replaceAll("_", " ")})</small></span>
+              <span>{source.label} <small>({source.availability === "available" ? source.epistemic_status || source.status : source.availability.replaceAll("_", " ")})</small><small style={{ display: "block" }}>{sourceTimeLabel(source.occurred_at, source.recorded_at)}</small></span>
             </label>;
           })}
           {evidenceOptions.length > 20 && <p>Showing the 20 most recent saved sources. More can be linked from the Documents or Care Record view.</p>}
@@ -488,7 +503,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
                       : item.evidence_ids.filter((id) => id !== source.id),
                   })}
                 />
-                <span>{source.label} <small>({source.availability === "available" ? source.epistemic_status || source.status : "Not available to support an outcome"})</small></span>
+                <span>{source.label} <small>({source.availability === "available" ? source.epistemic_status || source.status : "Not available to support an outcome"})</small><small style={{ display: "block" }}>{sourceTimeLabel(source.occurred_at, source.recorded_at)}</small></span>
               </label>)}
             </div> : <p>No saved evidence options could be loaded. You can still enter saved evidence IDs below.</p>}
             <label htmlFor={"tce-evidence-" + loop.id + "-" + index}>Evidence IDs (for sources not shown above)</label>
