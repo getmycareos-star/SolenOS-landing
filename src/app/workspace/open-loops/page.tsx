@@ -271,6 +271,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
   const [assignableMembers, setAssignableMembers] = useState<Array<{ caregiver_id: string; name: string }>>([]);
   const [evidenceOptions, setEvidenceOptions] = useState<TaskContextEvidenceOption[]>([]);
   const [contextOptions, setContextOptions] = useState<TaskContextSource[]>([]);
+  const [showAllContextOptions, setShowAllContextOptions] = useState(false);
   const [history, setHistory] = useState<TaskContextRevision[]>([]);
   const [showHistory, setShowHistory] = useState(false);
   const [ownerId, setOwnerId] = useState("");
@@ -465,7 +466,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
             : <p>No linked care sources have been identified yet.</p>}
           <strong>Add saved care context</strong>
           <p>Choose from notes, documents, care events, questions, contradictions, handoffs and related care records already saved for this person.</p>
-          {contextOptions.slice(0, 30).map((source) => {
+          {contextOptions.slice(0, showAllContextOptions ? 100 : 30).map((source) => {
             const selected = contextRefs.some((ref) => ref.type === source.type && ref.id === source.id);
             return <label key={"context-" + source.type + "-" + source.id} style={{ display: "flex", gap: 8, alignItems: "flex-start", margin: "8px 0" }}>
               <input
@@ -479,7 +480,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
               <span>{source.label || source.type.replaceAll("_", " ")} <small>({source.availability === "available" ? source.epistemic_status || source.status || source.type.replaceAll("_", " ") : source.availability.replaceAll("_", " ")})</small><small style={{ display: "block" }}>{sourceTimeLabel(source.occurred_at, source.recorded_at, source.scheduled_at, source.event_time_text)}</small></span>
             </label>;
           })}
-          {contextOptions.length > 30 && <p>Showing the 30 most recent saved sources. Existing relationships and sources remain attached to this responsibility.</p>}
+          {contextOptions.length > 30 && <button type="button" className="followup-text-button" onClick={() => setShowAllContextOptions((value) => !value)}>{showAllContextOptions ? "Show fewer sources" : "Show all " + Math.min(contextOptions.length, 100) + " saved sources"}</button>}
           {contextRefs.length >= 50 && <p>You have reached the maximum of 50 linked context sources for this responsibility.</p>}
         </fieldset>
         <div className="followup-actions">
