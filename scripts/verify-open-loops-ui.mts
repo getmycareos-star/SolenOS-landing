@@ -130,6 +130,10 @@ assert.match(page, /window\.addEventListener\("careRecordUpdated", refreshTaskCo
   "task context must refresh after Daily Care, Companion and document writes");
 assert.match(responsibilitiesPanel, /window\.addEventListener\("careRecordUpdated", refresh\)/,
   "cross-product responsibility summaries must refresh when the LCR changes");
+assert.match(responsibilitiesPanel, /requestSequence\.current[\s\S]*?personId !== getPersonId\(\)[\s\S]*?caregiverId !== getCaregiverId\(\)/,
+  "late responsibility board responses must not cross caregiver or care-recipient scopes");
+assert.match(responsibilitiesPanel, /resetForPersonChange[\s\S]*?setItems\(\[\]\)[\s\S]*?setTotal\(0\)/,
+  "the previous care recipient's responsibilities must clear immediately on a scope switch");
 assert.match(responsibilitiesPanel, /dependencies\?\.map/,
   "the shared responsibility summary must show prerequisite status");
 assert.match(responsibilitiesPanel, /owner_assignment_active === false/,
