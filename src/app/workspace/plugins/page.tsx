@@ -481,6 +481,7 @@ export default function PluginsPage() {
                   {confirmed ? (
                     <div className="mt-2">
                       <p className="text-xs font-medium text-emerald-700">You confirmed: {EVENT_CATEGORIES.find(([key]) => key === event.caregiver_confirmed_category)?.[1] || "Event understanding saved"}</p>
+                      {event.caregiver_note && <p className="mt-1 whitespace-pre-wrap text-xs text-slate-600">Your note: {event.caregiver_note}</p>}
                       {event.appointment_id ? (
                         <p className="mt-2 text-xs text-slate-600">Linked to: {appointments.find(item => item.id === event.appointment_id)?.title || "An existing SolenOS appointment"}</p>
                       ) : event.caregiver_confirmed_category && !["personal", "unknown"].includes(event.caregiver_confirmed_category) ? (
