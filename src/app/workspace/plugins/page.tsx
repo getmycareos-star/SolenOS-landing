@@ -8,7 +8,7 @@ type Calendar = { id: string; name: string; primary: boolean; access_role: strin
 type Permission = { id: string; integration: string; capability: string; resource_scope: Record<string, unknown>; expires_at?: string | null; revoked_at?: string | null };
 type CalendarEvent = { id: string; title: string; description?: string; schedule_conflicts?: Array<{ event_id: string; start_at: string; end_at: string; verification: string }>; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; start_at?: string | null; end_at?: string | null; timezone?: string | null; location?: string; status: string; is_removed?: boolean; removed_at?: string | null; classification: string; confidence: string; classification_evidence: Array<{ field?: string; evidence_type?: string }>; understanding_status: string; caregiver_confirmed_category?: string | null; caregiver_note?: string | null; requires_clarification: boolean; appointment_id?: string | null; verification: string };
 type AppointmentOption = { id: string; title: string; scheduled_at?: string | null; status: string; location?: string | null };
-type CalendarEventVersion = { version: number; recorded_at?: string | null; title: string; start: { dateTime?: string; date?: string; timeZone?: string }; end: { dateTime?: string; date?: string }; location?: string; status: string; verification: string };
+type CalendarEventVersion = { version: number; recorded_at?: string | null; title: string; timezone?: string | null; start: { dateTime?: string; date?: string; timeZone?: string }; end: { dateTime?: string; date?: string }; location?: string; status: string; verification: string };
 const EVENT_CATEGORIES = [
   ["medical_appointment", "Medical appointment"],
   ["medication_related", "Medication-related"],
@@ -478,7 +478,7 @@ export default function PluginsPage() {
                   {historyOpen[event.id] && <div className="mt-2 rounded-md border border-slate-200 p-3">
                     {(eventHistories[event.id] || []).map(version => <div key={version.version} className="border-b border-slate-100 py-2 last:border-0">
                       <p className="text-xs font-medium text-slate-700">Saved version {version.version}{version.recorded_at ? ` · ${new Date(version.recorded_at).toLocaleString()}` : ""}</p>
-                      <p className="mt-1 text-xs text-slate-600">{version.title} · {eventDate(version.start, version.start.timeZone)}</p>
+                      <p className="mt-1 text-xs text-slate-600">{version.title} · {eventDate(version.start, version.start.timeZone || version.timezone)}</p>
                       {version.location && <p className="text-xs text-slate-500">{version.location}</p>}
                       <p className="text-xs text-slate-500">Provider status: {version.status} · external and unverified</p>
                     </div>)}
