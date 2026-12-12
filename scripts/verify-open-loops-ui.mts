@@ -128,6 +128,8 @@ assert.match(page, /Related care information[\s\S]*?Add saved care context[\s\S]
   "caregivers must select readable context across the saved care record rather than type internal source IDs");
 assert.match(page, /context-options\?limit=100[\s\S]*?contextOptions\.slice\(0, showAllContextOptions \? 100 : 30\)/,
   "the editor must offer bounded, expandable context options across all supported LCR source families");
+assert.match(page, /inheritedContextRefs\.some[\s\S]*?disabled=\{inherited \|\|/,
+  "automatically inherited source links must remain attached and cannot be mistakenly removed as manual selections");
 assert.match(page, /sourceTimeLabel\(source\.occurred_at, source\.recorded_at, source\.scheduled_at, source\.event_time_text\)/,
   "context source selection must distinguish observed, reported, scheduled and saved times");
 assert.doesNotMatch(page, /Use source type followed by a colon and its saved ID/,
