@@ -9,7 +9,7 @@ import { extractAttachedDocument } from '@/components/mvp-workspace/capture/extr
 import AppointmentCoveragePanel from '@/components/workflows/AppointmentCoveragePanel'
 
 type Stage = 'prepare' | 'during' | 'after'
-type LinkedCalendarEvent = { id: string; title: string; is_removed?: boolean; removed_at?: string | null; status?: string; understanding_status?: string; caregiver_note?: string | null; start?: { dateTime?: string; date?: string; timeZone?: string }; end?: { dateTime?: string; date?: string; timeZone?: string }; location?: string; source: string; verification: string; schedule_mismatch?: boolean; last_successful_sync_at?: string | null; sync_status?: string }
+type LinkedCalendarEvent = { id: string; title: string; is_removed?: boolean; removed_at?: string | null; status?: string; timezone?: string | null; understanding_status?: string; caregiver_note?: string | null; start?: { dateTime?: string; date?: string; timeZone?: string }; end?: { dateTime?: string; date?: string; timeZone?: string }; location?: string; source: string; verification: string; schedule_mismatch?: boolean; last_successful_sync_at?: string | null; sync_status?: string }
 type PreparationBrief = {
   snapshot_at: string
   facts: Array<{ source_id: string; fact_type: string; value: string | null; epistemic_status: string; effective_at?: string | null }>
@@ -371,7 +371,7 @@ function linkedCalendarDate(event: LinkedCalendarEvent): string {
   const parsed = new Date(raw);
   if (Number.isNaN(parsed.getTime())) return raw;
   const localTime = parsed.toLocaleString();
-  const sourceTimezone = event.start?.timeZone;
+  const sourceTimezone = event.start?.timeZone || event.timezone;
   if (!sourceTimezone) return `${localTime} (your device's time zone)`;
   try {
     const sourceTime = parsed.toLocaleString(undefined, { timeZone: sourceTimezone });
