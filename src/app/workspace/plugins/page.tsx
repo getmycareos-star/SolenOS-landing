@@ -6,7 +6,7 @@ import { ensureAnonymousSession, getJSON, postJSON, deleteJSON } from "@/api/cli
 type Plugin = { id: string; name: string; description: string; status: string; available?: boolean; unavailable_reason?: string; access_mode: string; connected_at?: string | null; last_sync_at?: string | null };
 type Calendar = { id: string; name: string; primary: boolean; access_role: string };
 type Permission = { id: string; integration: string; capability: string; resource_scope: Record<string, unknown>; expires_at?: string | null; revoked_at?: string | null };
-type CalendarEvent = { id: string; title: string; description?: string; schedule_conflicts?: Array<{ event_id: string; start_at: string; end_at: string; verification: string }>; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; start_at?: string | null; end_at?: string | null; location?: string; status: string; is_removed?: boolean; removed_at?: string | null; classification: string; confidence: string; classification_evidence: Array<{ field?: string; evidence_type?: string }>; understanding_status: string; caregiver_confirmed_category?: string | null; requires_clarification: boolean; appointment_id?: string | null; verification: string };
+type CalendarEvent = { id: string; title: string; description?: string; schedule_conflicts?: Array<{ event_id: string; start_at: string; end_at: string; verification: string }>; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; start_at?: string | null; end_at?: string | null; location?: string; status: string; is_removed?: boolean; removed_at?: string | null; classification: string; confidence: string; classification_evidence: Array<{ field?: string; evidence_type?: string }>; understanding_status: string; caregiver_confirmed_category?: string | null; caregiver_note?: string | null; requires_clarification: boolean; appointment_id?: string | null; verification: string };
 type AppointmentOption = { id: string; title: string; scheduled_at?: string | null; status: string; location?: string | null };
 type CalendarEventVersion = { version: number; recorded_at?: string | null; title: string; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; location?: string; status: string; verification: string };
 const EVENT_CATEGORIES = [
@@ -36,6 +36,7 @@ export default function PluginsPage() {
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [syncStatus, setSyncStatus] = useState<{ status: string; last_success_at?: string | null; last_error_code?: string | null } | null>(null);
   const [eventCategoryDrafts, setEventCategoryDrafts] = useState<Record<string, string>>({});
+  const [eventNotes, setEventNotes] = useState<Record<string, string>>({});
   const [appointments, setAppointments] = useState<AppointmentOption[]>([]);
   const [appointmentDrafts, setAppointmentDrafts] = useState<Record<string, string>>({});
   const [eventHistories, setEventHistories] = useState<Record<string, CalendarEventVersion[]>>({});
@@ -237,12 +238,14 @@ export default function PluginsPage() {
       const result = await postJSON(`/calendar-intelligence/events/${encodeURIComponent(event.id)}/understanding`, {
         category: decision === "not_care_related" ? "personal" : category,
         decision,
+        correction_note: eventNotes[event.id] || event.caregiver_note || null,
       }) as { recorded?: boolean; understanding_status?: string; classification?: string };
       if (!result.recorded) throw new Error("Caregiver understanding was not recorded");
       setEvents(current => current.map(item => item.id === event.id ? {
         ...item,
         classification: result.classification || category,
         caregiver_confirmed_category: result.classification || category,
+        caregiver_note: eventNotes[event.id] || event.caregiver_note || null,
         understanding_status: result.understanding_status || "confirmed",
         requires_clarification: false,
       } : item));
@@ -507,6 +510,10 @@ export default function PluginsPage() {
                         <select value={chosen} onChange={e => setEventCategoryDrafts(current => ({ ...current, [event.id]: e.target.value }))} disabled={working} className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
                           {EVENT_CATEGORIES.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                         </select>
+                      </label>
+                      <label className="mt-3 block text-xs font-medium text-slate-600">
+                        Optional note to explain what this event means
+                        <textarea value={eventNotes[event.id] ?? event.caregiver_note ?? ""} onChange={e => setEventNotes(current => ({ ...current, [event.id]: e.target.value.slice(0, 1000) }))} rows={2} maxLength={1000} disabled={working} placeholder="For example: This is my mother's neurology follow-up." className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900" />
                       </label>
                       <div className="mt-3 flex flex-wrap gap-2">
                         <button type="button" disabled={working || chosen === "unknown"} onClick={() => void confirmEventCategory(event, chosen === suggested ? "confirm" : "correct")} className="rounded-md bg-emerald-700 px-3 py-2 text-xs font-medium text-white disabled:opacity-50">Confirm event type</button>
