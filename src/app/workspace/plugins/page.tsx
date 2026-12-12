@@ -216,7 +216,7 @@ export default function PluginsPage() {
       }]);
       setNotice("The appointment was added to SolenOS from your confirmed calendar event. No clinical care facts were created.");
     } catch {
-      setError("We couldn't add this event as an appointment. Check your permission and make sure it has a specific start time.");
+      setError("We couldn't add this event as an appointment. Check your permission and event time. Past events must be linked to an existing appointment or added manually so attendance is not assumed.");
     } finally {
       setWorking(false);
     }
