@@ -263,6 +263,7 @@ try {
     { exact: true },
   ).waitFor({ state: "visible", timeout: 30000 });
   await stopCard.getByText("Reported status: discontinued", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
+  await stopCard.getByText("5 mg once daily", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
 
   const doseCard = ownerView.page.locator(".medication-continuity-panel__item").filter({ hasText: ownerDoseMedication });
   await doseCard.getByText("Check this medicine change", { exact: true }).click();
@@ -276,6 +277,7 @@ try {
   await doseCard.getByRole("button", { name: "Save confirmed information" }).click();
   await doseCard.getByText("Dose:", { exact: false }).waitFor({ state: "visible", timeout: 30000 });
   await doseCard.getByText("10 mg once daily", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
+  await doseCard.getByText("Reported status: active", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
 
   const unmatchedSection = ownerView.page.getByRole("region", { name: "Medicine changes not linked to a medicine record" });
   await unmatchedSection.getByText(unmatchedMedicationName, { exact: true }).waitFor({ state: "visible", timeout: 30000 });
