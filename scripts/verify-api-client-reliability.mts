@@ -173,7 +173,7 @@ async function main() {
     return response({ reply: "synthetic response" });
   }) as typeof fetch;
   await postJSON("/conversation/message", { text: "synthetic question" });
-  assert.ok(observedTimeouts.includes(210_000), "Companion must not be cancelled by the generic 15-second client deadline");
+  assert.ok(observedTimeouts.includes(25_000), "Companion browser deadline must stay below Netlify’s 26-second proxy-rewrite limit");
 
   const callerController = new AbortController();
   let composedSignal: AbortSignal | undefined;
