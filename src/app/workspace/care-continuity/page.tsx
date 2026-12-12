@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { BrandLoading } from "@/components/brand";
 import { useWorkspace } from "@/lib/workspace-context";
 import { LCRCurrentUnderstanding } from "@/components/mvp-workspace/LCRCurrentUnderstanding";
+import CareResponsibilitiesPanel from "@/components/workflows/CareResponsibilitiesPanel";
 import { MedicationContinuityPanel } from "@/components/mvp-workspace/MedicationContinuityPanel";
 import "@/components/mvp-workspace/medication-continuity-panel.css";
 import { CARE_INFORMATION_NAVIGATION } from "@/lib/workspace-navigation";
@@ -123,6 +124,7 @@ function WorkspacePageInner() {
           </button>
         </section>
 
+        <CareResponsibilitiesPanel />
         <MedicationContinuityPanel />
         <LCRCurrentUnderstanding />
 
