@@ -6,7 +6,7 @@ import { ensureAnonymousSession, getJSON, postJSON, deleteJSON } from "@/api/cli
 type Plugin = { id: string; name: string; description: string; status: string; available?: boolean; unavailable_reason?: string; access_mode: string; connected_at?: string | null; last_sync_at?: string | null };
 type Calendar = { id: string; name: string; primary: boolean; access_role: string };
 type Permission = { id: string; integration: string; capability: string; resource_scope: Record<string, unknown>; expires_at?: string | null; revoked_at?: string | null };
-type CalendarEvent = { id: string; title: string; description?: string; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; start_at?: string | null; end_at?: string | null; location?: string; status: string; classification: string; confidence: string; classification_evidence: Array<{ field?: string; evidence_type?: string }>; understanding_status: string; caregiver_confirmed_category?: string | null; requires_clarification: boolean; appointment_id?: string | null; verification: string };
+type CalendarEvent = { id: string; title: string; description?: string; schedule_conflicts?: Array<{ event_id: string; start_at: string; end_at: string; verification: string }>; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; start_at?: string | null; end_at?: string | null; location?: string; status: string; classification: string; confidence: string; classification_evidence: Array<{ field?: string; evidence_type?: string }>; understanding_status: string; caregiver_confirmed_category?: string | null; requires_clarification: boolean; appointment_id?: string | null; verification: string };
 type AppointmentOption = { id: string; title: string; scheduled_at?: string | null; status: string; location?: string | null };
 type CalendarEventVersion = { version: number; recorded_at?: string | null; title: string; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; location?: string; status: string; verification: string };
 const EVENT_CATEGORIES = [
@@ -420,6 +420,11 @@ export default function PluginsPage() {
                   <p className="mt-1 text-sm text-slate-600">{eventDate(event.start)}</p>
                   {event.location && <p className="mt-1 text-xs text-slate-500">{event.location}</p>}
                   {event.description && <p className="mt-2 whitespace-pre-wrap text-xs leading-5 text-slate-600">{event.description}</p>}
+                  {event.schedule_conflicts && event.schedule_conflicts.length > 0 && <div className="mt-2 rounded-md border border-amber-200 bg-amber-50 p-3" role="status">
+                    <p className="text-xs font-medium text-amber-900">This time overlaps another calendar event.</p>
+                    {event.schedule_conflicts.map(conflict => <p key={conflict.event_id} className="mt-1 text-xs text-amber-800">{new Date(conflict.start_at).toLocaleString()} – {new Date(conflict.end_at).toLocaleTimeString()}</p>)}
+                    <p className="mt-1 text-xs text-amber-800">This is a scheduling overlap only. SolenOS does not assume either event is a care commitment or that the appointments conflict in practice.</p>
+                  </div>}
                   <button type="button" onClick={() => void toggleEventHistory(event.id)} disabled={historyLoading[event.id]} className="mt-2 text-xs font-medium text-emerald-800 underline disabled:opacity-50">{historyLoading[event.id] ? "Loading saved versions…" : historyOpen[event.id] ? "Hide event changes" : "View saved event versions"}</button>
                   {historyOpen[event.id] && <div className="mt-2 rounded-md border border-slate-200 p-3">
                     {(eventHistories[event.id] || []).map(version => <div key={version.version} className="border-b border-slate-100 py-2 last:border-0">
