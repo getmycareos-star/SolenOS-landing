@@ -9,7 +9,7 @@ import { extractAttachedDocument } from '@/components/mvp-workspace/capture/extr
 import AppointmentCoveragePanel from '@/components/workflows/AppointmentCoveragePanel'
 
 type Stage = 'prepare' | 'during' | 'after'
-type LinkedCalendarEvent = { id: string; title: string; is_removed?: boolean; removed_at?: string | null; status?: string; understanding_status?: string; caregiver_note?: string | null; start?: { dateTime?: string; date?: string }; end?: { dateTime?: string; date?: string }; location?: string; source: string; verification: string; schedule_mismatch?: boolean; last_successful_sync_at?: string | null; sync_status?: string }
+type LinkedCalendarEvent = { id: string; title: string; is_removed?: boolean; removed_at?: string | null; status?: string; understanding_status?: string; caregiver_note?: string | null; start?: { dateTime?: string; date?: string; timeZone?: string }; end?: { dateTime?: string; date?: string; timeZone?: string }; location?: string; source: string; verification: string; schedule_mismatch?: boolean; last_successful_sync_at?: string | null; sync_status?: string }
 type PreparationBrief = {
   snapshot_at: string
   facts: Array<{ source_id: string; fact_type: string; value: string | null; epistemic_status: string; effective_at?: string | null }>
@@ -361,6 +361,27 @@ const selectNextAppointment = (brief: PreparationBrief) => {
   // When there is no future visit, return to the most recent recorded
   // completed visit so after-appointment continuity remains attached to it.
   return recorded.find(item => ['completed', 'resolved', 'historical'].includes(item.status.toLowerCase())) || null
+}
+
+
+function linkedCalendarDate(event: LinkedCalendarEvent): string {
+  if (event.start?.date) return event.start.date;
+  const raw = event.start?.dateTime;
+  if (!raw) return "Time not provided";
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) return raw;
+  const localTime = parsed.toLocaleString();
+  const sourceTimezone = event.start?.timeZone;
+  if (!sourceTimezone) return `${localTime} (your device's time zone)`;
+  try {
+    const sourceTime = parsed.toLocaleString(undefined, { timeZone: sourceTimezone });
+    const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return sourceTimezone === localZone
+      ? `${sourceTime} (${sourceTimezone})`
+      : `${sourceTime} (${sourceTimezone}) · your local time ${localTime}`;
+  } catch {
+    return `${localTime} (your device's time zone; calendar time zone: ${sourceTimezone})`;
+  }
 }
 
 function personVoiceSourceLabel(sourceKind?: string | null): string {
@@ -1139,7 +1160,7 @@ export default function AppointmentWorkspace() {
             <strong>{caregiverSourceText(event.title) || 'Calendar event'}</strong>
             {event.is_removed && <p className="guided-muted" role="status">This calendar entry was cancelled or removed by the provider. Its saved history is retained; this does not confirm whether the visit took place.</p>}
             {event.understanding_status === 'source_changed_reconfirmation_required' && <p className="guided-muted" role="status">The calendar details changed after you last confirmed what this event meant. Review the event in Connected Apps before relying on this link.</p>}
-            <p>{event.start?.dateTime ? new Date(event.start.dateTime).toLocaleString() : event.start?.date || 'Time not provided'}</p>
+            <p>{linkedCalendarDate(event)}</p>
             {event.location && <p>{caregiverSourceText(event.location)}</p>}
             {event.caregiver_note && <p className="guided-muted">Your calendar note: {caregiverSourceText(event.caregiver_note)}</p>}
             {event.schedule_mismatch && <p className="guided-muted" role="status">The calendar time differs from the appointment time saved in SolenOS. Review both before relying on the schedule.</p>}
