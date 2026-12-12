@@ -340,7 +340,11 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
       setLoading(true);
     };
     window.addEventListener("careResponsibilitiesChanged", refreshTaskContext);
-    return () => window.removeEventListener("careResponsibilitiesChanged", refreshTaskContext);
+    window.addEventListener("careRecordUpdated", refreshTaskContext);
+    return () => {
+      window.removeEventListener("careResponsibilitiesChanged", refreshTaskContext);
+      window.removeEventListener("careRecordUpdated", refreshTaskContext);
+    };
   }, []);
 
   function updateExpectation(index: number, patch: Partial<TaskContextExpectation>) {
