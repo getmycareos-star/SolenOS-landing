@@ -245,7 +245,7 @@ type TaskContextExpectation = {
   rationale?: string | null;
 };
 type TaskContextReference = { type: string; id: string; label?: string };
-type TaskContextSource = { type: string; id: string; availability: string; status?: string | null; label?: string | null; epistemic_status?: string | null; occurred_at?: string | null; recorded_at?: string | null; version?: number | null };
+type TaskContextSource = { type: string; id: string; availability: string; status?: string | null; label?: string | null; epistemic_status?: string | null; occurred_at?: string | null; recorded_at?: string | null; version?: number | null; validation_status?: string | null; generation_status?: string | null; audience?: string | null };
 type TaskContextEvidenceOption = { id: string; label: string; source_type?: string | null; epistemic_status?: string | null; status: string; availability: string; occurred_at?: string | null; recorded_at?: string | null };
 type TaskContextRevision = { revision: number; actor_caregiver_id?: string | null; change_reason?: string | null; created_at: string; snapshot: { task_statement?: string; expectations?: TaskContextExpectation[]; context_note?: string | null } };
 type TaskContextIntelligence = {
@@ -451,6 +451,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
           {record?.context_sources && record.context_sources.length > 0
             ? <ul>{record.context_sources.map((source) => <li key={source.type + ":" + source.id}>
                 {source.label || source.type.replaceAll("_", " ")} · {source.status || source.epistemic_status || source.availability}
+                {source.validation_status && <small> · Validation: {source.validation_status.replaceAll("_", " ")}</small>}
                 <small style={{ display: "block" }}>{sourceTimeLabel(source.occurred_at, source.recorded_at)}</small>
               </li>)}</ul>
             : <p>No linked care sources have been identified yet.</p>}
