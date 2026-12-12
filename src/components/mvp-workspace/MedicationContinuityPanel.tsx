@@ -378,7 +378,8 @@ export function MedicationContinuityPanel() {
                       confirmed_instructions: {},
                     };
                     const reportedChangeKinds = question.reported_change_kinds || [];
-                    const requiresStatusConfirmation = reportedChangeKinds.length === 0 || reportedChangeKinds.some((kind) => kind !== "medication_instruction_change_reported");
+                    const hasInstructionChange = reportedChangeKinds.includes("medication_instruction_change_reported") || (question.required_fields || []).length > 0;
+                    const requiresStatusConfirmation = reportedChangeKinds.some((kind) => kind !== "medication_instruction_change_reported") || !hasInstructionChange;
                     const instructionLabels: Record<string, string> = {
                       dose: "New dose",
                       strength: "New strength",
