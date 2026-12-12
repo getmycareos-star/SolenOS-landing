@@ -302,7 +302,7 @@ export function MedicationContinuityPanel() {
     try {
       await ensureAnonymousSession();
       await postJSON(
-        `/care-continuity/medications/${encodeURIComponent(medicationId)}/${requiresStatusConfirmation ? "change-questions" : "instruction-questions"}/${encodeURIComponent(questionId)}/review`,
+        `/care-continuity/medications/${encodeURIComponent(medicationId)}/${requiresStatusConfirmation ? (requiredFields.length > 0 ? "change-questions" : "status-questions") : "instruction-questions"}/${encodeURIComponent(questionId)}/review`,
         {
           ...(requiresStatusConfirmation ? { confirmed_status: draft.confirmed_status } : {}),
           confirmation_source: draft.confirmation_source,
