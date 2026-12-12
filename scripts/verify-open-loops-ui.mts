@@ -5,6 +5,7 @@ const page = fs.readFileSync("src/app/workspace/open-loops/page.tsx", "utf8");
 const careContinuity = fs.readFileSync("src/components/mvp-workspace/LCRCurrentUnderstanding.tsx", "utf8");
 const appointmentWorkspace = fs.readFileSync("src/components/workflows/DetailedAppointmentWorkspace.tsx", "utf8");
 const caregiverLanguage = fs.readFileSync("src/lib/caregiver-language.ts", "utf8");
+const responsibilitiesPanel = fs.readFileSync("src/components/workflows/CareResponsibilitiesPanel.tsx", "utf8");
 const allCareViews = page + "\n" + careContinuity;
 
 const required: Array<[string, RegExp]> = [
@@ -106,6 +107,25 @@ assert.match(careContinuity, /Only items that may need your attention appear her
 assert.match(careContinuity, /These are changes or things that are still unclear in the saved care history[\s\S]*?not automatically tasks[\s\S]*?Needs attention page/, "monitoring signals must remain distinct from the follow-up workflow");
 assert.match(careContinuity, /href="\/workspace\/open-loops"[\s\S]*?See needs attention/, "Care priorities must link to the dedicated Needs attention page");
 assert.match(careContinuity, /href="\/workspace\/open-loops"[\s\S]*?See needs attention/, "Changes to keep an eye on must link to the dedicated Needs attention page");
+
+assert.match(page, /function TaskContextExpectationsPanel/,
+  "each linked responsibility must expose the shared task, context and expectations editor");
+assert.match(page, /if \(!expanded \|\| record\) return;/,
+  "task context and evidence options must load lazily rather than issuing requests for every collapsed card");
+assert.match(page, /expected_revision: record\?\.revision \?\? null/,
+  "caregiver outcome edits must use optimistic revision control");
+assert.match(page, /evidence-options\?limit=75/,
+  "the expectation editor must offer saved, person-scoped evidence choices");
+assert.match(page, /status === "satisfied" && !item\.evidence_ids\.length/,
+  "an outcome cannot be marked supported without explicit saved evidence");
+assert.match(page, /window\.addEventListener\("careRecordUpdated", refreshTaskContext\)/,
+  "task context must refresh after Daily Care, Companion and document writes");
+assert.match(responsibilitiesPanel, /window\.addEventListener\("careRecordUpdated", refresh\)/,
+  "cross-product responsibility summaries must refresh when the LCR changes");
+assert.match(responsibilitiesPanel, /dependencies\?\.map/,
+  "the shared responsibility summary must show prerequisite status");
+assert.match(responsibilitiesPanel, /owner_assignment_active === false/,
+  "the shared responsibility summary must flag an inactive assigned caregiver");
 
 console.log("FOLLOW_UPS_UI_CONTRACT=PASS");
 console.log(`Assertions=${required.length + 3}`);
