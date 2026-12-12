@@ -345,7 +345,7 @@ export default function PluginsPage() {
               </p>
             </div>
             <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
-              {plugin?.status === "connected" ? "Connected" : plugin?.status === "reauth_required" ? "Reconnect needed" : "Not connected"}
+              {plugin?.available === false ? "Temporarily unavailable" : plugin?.status === "connected" ? "Connected" : plugin?.status === "reauth_required" ? "Reconnect needed" : "Not connected"}
             </span>
           </div>
 
