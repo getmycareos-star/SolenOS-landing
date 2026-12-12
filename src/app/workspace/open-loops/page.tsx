@@ -294,6 +294,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
+    if (!expanded || record) return;
     let active = true;
     setLoading(true);
     Promise.all([
@@ -331,7 +332,16 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
       .catch(() => { if (active) setMessage("The saved outcome plan could not be loaded. Try again."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [loop.id, loop.title]);
+  }, [loop.id, loop.title, expanded, record]);
+
+  useEffect(() => {
+    const refreshTaskContext = () => {
+      setRecord(null);
+      setLoading(true);
+    };
+    window.addEventListener("careResponsibilitiesChanged", refreshTaskContext);
+    return () => window.removeEventListener("careResponsibilitiesChanged", refreshTaskContext);
+  }, []);
 
   function updateExpectation(index: number, patch: Partial<TaskContextExpectation>) {
     setExpectations((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item));
