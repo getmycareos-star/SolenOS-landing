@@ -442,9 +442,13 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
         ? "Outcome evidence is linked. Review the care matter before closing it."
         : "Saved. Outstanding outcomes remain open until their evidence requirements are met.");
     } catch (error) {
-      setMessage(error instanceof ApiResponseError && error.status === 409
-        ? "This plan changed elsewhere. Refresh this care matter before editing."
-        : error instanceof Error ? error.message : "The plan could not be saved.");
+      if (error instanceof ApiResponseError && error.status === 409) {
+        setMessage("This plan changed elsewhere. The latest saved version is being reloaded.");
+        setRecord(null);
+        setLoading(true);
+      } else {
+        setMessage(error instanceof Error ? error.message : "The plan could not be saved.");
+      }
     } finally {
       setSaving(false);
     }
