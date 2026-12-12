@@ -136,6 +136,8 @@ export default function CareResponsibilitiesPanel() {
             <article key={item.responsibility.id} className="care-responsibilities-panel__item">
               <h3>{item.plan?.task_statement || item.responsibility.title}</h3>
               <p>{dateLabel(item.plan?.due_at || item.responsibility.deadline_at)}{item.responsibility.owner_name || item.responsibility.owner_label ? " · " + (item.responsibility.owner_name || item.responsibility.owner_label) : ""}</p>
+              {item.plan?.context_note && <p>{item.plan.context_note}</p>}
+              {item.responsibility.missing_information && item.responsibility.missing_information.length > 0 && <p>Still missing: {item.responsibility.missing_information.join("; ")}</p>}
               {item.responsibility.dependency_blocked && <p>This responsibility is waiting for another care step.</p>}
               {item.responsibility.dependencies?.map((dependency) => <p key={dependency.id}>Before this can move forward: {dependency.title} ({dependency.status.replaceAll("_", " ")}){dependency.mandatory ? " · required" : " · optional"}.</p>)}
               {item.responsibility.dependency_review_required && <p>A related care change needs review before this can be considered complete.</p>}
@@ -156,7 +158,7 @@ export default function CareResponsibilitiesPanel() {
               </>}
             </article>
           ))}
-          {outstanding.length > 5 && <p>Showing 5 of {outstanding.length} responsibilities still needing attention.</p>}
+          {outstanding.length > 5 && <p>Showing 5 of {total} responsibilities still needing attention.</p>}
           {outstanding.length === 0 && <p>No open care responsibilities need attention right now.</p>}
           <Link href="/workspace/open-loops">Review all care responsibilities</Link>
         </div>
