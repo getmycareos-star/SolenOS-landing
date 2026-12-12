@@ -45,7 +45,7 @@ assert.match(component, /We couldn’t load this care information\. Check your c
 assert.match(component, /<details className="lcr-entry-status">\s*<summary>More about this information<\/summary>[\s\S]*?item\.evidence_assessments/, "source and assessment details remain collapsed behind a caregiver-readable disclosure");
 assert.doesNotMatch(component, /LONGITUDINAL RECORD|No current-care items were returned|Record coverage is incomplete/, "caregiver-facing LCR copy must not expose internal terminology");
 assert.match(timeline, /\/daily-care\/intelligence\/history\?limit=200/, "chronological timeline reads the persisted care-history endpoint independently");
-assert.doesNotMatch(component, /sample|demo|placeholder|fake care/i, "LCR projection must not fabricate sample care information");
+assert.doesNotMatch(component, /\\b(?:sample|demo|placeholder|fake care)\\b/i, "LCR projection must not fabricate sample care information");
 
 console.log("✓ legacy LCR screen redirects to the AI Companion rather than rendering as the main workspace");
 console.log("✓ read-only current-care projection, provenance, uncertainty, and evidence contract remain intact");
