@@ -385,7 +385,11 @@ export default function PluginsPage() {
 
           {plugin?.available !== true ? (
             <p className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm leading-6 text-slate-600">
-              Google Calendar is temporarily paused and cannot be connected or synchronized right now. Your SolenOS care records and other features remain available. No Google authorization is being requested.
+              {plugin?.unavailable_reason === "not_configured"
+                ? "Google Calendar is not fully configured and cannot be connected or synchronized. No authorization is being requested."
+                : plugin?.unavailable_reason === "registry_unavailable"
+                  ? "Google Calendar availability could not be confirmed. Connection and synchronization are disabled until the service can be checked. Your saved care records are unchanged."
+                  : "Google Calendar is temporarily paused and cannot be connected or synchronized right now. Your SolenOS care records and other features remain available. No Google authorization is being requested."}
             </p>
           ) : plugin?.status !== "connected" ? (
             <button type="button" disabled={working} onClick={connect} className="mt-5 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50">
