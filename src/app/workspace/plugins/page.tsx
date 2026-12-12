@@ -238,14 +238,14 @@ export default function PluginsPage() {
       const result = await postJSON(`/calendar-intelligence/events/${encodeURIComponent(event.id)}/understanding`, {
         category: decision === "not_care_related" ? "personal" : category,
         decision,
-        correction_note: eventNotes[event.id] || event.caregiver_note || null,
+        correction_note: eventNotes[event.id] !== undefined ? (eventNotes[event.id] || null) : (event.caregiver_note || null),
       }) as { recorded?: boolean; understanding_status?: string; classification?: string };
       if (!result.recorded) throw new Error("Caregiver understanding was not recorded");
       setEvents(current => current.map(item => item.id === event.id ? {
         ...item,
         classification: result.classification || category,
         caregiver_confirmed_category: result.classification || category,
-        caregiver_note: eventNotes[event.id] || event.caregiver_note || null,
+        caregiver_note: eventNotes[event.id] !== undefined ? (eventNotes[event.id] || null) : (event.caregiver_note || null),
         understanding_status: result.understanding_status || "confirmed",
         requires_clarification: false,
       } : item));
