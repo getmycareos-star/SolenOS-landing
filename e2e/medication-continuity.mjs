@@ -252,7 +252,7 @@ try {
   await ownerView.page.getByText("Only two doses remain in the supply.", { exact: false }).waitFor({ state: "visible", timeout: 30000 });
   await ownerView.page.getByText("The pharmacy reports that this medicine is unavailable.", { exact: false }).waitFor({ state: "visible", timeout: 30000 });
   await stopCard.getByText("Check this medicine change", { exact: true }).click();
-  await stopCard.getByLabel("Status the doctor or pharmacist confirmed").selectOption("discontinued");
+  await stopCard.getByLabel("Medicine status the doctor or pharmacist confirmed").selectOption("discontinued");
   await stopCard.getByLabel("Who confirmed this?").selectOption("prescriber");
   await stopCard.getByLabel("What did they confirm?").fill(
     "The prescriber confirmed this medicine was discontinued at the appointment.",
@@ -266,7 +266,8 @@ try {
 
   const doseCard = ownerView.page.locator(".medication-continuity-panel__item").filter({ hasText: ownerDoseMedication });
   await doseCard.getByText("Check this medicine change", { exact: true }).click();
-  await doseCard.getByLabel("Status the doctor or pharmacist confirmed").selectOption("active");
+  assert.equal(await doseCard.getByLabel("Medicine status the doctor or pharmacist confirmed").count(), 0,
+    "instruction-only reviews must not ask the caregiver to confirm medication status");
   await doseCard.getByLabel("Who confirmed this?").selectOption("prescriber");
   await doseCard.getByLabel("New dose (required)").fill("10 mg once daily");
   await doseCard.getByLabel("What did they confirm?").fill(
@@ -286,7 +287,7 @@ try {
   ).waitFor({ state: "visible", timeout: 30000 });
   const unmatchedCard = ownerView.page.locator(".medication-continuity-panel__item").filter({ hasText: unmatchedMedicationName });
   await unmatchedCard.getByText("Check this medicine change", { exact: true }).click();
-  await unmatchedCard.getByLabel("Status the doctor or pharmacist confirmed").selectOption("discontinued");
+  await unmatchedCard.getByLabel("Medicine status the doctor or pharmacist confirmed").selectOption("discontinued");
   await unmatchedCard.getByLabel("Who confirmed this?").selectOption("prescriber");
   await unmatchedCard.getByLabel("What did they confirm?").fill(
     "The prescriber confirmed this medicine was discontinued in the discharge plan.",
