@@ -6,7 +6,7 @@ import { ensureAnonymousSession, getJSON, postJSON, deleteJSON } from "@/api/cli
 type Plugin = { id: string; name: string; description: string; status: string; available?: boolean; unavailable_reason?: string; access_mode: string; connected_at?: string | null; last_sync_at?: string | null };
 type Calendar = { id: string; name: string; primary: boolean; access_role: string };
 type Permission = { id: string; integration: string; capability: string; resource_scope: Record<string, unknown>; expires_at?: string | null; revoked_at?: string | null };
-type CalendarEvent = { id: string; title: string; description?: string; schedule_conflicts?: Array<{ event_id: string; start_at: string; end_at: string; verification: string }>; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; start_at?: string | null; end_at?: string | null; location?: string; status: string; classification: string; confidence: string; classification_evidence: Array<{ field?: string; evidence_type?: string }>; understanding_status: string; caregiver_confirmed_category?: string | null; requires_clarification: boolean; appointment_id?: string | null; verification: string };
+type CalendarEvent = { id: string; title: string; description?: string; schedule_conflicts?: Array<{ event_id: string; start_at: string; end_at: string; verification: string }>; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; start_at?: string | null; end_at?: string | null; location?: string; status: string; is_removed?: boolean; removed_at?: string | null; classification: string; confidence: string; classification_evidence: Array<{ field?: string; evidence_type?: string }>; understanding_status: string; caregiver_confirmed_category?: string | null; requires_clarification: boolean; appointment_id?: string | null; verification: string };
 type AppointmentOption = { id: string; title: string; scheduled_at?: string | null; status: string; location?: string | null };
 type CalendarEventVersion = { version: number; recorded_at?: string | null; title: string; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; location?: string; status: string; verification: string };
 const EVENT_CATEGORIES = [
@@ -435,6 +435,13 @@ export default function PluginsPage() {
                     </div>)}
                     {(eventHistories[event.id] || []).length <= 1 && <p className="text-xs text-slate-500">Only the initial version has been saved. No provider changes are recorded yet.</p>}
                   </div>}
+                  {event.is_removed ? (
+                    <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3" role="status">
+                      <p className="text-xs font-semibold text-amber-900">This event was cancelled or removed from Google Calendar.</p>
+                      <p className="mt-1 text-xs text-amber-800">SolenOS has kept its saved history. This does not tell us whether the appointment took place, was cancelled by the provider, or was removed for another reason.</p>
+                      {event.appointment_id && <p className="mt-1 text-xs text-amber-800">It remains linked to its SolenOS appointment until you review that appointment.</p>}
+                    </div>
+                  ) : <>
                   <p className="mt-2 text-xs text-slate-500">SolenOS suggestion: {EVENT_CATEGORIES.find(([key]) => key === suggested)?.[1] || "Not sure"} · {event.confidence} confidence</p>
                   {event.classification_evidence.length > 0 && <p className="mt-1 text-xs text-slate-500">Suggested from: {Array.from(new Set(event.classification_evidence.map(item => item.field).filter(Boolean))).join(", ")}. Please check the event details before confirming.</p>}
                   {confirmed ? (
@@ -476,6 +483,7 @@ export default function PluginsPage() {
                       </div>
                     </div>
                   )}
+                  </>}
                   <p className="mt-2 text-xs text-slate-500">Source: Google Calendar · External and not independently verified</p>
                 </article>
               );
