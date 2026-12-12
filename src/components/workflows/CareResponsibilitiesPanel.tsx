@@ -59,6 +59,7 @@ export default function CareResponsibilitiesPanel() {
     setLoading(true);
     try {
       if (ensureSession) await ensureAnonymousSession();
+      if (sequence !== requestSequence.current) return;
       const personId = getPersonId();
       const caregiverId = getCaregiverId();
       if (!personId || !caregiverId) {
