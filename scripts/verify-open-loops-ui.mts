@@ -124,8 +124,12 @@ assert.match(page, /expected_revision: record\?\.revision \?\? null/,
   "caregiver outcome edits must use optimistic revision control");
 assert.match(page, /evidence-options\?limit=75/,
   "the expectation editor must offer saved, person-scoped evidence choices");
-assert.match(page, /Related care information[\s\S]*?Add a saved note or document as context/,
-  "caregivers must select readable source records rather than type internal source IDs");
+assert.match(page, /Related care information[\s\S]*?Add saved care context[\s\S]*?care events, questions, contradictions, handoffs and related care records/,
+  "caregivers must select readable context across the saved care record rather than type internal source IDs");
+assert.match(page, /context-options\?limit=100[\s\S]*?contextOptions\.slice\(0, showAllContextOptions \? 100 : 30\)/,
+  "the editor must offer bounded, expandable context options across all supported LCR source families");
+assert.match(page, /sourceTimeLabel\(source\.occurred_at, source\.recorded_at, source\.scheduled_at, source\.event_time_text\)/,
+  "context source selection must distinguish observed, reported, scheduled and saved times");
 assert.doesNotMatch(page, /Use source type followed by a colon and its saved ID/,
   "internal source identifiers must not be exposed as a caregiver workflow");
 assert.match(page, /contextRefs\.length >= 50/,
