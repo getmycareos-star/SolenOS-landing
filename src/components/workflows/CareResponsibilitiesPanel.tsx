@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ensureAnonymousSession, getJSON } from "@/api/client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ensureAnonymousSession, getCaregiverId, getJSON, getPersonId } from "@/api/client";
 
 type BoardItem = {
   responsibility: {
@@ -52,44 +52,64 @@ export default function CareResponsibilitiesPanel() {
   const [loading, setLoading] = useState(true);
   const [unavailable, setUnavailable] = useState(false);
 
+  const requestSequence = useRef(0);
+
+  const loadBoard = useCallback(async (ensureSession: boolean) => {
+    const sequence = ++requestSequence.current;
+    setLoading(true);
+    try {
+      if (ensureSession) await ensureAnonymousSession();
+      const personId = getPersonId();
+      const caregiverId = getCaregiverId();
+      if (!personId || !caregiverId) {
+        if (sequence === requestSequence.current) {
+          setItems([]);
+          setTotal(0);
+          setUnavailable(true);
+          setLoading(false);
+        }
+        return;
+      }
+      const result = await getJSON("/open-loops/intelligence/board?limit=50&offset=0");
+      if (
+        sequence !== requestSequence.current
+        || personId !== getPersonId()
+        || caregiverId !== getCaregiverId()
+      ) return;
+      const data = result as { items?: BoardItem[]; total?: number };
+      setItems(Array.isArray(data.items) ? data.items : []);
+      setTotal(typeof data.total === "number" ? data.total : 0);
+      setUnavailable(false);
+    } catch {
+      if (sequence === requestSequence.current) setUnavailable(true);
+    } finally {
+      if (sequence === requestSequence.current) setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
-    let active = true;
-    ensureAnonymousSession()
-      .then(() => getJSON("/open-loops/intelligence/board?limit=50&offset=0"))
-      .then((result) => {
-        if (!active) return;
-        const data = result as { items?: BoardItem[]; total?: number };
-        setItems(Array.isArray(data.items) ? data.items : []);
-        setTotal(typeof data.total === "number" ? data.total : 0);
-      })
-      .catch(() => { if (active) setUnavailable(true); })
-      .finally(() => { if (active) setLoading(false); });
-    const refresh = () => {
-      if (!active) return;
-      setLoading(true);
-      getJSON("/open-loops/intelligence/board?limit=50&offset=0")
-        .then((result) => {
-          if (!active) return;
-          const data = result as { items?: BoardItem[]; total?: number };
-          setItems(Array.isArray(data.items) ? data.items : []);
-          setTotal(typeof data.total === "number" ? data.total : 0);
-          setUnavailable(false);
-        })
-        .catch(() => { if (active) setUnavailable(true); })
-        .finally(() => { if (active) setLoading(false); });
+    void loadBoard(true);
+    const refresh = () => { void loadBoard(false); };
+    const resetForPersonChange = () => {
+      requestSequence.current += 1;
+      setItems([]);
+      setTotal(0);
+      setExpanded(false);
+      setUnavailable(false);
+      void loadBoard(false);
     };
     window.addEventListener("focus", refresh);
-    window.addEventListener("personIdChanged", refresh);
     window.addEventListener("careRecordUpdated", refresh);
     window.addEventListener("careResponsibilitiesChanged", refresh);
+    window.addEventListener("personIdChanged", resetForPersonChange);
     return () => {
-      active = false;
+      requestSequence.current += 1;
       window.removeEventListener("focus", refresh);
-      window.removeEventListener("personIdChanged", refresh);
       window.removeEventListener("careRecordUpdated", refresh);
       window.removeEventListener("careResponsibilitiesChanged", refresh);
+      window.removeEventListener("personIdChanged", resetForPersonChange);
     };
-  }, []);
+  }, [loadBoard]);
 
   if (loading && !items.length) return null;
   if (unavailable || (!total && !items.length)) return null;
