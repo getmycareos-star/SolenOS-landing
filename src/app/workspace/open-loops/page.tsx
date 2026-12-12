@@ -245,7 +245,7 @@ type TaskContextExpectation = {
   rationale?: string | null;
 };
 type TaskContextReference = { type: string; id: string; label?: string };
-type TaskContextSource = { type: string; id: string; availability: string; status?: string | null; label?: string | null; epistemic_status?: string | null; occurred_at?: string | null; recorded_at?: string | null; version?: number | null; validation_status?: string | null; generation_status?: string | null; audience?: string | null };
+type TaskContextSource = { type: string; id: string; availability: string; status?: string | null; label?: string | null; epistemic_status?: string | null; occurred_at?: string | null; recorded_at?: string | null; scheduled_at?: string | null; event_time_text?: string | null; version?: number | null; validation_status?: string | null; generation_status?: string | null; audience?: string | null };
 type TaskContextEvidenceOption = { id: string; label: string; source_type?: string | null; epistemic_status?: string | null; status: string; availability: string; occurred_at?: string | null; recorded_at?: string | null };
 type TaskContextRevision = { revision: number; actor_caregiver_id?: string | null; change_reason?: string | null; created_at: string; snapshot: { task_statement?: string; expectations?: TaskContextExpectation[]; context_note?: string | null } };
 type TaskContextIntelligence = {
@@ -347,7 +347,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
     setExpectations((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item));
   }
 
-  function sourceTimeLabel(occurredAt?: string | null, recordedAt?: string | null) {
+  function sourceTimeLabel(occurredAt?: string | null, recordedAt?: string | null, scheduledAt?: string | null, eventTimeText?: string | null) {
     const format = (value?: string | null) => {
       if (!value) return null;
       const date = new Date(value);
@@ -355,10 +355,14 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
     };
     const occurred = format(occurredAt);
     const recorded = format(recordedAt);
-    if (occurred && recorded) return "Care time " + occurred + " · saved " + recorded;
-    if (occurred) return "Care time " + occurred;
-    if (recorded) return "Saved " + recorded + " · care time not recorded";
-    return "Care time not recorded";
+    const scheduled = format(scheduledAt);
+    const eventTime = eventTimeText?.trim();
+    const parts = [
+      occurred ? "Care time " + occurred : eventTime ? "Care time reported as " + eventTime : "Care time not recorded",
+      scheduled ? "Scheduled " + scheduled : null,
+      recorded ? "Saved " + recorded : null,
+    ].filter(Boolean);
+    return parts.join(" · ");
   }
 
   function addExpectation() {
@@ -452,7 +456,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
             ? <ul>{record.context_sources.map((source) => <li key={source.type + ":" + source.id}>
                 {source.label || source.type.replaceAll("_", " ")} · {source.status || source.epistemic_status || source.availability}
                 {source.validation_status && <small> · Validation: {source.validation_status.replaceAll("_", " ")}</small>}
-                <small style={{ display: "block" }}>{sourceTimeLabel(source.occurred_at, source.recorded_at)}</small>
+                <small style={{ display: "block" }}>{sourceTimeLabel(source.occurred_at, source.recorded_at, source.scheduled_at, source.event_time_text)}</small>
               </li>)}</ul>
             : <p>No linked care sources have been identified yet.</p>}
           <strong>Add a saved note or document as context</strong>
