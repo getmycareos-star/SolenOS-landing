@@ -279,10 +279,11 @@ export function MedicationContinuityPanel() {
     draftKey: string,
     defaults: { confirmed_status: string; confirmation_source: "prescriber" | "pharmacist"; confirmation_details: string; confirmed_instructions: Record<string, string> },
     requiredFields: string[],
+    requiresStatusConfirmation: boolean,
   ) => {
     const draft = reviewDrafts[draftKey] || defaults;
-    if (!draft.confirmed_status) {
-      setError("Choose the medication status the doctor or pharmacist confirmed.");
+    if (requiresStatusConfirmation && !draft.confirmed_status) {
+      setError("Choose the medicine status the doctor or pharmacist confirmed.");
       return;
     }
     if (draft.confirmation_details.trim().length < 8) {
@@ -301,9 +302,9 @@ export function MedicationContinuityPanel() {
     try {
       await ensureAnonymousSession();
       await postJSON(
-        `/care-continuity/medications/${encodeURIComponent(medicationId)}/change-questions/${encodeURIComponent(questionId)}/review`,
+        `/care-continuity/medications/${encodeURIComponent(medicationId)}/${requiresStatusConfirmation ? "change-questions" : "instruction-questions"}/${encodeURIComponent(questionId)}/review`,
         {
-          confirmed_status: draft.confirmed_status,
+          ...(requiresStatusConfirmation ? { confirmed_status: draft.confirmed_status } : {}),
           confirmation_source: draft.confirmation_source,
           confirmation_details: draft.confirmation_details.trim(),
           confirmed_instructions: Object.fromEntries(
@@ -370,12 +371,14 @@ export function MedicationContinuityPanel() {
                     const draftKey = item.medication_id + ":" + question.question_id;
                     const draft = reviewDrafts[draftKey] || {
                       // Never preselect a medication status. The caregiver
-                      // must explicitly choose what the doctor or pharmacist confirmed.
+                      // must explicitly choose it when the reported change is a status change.
                       confirmed_status: "",
                       confirmation_source: "prescriber" as const,
                       confirmation_details: "",
                       confirmed_instructions: {},
                     };
+                    const reportedChangeKinds = question.reported_change_kinds || [];
+                    const requiresStatusConfirmation = reportedChangeKinds.length === 0 || reportedChangeKinds.some((kind) => kind !== "medication_instruction_change_reported");
                     const instructionLabels: Record<string, string> = {
                       dose: "New dose",
                       strength: "New strength",
@@ -396,20 +399,22 @@ export function MedicationContinuityPanel() {
                         {(question.source_fields || []).length > 0 && (
                           <small>Information being checked: {(question.source_fields || []).map((field) => FIELD_LABELS[field] || field.replace(/_/g, " ")).join(", ")}.</small>
                         )}
-                        <label>
-                          Status the doctor or pharmacist confirmed
-                          <select
-                            value={draft.confirmed_status}
-                            onChange={(event) => updateReviewDraft(draftKey, draft, { confirmed_status: event.target.value })}
-                          >
-                            <option value="" disabled>Choose what they confirmed</option>
-                            <option value="active">Currently being taken</option>
-                            <option value="discontinued">Discontinued</option>
-                            <option value="stopped">Stopped</option>
-                            <option value="held">Temporarily held</option>
-                            <option value="paused">Paused</option>
-                          </select>
-                        </label>
+                        {requiresStatusConfirmation && (
+                          <label>
+                            Medicine status the doctor or pharmacist confirmed
+                            <select
+                              value={draft.confirmed_status}
+                              onChange={(event) => updateReviewDraft(draftKey, draft, { confirmed_status: event.target.value })}
+                            >
+                              <option value="" disabled>Choose what they confirmed</option>
+                              <option value="active">Currently being taken</option>
+                              <option value="discontinued">Discontinued</option>
+                              <option value="stopped">Stopped</option>
+                              <option value="held">Temporarily held</option>
+                              <option value="paused">Paused</option>
+                            </select>
+                          </label>
+                        )}
                         <label>
                           Who confirmed this?
                           <select
@@ -450,7 +455,7 @@ export function MedicationContinuityPanel() {
                         <button
                           type="button"
                           disabled={reviewingMedicationId === draftKey}
-                          onClick={() => void confirmMedicationChange(item.medication_id, question.question_id, draftKey, draft, question.required_fields || [])}
+                          onClick={() => void confirmMedicationChange(item.medication_id, question.question_id, draftKey, draft, question.required_fields || [], requiresStatusConfirmation)}
                         >
                           {reviewingMedicationId === draftKey ? "Saving…" : "Save confirmed information"}
                         </button>
