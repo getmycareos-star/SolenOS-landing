@@ -124,6 +124,12 @@ assert.match(page, /expected_revision: record\?\.revision \?\? null/,
   "caregiver outcome edits must use optimistic revision control");
 assert.match(page, /evidence-options\?limit=75/,
   "the expectation editor must offer saved, person-scoped evidence choices");
+assert.match(page, /Related care information[\s\S]*?Add a saved note or document as context/,
+  "caregivers must select readable source records rather than type internal source IDs");
+assert.doesNotMatch(page, /Use source type followed by a colon and its saved ID/,
+  "internal source identifiers must not be exposed as a caregiver workflow");
+assert.match(page, /contextRefs\.length >= 50/,
+  "the context editor must enforce the backend's maximum source-reference count");
 assert.match(page, /status === "satisfied" && !item\.evidence_ids\.length/,
   "an outcome cannot be marked supported without explicit saved evidence");
 assert.match(page, /window\.addEventListener\("careRecordUpdated", refreshTaskContext\)/,
