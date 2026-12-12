@@ -213,6 +213,7 @@ try {
   const owner = await createReviewedMedication("Medication continuity E2E owner", ownerMedication);
   const other = await createReviewedMedication("Medication continuity E2E other", otherMedication);
   const doseMedication = await addReviewedMedication(owner.token, ownerDoseMedication);
+  const genericMedication = await addReviewedMedication(owner.token, `SolenOS E2E generic medicine ${suffix}`);
   await recordAdministrationAndSupplyReports(owner, owner);
   const unmatchedMedicationName = `SolenOS E2E unmatched medicine ${suffix}`;
   const unmatchedQuestion = await createUnmatchedMedicationReport(owner, unmatchedMedicationName);
@@ -232,6 +233,11 @@ try {
     `Dose changed to 10 mg once daily for ${ownerDoseMedication}.`,
     "dose-change",
     ["dose"],
+  );
+  const genericInstructionQuestion = await createAppointmentMedicationQuestion(
+    { ...owner, ...genericMedication },
+    `A new prescription was issued for ${genericMedication.medicationName}. Please confirm the exact instructions.`,
+    "generic-instruction",
   );
 
   const ownerView = await openCareInformation(owner);
@@ -279,6 +285,20 @@ try {
   await doseCard.getByText("10 mg once daily", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
   await doseCard.getByText("Reported status: active", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
 
+  const genericCard = ownerView.page.locator(".medication-continuity-panel__item").filter({ hasText: genericMedication.medicationName });
+  await genericCard.getByText("Check this medicine change", { exact: true }).click();
+  assert.equal(await genericCard.getByLabel("Medicine status the doctor or pharmacist confirmed").count(), 0,
+    "a generic instruction-only report must not ask for medicine status");
+  await genericCard.getByLabel("Which medicine instruction did they confirm?").selectOption("dose");
+  await genericCard.getByLabel("New dose confirmed").fill("10 mg once daily");
+  await genericCard.getByLabel("Who confirmed this?").selectOption("prescriber");
+  await genericCard.getByLabel("What did they confirm?").fill(
+    "The prescriber confirmed the new prescription uses 10 mg once daily.",
+  );
+  await genericCard.getByRole("button", { name: "Save confirmed information" }).click();
+  await genericCard.getByText("10 mg once daily", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
+  await genericCard.getByText("Reported status: active", { exact: true }).waitFor({ state: "visible", timeout: 30000 });
+
   const unmatchedSection = ownerView.page.getByRole("region", { name: "Medicine changes not linked to a medicine record" });
   await unmatchedSection.getByText(unmatchedMedicationName, { exact: true }).waitFor({ state: "visible", timeout: 30000 });
   await unmatchedSection.getByLabel("Choose the matching medicine record").selectOption(unmatchedMedication.payload.medication_id);
@@ -308,6 +328,7 @@ try {
     "completed medication reviews must leave the unresolved review queue");
   assert.ok(stopQuestion.question.includes(ownerMedication));
   assert.ok(doseQuestion.question.includes(ownerDoseMedication));
+  assert.ok(genericInstructionQuestion.question.includes(genericMedication.medicationName));
   assert.ok(unmatchedQuestion.question.includes(unmatchedMedicationName));
   assert.equal(await ownerView.page.getByRole("heading", { name: otherMedication }).count(), 0,
     "the medication panel must not display another person's medication");
