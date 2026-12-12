@@ -471,7 +471,7 @@ export default function PluginsPage() {
                   {event.description && <p className="mt-2 whitespace-pre-wrap text-xs leading-5 text-slate-600">{event.description}</p>}
                   {event.schedule_conflicts && event.schedule_conflicts.length > 0 && <div className="mt-2 rounded-md border border-amber-200 bg-amber-50 p-3" role="status">
                     <p className="text-xs font-medium text-amber-900">This time overlaps another calendar event.</p>
-                    {event.schedule_conflicts.map(conflict => <p key={conflict.event_id} className="mt-1 text-xs text-amber-800">{new Date(conflict.start_at).toLocaleString()} – {new Date(conflict.end_at).toLocaleTimeString()}</p>)}
+                    {event.schedule_conflicts.map(conflict => <p key={conflict.event_id} className="mt-1 text-xs text-amber-800">Your local time: {new Date(conflict.start_at).toLocaleString()} – {new Date(conflict.end_at).toLocaleTimeString()}</p>)}
                     <p className="mt-1 text-xs text-amber-800">This is a scheduling overlap only. SolenOS does not assume either event is a care commitment or that the appointments conflict in practice.</p>
                   </div>}
                   <button type="button" onClick={() => void toggleEventHistory(event.id)} disabled={historyLoading[event.id]} className="mt-2 text-xs font-medium text-emerald-800 underline disabled:opacity-50">{historyLoading[event.id] ? "Loading saved versions…" : historyOpen[event.id] ? "Hide event changes" : "View saved event versions"}</button>
