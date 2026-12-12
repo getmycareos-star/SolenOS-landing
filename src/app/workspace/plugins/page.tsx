@@ -55,7 +55,16 @@ export default function PluginsPage() {
       await ensureAnonymousSession();
       const result = await getJSON("/plugins") as { plugins?: Plugin[] };
       const current = result.plugins?.find((item) => item.id === "google_calendar") ?? null;
-      setPlugin(current);
+      // Fail closed: a missing registry entry is not permission to initiate OAuth.
+      setPlugin(current ?? {
+        id: "google_calendar",
+        name: "Google Calendar",
+        description: "",
+        status: "unavailable",
+        available: false,
+        unavailable_reason: "registry_unavailable",
+        access_mode: "read_only",
+      });
       if (current?.status === "connected") {
         const [calendarResult, permissionResult, activityResult, appointmentResult] = await Promise.all([
           getJSON("/plugins/google/calendars") as Promise<{ calendars?: Calendar[] }>,
@@ -76,7 +85,22 @@ export default function PluginsPage() {
         setAppointments([]);
       }
     } catch {
-      setError("We couldn't load connected apps. Check your connection and try again.");
+      setPlugin({
+        id: "google_calendar",
+        name: "Google Calendar",
+        description: "",
+        status: "unavailable",
+        available: false,
+        unavailable_reason: "registry_unavailable",
+        access_mode: "read_only",
+      });
+      setCalendars([]);
+      setPermissions([]);
+      setEvents([]);
+      setSyncStatus(null);
+      setActivity([]);
+      setAppointments([]);
+      setError("Connected apps are unavailable right now. Google Calendar cannot be connected or synchronized.");
     } finally {
       setLoading(false);
     }
@@ -94,7 +118,7 @@ export default function PluginsPage() {
           await ensureAnonymousSession();
           const registry = await getJSON("/plugins") as { plugins?: Plugin[] };
           const current = registry.plugins?.find((item) => item.id === "google_calendar");
-          if (current?.available === false) {
+          if (current?.available !== true) {
             window.history.replaceState({}, "", window.location.pathname);
             setNotice("Google Calendar is temporarily unavailable. No connection was made.");
             await load();
@@ -141,6 +165,7 @@ export default function PluginsPage() {
   }, [load]);
 
   const connect = async () => {
+    if (plugin?.available !== true || plugin.status === "unavailable") return;
     setWorking(true);
     setError("");
     try {
@@ -345,11 +370,11 @@ export default function PluginsPage() {
               </p>
             </div>
             <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
-              {plugin?.available === false ? "Temporarily unavailable" : plugin?.status === "connected" ? "Connected" : plugin?.status === "reauth_required" ? "Reconnect needed" : "Not connected"}
+              {plugin?.available !== true ? "Temporarily unavailable" : plugin?.status === "connected" ? "Connected" : plugin?.status === "reauth_required" ? "Reconnect needed" : "Not connected"}
             </span>
           </div>
 
-          {plugin?.available === false ? (
+          {plugin?.available !== true ? (
             <p className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm leading-6 text-slate-600">
               Google Calendar is temporarily paused and cannot be connected or synchronized right now. Your SolenOS care records and other features remain available. No Google authorization is being requested.
             </p>
