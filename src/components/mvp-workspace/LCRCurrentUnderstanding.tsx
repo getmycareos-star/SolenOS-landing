@@ -2270,7 +2270,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                         <p className="lcr-entry-status">A substantial change in the recorded level of help needs human review. Its clinical urgency has not been assessed here.</p>
                       )}
                       {profile.observations_compared && profile.observations_compared > 0 && (
-                        <small>Compared using {profile.observations_compared} recorded observations in this retrieved sample.</small>
+                        <small>Compared using {profile.observations_compared} recorded observations in these retrieved records.</small>
                       )}
                       {profile.current?.observer_label && (
                         <small>Observed by: {profile.current.observer_label}</small>
