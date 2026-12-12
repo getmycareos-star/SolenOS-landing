@@ -335,7 +335,20 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
 
   useEffect(() => {
     const refreshTaskContext = () => {
+      // Clear person-scoped material before reloading. If the new scope cannot
+      // be read, never leave the previous person's sources in the editor.
       setRecord(null);
+      setContextOptions([]);
+      setEvidenceOptions([]);
+      setAssignableMembers([]);
+      setContextRefs([]);
+      setExpectations([]);
+      setHistory([]);
+      setTask("");
+      setContext("");
+      setOwnerId("");
+      setDueAt("");
+      setMessage("");
       setLoading(true);
     };
     window.addEventListener("careResponsibilitiesChanged", refreshTaskContext);
