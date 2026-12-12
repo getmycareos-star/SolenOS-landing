@@ -65,7 +65,7 @@ export default function PluginsPage() {
         unavailable_reason: "registry_unavailable",
         access_mode: "read_only",
       });
-      if (current?.status === "connected") {
+      if (current?.available === true && current.status === "connected") {
         const [calendarResult, permissionResult, activityResult, appointmentResult] = await Promise.all([
           getJSON("/plugins/google/calendars") as Promise<{ calendars?: Calendar[] }>,
           getJSON("/cuaf/permissions") as Promise<{ items?: Permission[] }>,
@@ -81,6 +81,9 @@ export default function PluginsPage() {
         setPermissions([]);
         setEvents([]);
         setSyncStatus(null);
+        setSelectedCalendar("");
+        setEventHistories({});
+        setHistoryOpen({});
         setActivity([]);
         setAppointments([]);
       }
@@ -98,6 +101,9 @@ export default function PluginsPage() {
       setPermissions([]);
       setEvents([]);
       setSyncStatus(null);
+      setSelectedCalendar("");
+      setEventHistories({});
+      setHistoryOpen({});
       setActivity([]);
       setAppointments([]);
       setError("Connected apps are unavailable right now. Google Calendar cannot be connected or synchronized.");
