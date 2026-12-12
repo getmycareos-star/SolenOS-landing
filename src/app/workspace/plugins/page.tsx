@@ -8,6 +8,7 @@ type Calendar = { id: string; name: string; primary: boolean; access_role: strin
 type Permission = { id: string; integration: string; capability: string; resource_scope: Record<string, unknown>; expires_at?: string | null; revoked_at?: string | null };
 type CalendarEvent = { id: string; title: string; description?: string; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; start_at?: string | null; end_at?: string | null; location?: string; status: string; classification: string; confidence: string; classification_evidence: Array<{ field?: string; evidence_type?: string }>; understanding_status: string; caregiver_confirmed_category?: string | null; requires_clarification: boolean; appointment_id?: string | null; verification: string };
 type AppointmentOption = { id: string; title: string; scheduled_at?: string | null; status: string; location?: string | null };
+type CalendarEventVersion = { version: number; recorded_at?: string | null; title: string; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; location?: string; status: string; verification: string };
 const EVENT_CATEGORIES = [
   ["medical_appointment", "Medical appointment"],
   ["medication_related", "Medication-related"],
@@ -37,6 +38,9 @@ export default function PluginsPage() {
   const [eventCategoryDrafts, setEventCategoryDrafts] = useState<Record<string, string>>({});
   const [appointments, setAppointments] = useState<AppointmentOption[]>([]);
   const [appointmentDrafts, setAppointmentDrafts] = useState<Record<string, string>>({});
+  const [eventHistories, setEventHistories] = useState<Record<string, CalendarEventVersion[]>>({});
+  const [historyOpen, setHistoryOpen] = useState<Record<string, boolean>>({});
+  const [historyLoading, setHistoryLoading] = useState<Record<string, boolean>>({});
   const [activity, setActivity] = useState<Activity[]>([]);
   const [selectedCalendar, setSelectedCalendar] = useState("");
   const [loading, setLoading] = useState(true);
@@ -198,6 +202,25 @@ export default function PluginsPage() {
       setError("We couldn't save your event understanding. Please try again.");
     } finally {
       setWorking(false);
+    }
+  };
+
+  const toggleEventHistory = async (eventId: string) => {
+    if (historyOpen[eventId]) {
+      setHistoryOpen(current => ({ ...current, [eventId]: false }));
+      return;
+    }
+    setHistoryOpen(current => ({ ...current, [eventId]: true }));
+    if (eventHistories[eventId]) return;
+    setHistoryLoading(current => ({ ...current, [eventId]: true }));
+    try {
+      const result = await getJSON(`/calendar-intelligence/events/${encodeURIComponent(eventId)}/history`) as { versions?: CalendarEventVersion[] };
+      setEventHistories(current => ({ ...current, [eventId]: result.versions ?? [] }));
+    } catch {
+      setError("We couldn't load this event's saved change history.");
+      setHistoryOpen(current => ({ ...current, [eventId]: false }));
+    } finally {
+      setHistoryLoading(current => ({ ...current, [eventId]: false }));
     }
   };
 
@@ -375,6 +398,16 @@ export default function PluginsPage() {
                   <p className="mt-1 text-sm text-slate-600">{eventDate(event.start)}</p>
                   {event.location && <p className="mt-1 text-xs text-slate-500">{event.location}</p>}
                   {event.description && <p className="mt-2 whitespace-pre-wrap text-xs leading-5 text-slate-600">{event.description}</p>}
+                  <button type="button" onClick={() => void toggleEventHistory(event.id)} disabled={historyLoading[event.id]} className="mt-2 text-xs font-medium text-emerald-800 underline disabled:opacity-50">{historyLoading[event.id] ? "Loading saved versions…" : historyOpen[event.id] ? "Hide event changes" : "View saved event versions"}</button>
+                  {historyOpen[event.id] && <div className="mt-2 rounded-md border border-slate-200 p-3">
+                    {(eventHistories[event.id] || []).map(version => <div key={version.version} className="border-b border-slate-100 py-2 last:border-0">
+                      <p className="text-xs font-medium text-slate-700">Saved version {version.version}{version.recorded_at ? ` · ${new Date(version.recorded_at).toLocaleString()}` : ""}</p>
+                      <p className="mt-1 text-xs text-slate-600">{version.title} · {eventDate(version.start)}</p>
+                      {version.location && <p className="text-xs text-slate-500">{version.location}</p>}
+                      <p className="text-xs text-slate-500">Provider status: {version.status} · external and unverified</p>
+                    </div>)}
+                    {(eventHistories[event.id] || []).length <= 1 && <p className="text-xs text-slate-500">Only the initial version has been saved. No provider changes are recorded yet.</p>}
+                  </div>}
                   <p className="mt-2 text-xs text-slate-500">SolenOS suggestion: {EVENT_CATEGORIES.find(([key]) => key === suggested)?.[1] || "Not sure"} · {event.confidence} confidence</p>
                   {event.classification_evidence.length > 0 && <p className="mt-1 text-xs text-slate-500">Suggested from: {Array.from(new Set(event.classification_evidence.map(item => item.field).filter(Boolean))).join(", ")}. Please check the event details before confirming.</p>}
                   {confirmed ? (
