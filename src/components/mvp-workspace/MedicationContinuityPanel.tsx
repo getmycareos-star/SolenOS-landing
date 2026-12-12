@@ -702,7 +702,7 @@ export function MedicationContinuityPanel() {
                       <summary>Related medicine information from the same document</summary>
                       {(record.linked_medication_assertions || []).slice(0, 6).map((link) => (
                         <p key={link.assertion_id}>
-                          {link.field.replace(/_/g, " ")}: {link.reported_value}. Source: {link.source_label}. Status: {link.assertion_status.replace(/_/g, " ")}.
+                          {FIELD_LABELS[link.field] || "Medicine information"}: {link.reported_value}. Source: {link.source_label}. Status: {link.assertion_status.replace(/_/g, " ")}.
                         </p>
                       ))}
                       <small>These links come from shared document evidence. They do not confirm that the instructions are current or correct.</small>
