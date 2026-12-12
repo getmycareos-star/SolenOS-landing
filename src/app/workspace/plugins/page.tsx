@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ensureAnonymousSession, getJSON, postJSON, deleteJSON } from "@/api/client";
 
-type Plugin = { id: string; name: string; description: string; status: string; access_mode: string; connected_at?: string | null; last_sync_at?: string | null };
+type Plugin = { id: string; name: string; description: string; status: string; available?: boolean; unavailable_reason?: string; access_mode: string; connected_at?: string | null; last_sync_at?: string | null };
 type Calendar = { id: string; name: string; primary: boolean; access_role: string };
 type Permission = { id: string; integration: string; capability: string; resource_scope: Record<string, unknown>; expires_at?: string | null; revoked_at?: string | null };
 type CalendarEvent = { id: string; title: string; description?: string; start: { dateTime?: string; date?: string }; end: { dateTime?: string; date?: string }; start_at?: string | null; end_at?: string | null; location?: string; status: string; classification: string; confidence: string; classification_evidence: Array<{ field?: string; evidence_type?: string }>; understanding_status: string; caregiver_confirmed_category?: string | null; requires_clarification: boolean; appointment_id?: string | null; verification: string };
@@ -89,6 +89,24 @@ export default function PluginsPage() {
       const code = params.get("code");
       const state = params.get("state");
       const providerError = params.get("error");
+      if (code || state || providerError) {
+        try {
+          await ensureAnonymousSession();
+          const registry = await getJSON("/plugins") as { plugins?: Plugin[] };
+          const current = registry.plugins?.find((item) => item.id === "google_calendar");
+          if (current?.available === false) {
+            window.history.replaceState({}, "", window.location.pathname);
+            setNotice("Google Calendar is temporarily unavailable. No connection was made.");
+            await load();
+            return;
+          }
+        } catch {
+          window.history.replaceState({}, "", window.location.pathname);
+          setError("Google Calendar is unavailable. No connection was made.");
+          await load();
+          return;
+        }
+      }
       if (!code && !state && !providerError) {
         await load();
         return;
@@ -331,7 +349,11 @@ export default function PluginsPage() {
             </span>
           </div>
 
-          {plugin?.status !== "connected" ? (
+          {plugin?.available === false ? (
+            <p className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm leading-6 text-slate-600">
+              Google Calendar is temporarily paused and cannot be connected or synchronized right now. Your SolenOS care records and other features remain available. No Google authorization is being requested.
+            </p>
+          ) : plugin?.status !== "connected" ? (
             <button type="button" disabled={working} onClick={connect} className="mt-5 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50">
               {working ? "Connecting…" : plugin?.status === "reauth_required" ? "Reconnect Google Calendar" : "Connect Google Calendar"}
             </button>
