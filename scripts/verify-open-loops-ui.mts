@@ -6,6 +6,14 @@ const careContinuity = fs.readFileSync("src/components/mvp-workspace/LCRCurrentU
 const appointmentWorkspace = fs.readFileSync("src/components/workflows/DetailedAppointmentWorkspace.tsx", "utf8");
 const caregiverLanguage = fs.readFileSync("src/lib/caregiver-language.ts", "utf8");
 const responsibilitiesPanel = fs.readFileSync("src/components/workflows/CareResponsibilitiesPanel.tsx", "utf8");
+const careInformationPage = fs.readFileSync("src/app/workspace/care-continuity/page.tsx", "utf8");
+const crossProductViews = [
+  "src/app/workspace/daily-care/page.tsx",
+  "src/app/workspace/appointments/page.tsx",
+  "src/app/workspace/documents/page.tsx",
+  "src/app/workspace/handoffs/page.tsx",
+  "src/components/workflows/AICompanion.tsx",
+].map((path) => fs.readFileSync(path, "utf8")).join("\n");
 const allCareViews = page + "\n" + careContinuity;
 
 const required: Array<[string, RegExp]> = [
@@ -126,6 +134,10 @@ assert.match(responsibilitiesPanel, /dependencies\?\.map/,
   "the shared responsibility summary must show prerequisite status");
 assert.match(responsibilitiesPanel, /owner_assignment_active === false/,
   "the shared responsibility summary must flag an inactive assigned caregiver");
+assert.match(careInformationPage, /<CareResponsibilitiesPanel \/>/,
+  "the central Care Record must surface the shared responsibility intelligence layer");
+assert.match(crossProductViews, /CareResponsibilitiesPanel/,
+  "Daily Care, Appointments, Documents, Handoffs and Companion must consume the same responsibility board");
 
 console.log("FOLLOW_UPS_UI_CONTRACT=PASS");
 console.log(`Assertions=${required.length + 3}`);
