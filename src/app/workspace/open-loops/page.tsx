@@ -253,6 +253,7 @@ type TaskContextIntelligence = {
   task_statement?: string;
   context_note?: string | null;
   context_refs?: TaskContextReference[];
+  inherited_context_refs?: TaskContextReference[];
   expectations?: TaskContextExpectation[];
   owner_caregiver_id?: string | null;
   due_at?: string | null;
@@ -268,6 +269,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
   const [context, setContext] = useState("");
   const [expectations, setExpectations] = useState<TaskContextExpectation[]>([]);
   const [contextRefs, setContextRefs] = useState<TaskContextReference[]>([]);
+  const [inheritedContextRefs, setInheritedContextRefs] = useState<TaskContextReference[]>([]);
   const [assignableMembers, setAssignableMembers] = useState<Array<{ caregiver_id: string; name: string }>>([]);
   const [evidenceOptions, setEvidenceOptions] = useState<TaskContextEvidenceOption[]>([]);
   const [contextOptions, setContextOptions] = useState<TaskContextSource[]>([]);
@@ -315,6 +317,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
           status: "pending", evidence_ids: [], rationale: null,
         }]);
         setContextRefs(data.context_refs || []);
+        setInheritedContextRefs(data.inherited_context_refs || []);
         setOwnerId(data.owner_caregiver_id || "");
         setDueAt(data.due_at ? (() => {
           const date = new Date(data.due_at as string);
@@ -342,6 +345,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
       setEvidenceOptions([]);
       setAssignableMembers([]);
       setContextRefs([]);
+      setInheritedContextRefs([]);
       setExpectations([]);
       setHistory([]);
       setTask("");
@@ -430,6 +434,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
         change_reason: "Caregiver reviewed the responsibility, context and outcome criteria.",
       }) as TaskContextIntelligence;
       setRecord(saved);
+      setInheritedContextRefs(saved.inherited_context_refs || []);
       setExpectations(saved.expectations || normalizedExpectations);
       try {
         const updatedHistory = await getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence/history");
@@ -485,16 +490,17 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
           <p>Choose from notes, documents, care events, questions, contradictions, handoffs and related care records already saved for this person.</p>
           {contextOptions.slice(0, showAllContextOptions ? 100 : 30).map((source) => {
             const selected = contextRefs.some((ref) => ref.type === source.type && ref.id === source.id);
+            const inherited = inheritedContextRefs.some((ref) => ref.type === source.type && ref.id === source.id);
             return <label key={"context-" + source.type + "-" + source.id} style={{ display: "flex", gap: 8, alignItems: "flex-start", margin: "8px 0" }}>
               <input
                 type="checkbox"
                 checked={selected}
-                disabled={!selected && contextRefs.length >= 50}
+                disabled={inherited || (!selected && contextRefs.length >= 50)}
                 onChange={(event) => setContextRefs((current) => event.target.checked
                   ? [...current, { type: source.type, id: source.id }]
                   : current.filter((ref) => !(ref.type === source.type && ref.id === source.id)))}
               />
-              <span>{source.label || source.type.replaceAll("_", " ")} <small>({source.availability === "available" ? source.epistemic_status || source.status || source.type.replaceAll("_", " ") : source.availability.replaceAll("_", " ")})</small><small style={{ display: "block" }}>{sourceTimeLabel(source.occurred_at, source.recorded_at, source.scheduled_at, source.event_time_text)}</small></span>
+              <span>{source.label || source.type.replaceAll("_", " ")} <small>({inherited ? "Linked from this responsibility" : source.availability === "available" ? source.epistemic_status || source.status || source.type.replaceAll("_", " ") : source.availability.replaceAll("_", " ")})</small><small style={{ display: "block" }}>{sourceTimeLabel(source.occurred_at, source.recorded_at, source.scheduled_at, source.event_time_text)}</small></span>
             </label>;
           })}
           {contextOptions.length > 30 && <button type="button" className="followup-text-button" onClick={() => setShowAllContextOptions((value) => !value)}>{showAllContextOptions ? "Show fewer sources" : "Show all " + Math.min(contextOptions.length, 100) + " saved sources"}</button>}
