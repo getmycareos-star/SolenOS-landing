@@ -160,7 +160,7 @@ export default function CareResponsibilitiesPanel() {
     <section className="care-responsibilities-panel" aria-labelledby="care-responsibilities-title">
       <div className="care-responsibilities-panel__header">
         <div>
-          <p className="care-responsibilities-panel__eyebrow">CARE CONTINUITY</p>
+          <p className="care-responsibilities-panel__eyebrow">CARE RESPONSIBILITIES</p>
           <h2 id="care-responsibilities-title">Responsibilities in progress</h2>
           <p>{total} saved {total === 1 ? "responsibility" : "responsibilities"} across the care journey. Actions are not treated as completed outcomes.</p>
         </div>

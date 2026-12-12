@@ -547,7 +547,7 @@ export default function PluginsPage() {
         </section>
       )}
       <p className="mt-5 text-xs leading-5 text-slate-500">
-        SolenOS requests read-only Google Calendar access. Calendar access is approved separately for each calendar and expires after 90 days unless renewed. Sync stores encrypted external event details and change history for this care workspace. Confirming an event category records your understanding only; it does not create or change a Living Care Record assertion. Disconnecting revokes all calendar permissions.
+        SolenOS can see events on the calendars you choose to connect, but it cannot change them. You choose each calendar separately. Your approval lasts 90 days; you can renew it if you want to keep sharing. Calendar details and changes are stored securely with this care workspace. Confirming an event type records your understanding; it does not add a confirmed fact to the care record. You can disconnect a calendar at any time to stop sharing it.
       </p>
     </main>
   );
