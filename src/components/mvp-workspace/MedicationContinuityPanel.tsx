@@ -440,7 +440,7 @@ export function MedicationContinuityPanel() {
                                 value={genericInstructionField}
                                 onChange={(event) => updateReviewDraft(draftKey, draft, {
                                   confirmed_instructions: event.target.value
-                                    ? { [event.target.value]: genericInstructionValue }
+                                    ? { [event.target.value]: "" }
                                     : {},
                                 })}
                               >
