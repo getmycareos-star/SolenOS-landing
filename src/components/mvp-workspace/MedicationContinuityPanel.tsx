@@ -291,6 +291,10 @@ export function MedicationContinuityPanel() {
       return;
     }
     const missingFields = requiredFields.filter((field) => !draft.confirmed_instructions?.[field]?.trim());
+    if (!requiresStatusConfirmation && requiredFields.length === 0 && !Object.values(draft.confirmed_instructions || {}).some((value) => value.trim())) {
+      setError("Choose the medicine instruction the doctor or pharmacist confirmed.");
+      return;
+    }
     if (missingFields.length > 0) {
       setError("Enter the confirmed " + missingFields.join(", ") + " before saving this medication change.");
       return;
@@ -392,6 +396,8 @@ export function MedicationContinuityPanel() {
                       effective_to: "End date",
                       pharmacy: "Pharmacy",
                     };
+                    const genericInstructionField = Object.keys(draft.confirmed_instructions || {})[0] || "";
+                    const genericInstructionValue = genericInstructionField ? draft.confirmed_instructions[genericInstructionField] || "" : "";
                     return (
                       <details key={question.question_id} className="medication-continuity-panel__section">
                         <summary>Check this medicine change</summary>
@@ -426,6 +432,40 @@ export function MedicationContinuityPanel() {
                             <option value="pharmacist">Pharmacist</option>
                           </select>
                         </label>
+                        {!requiresStatusConfirmation && (question.required_fields || []).length === 0 && (
+                          <>
+                            <label>
+                              Which medicine instruction did they confirm?
+                              <select
+                                value={genericInstructionField}
+                                onChange={(event) => updateReviewDraft(draftKey, draft, {
+                                  confirmed_instructions: event.target.value
+                                    ? { [event.target.value]: genericInstructionValue }
+                                    : {},
+                                })}
+                              >
+                                <option value="">Choose an instruction</option>
+                                {Object.entries(instructionLabels).map(([field, label]) => (
+                                  <option key={field} value={field}>{label}</option>
+                                ))}
+                              </select>
+                            </label>
+                            {genericInstructionField && (
+                              <label>
+                                {instructionLabels[genericInstructionField]} confirmed
+                                <textarea
+                                  value={genericInstructionValue}
+                                  onChange={(event) => updateReviewDraft(draftKey, draft, {
+                                    confirmed_instructions: { [genericInstructionField]: event.target.value },
+                                  })}
+                                  rows={2}
+                                  maxLength={240}
+                                  placeholder="Enter the exact instruction confirmed."
+                                />
+                              </label>
+                            )}
+                          </>
+                        )}
                         {(question.required_fields || []).filter((field) => instructionLabels[field]).map((field) => (
                           <label key={field}>
                             {instructionLabels[field]} (required)
