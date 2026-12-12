@@ -43,6 +43,16 @@ function medicationEventLabel(item: MedicationEventReport, fallback: string) {
   ].filter(Boolean).join(" · ");
 }
 
+function medicationChangeLabel(value: string) {
+  const labels: Record<string, string> = {
+    discontinuation_reported: "The report says the medicine was stopped",
+    restart_or_resumption_reported: "The report says the medicine was started again",
+    temporary_hold_reported: "The report says the medicine was put on hold",
+    medication_instruction_change_reported: "The report says the medicine instructions changed",
+  };
+  return labels[value] || "A medicine change was reported";
+}
+
 type MedicationIntelligence = {
   status?: string;
   medications?: Array<{
@@ -402,7 +412,7 @@ export function MedicationContinuityPanel() {
                       <details key={question.question_id} className="medication-continuity-panel__section">
                         <summary>Check this medicine change</summary>
                         <p>{question.question}</p>
-                        <p>Reported change: {(question.reported_change_kinds || []).map((value) => value.replace(/_/g, " ")).join(", ") || "not specified"}. Use this only after speaking with the doctor or pharmacist. Choose what they told you. This saves what you told us about that conversation. SolenOS has not checked the prescription itself.</p>
+                        <p>Reported change: {(question.reported_change_kinds || []).map(medicationChangeLabel).join("; ") || "not specified"}. Use this only after speaking with the doctor or pharmacist. Choose what they told you. This saves what you told us about that conversation. SolenOS has not checked the prescription itself.</p>
                         {(question.source_fields || []).length > 0 && (
                           <small>Information being checked: {(question.source_fields || []).map((field) => FIELD_LABELS[field] || field.replace(/_/g, " ")).join(", ")}.</small>
                         )}
@@ -538,7 +548,7 @@ export function MedicationContinuityPanel() {
                     <p><strong>{reportedName || "Medicine name not recorded"}</strong></p>
                     <p>{question.question}</p>
                     {(question.reported_change_kinds || []).length > 0 && (
-                      <small>Reported change: {(question.reported_change_kinds || []).map((value) => value.replace(/_/g, " ")).join(", ")}.</small>
+                      <small>Reported change: {(question.reported_change_kinds || []).map(medicationChangeLabel).join("; ")}.</small>
                     )}
                     {exactMatches.length > 0 ? (
                       <>
