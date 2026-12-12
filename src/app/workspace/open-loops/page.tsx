@@ -262,26 +262,12 @@ type TaskContextIntelligence = {
   evaluation?: { state: string; total: number; satisfied: number; not_applicable?: number; unresolved_expectation_ids: string[]; completion_is_proven: boolean; rule: string };
 };
 
-function parseTaskContextRefs(value: string): TaskContextReference[] {
-  const refs = new Map<string, TaskContextReference>();
-  for (const raw of value.split(",")) {
-    const token = raw.trim();
-    if (!token) continue;
-    const separator = token.indexOf(":");
-    const type = separator > 0 ? token.slice(0, separator).trim() : "evidence";
-    const id = separator > 0 ? token.slice(separator + 1).trim() : token;
-    if (!id) continue;
-    refs.set(type + ":" + id, { type, id });
-  }
-  return [...refs.values()];
-}
-
 function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
   const [record, setRecord] = useState<TaskContextIntelligence | null>(null);
   const [task, setTask] = useState("");
   const [context, setContext] = useState("");
   const [expectations, setExpectations] = useState<TaskContextExpectation[]>([]);
-  const [contextRefsText, setContextRefsText] = useState("");
+  const [contextRefs, setContextRefs] = useState<TaskContextReference[]>([]);
   const [assignableMembers, setAssignableMembers] = useState<Array<{ caregiver_id: string; name: string }>>([]);
   const [evidenceOptions, setEvidenceOptions] = useState<TaskContextEvidenceOption[]>([]);
   const [history, setHistory] = useState<TaskContextRevision[]>([]);
@@ -323,7 +309,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
           id: "outcome-1", outcome: "", acceptance_criteria: [],
           status: "pending", evidence_ids: [], rationale: null,
         }]);
-        setContextRefsText((data.context_refs || []).map((ref) => ref.type + ":" + ref.id).join(", "));
+        setContextRefs(data.context_refs || []);
         setOwnerId(data.owner_caregiver_id || "");
         setDueAt(data.due_at ? (() => {
           const date = new Date(data.due_at as string);
@@ -374,7 +360,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const refs = parseTaskContextRefs(contextRefsText);
+    const refs = contextRefs;
     const normalizedExpectations = expectations.map((item) => ({
       ...item,
       outcome: item.outcome.trim(),
@@ -445,9 +431,32 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
         </select>
         <label htmlFor={"tce-due-" + loop.id}>When should this be addressed? (optional)</label>
         <input id={"tce-due-" + loop.id} type="datetime-local" value={dueAt} onChange={(event) => setDueAt(event.target.value)} />
-        <label htmlFor={"tce-context-refs-" + loop.id}>Related saved care sources</label>
-        <input id={"tce-context-refs-" + loop.id} value={contextRefsText} onChange={(event) => setContextRefsText(event.target.value)} placeholder="evidence:ID, care_event:ID, appointment:ID, appointment_workspace:ID" />
-        <p>Use source type followed by a colon and its saved ID. Related sources explain the situation; they do not prove an outcome.</p>
+        <fieldset className="followup-detail">
+          <legend>Related care information</legend>
+          <p>These saved records explain the situation. They do not, by themselves, prove that an intended outcome has happened.</p>
+          {record?.context_sources && record.context_sources.length > 0
+            ? <ul>{record.context_sources.map((source) => <li key={source.type + ":" + source.id}>
+                {source.label || source.type.replaceAll("_", " ")} · {source.status || source.epistemic_status || source.availability}
+              </li>)}</ul>
+            : <p>No linked care sources have been identified yet.</p>}
+          <strong>Add a saved note or document as context</strong>
+          {evidenceOptions.slice(0, 20).map((source) => {
+            const selected = contextRefs.some((ref) => ref.type === "evidence" && ref.id === source.id);
+            return <label key={"context-" + source.id} style={{ display: "flex", gap: 8, alignItems: "flex-start", margin: "8px 0" }}>
+              <input
+                type="checkbox"
+                checked={selected}
+                disabled={!selected && contextRefs.length >= 50}
+                onChange={(event) => setContextRefs((current) => event.target.checked
+                  ? [...current, { type: "evidence", id: source.id }]
+                  : current.filter((ref) => !(ref.type === "evidence" && ref.id === source.id)))}
+              />
+              <span>{source.label} <small>({source.availability === "available" ? source.epistemic_status || source.status : source.availability.replaceAll("_", " ")})</small></span>
+            </label>;
+          })}
+          {evidenceOptions.length > 20 && <p>Showing the 20 most recent saved sources. More can be linked from the Documents or Care Record view.</p>}
+          {contextRefs.length >= 50 && <p>You have reached the maximum of 50 linked context sources for this responsibility.</p>}
+        </fieldset>
         <div className="followup-actions">
           <strong>Intended outcomes and success conditions</strong>
           <button type="button" className="followup-text-button" onClick={addExpectation} disabled={expectations.length >= 30}>Add another outcome</button>
