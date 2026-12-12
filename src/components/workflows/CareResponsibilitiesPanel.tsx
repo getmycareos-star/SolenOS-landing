@@ -78,11 +78,13 @@ export default function CareResponsibilitiesPanel() {
     };
     window.addEventListener("focus", refresh);
     window.addEventListener("personIdChanged", refresh);
+    window.addEventListener("careRecordUpdated", refresh);
     window.addEventListener("careResponsibilitiesChanged", refresh);
     return () => {
       active = false;
       window.removeEventListener("focus", refresh);
       window.removeEventListener("personIdChanged", refresh);
+      window.removeEventListener("careRecordUpdated", refresh);
       window.removeEventListener("careResponsibilitiesChanged", refresh);
     };
   }, []);
