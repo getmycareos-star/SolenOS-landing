@@ -135,6 +135,7 @@ export default function CareResponsibilitiesPanel() {
           {outstanding.slice(0, 5).map((item) => (
             <article key={item.responsibility.id} className="care-responsibilities-panel__item">
               <h3>{item.plan?.task_statement || item.responsibility.title}</h3>
+              {item.responsibility.description && <p>{item.responsibility.description}</p>}
               <p>{dateLabel(item.plan?.due_at || item.responsibility.deadline_at)}{item.responsibility.owner_name || item.responsibility.owner_label ? " · " + (item.responsibility.owner_name || item.responsibility.owner_label) : ""}</p>
               {item.plan?.context_note && <p>{item.plan.context_note}</p>}
               {item.responsibility.missing_information && item.responsibility.missing_information.length > 0 && <p>Still missing: {item.responsibility.missing_information.join("; ")}</p>}
