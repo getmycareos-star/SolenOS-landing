@@ -9,7 +9,7 @@ import { extractAttachedDocument } from '@/components/mvp-workspace/capture/extr
 import AppointmentCoveragePanel from '@/components/workflows/AppointmentCoveragePanel'
 
 type Stage = 'prepare' | 'during' | 'after'
-type LinkedCalendarEvent = { id: string; title: string; is_removed?: boolean; removed_at?: string | null; status?: string; start?: { dateTime?: string; date?: string }; end?: { dateTime?: string; date?: string }; location?: string; source: string; verification: string; schedule_mismatch?: boolean; last_successful_sync_at?: string | null; sync_status?: string }
+type LinkedCalendarEvent = { id: string; title: string; is_removed?: boolean; removed_at?: string | null; status?: string; understanding_status?: string; start?: { dateTime?: string; date?: string }; end?: { dateTime?: string; date?: string }; location?: string; source: string; verification: string; schedule_mismatch?: boolean; last_successful_sync_at?: string | null; sync_status?: string }
 type PreparationBrief = {
   snapshot_at: string
   facts: Array<{ source_id: string; fact_type: string; value: string | null; epistemic_status: string; effective_at?: string | null }>
@@ -1138,6 +1138,7 @@ export default function AppointmentWorkspace() {
           {linkedCalendarEvents.map(event => <article key={event.id} className="guided-outcome">
             <strong>{caregiverSourceText(event.title) || 'Calendar event'}</strong>
             {event.is_removed && <p className="guided-muted" role="status">This calendar entry was cancelled or removed by the provider. Its saved history is retained; this does not confirm whether the visit took place.</p>}
+            {event.understanding_status === 'source_changed_reconfirmation_required' && <p className="guided-muted" role="status">The calendar details changed after you last confirmed what this event meant. Review the event in Connected Apps before relying on this link.</p>}
             <p>{event.start?.dateTime ? new Date(event.start.dateTime).toLocaleString() : event.start?.date || 'Time not provided'}</p>
             {event.location && <p>{caregiverSourceText(event.location)}</p>}
             {event.schedule_mismatch && <p className="guided-muted" role="status">The calendar time differs from the appointment time saved in SolenOS. Review both before relying on the schedule.</p>}
