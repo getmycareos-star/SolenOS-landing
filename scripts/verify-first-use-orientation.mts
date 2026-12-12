@@ -49,7 +49,7 @@ includes(consentForm, "care information is not sold or used for advertising", "T
 includes(consentForm, "people I trust", "The legacy acknowledgement copy must explain multi-caregiver access");
 includes(feedback, "data_improvement_consent", "Feedback must verify optional improvement permission");
 includes(feedback, "Turn on optional improvement feedback in Privacy settings before sending feedback.", "Feedback must explain the required optional opt-in");
-includes(feedback, "feedback_category: option", "Feedback must persist the selected category");
+includes(feedback, "category: categoryByOption[option] ?? \"other\"", "Feedback must persist the selected category through the API category field");
 includes(settings, "<HelpImproveSolenos compact />", "Feedback must remain available in Settings");
 includes(styles, ".first-use-orientation", "First-use screen must have responsive styles");
 includes(styles, ".early-access-compact", "Returning notice must have compact styles");
