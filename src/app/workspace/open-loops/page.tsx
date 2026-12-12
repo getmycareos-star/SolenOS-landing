@@ -296,6 +296,8 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
   useEffect(() => {
     if (!expanded || record) return;
     let active = true;
+    const personId = getPersonId();
+    const caregiverId = getCaregiverId();
     setLoading(true);
     Promise.all([
       getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence"),
@@ -304,7 +306,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
       getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence/history").catch(() => []),
     ])
       .then(([value, members, evidenceResult, historyResult]) => {
-        if (!active) return;
+        if (!active || personId !== getPersonId() || caregiverId !== getCaregiverId()) return;
         const data = value as TaskContextIntelligence;
         setAssignableMembers(Array.isArray(members) ? members as Array<{ caregiver_id: string; name: string }> : []);
         const evidenceData = evidenceResult as { items?: TaskContextEvidenceOption[] };
@@ -329,8 +331,14 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
           return local.toISOString().slice(0, 16);
         })() : "");
       })
-      .catch(() => { if (active) setMessage("The saved outcome plan could not be loaded. Try again."); })
-      .finally(() => { if (active) setLoading(false); });
+      .catch(() => {
+        if (active && personId === getPersonId() && caregiverId === getCaregiverId()) {
+          setMessage("The saved outcome plan could not be loaded. Try again.");
+        }
+      })
+      .finally(() => {
+        if (active && personId === getPersonId() && caregiverId === getCaregiverId()) setLoading(false);
+      });
     return () => { active = false; };
   }, [loop.id, loop.title, expanded, record]);
 
@@ -341,9 +349,11 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
     };
     window.addEventListener("careResponsibilitiesChanged", refreshTaskContext);
     window.addEventListener("careRecordUpdated", refreshTaskContext);
+    window.addEventListener("personIdChanged", refreshTaskContext);
     return () => {
       window.removeEventListener("careResponsibilitiesChanged", refreshTaskContext);
       window.removeEventListener("careRecordUpdated", refreshTaskContext);
+      window.removeEventListener("personIdChanged", refreshTaskContext);
     };
   }, []);
 
