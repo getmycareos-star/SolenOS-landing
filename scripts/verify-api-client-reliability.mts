@@ -270,6 +270,33 @@ async function main() {
   assert.ok(observedTimeouts.filter(value => value === 120_000).length >= 2, "document downloads must use the extended file-transfer deadline");
 
   globalThis.setTimeout = originalSetTimeout;
-  console.log("API reliability checks passed: safe GET retry, no mutation replay, request idempotency, photo-upload retry identity, and Companion/document-specific deadlines.");
+  let telemetryAttempts = 0;
+  let careWriteCommitted = false;
+  let unhandledTelemetryFailure: unknown;
+  const captureUnhandledTelemetryFailure = (reason: unknown) => {
+    unhandledTelemetryFailure = reason;
+  };
+  process.on("unhandledRejection", captureUnhandledTelemetryFailure);
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (isLearningTelemetry(input)) {
+      telemetryAttempts += 1;
+      throw new Error("synthetic product telemetry outage");
+    }
+    assert.equal(init?.method, "POST");
+    careWriteCommitted = true;
+    return response({ saved: true, persisted: true }, 201);
+  }) as typeof fetch;
+  const careWriteDuringTelemetryOutage = await postJSON(
+    "/daily-care/capture",
+    { note: "synthetic care write; must succeed without telemetry" },
+  );
+  await new Promise<void>(resolve => setImmediate(resolve));
+  process.off("unhandledRejection", captureUnhandledTelemetryFailure);
+  assert.deepEqual(careWriteDuringTelemetryOutage, { saved: true, persisted: true });
+  assert.equal(careWriteCommitted, true, "care persistence must succeed while telemetry is unavailable");
+  assert.equal(telemetryAttempts, 1, "the failed telemetry event must be attempted once and never awaited or replayed");
+  assert.equal(unhandledTelemetryFailure, undefined, "telemetry rejection must be contained without an unhandled promise rejection");
+
+  console.log("API reliability checks passed, including telemetry-failure isolation: safe GET retry, no mutation replay, request idempotency, photo-upload retry identity, and Companion/document-specific deadlines.");
 }
 void main();
