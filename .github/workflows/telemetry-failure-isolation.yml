@@ -1,0 +1,70 @@
+name: Frontend telemetry failure isolation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/api/client.ts"
+      - "scripts/verify-api-client-reliability.mts"
+      - "scripts/verify-product-learning-capture.mts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/telemetry-failure-isolation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/api/client.ts"
+      - "scripts/verify-api-client-reliability.mts"
+      - "scripts/verify-product-learning-capture.mts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/telemetry-failure-isolation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  telemetry-failure-isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install locked frontend dependencies
+        run: npm ci
+      - name: Verify telemetry failure cannot block a care write
+        run: npm run verify:api-client-reliability
+      - name: Verify product telemetry minimization and workflow boundaries
+        run: npm run verify:product-learning-capture
+      - name: Write exact-commit telemetry evidence
+        if: success()
+        run: |
+          mkdir -p reports
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const evidence = {
+            schema_version: 1,
+            repository: process.env.GITHUB_REPOSITORY,
+            commit_sha: process.env.GITHUB_SHA,
+            workflow: process.env.GITHUB_WORKFLOW,
+            workflow_run_id: Number(process.env.GITHUB_RUN_ID),
+            workflow_run_attempt: Number(process.env.GITHUB_RUN_ATTEMPT),
+            tests: {
+              telemetry_failure_does_not_block_care_write: "passed",
+              telemetry_payload_minimization_and_workflow_boundaries: "passed"
+            },
+            production_deployment: false
+          };
+          fs.writeFileSync("reports/frontend-telemetry-evidence.json", JSON.stringify(evidence, null, 2) + "\n");
+          NODE
+      - name: Upload exact-commit frontend telemetry evidence
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-telemetry-evidence-${{ github.sha }}
+          path: reports/frontend-telemetry-evidence.json
+          if-no-files-found: error
+          retention-days: 90
