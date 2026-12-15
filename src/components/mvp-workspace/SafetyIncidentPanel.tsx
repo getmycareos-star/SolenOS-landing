@@ -610,17 +610,23 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                       {finding.recurrence_status === "repeated_on_distinct_days" ? "Reports on more than one event day" : finding.recurrence_status === "single_observed_day" ? "Reports on one event day" : "Event dates are not known"}
                       {finding.caregiver_review_required ? " · Caregiver review needed" : ""}
                     </p>
-                    {finding.records.slice(-3).map((record, index) => (
-                      <div key={index} className="mt-2 rounded-lg bg-[var(--surface)] p-2 text-xs text-[var(--text)]">
-                        <p>{record.source_passage || "Source text not available"}</p>
-                        {record.event_subtypes?.length ? (
-                          <p className="mt-1 font-medium text-[var(--text)]">
-                            {record.event_subtypes.map((kind) => kind === "near_fall" ? "Near-fall" : kind === "fall" ? "Fall" : kind.replaceAll("_", " ")).join(" · ")}
-                          </p>
-                        ) : null}
-                        <p className="mt-1 text-[var(--muted)]">Reported by: {record.observer_label || "Not recorded"} · Event: {formatWhen(record.occurred_at)} · Saved: {formatWhen(record.recorded_at)}</p>
-                      </div>
-                    ))}
+                    {finding.records.slice(-3).map((record, index) => {
+                      const reporterId = record.observer_caregiver_id || record.created_by_caregiver_id;
+                      const reporterName = caregivers.find((caregiver) => caregiver.id === reporterId)?.name
+                        || record.observer_label
+                        || "Not recorded";
+                      return (
+                        <div key={index} className="mt-2 rounded-lg bg-[var(--surface)] p-2 text-xs text-[var(--text)]">
+                          <p>{record.source_passage || "Source text not available"}</p>
+                          {record.event_subtypes?.length ? (
+                            <p className="mt-1 font-medium text-[var(--text)]">
+                              {record.event_subtypes.map((kind) => kind === "near_fall" ? "Near-fall" : kind === "fall" ? "Fall" : kind.replaceAll("_", " ")).join(" · ")}
+                            </p>
+                          ) : null}
+                          <p className="mt-1 text-[var(--muted)]">Reported by: {reporterName} · Event: {formatWhen(record.occurred_at)} · Saved: {formatWhen(record.recorded_at)}</p>
+                        </div>
+                      );
+                    })}
                   </div>
                 ))}
               </div>
