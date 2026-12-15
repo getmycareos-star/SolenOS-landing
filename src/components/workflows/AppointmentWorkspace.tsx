@@ -859,7 +859,7 @@ export default function AppointmentWorkspace() {
 
   const prepareOutcomeReview = async () => {
     if (!record) return
-    const measuredTask = beginProductUsageTask("appointments", "appointment_action", { action: "prepare_outcome_review" })
+    const measuredTask = beginProductUsageTask("appointments", "appointment_action", { action: "prepare_outcome_review", ...usageVersionProperties })
     setProposalBusy(true)
     setError('')
     setMessage('')
@@ -894,7 +894,7 @@ export default function AppointmentWorkspace() {
       setError('Review and confirm what SolenOS understood before accepting or correcting this appointment report.')
       return
     }
-    const measuredTask = beginProductUsageTask("appointments", "appointment_action", { action: "review_outcome_proposal", decision })
+    const measuredTask = beginProductUsageTask("appointments", "appointment_action", { action: "review_outcome_proposal", decision, ...usageVersionProperties })
     setProposalBusy(true)
     setError('')
     setMessage('')
@@ -954,7 +954,7 @@ export default function AppointmentWorkspace() {
     setDocumentMessage('')
     setPendingDocumentEvidenceId(evidenceId)
     setPendingDocumentName(documentName)
-    const measuredTask = beginProductUsageTask("appointments", "appointment_action", { action: "link_document" })
+    const measuredTask = beginProductUsageTask("appointments", "appointment_action", { action: "link_document", ...usageVersionProperties })
     try {
       const nextIds = [...new Set([...attachedEvidenceIds, evidenceId])]
       const payload = {
@@ -1010,7 +1010,7 @@ export default function AppointmentWorkspace() {
     setProposalBusy(true)
     setError('')
     setMessage('')
-    const measuredTask = beginProductUsageTask("appointments", "appointment_action", { action: "update_lifecycle", requested_status: status })
+    const measuredTask = beginProductUsageTask("appointments", "appointment_action", { action: "update_lifecycle", requested_status: status, ...usageVersionProperties })
     try {
       const body: Record<string, unknown> = { status }
       if (status === 'rescheduled') {
@@ -1051,7 +1051,7 @@ export default function AppointmentWorkspace() {
     setSaving(true)
     setError('')
     setMessage('')
-    const measuredTask = beginProductUsageTask("appointments", "appointment_action", { action: "save_appointment_note", stage })
+    const measuredTask = beginProductUsageTask("appointments", "appointment_action", { action: "save_appointment_note", stage, ...usageVersionProperties })
     try {
       await ensureAnonymousSession()
       const payload = {
