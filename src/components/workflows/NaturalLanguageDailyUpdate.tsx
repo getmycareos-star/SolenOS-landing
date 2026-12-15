@@ -28,7 +28,7 @@ type SaveReceipt = {
   medicationContext: string | null;
 };
 
-export default function NaturalLanguageDailyUpdate({ adaptationVersion = 0 }: { adaptationVersion?: number }) {
+export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }: { adaptationVersion?: number | null }) {
   const [report, setReport] = useState("");
   const [requestKey, setRequestKey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -155,7 +155,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = 0 }: { 
             recordProductUsageEvent("workflow_completed", "daily_care", {
               task_key: "record_daily_update",
               task_instance_id: measuredTaskInstance.current,
-              adaptation_version: measuredTaskAdaptationVersion.current ?? adaptationVersion,
+              ...(measuredTaskAdaptationVersion.current !== null ? { adaptation_version: measuredTaskAdaptationVersion.current } : {}),
               ...measuredTaskElapsedProperty(),
             });
             measuredTaskInstance.current = null;
@@ -202,7 +202,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = 0 }: { 
       recordProductUsageEvent("workflow_started", "daily_care", {
         task_key: "record_daily_update",
         task_instance_id: instanceId,
-        adaptation_version: adaptationVersion,
+        ...(adaptationVersion !== null ? { adaptation_version: adaptationVersion } : {}),
         entry_point: "natural_language_update",
       });
     }
@@ -274,7 +274,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = 0 }: { 
         recordProductUsageEvent("workflow_completed", "daily_care", {
           task_key: "record_daily_update",
           task_instance_id: measuredTaskInstance.current,
-          adaptation_version: measuredTaskAdaptationVersion.current ?? adaptationVersion,
+          ...(measuredTaskAdaptationVersion.current !== null ? { adaptation_version: measuredTaskAdaptationVersion.current } : {}),
           ...measuredTaskElapsedProperty(),
         });
         measuredTaskInstance.current = null;
@@ -400,7 +400,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = 0 }: { 
         recordProductUsageEvent("save_failed", "daily_care", {
           task_key: "record_daily_update",
           task_instance_id: measuredTaskInstance.current,
-          adaptation_version: measuredTaskAdaptationVersion.current ?? adaptationVersion,
+          ...(measuredTaskAdaptationVersion.current !== null ? { adaptation_version: measuredTaskAdaptationVersion.current } : {}),
           ...measuredTaskElapsedProperty(),
           failure_code: "server_rejected",
         });
