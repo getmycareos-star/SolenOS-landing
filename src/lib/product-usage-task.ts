@@ -7,7 +7,7 @@ export type ProductUsageTask = {
   task_key: string;
   task_instance_id: string;
   started_at_ms: number;
-  adaptation_version?: string;
+  adaptation_version?: number;
 };
 
 function newTaskInstanceId(): string {
@@ -26,17 +26,25 @@ export function beginProductUsageTask(
   task_key: string,
   properties: Record<string, string | number | boolean> = {},
 ): ProductUsageTask {
+  const rawAdaptationVersion = properties.adaptation_version;
+  const adaptationVersion = (
+    typeof rawAdaptationVersion === "number"
+    && Number.isInteger(rawAdaptationVersion)
+    && rawAdaptationVersion >= 0
+  ) ? rawAdaptationVersion : (
+    typeof rawAdaptationVersion === "string"
+    && /^\\d+$/.test(rawAdaptationVersion)
+  ) ? Number(rawAdaptationVersion) : undefined;
   const task: ProductUsageTask = {
     workflow,
     task_key,
     task_instance_id: newTaskInstanceId(),
     started_at_ms: Date.now(),
-    ...(typeof properties.adaptation_version === "string"
-      ? { adaptation_version: properties.adaptation_version }
-      : {}),
+    ...(adaptationVersion !== undefined ? { adaptation_version: adaptationVersion } : {}),
   };
   recordProductUsageEvent("workflow_started", workflow, {
     ...properties,
+    ...(adaptationVersion !== undefined ? { adaptation_version: adaptationVersion } : {}),
     task_key,
     task_instance_id: task.task_instance_id,
   });
