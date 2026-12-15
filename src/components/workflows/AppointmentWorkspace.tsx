@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { ensureAnonymousSession, getJSON, postJSON, patchJSON } from '@/api/client'
 import { beginProductUsageTask, completeProductUsageTask, failProductUsageTask, isDefinitiveProductUsageFailure } from '@/lib/product-usage-task'
+import { useCaregiverAdaptationPolicy } from "@/lib/adaptation-engine/use-adaptation-policy";
 import { caregiverFieldLabel, caregiverInformationAreaLabel, caregiverInformationLabel, caregiverRoleLabel, caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText, caregiverStatusLabel } from '@/lib/caregiver-language'
 import { CalendarDays, ShieldCheck } from 'lucide-react'
 import { extractAttachedDocument } from '@/components/mvp-workspace/capture/extract-attached'
@@ -406,6 +407,8 @@ function personVoiceCommunicationLabel(method?: string | null): string | null {
 }
 
 export default function AppointmentWorkspace() {
+  const { profileVersion, loading: adaptationLoading } = useCaregiverAdaptationPolicy();
+  const usageVersionProperties = adaptationLoading ? {} : { adaptation_version: profileVersion };
   const [open, setOpen] = useState(true)
   const [stage, setStage] = useState<Stage>('prepare')
   const [brief, setBrief] = useState<PreparationBrief | null>(null)
