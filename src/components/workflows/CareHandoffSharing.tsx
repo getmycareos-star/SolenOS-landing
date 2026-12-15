@@ -432,7 +432,7 @@ function buildShareText(draft: DraftPayload, audience: "family" | "professional"
 
 export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: CareHandoffSharingProps) {
   const { profileVersion, loading: adaptationLoading } = useCaregiverAdaptationPolicy();
-  const usageVersionProperties = adaptationLoading ? {} : { adaptation_version: profileVersion };
+  const usageVersionProperties = adaptationLoading || profileVersion === null ? {} : { adaptation_version: profileVersion };
   const [showHistory, setShowHistory] = useState(false);
   const [preparePurpose, setPreparePurpose] = useState<HandoffDraftPurpose>("family_transition");
   const [prepareAudience, setPrepareAudience] = useState<"family" | "professional">("family");
