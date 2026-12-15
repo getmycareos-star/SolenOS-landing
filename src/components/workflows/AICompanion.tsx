@@ -836,7 +836,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
     if (sendingRef.current) return
     if (!submittedText || loading || loadingOlderMessages || loadingConversationHistory) return
     sendingRef.current = true
-    const measuredTask = beginProductUsageTask("companion", "companion_action", { action: "send_message" })
+    const measuredTask = beginProductUsageTask("companion", "companion_action", { action: "send_message", ...usageVersionProperties })
     const requestScopeSequence = conversationScopeSequenceRef.current
     const initialScopeKey = activeCompanionConversationStorageKey()
     const isCurrentScopeRequest = () => requestScopeSequence === conversationScopeSequenceRef.current
@@ -1176,7 +1176,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
       setCareUpdateError('SolenOS needs a clear, confirmed interpretation before this report can be proposed.')
       return
     }
-    const measuredTask = beginProductUsageTask("companion", "companion_action", { action: "create_care_report" })
+    const measuredTask = beginProductUsageTask("companion", "companion_action", { action: "create_care_report", ...usageVersionProperties })
     setSavingCareReportId(messageId)
     setCareUpdateError(null)
     setCareUpdateNotice(null)
@@ -1248,7 +1248,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
   const reviewCareUpdate = async (proposalId: string, decision: 'accept' | 'reject' | 'withdraw') => {
     const isCurrentCareScope = captureCareScope()
     if (reviewingCareUpdateId) return
-    const measuredTask = beginProductUsageTask("companion", "companion_action", { action: "review_care_update", decision })
+    const measuredTask = beginProductUsageTask("companion", "companion_action", { action: "review_care_update", decision, ...usageVersionProperties })
     setReviewingCareUpdateId(proposalId)
     setCareUpdateError(null)
     setCareUpdateNotice(null)
@@ -1293,7 +1293,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
     const isCurrentCareScope = captureCareScope()
     const correctedText = correctedCareUpdateText.trim()
     if (!correctedText || reviewingCareUpdateId) return
-    const measuredTask = beginProductUsageTask("companion", "companion_action", { action: "correct_care_update" })
+    const measuredTask = beginProductUsageTask("companion", "companion_action", { action: "correct_care_update", ...usageVersionProperties })
     setReviewingCareUpdateId(proposalId)
     setCareUpdateError(null)
     setCareUpdateNotice(null)
