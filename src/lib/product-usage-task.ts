@@ -33,7 +33,7 @@ export function beginProductUsageTask(
     && rawAdaptationVersion >= 0
   ) ? rawAdaptationVersion : (
     typeof rawAdaptationVersion === "string"
-    && /^\\d+$/.test(rawAdaptationVersion)
+    && /^\d+$/.test(rawAdaptationVersion)
   ) ? Number(rawAdaptationVersion) : undefined;
   const task: ProductUsageTask = {
     workflow,
