@@ -133,7 +133,7 @@ async function main() {
   }) as typeof fetch;
   await assert.rejects(postJSON("/daily/log", { note: "write once" }), (error: unknown) => {
     assert.ok(error instanceof Error);
-    assert.match(error.message, /temporarily unavailable/i,
+    assert.match(error.message, /not available right now/i,
       "caregiver-facing exception messages must use safe status-based wording");
     assert.equal((error as { detail?: unknown }).detail, "temporary unavailable",
       "raw API detail remains available only as a structured diagnostic for narrow programmatic handling");
