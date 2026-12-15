@@ -39,6 +39,8 @@ type EvidenceOption = {
 type SafetyFinding = {
   category: string;
   observation_count: number;
+  fall_event_count?: number | null;
+  near_fall_event_count?: number | null;
   distinct_event_days: number;
   recurrence_status: string;
   caregiver_review_required: boolean;
@@ -46,6 +48,9 @@ type SafetyFinding = {
   records: Array<{
     source_passage?: string | null;
     observer_label?: string | null;
+    observer_caregiver_id?: string | null;
+    created_by_caregiver_id?: string | null;
+    event_subtypes?: string[];
     occurred_at?: string | null;
     recorded_at?: string | null;
     classification_status?: string;
@@ -53,6 +58,8 @@ type SafetyFinding = {
 };
 type SafetyIntelligence = {
   findings: SafetyFinding[];
+  incomplete_source_families?: string[];
+  source_coverage?: Record<string, string>;
   incident_patterns?: Array<{
     category: string;
     incident_count: number;
@@ -592,6 +599,11 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                       <strong className="text-sm text-[var(--text)]">{CATEGORIES.find(([value]) => value === finding.category)?.[1] || finding.category.replaceAll("_", " ")}</strong>
                       <span className="text-xs text-[var(--muted)]">{finding.observation_count} saved report{finding.observation_count === 1 ? "" : "s"} · {finding.distinct_event_days} event day{finding.distinct_event_days === 1 ? "" : "s"}</span>
                     </div>
+                    {finding.category === "fall_or_near_fall" && (
+                      <p className="mt-1 text-xs font-medium text-[var(--text)]">
+                        {finding.fall_event_count ?? 0} reported fall{finding.fall_event_count === 1 ? "" : "s"} · {finding.near_fall_event_count ?? 0} reported near-fall{finding.near_fall_event_count === 1 ? "" : "s"}
+                      </p>
+                    )}
                     <p className="mt-1 text-xs text-[var(--muted)]">
                       {finding.recurrence_status === "repeated_on_distinct_days" ? "Reports on more than one event day" : finding.recurrence_status === "single_observed_day" ? "Reports on one event day" : "Event dates are not known"}
                       {finding.caregiver_review_required ? " · Caregiver review needed" : ""}
@@ -599,6 +611,11 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                     {finding.records.slice(-3).map((record, index) => (
                       <div key={index} className="mt-2 rounded-lg bg-[var(--surface)] p-2 text-xs text-[var(--text)]">
                         <p>{record.source_passage || "Source text not available"}</p>
+                        {record.event_subtypes?.length ? (
+                          <p className="mt-1 font-medium text-[var(--text)]">
+                            {record.event_subtypes.map((kind) => kind === "near_fall" ? "Near-fall" : kind === "fall" ? "Fall" : kind.replaceAll("_", " ")).join(" · ")}
+                          </p>
+                        ) : null}
                         <p className="mt-1 text-[var(--muted)]">Reported by: {record.observer_label || "Not recorded"} · Event: {formatWhen(record.occurred_at)} · Saved: {formatWhen(record.recorded_at)}</p>
                       </div>
                     ))}
@@ -609,6 +626,11 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
             {findingRecordsTruncated(intelligence) ? <p className="mt-2 text-xs text-amber-800">Some matching reports were omitted from this view.</p> : null}
             {intelligence.domain_coverage?.domains_without_matching_records?.length ? (
               <p className="mt-2 text-xs text-[var(--muted)]">No matching reports in the checked records for: {intelligence.domain_coverage.domains_without_matching_records.join(", ").replaceAll("_", " ")}. This is missing information, not proof of safety.</p>
+            ) : null}
+            {intelligence.incomplete_source_families?.length ? (
+              <p role="status" className="mt-2 text-xs text-amber-800">
+                Some care information could not be checked for this review. The findings may be incomplete; do not treat missing results as confirmation that no concern exists.
+              </p>
             ) : null}
             {intelligence.history?.history_truncated ? <p className="mt-2 text-xs text-amber-800">Only part of the available history was checked. Earlier reports may not be shown here.</p> : null}
           </>
