@@ -715,6 +715,7 @@ export default function DocumentsPage() {
           task_key: "document_upload",
           task_instance_id: page.ingestionKey,
           entry_point: page.captureMethod,
+          ...usageVersionProperties,
         });
         setUploadProgress("Saving original " + (pageIndex + 1) + " of " + reviewPages.length + ": " + page.file.name);
         if (page.captureMethod === "scan" && page.file.type.startsWith("image/")) scanPageNumber += 1;
@@ -788,6 +789,7 @@ export default function DocumentsPage() {
             task_key: "document_upload",
             task_instance_id: page.ingestionKey,
             ...taskElapsedProperty(),
+            ...usageVersionProperties,
           });
           if (stored.document_processing_job_id && stored.processing_status === "completed") {
             backgroundProcessingCompleted += 1;
@@ -807,6 +809,7 @@ export default function DocumentsPage() {
               task_key: "document_upload",
               task_instance_id: page.ingestionKey,
               ...taskElapsedProperty(),
+              ...usageVersionProperties,
               failure_code: "server_rejected",
             });
           }
