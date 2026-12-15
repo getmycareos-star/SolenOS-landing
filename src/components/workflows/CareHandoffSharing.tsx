@@ -671,7 +671,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
       setPrepareError("Choose the saved appointment this briefing is for.");
       return;
     }
-    const measuredTask = beginProductUsageTask("handoffs", "handoff_action", { action: "prepare_draft", purpose: preparePurpose });
+    const measuredTask = beginProductUsageTask("handoffs", "handoff_action", { action: "prepare_draft", purpose: preparePurpose, ...usageVersionProperties });
     setPreparing(true);
     setPrepareError("");
     setPrepareNotice("");
@@ -718,7 +718,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
 
   async function saveDraftRevision() {
     if (!draft?.draft_id) return;
-    const measuredTask = beginProductUsageTask("handoffs", "handoff_action", { action: "save_draft_revision" });
+    const measuredTask = beginProductUsageTask("handoffs", "handoff_action", { action: "save_draft_revision", ...usageVersionProperties });
     setBusy(true);
     setError("");
     setNotice("");
@@ -780,7 +780,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
       setError("Check the full summary and choose at least one caregiver before sharing.");
       return;
     }
-    const measuredTask = beginProductUsageTask("handoffs", "handoff_action", { action: "share_reviewed_family_handoff" });
+    const measuredTask = beginProductUsageTask("handoffs", "handoff_action", { action: "share_reviewed_family_handoff", ...usageVersionProperties });
     setBusy(true);
     setError("");
     setNotice("");
@@ -841,7 +841,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
 
   async function revoke(item: OutboxItem) {
     if (!window.confirm("Stop sharing this summary? The recipients will no longer be able to open it.")) return;
-    const measuredTask = beginProductUsageTask("handoffs", "handoff_action", { action: "revoke_shared_handoff" });
+    const measuredTask = beginProductUsageTask("handoffs", "handoff_action", { action: "revoke_shared_handoff", ...usageVersionProperties });
     setBusy(true);
     setError("");
     setNotice("");
@@ -882,7 +882,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
 
   async function acceptIncoming() {
     if (!activeInbox || !activeSnapshot || !incomingReviewConfirmed) return;
-    const measuredTask = beginProductUsageTask("handoffs", "handoff_action", { action: "accept_incoming_handoff" });
+    const measuredTask = beginProductUsageTask("handoffs", "handoff_action", { action: "accept_incoming_handoff", ...usageVersionProperties });
     setBusy(true);
     setError("");
     setNotice("");
