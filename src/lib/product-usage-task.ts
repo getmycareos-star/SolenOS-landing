@@ -42,8 +42,10 @@ export function beginProductUsageTask(
     started_at_ms: Date.now(),
     ...(adaptationVersion !== undefined ? { adaptation_version: adaptationVersion } : {}),
   };
+  const safeProperties = { ...properties };
+  delete safeProperties.adaptation_version;
   recordProductUsageEvent("workflow_started", workflow, {
-    ...properties,
+    ...safeProperties,
     ...(adaptationVersion !== undefined ? { adaptation_version: adaptationVersion } : {}),
     task_key,
     task_instance_id: task.task_instance_id,
