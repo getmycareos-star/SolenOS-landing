@@ -10,7 +10,7 @@ const STANDARD_POLICY = buildAdaptationPolicy({});
 export function useCaregiverAdaptationPolicy() {
   const [policy, setPolicy] = useState<AdaptationPolicy>(STANDARD_POLICY);
   const [loading, setLoading] = useState(true);
-  const [profileVersion, setProfileVersion] = useState(0);
+  const [profileVersion, setProfileVersion] = useState<number | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -44,7 +44,7 @@ export function useCaregiverAdaptationPolicy() {
       // A failed preference read must never block care capture. Fall back to
       // the normal experience rather than inventing a high-burden state.
       setPolicy(STANDARD_POLICY);
-      setProfileVersion(0);
+      setProfileVersion(null);
     } finally {
       setLoading(false);
     }
