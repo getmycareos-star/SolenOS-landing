@@ -10,6 +10,7 @@ const documentReview = fs.readFileSync("src/components/DocumentIntelligenceRevie
 const feedbackHistory = fs.readFileSync("src/components/mvp-workspace/ProductLearningHistory.tsx", "utf8");
 const settingsPage = fs.readFileSync("src/app/workspace/settings/page.tsx", "utf8");
 const taskHelper = fs.readFileSync("src/lib/product-usage-task.ts", "utf8");
+const adaptationPolicyHook = fs.readFileSync("src/lib/adaptation-engine/use-adaptation-policy.ts", "utf8");
 const appointmentActions = fs.readFileSync("src/components/workflows/AppointmentWorkspace.tsx", "utf8");
 const handoffActions = fs.readFileSync("src/components/workflows/CareHandoffSharing.tsx", "utf8");
 const companionActions = fs.readFileSync("src/components/workflows/AICompanion.tsx", "utf8");
@@ -33,6 +34,8 @@ assert.ok(taskHelper.includes("task_elapsed_ms: elapsed"), "terminal task events
 assert.ok(taskHelper.includes("Number.isInteger(rawAdaptationVersion)"), "task measurement must normalize only valid numeric adaptation versions");
 assert.ok(taskHelper.includes("task.adaptation_version !== undefined"), "adaptation version zero must remain correlated on terminal events");
 assert.ok(taskHelper.includes("adaptation_version: adaptationVersion"), "the same adaptation version must be attached to the task start and terminal events");
+assert.ok(adaptationPolicyHook.includes("useState<number | null>(null)"), "an unavailable adaptation version must remain unknown, not be fabricated as version zero");
+assert.ok(adaptationPolicyHook.includes("setProfileVersion(null)"), "failed adaptation reads must not emit a false version-zero measurement");
 assert.ok(taskHelper.includes("30 * 60 * 1000"), "elapsed-time outliers beyond thirty minutes must be excluded");
 
 assert.ok(taskHelper.includes("return [400, 403, 404, 409, 422].includes(status)"), "ambiguous network failures must not be counted as confirmed failed tasks");
@@ -57,6 +60,8 @@ assert.ok(dailyUpdate.includes('recordProductUsageEvent("save_failed", "daily_ca
 assert.ok(dailyUpdate.includes("if (definitiveServerRejection && measuredTaskInstance.current)"), "ambiguous network and offline-pending writes must not be counted as failed tasks");
 assert.ok(dailyUpdate.includes("status === 400 || status === 403 || status === 404 || status === 409 || status === 422"), "only definitive server rejections must count as failed saves");
 assert.ok(dailyUpdate.includes("task_instance_id: measuredTaskInstance.current"), "task outcomes must retain the task-instance correlation key");
+assert.ok(dailyUpdate.includes("measuredTaskAdaptationVersion.current !== null"), "Daily Care must preserve the version captured at task start and omit it when unknown");
+assert.ok(!dailyUpdate.includes("measuredTaskAdaptationVersion.current ?? adaptationVersion"), "Daily Care must not backfill a task's version after it started");
 assert.ok(dailyUpdate.includes("...measuredTaskElapsedProperty()"), "Daily Care task terminals must include bounded elapsed time");
 assert.ok(dailyUpdate.includes("previously offline-queued update is complete only after the"), "offline task completion must be tied to durable queue delivery");
 const documentWorkspace = fs.readFileSync("src/app/workspace/documents/page.tsx", "utf8");
