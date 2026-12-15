@@ -37,6 +37,17 @@ const offlineQueueNotice = fs.readFileSync(
 
 assert.match(dailyCarePage, /<QuickDailyCheckIn\s*\/>/,
   "Daily Care mounts the optional quick check-in");
+const capturePosition = dailyCarePage.indexOf("aria-labelledby=\"daily-care-capture-title\"");
+const offlineNoticePosition = dailyCarePage.indexOf("<DailyCareOfflineQueueNotice />");
+const responsibilitiesPosition = dailyCarePage.indexOf("<CareResponsibilitiesPanel />");
+const recentDocumentsPosition = dailyCarePage.indexOf("<DailyCareRecentDocuments />");
+assert.ok(
+  offlineNoticePosition >= 0
+    && offlineNoticePosition < capturePosition
+    && capturePosition < responsibilitiesPosition
+    && capturePosition < recentDocumentsPosition,
+  "the update entry must appear before secondary responsibility and recent-document panels while offline-write status remains visible above it",
+);
 assert.match(checkIn, /endpoint: "\/daily\/log"/,
   "quick check-ins use the existing authenticated daily-log endpoint");
 assert.match(checkIn, /enqueueDurableWrite\(/,
