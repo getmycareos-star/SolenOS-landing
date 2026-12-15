@@ -79,9 +79,7 @@ export default function DailyCarePage() {
         </div>
       </header>
 
-      <CareResponsibilitiesPanel />
       <DailyCareOfflineQueueNotice />
-      <DailyCareRecentDocuments />
 
       <section aria-labelledby="daily-care-capture-title" className="daily-care-context-panel add-update-capture-panel">
         <h2 id="daily-care-capture-title">What would you like to add?</h2>
@@ -158,6 +156,9 @@ export default function DailyCarePage() {
           </div>
         )}
       </section>
+
+      <CareResponsibilitiesPanel />
+      <DailyCareRecentDocuments />
 
       <p className="daily-care-muted add-update-history-link">
         Need to review something already saved? <Link href="/workspace/timeline">Open Care history</Link>.
