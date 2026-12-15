@@ -171,7 +171,7 @@ async function encodeDocumentForOfflineQueue(file: File): Promise<string> {
 
 export default function DocumentsPage() {
   const { profileVersion, loading: adaptationLoading } = useCaregiverAdaptationPolicy();
-  const usageVersionProperties = adaptationLoading ? {} : { adaptation_version: profileVersion };
+  const usageVersionProperties = adaptationLoading || profileVersion === null ? {} : { adaptation_version: profileVersion };
   useEffect(() => { recordProductUsageEvent("workflow_started", "documents", { entry_point: "workspace_documents" }); }, []);
   const [intakeMode, setIntakeMode] = useState<"upload" | "capture" | "scan" | null>(null);
   const cropDrag = useRef<{ index: number; startX: number; startY: number; width: number; height: number; crop: CropInsets } | null>(null);
