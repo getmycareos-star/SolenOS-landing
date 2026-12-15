@@ -30,6 +30,9 @@ assert.ok(taskHelper.includes("export function completeProductUsageTask"), "shar
 assert.ok(taskHelper.includes("export function failProductUsageTask"), "shared task helper must emit correlated terminal failures");
 assert.ok(taskHelper.includes("started_at_ms: Date.now()"), "task measurement must retain a local start clock");
 assert.ok(taskHelper.includes("task_elapsed_ms: elapsed"), "terminal task events must include bounded elapsed time");
+assert.ok(taskHelper.includes("Number.isInteger(rawAdaptationVersion)"), "task measurement must normalize only valid numeric adaptation versions");
+assert.ok(taskHelper.includes("task.adaptation_version !== undefined"), "adaptation version zero must remain correlated on terminal events");
+assert.ok(taskHelper.includes("adaptation_version: adaptationVersion"), "the same adaptation version must be attached to the task start and terminal events");
 assert.ok(taskHelper.includes("30 * 60 * 1000"), "elapsed-time outliers beyond thirty minutes must be excluded");
 
 assert.ok(taskHelper.includes("return [400, 403, 404, 409, 422].includes(status)"), "ambiguous network failures must not be counted as confirmed failed tasks");
@@ -42,6 +45,8 @@ for (const [source, label, actions] of [
   assert.ok(source.includes('beginProductUsageTask("' + (label === "appointment" ? "appointments" : label === "handoff" ? "handoffs" : "companion") + '"'), label + " actions must record task starts");
   assert.ok(source.includes("completeProductUsageTask(measuredTask)"), label + " actions must record task completion");
   assert.ok(source.includes("failProductUsageTask(measuredTask, \"server_rejected\")"), label + " actions must record definitive task failures");
+  assert.ok(source.includes("useCaregiverAdaptationPolicy"), label + " must capture the active adaptation version");
+  assert.ok(source.includes("...usageVersionProperties"), label + " task starts must carry the active adaptation version");
   for (const action of actions) assert.ok(source.includes('action: "' + action + '"'), label + " must instrument " + action);
 }
 
@@ -59,6 +64,8 @@ assert.ok(documentWorkspace.includes('recordProductUsageEvent("workflow_started"
 assert.ok(documentWorkspace.includes('recordProductUsageEvent("workflow_completed", "documents"'), "persisted document uploads must close their task instance");
 assert.ok(documentWorkspace.includes('recordProductUsageEvent("save_failed", "documents"'), "failed document uploads must be measurable");
 assert.ok(documentWorkspace.includes("task_instance_id: page.ingestionKey"), "document upload outcomes must use the ingestion key as their task instance");
+assert.ok(documentWorkspace.includes("...usageVersionProperties"), "document upload tasks must carry the active adaptation version");
+assert.ok(documentWorkspace.includes("useCaregiverAdaptationPolicy"), "document task measurement must read the active adaptation version");
 assert.ok(documentWorkspace.includes("...taskElapsedProperty()"), "document upload terminals must include bounded elapsed time");
 assert.ok(documentWorkspace.includes("if (definitiveServerRejection)"), "ambiguous document upload failures must not be counted as confirmed task failures");
 
