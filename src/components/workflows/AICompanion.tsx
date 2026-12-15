@@ -5,6 +5,7 @@ import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react
 import { ArrowUp, CheckCircle2, Clock3, FileText, Lightbulb, MessageCircle, Plus, ShieldCheck, Sparkles } from 'lucide-react'
 import { ApiResponseError, ensureAnonymousSession, getJSON, postJSON } from '@/api/client'
 import { beginProductUsageTask, completeProductUsageTask, failProductUsageTask, isDefinitiveProductUsageFailure } from '@/lib/product-usage-task'
+import { useCaregiverAdaptationPolicy } from "@/lib/adaptation-engine/use-adaptation-policy";
 import { isEmergencyCompanionResponse, shouldShowCompanionCoverage } from '@/lib/companion-safety'
 import { caregiverFieldLabel, caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText, caregiverStatusLabel } from '@/lib/caregiver-language'
 import { RecordState } from '@/components/ui/RecordState'
@@ -341,6 +342,8 @@ function mapStoredConversationMessage(message: any): Message {
 }
 
 export default function Companion({ home = false, initialPrompt = null }: { home?: boolean; initialPrompt?: string | null }) {
+  const { profileVersion, loading: adaptationLoading } = useCaregiverAdaptationPolicy();
+  const usageVersionProperties = adaptationLoading ? {} : { adaptation_version: profileVersion };
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
