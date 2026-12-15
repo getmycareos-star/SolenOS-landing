@@ -599,11 +599,13 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                       <strong className="text-sm text-[var(--text)]">{CATEGORIES.find(([value]) => value === finding.category)?.[1] || finding.category.replaceAll("_", " ")}</strong>
                       <span className="text-xs text-[var(--muted)]">{finding.observation_count} saved report{finding.observation_count === 1 ? "" : "s"} · {finding.distinct_event_days} event day{finding.distinct_event_days === 1 ? "" : "s"}</span>
                     </div>
-                    {finding.category === "fall_or_near_fall" && (
+                    {finding.category === "fall_or_near_fall"
+                      && typeof finding.fall_event_count === "number"
+                      && typeof finding.near_fall_event_count === "number" ? (
                       <p className="mt-1 text-xs font-medium text-[var(--text)]">
-                        {finding.fall_event_count ?? 0} reported fall{finding.fall_event_count === 1 ? "" : "s"} · {finding.near_fall_event_count ?? 0} reported near-fall{finding.near_fall_event_count === 1 ? "" : "s"}
+                        {finding.fall_event_count} reported fall{finding.fall_event_count === 1 ? "" : "s"} · {finding.near_fall_event_count} reported near-fall{finding.near_fall_event_count === 1 ? "" : "s"}
                       </p>
-                    )}
+                    ) : null}
                     <p className="mt-1 text-xs text-[var(--muted)]">
                       {finding.recurrence_status === "repeated_on_distinct_days" ? "Reports on more than one event day" : finding.recurrence_status === "single_observed_day" ? "Reports on one event day" : "Event dates are not known"}
                       {finding.caregiver_review_required ? " · Caregiver review needed" : ""}
