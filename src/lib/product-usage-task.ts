@@ -61,7 +61,7 @@ export function completeProductUsageTask(
     ...(elapsed >= 0 && elapsed <= 30 * 60 * 1000 ? { task_elapsed_ms: elapsed } : {}),
     task_key: task.task_key,
     task_instance_id: task.task_instance_id,
-    ...(task.adaptation_version ? { adaptation_version: task.adaptation_version } : {}),
+    ...(task.adaptation_version !== undefined ? { adaptation_version: task.adaptation_version } : {}),
   });
 }
 
@@ -77,7 +77,7 @@ export function failProductUsageTask(
     task_key: task.task_key,
     task_instance_id: task.task_instance_id,
     failure_code,
-    ...(task.adaptation_version ? { adaptation_version: task.adaptation_version } : {}),
+    ...(task.adaptation_version !== undefined ? { adaptation_version: task.adaptation_version } : {}),
   });
 }
 
