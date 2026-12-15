@@ -37,6 +37,7 @@ import { LivingArchiveMark } from "@/components/brand";
 import { caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText } from "@/lib/caregiver-language";
 import { RecordState } from "@/components/ui/RecordState";
 import { sendQueuedCareWrite } from "@/lib/offline-sync/send-queued-care-write";
+import { useCaregiverAdaptationPolicy } from "@/lib/adaptation-engine/use-adaptation-policy";
 import {
   deliverDurableWrite,
   discardBlockedDurableWrites,
@@ -169,6 +170,8 @@ async function encodeDocumentForOfflineQueue(file: File): Promise<string> {
 }
 
 export default function DocumentsPage() {
+  const { profileVersion, loading: adaptationLoading } = useCaregiverAdaptationPolicy();
+  const usageVersionProperties = adaptationLoading ? {} : { adaptation_version: profileVersion };
   useEffect(() => { recordProductUsageEvent("workflow_started", "documents", { entry_point: "workspace_documents" }); }, []);
   const [intakeMode, setIntakeMode] = useState<"upload" | "capture" | "scan" | null>(null);
   const cropDrag = useRef<{ index: number; startX: number; startY: number; width: number; height: number; crop: CropInsets } | null>(null);
