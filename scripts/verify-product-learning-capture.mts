@@ -32,6 +32,7 @@ assert.ok(taskHelper.includes("export function failProductUsageTask"), "shared t
 assert.ok(taskHelper.includes("started_at_ms: Date.now()"), "task measurement must retain a local start clock");
 assert.ok(taskHelper.includes("task_elapsed_ms: elapsed"), "terminal task events must include bounded elapsed time");
 assert.ok(taskHelper.includes("Number.isInteger(rawAdaptationVersion)"), "task measurement must normalize only valid numeric adaptation versions");
+assert.ok(taskHelper.includes("delete safeProperties.adaptation_version"), "invalid adaptation versions must be omitted rather than sent to the measurement backend");
 assert.ok(taskHelper.includes("task.adaptation_version !== undefined"), "adaptation version zero must remain correlated on terminal events");
 assert.ok(taskHelper.includes("adaptation_version: adaptationVersion"), "the same adaptation version must be attached to the task start and terminal events");
 assert.ok(adaptationPolicyHook.includes("useState<number | null>(null)"), "an unavailable adaptation version must remain unknown, not be fabricated as version zero");
