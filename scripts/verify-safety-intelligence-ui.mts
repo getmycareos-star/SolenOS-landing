@@ -6,15 +6,15 @@ const panel = fs.readFileSync(
   "utf8",
 );
 
-assert.match(panel, /fall_event_count\?: number \| null/);
-assert.match(panel, /near_fall_event_count\?: number \| null/);
+assert.match(panel, /fall_report_count\?: number \| null/);
+assert.match(panel, /near_fall_report_count\?: number \| null/);
 assert.match(panel, /event_subtypes\?: string\[\]/);
 assert.match(panel, /reported_at\?: string \| null/);
 assert.match(panel, /source_report_times\?: Array/);
 assert.match(panel, /Reported: \{reportTimeLabel\}/);
 assert.match(panel, /incomplete_source_families\?: string\[\]/);
-assert.match(panel, /finding\.fall_event_count === "number"/);
-assert.match(panel, /finding\.near_fall_event_count === "number"/);
+assert.match(panel, /finding\.fall_report_count === "number"/);
+assert.match(panel, /finding\.near_fall_report_count === "number"/);
 assert.match(panel, /reported fall/);
 assert.match(panel, /reported near-fall/);
 assert.match(panel, /kind === "near_fall" \? "Near-fall"/);
@@ -24,7 +24,7 @@ assert.match(panel, /Some care information could not be checked for this review/
 assert.match(panel, /do not treat missing results as confirmation that no concern exists/);
 assert.doesNotMatch(
   panel,
-  /finding\.fall_event_count \?\? 0|finding\.near_fall_event_count \?\? 0/,
+  /finding\.fall_report_count \?\? 0|finding\.near_fall_report_count \?\? 0/,
   "missing subtype counts must not be displayed as zero",
 );
 
