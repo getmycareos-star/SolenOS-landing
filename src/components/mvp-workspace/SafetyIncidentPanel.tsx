@@ -50,6 +50,9 @@ type SafetyFinding = {
     observer_label?: string | null;
     observer_caregiver_id?: string | null;
     created_by_caregiver_id?: string | null;
+    evidence_ids?: string[];
+    reported_at?: string | null;
+    source_report_times?: Array<{ evidence_id: string; reported_at?: string | null }>;
     event_subtypes?: string[];
     occurred_at?: string | null;
     recorded_at?: string | null;
@@ -615,6 +618,14 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                       const reporterName = caregivers.find((caregiver) => caregiver.id === reporterId)?.name
                         || record.observer_label
                         || "Not recorded";
+                      const sourceReportTimes = (record.source_report_times || [])
+                        .map((source) => source.reported_at)
+                        .filter((value): value is string => Boolean(value));
+                      const reportTimeLabel = record.reported_at
+                        ? formatWhen(record.reported_at)
+                        : sourceReportTimes.length
+                          ? sourceReportTimes.map(formatWhen).join(", ")
+                          : "Not recorded";
                       return (
                         <div key={index} className="mt-2 rounded-lg bg-[var(--surface)] p-2 text-xs text-[var(--text)]">
                           <p>{record.source_passage || "Source text not available"}</p>
@@ -623,7 +634,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                               {record.event_subtypes.map((kind) => kind === "near_fall" ? "Near-fall" : kind === "fall" ? "Fall" : kind.replaceAll("_", " ")).join(" · ")}
                             </p>
                           ) : null}
-                          <p className="mt-1 text-[var(--muted)]">Reported by: {reporterName} · Event: {formatWhen(record.occurred_at)} · Saved: {formatWhen(record.recorded_at)}</p>
+                          <p className="mt-1 text-[var(--muted)]">Reported by: {reporterName} · Event: {formatWhen(record.occurred_at)} · Reported: {reportTimeLabel} · Saved: {formatWhen(record.recorded_at)}</p>
                         </div>
                       );
                     })}
