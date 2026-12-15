@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { CheckCircle2, Clock3, Inbox, RefreshCw, Share2 } from "lucide-react";
 import { ApiResponseError, ensureAnonymousSession, getJSON, postJSON, putJSON } from "@/api/client";
 import { beginProductUsageTask, completeProductUsageTask, failProductUsageTask, isDefinitiveProductUsageFailure } from "@/lib/product-usage-task";
+import { useCaregiverAdaptationPolicy } from "@/lib/adaptation-engine/use-adaptation-policy";
 import Link from "next/link";
 import { caregiverReadableCaptureText, caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText, caregiverStatusLabel } from "@/lib/caregiver-language";
 import { RecordState } from "@/components/ui/RecordState";
@@ -430,6 +431,8 @@ function buildShareText(draft: DraftPayload, audience: "family" | "professional"
 }
 
 export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: CareHandoffSharingProps) {
+  const { profileVersion, loading: adaptationLoading } = useCaregiverAdaptationPolicy();
+  const usageVersionProperties = adaptationLoading ? {} : { adaptation_version: profileVersion };
   const [showHistory, setShowHistory] = useState(false);
   const [preparePurpose, setPreparePurpose] = useState<HandoffDraftPurpose>("family_transition");
   const [prepareAudience, setPrepareAudience] = useState<"family" | "professional">("family");
