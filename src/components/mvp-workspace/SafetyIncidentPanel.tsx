@@ -39,8 +39,8 @@ type EvidenceOption = {
 type SafetyFinding = {
   category: string;
   observation_count: number;
-  fall_event_count?: number | null;
-  near_fall_event_count?: number | null;
+  fall_report_count?: number | null;
+  near_fall_report_count?: number | null;
   distinct_event_days: number;
   recurrence_status: string;
   caregiver_review_required: boolean;
@@ -603,10 +603,10 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                       <span className="text-xs text-[var(--muted)]">{finding.observation_count} saved report{finding.observation_count === 1 ? "" : "s"} · {finding.distinct_event_days} event day{finding.distinct_event_days === 1 ? "" : "s"}</span>
                     </div>
                     {finding.category === "fall_or_near_fall"
-                      && typeof finding.fall_event_count === "number"
-                      && typeof finding.near_fall_event_count === "number" ? (
+                      && typeof finding.fall_report_count === "number"
+                      && typeof finding.near_fall_report_count === "number" ? (
                       <p className="mt-1 text-xs font-medium text-[var(--text)]">
-                        {finding.fall_event_count} reported fall{finding.fall_event_count === 1 ? "" : "s"} · {finding.near_fall_event_count} reported near-fall{finding.near_fall_event_count === 1 ? "" : "s"}
+                        {finding.fall_report_count} reported fall{finding.fall_report_count === 1 ? "" : "s"} · {finding.near_fall_report_count} reported near-fall{finding.near_fall_report_count === 1 ? "" : "s"}
                       </p>
                     ) : null}
                     <p className="mt-1 text-xs text-[var(--muted)]">
