@@ -9,6 +9,9 @@ const panel = fs.readFileSync(
 assert.match(panel, /fall_event_count\?: number \| null/);
 assert.match(panel, /near_fall_event_count\?: number \| null/);
 assert.match(panel, /event_subtypes\?: string\[\]/);
+assert.match(panel, /reported_at\?: string \| null/);
+assert.match(panel, /source_report_times\?: Array/);
+assert.match(panel, /Reported: \{reportTimeLabel\}/);
 assert.match(panel, /incomplete_source_families\?: string\[\]/);
 assert.match(panel, /finding\.fall_event_count === "number"/);
 assert.match(panel, /finding\.near_fall_event_count === "number"/);
