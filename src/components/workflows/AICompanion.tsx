@@ -932,7 +932,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
       // explicitly exposed incomplete retrieval. A repeated phrase alone is
       // not treated as friction, and no care text is sent in the event.
       const normalizeRecallQuestion = (value: string) =>
-        value.toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, " ").trim().replace(/\\s+/g, " ")
+        value.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/\s+/g, " ")
       const normalizedSubmittedText = normalizeRecallQuestion(submittedText)
       let repeatedAfterIncompleteRecall = false
       for (let index = priorMessages.length - 1; index >= 0; index -= 1) {
