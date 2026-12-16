@@ -43,6 +43,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
   // Keep only an in-memory normalized comparison with the last successful save.
   // No care text or content fingerprint is sent to telemetry or persisted here.
   const lastSuccessfullySavedReport = useRef<string | null>(null);
+  const pendingQueueIdempotencyKey = useRef<string | null>(null);
   const repeatedEntryCandidateReported = useRef(false);
   const measuredTaskAdaptationVersion = useRef<number | null>(null);
   const measuredTaskStartedAt = useRef<number | null>(null);
@@ -143,7 +144,25 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
         setPendingCount(summary.pending);
         setAttentionCount(summary.blocked + summary.failed_recoverable);
         if (typeof navigator !== "undefined" && !navigator.onLine) return;
-        const result = await syncDurableWrites({ personId, caregiverId, send });
+        const result = await syncDurableWrites({
+          personId,
+          caregiverId,
+          send,
+          onSynced: (endpoint, payload) => {
+            if (
+              endpoint !== "/daily-care/entries"
+              || !payload || typeof payload !== "object"
+              || (payload as Record<string, unknown>).capture_idempotency_key !== pendingQueueIdempotencyKey.current
+            ) return;
+            const notes = (payload as Record<string, unknown>).notes;
+            if (typeof notes !== "string" || !notes.trim()) return;
+            // The exact queued payload has now received a server receipt. Keep
+            // the comparison local to this mounted component; never emit it.
+            lastSuccessfullySavedReport.current = notes.trim().replace(/\s+/g, " ").toLocaleLowerCase();
+            repeatedEntryCandidateReported.current = false;
+            pendingQueueIdempotencyKey.current = null;
+          },
+        });
         const afterSync = await getDurableWriteSummary(personId, caregiverId);
         if (!active) return;
         setPendingCount(afterSync.pending);
@@ -243,6 +262,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
     }
 
     const idempotencyKey = requestKey ?? crypto.randomUUID();
+    pendingQueueIdempotencyKey.current = idempotencyKey;
     setRequestKey(idempotencyKey);
     setSaving(true);
     setError("");
@@ -291,6 +311,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       }
 
       lastSuccessfullySavedReport.current = report.trim().replace(/\s+/g, " ").toLocaleLowerCase();
+      pendingQueueIdempotencyKey.current = null;
       repeatedEntryCandidateReported.current = false;
 
       if (measuredTaskInstance.current) {
