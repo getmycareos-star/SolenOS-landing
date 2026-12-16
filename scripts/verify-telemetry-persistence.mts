@@ -290,7 +290,7 @@ if (historyEventSource.includes("submittedText") || historyEventSource.includes(
   throw new Error("history re-explanation telemetry must not transmit care text or content fingerprints");
 }
 const dailyUpdateSource = fs.readFileSync("src/components/workflows/NaturalLanguageDailyUpdate.tsx", "utf-8");
-if (!dailyUpdateSource.includes('recordProductUsageEvent("duplicate_entry_detected", "daily_care"')) {
+if (!dailyUpdateSource.includes('recordProductUsageEvent("duplicate_entry_candidate", "daily_care"')) {
   throw new Error("Daily Care must emit a coarse duplicate-entry candidate when previously saved text is re-entered");
 }
 if (!dailyUpdateSource.includes('detection_scope: "same_component_session"')) {
@@ -299,7 +299,7 @@ if (!dailyUpdateSource.includes('detection_scope: "same_component_session"')) {
 if (!dailyUpdateSource.includes("lastSuccessfullySavedReport")) {
   throw new Error("duplicate-entry detection must compare only against a prior successful save");
 }
-const duplicateEventStart = dailyUpdateSource.indexOf('recordProductUsageEvent("duplicate_entry_detected", "daily_care"');
+const duplicateEventStart = dailyUpdateSource.indexOf('recordProductUsageEvent("duplicate_entry_candidate", "daily_care"');
 const duplicateEventEnd = dailyUpdateSource.indexOf(");", duplicateEventStart);
 const duplicateEventSource = dailyUpdateSource.slice(duplicateEventStart, duplicateEventEnd);
 if (duplicateEventSource.includes("report:") || duplicateEventSource.includes("source_text") || duplicateEventSource.includes("content_hash")) {
