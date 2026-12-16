@@ -3,7 +3,7 @@
 
 import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react'
 import { ArrowUp, CheckCircle2, Clock3, FileText, Lightbulb, MessageCircle, Plus, ShieldCheck, Sparkles } from 'lucide-react'
-import { ApiResponseError, ensureAnonymousSession, getJSON, postJSON } from '@/api/client'
+import { ApiResponseError, ensureAnonymousSession, getJSON, postJSON, recordProductUsageEvent } from '@/api/client'
 import { beginProductUsageTask, completeProductUsageTask, failProductUsageTask, isDefinitiveProductUsageFailure } from '@/lib/product-usage-task'
 import { useCaregiverAdaptationPolicy } from "@/lib/adaptation-engine/use-adaptation-policy";
 import { isEmergencyCompanionResponse, shouldShowCompanionCoverage } from '@/lib/companion-safety'
@@ -925,6 +925,45 @@ export default function Companion({ home = false, initialPrompt = null }: { home
         return
       }
       if (typeof response?.reply !== 'string' || !response.reply.trim()) throw new Error('The conversation response was incomplete.')
+
+      // Measure explicit historical-recall attempts without storing the prompt.
+      // A successful reuse requires source references returned by the server;
+      // a fluent answer without retrievable evidence is not counted as success.
+      const asksForHistory = /\b(what happened|what did (?:i|we|they) (?:say|report|record|notice)|when did|remind me|do you remember|what was (?:recorded|reported)|what have we|last time|previously|earlier|before)\b/i.test(submittedText)
+      if (asksForHistory) {
+        const matchedReferences = new Set<string>()
+        if (Array.isArray(response.source_lcr_context_ids)) {
+          for (const value of response.source_lcr_context_ids) {
+            if (typeof value === 'string' && value.trim()) matchedReferences.add(value)
+          }
+        }
+        if (Array.isArray(response.source_record_refs)) {
+          for (const value of response.source_record_refs) {
+            if (!value || typeof value !== 'object') continue
+            const reference = (value as { record_id?: unknown; source_id?: unknown }).record_id
+              ?? (value as { source_id?: unknown }).source_id
+            if (typeof reference === 'string' && reference.trim()) matchedReferences.add(reference)
+          }
+        }
+        const claims = response.claim_provenance && Array.isArray(response.claim_provenance.claims)
+          ? response.claim_provenance.claims : []
+        for (const claim of claims) {
+          const references = claim && Array.isArray(claim.source_references) ? claim.source_references : []
+          for (const reference of references) {
+            const id = reference && typeof reference.record_id === 'string' ? reference.record_id : null
+            if (id) matchedReferences.add(id)
+          }
+        }
+        recordProductUsageEvent(
+          matchedReferences.size > 0 ? "context_reuse_succeeded" : "context_reuse_failed",
+          "companion",
+          {
+            stage: "historical_recall",
+            purpose: "historical_recall",
+            matched_source_count: Math.min(matchedReferences.size, 50),
+          },
+        )
+      }
       const caregiverReply = caregiverSafeGeneratedText(response.reply) ?? 'I could not safely display part of that response. Your care information has not been changed. Please try again.'
 
       // A successful HTTP response may be a deterministic support fallback.
