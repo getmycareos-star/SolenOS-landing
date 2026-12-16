@@ -302,6 +302,12 @@ if (!companionSource.includes('recordProductUsageEvent("unnecessary_clarificatio
   || !companionSource.includes('recordProductUsageEvent("manual_reconciliation_required", "companion"')) {
   throw new Error("Companion must capture explicit caregiver reports of repeated clarification and manual reconciliation");
 }
+if (!companionSource.includes('recordProductUsageEvent("repeated_information_requested", "companion"')
+  || !companionSource.includes("same_question_repeated_after_incomplete_retrieval")
+  || !companionSource.includes("same_conversation_and_incomplete_prior_retrieval")
+  || !companionSource.includes("retrieval_scan_complete === false")) {
+  throw new Error("Repeated historical questions must be measured only after an explicitly incomplete prior retrieval");
+}
 const dailyUpdateSource = fs.readFileSync("src/components/workflows/NaturalLanguageDailyUpdate.tsx", "utf-8");
 if (!dailyUpdateSource.includes('recordProductUsageEvent("duplicate_entry_candidate", "daily_care"')) {
   throw new Error("Daily Care must emit a coarse duplicate-entry candidate when previously saved text is re-entered");
