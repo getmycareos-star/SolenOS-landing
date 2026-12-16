@@ -939,6 +939,20 @@ export default function Companion({ home = false, initialPrompt = null }: { home
           purpose: "caregiver_reported_reexplanation",
         })
       }
+      const caregiverReportedUnnecessaryClarification = /\b(?:why are you asking me (?:that|this) again|stop asking me to repeat|you keep asking me to repeat|i already answered that)\b/i.test(submittedText)
+      if (caregiverReportedUnnecessaryClarification) {
+        recordProductUsageEvent("unnecessary_clarification", "companion", {
+          stage: "clarification",
+          purpose: "caregiver_reported_repeated_question",
+        })
+      }
+      const caregiverReportedManualReconciliation = /\b(?:i had to reconcile (?:the )?(?:two|different|conflicting) reports myself|i had to compare (?:the )?(?:two|different|conflicting) reports myself|i had to search through (?:the )?(?:documents|notes) myself)\b/i.test(submittedText)
+      if (caregiverReportedManualReconciliation) {
+        recordProductUsageEvent("manual_reconciliation_required", "companion", {
+          stage: "information_reconciliation",
+          purpose: "caregiver_reported_manual_reconciliation",
+        })
+      }
 
       if (asksForHistory) {
         const matchedReferences = new Set<string>()
