@@ -314,6 +314,19 @@ const duplicateEventSource = dailyUpdateSource.slice(duplicateEventStart, duplic
 if (duplicateEventSource.includes("report:") || duplicateEventSource.includes("source_text") || duplicateEventSource.includes("content_hash")) {
   throw new Error("duplicate-entry telemetry must not transmit care text or content fingerprints");
 }
+const quickCheckInSource = fs.readFileSync("src/components/workflows/QuickDailyCheckIn.tsx", "utf-8");
+if (!quickCheckInSource.includes('beginProductUsageTask("daily_care", "quick_daily_checkin"')
+  || !quickCheckInSource.includes("completeProductUsageTask")
+  || !quickCheckInSource.includes("failProductUsageTask")) {
+  throw new Error("Quick check-in must measure task start, confirmed completion and definitive save rejection");
+}
+if (!quickCheckInSource.includes("response.success !== true")
+  || !quickCheckInSource.includes("response.id === undefined")) {
+  throw new Error("Quick check-in must require an explicit persisted-save receipt before showing success");
+}
+if (!quickCheckInSource.includes('recordProductUsageEvent("workflow_abandoned", "daily_care"')) {
+  throw new Error("Explicitly discarded pending check-ins must be measured as abandoned");
+}
 const serverSource = fs.readFileSync("src/lib/telemetry-persistence/server.ts", "utf-8");
 const validationUi = fs.readFileSync("src/components/HumanValidationLoop.tsx", "utf-8");
 
