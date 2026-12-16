@@ -209,7 +209,6 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       // A same-text re-entry is a candidate friction signal, not proof that
       // the caregiver was forced to repeat work. Emit no text, IDs or hashes.
       recordProductUsageEvent("duplicate_entry_detected", "daily_care", {
-        task_key: "record_daily_update",
         entry_point: "natural_language_update",
         detection_scope: "same_component_session",
       });
