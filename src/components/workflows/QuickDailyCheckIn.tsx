@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getCaregiverId, getPersonId } from "@/api/client";
+import { getCaregiverId, getPersonId, recordProductUsageEvent } from "@/api/client";
 import { caregiverSafeErrorMessage } from "@/lib/caregiver-language";
 import { beginProductUsageTask, completeProductUsageTask, failProductUsageTask, isDefinitiveProductUsageFailure, type ProductUsageTask } from "@/lib/product-usage-task";
 import { sendQueuedCareWrite } from "@/lib/offline-sync/send-queued-care-write";
@@ -365,6 +365,11 @@ export default function QuickDailyCheckIn({ adaptationVersion }: { adaptationVer
           onClick={() => {
             const id = durableWriteId("/daily/log", idempotencyKey);
             void discardDurableWrite(id).then(() => {
+              recordProductUsageEvent("workflow_abandoned", "daily_care", {
+                stage: "quick_checkin_removed_from_device",
+                purpose: "caregiver_discarded_pending_checkin",
+              });
+              measuredTask.current = null;
               pendingQueueId.current = null;
               setPendingLocal(false);
               setPendingCount((count) => Math.max(0, count - 1));
