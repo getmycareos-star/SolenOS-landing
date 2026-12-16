@@ -831,6 +831,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
 
   const sendMessage = async (textOverride?: string) => {
     const submittedText = (textOverride ?? input).trim()
+    const priorMessages = messages.slice(-30)
     // React state updates are asynchronous. A ref closes the same-tick
     // double-submit window before the loading state reaches the next render.
     if (sendingRef.current) return
@@ -925,6 +926,37 @@ export default function Companion({ home = false, initialPrompt = null }: { home
         return
       }
       if (typeof response?.reply !== 'string' || !response.reply.trim()) throw new Error('The conversation response was incomplete.')
+
+      // Measure a repeated historical question only when the previous answer
+      // explicitly exposed incomplete retrieval. A repeated phrase alone is
+      // not treated as friction, and no care text is sent in the event.
+      const normalizeRecallQuestion = (value: string) =>
+        value.toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, " ").trim().replace(/\\s+/g, " ")
+      const normalizedSubmittedText = normalizeRecallQuestion(submittedText)
+      let repeatedAfterIncompleteRecall = false
+      for (let index = priorMessages.length - 1; index >= 0; index -= 1) {
+        const previous = priorMessages[index]
+        if (previous.role !== "user" || normalizeRecallQuestion(previous.text) !== normalizedSubmittedText) continue
+        const priorAnswer = priorMessages.slice(index + 1).find(message => message.role === "assistant")
+        const coverage = priorAnswer?.lcr_context_coverage
+        repeatedAfterIncompleteRecall = Boolean(
+          coverage && (
+            coverage.retrieval_scan_complete === false
+            || coverage.retrieval_projection_complete === false
+            || coverage.prompt_context_complete === false
+            || coverage.page_limit_reached === true
+            || coverage.history_coverage === "incomplete"
+          )
+        )
+        break
+      }
+      if (repeatedAfterIncompleteRecall) {
+        recordProductUsageEvent("repeated_information_requested", "companion", {
+          stage: "historical_recall",
+          purpose: "same_question_repeated_after_incomplete_retrieval",
+          detection_scope: "same_conversation_and_incomplete_prior_retrieval",
+        })
+      }
 
       // Measure explicit historical-recall attempts without storing the prompt.
       // A successful reuse requires source references returned by the server;
