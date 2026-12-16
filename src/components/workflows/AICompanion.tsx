@@ -932,7 +932,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
       const asksForHistory = /\b(what happened|what did (?:i|we|they) (?:say|report|record|notice)|when did|remind me|do you remember|what was (?:recorded|reported)|what have we|last time|previously|earlier|before)\b/i.test(submittedText)
       // A caregiver explicitly saying they already supplied the information is
       // direct friction evidence. Do not transmit the explanation or any care text.
-      const caregiverReexplainedHistory = /\\b(?:i (?:already )?(?:told|said|mentioned|explained)|as i (?:said|mentioned|explained)|i've already (?:told|said|mentioned|explained)|i have already (?:told|said|mentioned|explained))\\b/i.test(submittedText)
+      const caregiverReexplainedHistory = /\b(?:i (?:already )?(?:told|said|mentioned|explained)|as i (?:said|mentioned|explained)|i've already (?:told|said|mentioned|explained)|i have already (?:told|said|mentioned|explained))\b/i.test(submittedText)
       if (caregiverReexplainedHistory) {
         recordProductUsageEvent("history_reexplained", "companion", {
           stage: "historical_recall",
