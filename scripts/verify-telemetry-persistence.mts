@@ -276,6 +276,19 @@ for (const forbidden of TELEMETRY_FORBIDDEN_IN_API) {
 
 }
 
+const companionSource = fs.readFileSync("src/components/workflows/AICompanion.tsx", "utf-8");
+if (!companionSource.includes('recordProductUsageEvent("history_reexplained", "companion"')) {
+  throw new Error("Companion must record an explicit caregiver-reported history re-explanation");
+}
+if (!companionSource.includes("caregiverReexplainedHistory")) {
+  throw new Error("history re-explanation telemetry must require an explicit caregiver phrase");
+}
+const historyEventStart = companionSource.indexOf('recordProductUsageEvent("history_reexplained", "companion"');
+const historyEventEnd = companionSource.indexOf(");", historyEventStart);
+const historyEventSource = companionSource.slice(historyEventStart, historyEventEnd);
+if (historyEventSource.includes("submittedText") || historyEventSource.includes("source_text") || historyEventSource.includes("content_hash")) {
+  throw new Error("history re-explanation telemetry must not transmit care text or content fingerprints");
+}
 const dailyUpdateSource = fs.readFileSync("src/components/workflows/NaturalLanguageDailyUpdate.tsx", "utf-8");
 if (!dailyUpdateSource.includes('recordProductUsageEvent("duplicate_entry_detected", "daily_care"')) {
   throw new Error("Daily Care must emit a coarse duplicate-entry candidate when previously saved text is re-entered");
