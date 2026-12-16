@@ -837,6 +837,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
     if (sendingRef.current) return
     if (!submittedText || loading || loadingOlderMessages || loadingConversationHistory) return
     sendingRef.current = true
+    const responseStartedAt = Date.now()
     const measuredTask = beginProductUsageTask("companion", "companion_action", { action: "send_message", ...usageVersionProperties })
     const requestScopeSequence = conversationScopeSequenceRef.current
     const initialScopeKey = activeCompanionConversationStorageKey()
@@ -1023,6 +1024,9 @@ export default function Companion({ home = false, initialPrompt = null }: { home
             stage: "historical_recall",
             purpose: "historical_recall",
             matched_source_count: Math.min(matchedReferences.size, 50),
+            ...(Date.now() - responseStartedAt <= 30 * 60 * 1000
+              ? { response_latency_ms: Math.max(0, Date.now() - responseStartedAt) }
+              : {}),
           },
         )
       }
