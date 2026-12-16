@@ -61,6 +61,8 @@ const required: Array<[string, RegExp]> = [
   ["reassesses saved follow-ups before refreshing the page", /postJSON\("\/open-loops\/reassess"/],
   ["loads all follow-up event and occurrence history pages", /loadAllLoopRecords<LoopHistoryEvent>[\s\S]*?\/history[\s\S]*?loadAllLoopRecords<LoopOccurrence>[\s\S]*?\/occurrences/],
   ["uses offset pagination and rejects duplicate or incomplete history pages", /async function loadAllLoopRecords[\s\S]*?offset=\$\{page \* pageSize\}[\s\S]*?seenIds\.has\(row\.id\)[\s\S]*?rows\.length < pageSize/],
+  ["distinguishes unavailable saved context from a genuinely empty context list", /contextOptionsUnavailable[\s\S]*?Saved care sources could not be loaded[\s\S]*?No additional saved care sources were found/],
+  ["distinguishes unavailable evidence from a genuinely empty eligible-evidence list", /evidenceOptionsUnavailable[\s\S]*?Saved evidence could not be loaded[\s\S]*?No eligible saved evidence was found/],
 ];
 
 for (const [label, pattern] of required) {
