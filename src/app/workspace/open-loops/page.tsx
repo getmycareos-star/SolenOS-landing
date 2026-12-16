@@ -272,7 +272,9 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
   const [inheritedContextRefs, setInheritedContextRefs] = useState<TaskContextReference[]>([]);
   const [assignableMembers, setAssignableMembers] = useState<Array<{ caregiver_id: string; name: string }>>([]);
   const [evidenceOptions, setEvidenceOptions] = useState<TaskContextEvidenceOption[]>([]);
+  const [evidenceOptionsUnavailable, setEvidenceOptionsUnavailable] = useState(false);
   const [contextOptions, setContextOptions] = useState<TaskContextSource[]>([]);
+  const [contextOptionsUnavailable, setContextOptionsUnavailable] = useState(false);
   const [showAllContextOptions, setShowAllContextOptions] = useState(false);
   const [history, setHistory] = useState<TaskContextRevision[]>([]);
   const [showHistory, setShowHistory] = useState(false);
@@ -292,17 +294,19 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
     Promise.all([
       getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence"),
       getJSON("/caregiver-access/assignable-members").catch(() => []),
-      getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence/evidence-options?limit=75").catch(() => ({ items: [] })),
-      getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence/context-options?limit=100").catch(() => ({ items: [] })),
+      getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence/evidence-options?limit=75").catch(() => ({ items: [], unavailable: true })),
+      getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence/context-options?limit=100").catch(() => ({ items: [], unavailable: true })),
       getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence/history").catch(() => []),
     ])
       .then(([value, members, evidenceResult, contextResult, historyResult]) => {
         if (!active || personId !== getPersonId() || caregiverId !== getCaregiverId()) return;
         const data = value as TaskContextIntelligence;
         setAssignableMembers(Array.isArray(members) ? members as Array<{ caregiver_id: string; name: string }> : []);
-        const evidenceData = evidenceResult as { items?: TaskContextEvidenceOption[] };
+        const evidenceData = evidenceResult as { items?: TaskContextEvidenceOption[]; unavailable?: boolean };
+        setEvidenceOptionsUnavailable(evidenceData.unavailable === true);
         setEvidenceOptions(Array.isArray(evidenceData.items) ? evidenceData.items : []);
-        const contextData = contextResult as { items?: TaskContextSource[] };
+        const contextData = contextResult as { items?: TaskContextSource[]; unavailable?: boolean };
+        setContextOptionsUnavailable(contextData.unavailable === true);
         setContextOptions(Array.isArray(contextData.items) ? contextData.items : []);
         setHistory(Array.isArray(historyResult) ? historyResult as TaskContextRevision[] : []);
         setRecord(data);
@@ -342,7 +346,9 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
       // be read, never leave the previous person's sources in the editor.
       setRecord(null);
       setContextOptions([]);
+      setContextOptionsUnavailable(false);
       setEvidenceOptions([]);
+      setEvidenceOptionsUnavailable(false);
       setAssignableMembers([]);
       setContextRefs([]);
       setInheritedContextRefs([]);
@@ -488,7 +494,11 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
             : <p>No linked care sources have been identified yet.</p>}
           <strong>Add saved care context</strong>
           <p>Choose from notes, documents, care events, questions, contradictions, handoffs and related care records already saved for this person.</p>
-          {contextOptions.slice(0, showAllContextOptions ? 100 : 30).map((source) => {
+          {contextOptionsUnavailable
+            ? <p role="status">Saved care sources could not be loaded. Reopen this responsibility to try again; no sources were changed.</p>
+            : contextOptions.length === 0
+              ? <p>No additional saved care sources were found for this responsibility.</p>
+              : contextOptions.slice(0, showAllContextOptions ? 100 : 30).map((source) => {
             const selected = contextRefs.some((ref) => ref.type === source.type && ref.id === source.id);
             const inherited = inheritedContextRefs.some((ref) => ref.type === source.type && ref.id === source.id);
             return <label key={"context-" + source.type + "-" + source.id} style={{ display: "flex", gap: 8, alignItems: "flex-start", margin: "8px 0" }}>
@@ -525,7 +535,9 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
           </select>
           {item.status === "satisfied" && <>
             <label>Saved notes and documents supporting this outcome</label>
-            {evidenceOptions.length > 0 ? <div className="followup-detail">
+            {evidenceOptionsUnavailable
+              ? <p role="status">Saved evidence could not be loaded. Reopen this responsibility to try again; no evidence was changed.</p>
+              : evidenceOptions.length > 0 ? <div className="followup-detail">
               {evidenceOptions.map((source) => <label key={source.id} style={{ display: "flex", gap: 8, alignItems: "flex-start", margin: "8px 0" }}>
                 <input
                   type="checkbox"
@@ -539,7 +551,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
                 />
                 <span>{source.label} <small>({source.availability === "available" ? source.epistemic_status || source.status : "Not available to support an outcome"})</small><small style={{ display: "block" }}>{sourceTimeLabel(source.occurred_at, source.recorded_at)}</small></span>
               </label>)}
-            </div> : <p>No saved evidence options could be loaded. You can still enter saved evidence IDs below.</p>}
+            </div> : <p>No eligible saved evidence was found. You can still enter saved evidence IDs below.</p>}
             <label htmlFor={"tce-evidence-" + loop.id + "-" + index}>Evidence IDs (for sources not shown above)</label>
             <input id={"tce-evidence-" + loop.id + "-" + index} value={item.evidence_ids.join(", ")} onChange={(event) => updateExpectation(index, { evidence_ids: event.target.value.split(",").map((value) => value.trim()).filter(Boolean) })} placeholder="Paste saved evidence IDs if needed" />
           </>}
