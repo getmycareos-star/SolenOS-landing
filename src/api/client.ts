@@ -220,7 +220,7 @@ function recordApiWriteOutcome(path: string, status: number): void {
  * The backend independently enforces explicit improvement consent.
  */
 export function recordProductUsageEvent(
-  eventName: "workflow_started" | "workflow_completed" | "workflow_abandoned" | "navigation_repeated" | "duplicate_entry_detected" | "repeated_information_requested" | "history_reexplained" | "unnecessary_clarification" | "manual_reconciliation_required" | "context_reuse_succeeded" | "context_reuse_failed" | "ai_suggestion_accepted" | "ai_suggestion_corrected" | "ai_suggestion_rejected" | "document_review_corrected" | "document_extraction_failed" | "retrieval_empty" | "appointment_created" | "handoff_shared" | "validation_failed" | "save_failed",
+  eventName: "workflow_started" | "workflow_completed" | "workflow_abandoned" | "navigation_repeated" | "duplicate_entry_detected" | "duplicate_entry_candidate" | "repeated_information_requested" | "history_reexplained" | "unnecessary_clarification" | "manual_reconciliation_required" | "context_reuse_succeeded" | "context_reuse_failed" | "ai_suggestion_accepted" | "ai_suggestion_corrected" | "ai_suggestion_rejected" | "document_review_corrected" | "document_extraction_failed" | "retrieval_empty" | "appointment_created" | "handoff_shared" | "validation_failed" | "save_failed",
   workflow: "daily_care" | "documents" | "companion" | "lcr" | "appointments" | "handoffs" | "onboarding" | "settings",
   properties: Record<string, string | number | boolean> = {},
 ): void {
@@ -234,7 +234,7 @@ export function recordProductUsageEvent(
     idempotency_key: idempotencyKey,
     event_name: eventName,
     workflow,
-    outcome: eventName === "workflow_completed" || eventName === "ai_suggestion_accepted" || eventName === "appointment_created" || eventName === "handoff_shared" || eventName === "context_reuse_succeeded" ? "success" : eventName === "ai_suggestion_corrected" || eventName === "ai_suggestion_rejected" || eventName === "document_review_corrected" || eventName === "document_extraction_failed" || eventName === "retrieval_empty" || eventName === "validation_failed" || eventName === "save_failed" || eventName === "duplicate_entry_detected" || eventName === "repeated_information_requested" || eventName === "history_reexplained" || eventName === "unnecessary_clarification" || eventName === "manual_reconciliation_required" || eventName === "context_reuse_failed" ? "partial" : eventName === "workflow_abandoned" ? "abandoned" : "neutral",
+    outcome: eventName === "workflow_completed" || eventName === "ai_suggestion_accepted" || eventName === "appointment_created" || eventName === "handoff_shared" || eventName === "context_reuse_succeeded" ? "success" : eventName === "ai_suggestion_corrected" || eventName === "ai_suggestion_rejected" || eventName === "document_review_corrected" || eventName === "document_extraction_failed" || eventName === "retrieval_empty" || eventName === "validation_failed" || eventName === "save_failed" || eventName === "duplicate_entry_detected" || eventName === "duplicate_entry_candidate" || eventName === "repeated_information_requested" || eventName === "history_reexplained" || eventName === "unnecessary_clarification" || eventName === "manual_reconciliation_required" || eventName === "context_reuse_failed" ? "partial" : eventName === "workflow_abandoned" ? "abandoned" : "neutral",
     occurred_at: new Date().toISOString(),
     properties,
   };
