@@ -114,7 +114,7 @@ export default function DailyCarePage() {
             </div>
 
             {captureMode === "checkin" ? (
-              <QuickDailyCheckIn />
+              <QuickDailyCheckIn adaptationVersion={profileVersion} />
             ) : captureMode === "photo" ? (
               <div className="daily-care-capture-specialist">
                 <DailyCarePhotoCapture />
