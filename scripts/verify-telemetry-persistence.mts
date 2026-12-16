@@ -298,6 +298,10 @@ const reuseEventSource = companionSource.slice(reuseEventStart, reuseEventEnd);
 if (reuseEventSource.includes("submittedText") || reuseEventSource.includes("source_text") || reuseEventSource.includes("content_hash")) {
   throw new Error("context reuse telemetry must not transmit care text or content fingerprints");
 }
+if (!companionSource.includes('recordProductUsageEvent("unnecessary_clarification", "companion"')
+  || !companionSource.includes('recordProductUsageEvent("manual_reconciliation_required", "companion"')) {
+  throw new Error("Companion must capture explicit caregiver reports of repeated clarification and manual reconciliation");
+}
 const dailyUpdateSource = fs.readFileSync("src/components/workflows/NaturalLanguageDailyUpdate.tsx", "utf-8");
 if (!dailyUpdateSource.includes('recordProductUsageEvent("duplicate_entry_candidate", "daily_care"')) {
   throw new Error("Daily Care must emit a coarse duplicate-entry candidate when previously saved text is re-entered");
