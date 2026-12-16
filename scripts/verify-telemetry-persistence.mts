@@ -312,6 +312,15 @@ if (!dailyUpdateSource.includes('detection_scope: "same_component_session"')) {
 if (!dailyUpdateSource.includes("lastSuccessfullySavedReport")) {
   throw new Error("duplicate-entry detection must compare only against a prior successful save");
 }
+if (!dailyUpdateSource.includes("onSynced: (endpoint, payload) =>")) {
+  throw new Error("offline Daily Care synchronization must report the exact server-acknowledged queued payload to the local duplicate-entry comparison");
+}
+if (!dailyUpdateSource.includes('capture_idempotency_key !== pendingQueueIdempotencyKey.current')) {
+  throw new Error("offline duplicate-entry comparison must match the exact pending idempotency key, not an unrelated queued write");
+}
+if (!dailyUpdateSource.includes('lastSuccessfullySavedReport.current = notes.trim().replace(/\\s+/g, " ").toLocaleLowerCase()')) {
+  throw new Error("offline duplicate-entry comparison must update only after the matching queued write receives a server receipt");
+}
 const duplicateEventStart = dailyUpdateSource.indexOf('recordProductUsageEvent("duplicate_entry_candidate", "daily_care"');
 const duplicateEventEnd = dailyUpdateSource.indexOf(");", duplicateEventStart);
 const duplicateEventSource = dailyUpdateSource.slice(duplicateEventStart, duplicateEventEnd);
