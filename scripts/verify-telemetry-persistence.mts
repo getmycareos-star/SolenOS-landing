@@ -289,6 +289,15 @@ const historyEventSource = companionSource.slice(historyEventStart, historyEvent
 if (historyEventSource.includes("submittedText") || historyEventSource.includes("source_text") || historyEventSource.includes("content_hash")) {
   throw new Error("history re-explanation telemetry must not transmit care text or content fingerprints");
 }
+const reuseEventStart = companionSource.indexOf('matchedReferences.size > 0 ? "context_reuse_succeeded" : "context_reuse_failed"');
+if (reuseEventStart < 0 || !companionSource.includes("matched_source_count: Math.min(matchedReferences.size, 50)")) {
+  throw new Error("Companion must measure evidence-backed historical context reuse");
+}
+const reuseEventEnd = companionSource.indexOf(");", reuseEventStart);
+const reuseEventSource = companionSource.slice(reuseEventStart, reuseEventEnd);
+if (reuseEventSource.includes("submittedText") || reuseEventSource.includes("source_text") || reuseEventSource.includes("content_hash")) {
+  throw new Error("context reuse telemetry must not transmit care text or content fingerprints");
+}
 const dailyUpdateSource = fs.readFileSync("src/components/workflows/NaturalLanguageDailyUpdate.tsx", "utf-8");
 if (!dailyUpdateSource.includes('recordProductUsageEvent("duplicate_entry_candidate", "daily_care"')) {
   throw new Error("Daily Care must emit a coarse duplicate-entry candidate when previously saved text is re-entered");
