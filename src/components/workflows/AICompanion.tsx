@@ -956,8 +956,14 @@ export default function Companion({ home = false, initialPrompt = null }: { home
 
       if (asksForHistory) {
         const matchedReferences = new Set<string>()
-        if (Array.isArray(response.source_lcr_context_ids)) {
-          for (const value of response.source_lcr_context_ids) {
+        for (const sourceKey of [
+          "source_lcr_context_ids", "source_event_ids", "source_evidence_ids",
+          "source_assertion_ids", "source_appointment_ids", "source_document_analysis_ids",
+          "source_handoff_ids",
+        ]) {
+          const values = response[sourceKey]
+          if (!Array.isArray(values)) continue
+          for (const value of values) {
             if (typeof value === 'string' && value.trim()) matchedReferences.add(value)
           }
         }
