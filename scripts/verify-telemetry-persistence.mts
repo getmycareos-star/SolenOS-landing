@@ -280,6 +280,10 @@ const companionSource = fs.readFileSync("src/components/workflows/AICompanion.ts
 if (!companionSource.includes('recordProductUsageEvent("history_reexplained", "companion"')) {
   throw new Error("Companion must record an explicit caregiver-reported history re-explanation");
 }
+if (!companionSource.includes("const responseStartedAt = Date.now()")
+  || !companionSource.includes("response_latency_ms: Math.max(0, Date.now() - responseStartedAt)")) {
+  throw new Error("Historical context reuse must record bounded request-to-response latency without retaining caregiver text");
+}
 if (!companionSource.includes("caregiverReexplainedHistory")) {
   throw new Error("history re-explanation telemetry must require an explicit caregiver phrase");
 }
