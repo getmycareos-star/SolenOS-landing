@@ -930,6 +930,16 @@ export default function Companion({ home = false, initialPrompt = null }: { home
       // A successful reuse requires source references returned by the server;
       // a fluent answer without retrievable evidence is not counted as success.
       const asksForHistory = /\b(what happened|what did (?:i|we|they) (?:say|report|record|notice)|when did|remind me|do you remember|what was (?:recorded|reported)|what have we|last time|previously|earlier|before)\b/i.test(submittedText)
+      // A caregiver explicitly saying they already supplied the information is
+      // direct friction evidence. Do not transmit the explanation or any care text.
+      const caregiverReexplainedHistory = /\\b(?:i (?:already )?(?:told|said|mentioned|explained)|as i (?:said|mentioned|explained)|i've already (?:told|said|mentioned|explained)|i have already (?:told|said|mentioned|explained))\\b/i.test(submittedText)
+      if (caregiverReexplainedHistory) {
+        recordProductUsageEvent("history_reexplained", "companion", {
+          stage: "historical_recall",
+          purpose: "caregiver_reported_reexplanation",
+        })
+      }
+
       if (asksForHistory) {
         const matchedReferences = new Set<string>()
         if (Array.isArray(response.source_lcr_context_ids)) {
