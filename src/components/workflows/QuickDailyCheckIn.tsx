@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getCaregiverId, getPersonId } from "@/api/client";
 import { caregiverSafeErrorMessage } from "@/lib/caregiver-language";
+import { beginProductUsageTask, completeProductUsageTask, failProductUsageTask, isDefinitiveProductUsageFailure, type ProductUsageTask } from "@/lib/product-usage-task";
 import { sendQueuedCareWrite } from "@/lib/offline-sync/send-queued-care-write";
 import {
   deliverDurableWrite,
@@ -49,7 +50,7 @@ const choiceStyle = (selected: boolean): React.CSSProperties => ({
   cursor: "pointer",
 });
 
-export default function QuickDailyCheckIn() {
+export default function QuickDailyCheckIn({ adaptationVersion }: { adaptationVersion?: number | null }) {
   const [kind, setKind] = useState<CheckInKind | null>(null);
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
@@ -62,6 +63,13 @@ export default function QuickDailyCheckIn() {
   const [attentionCount, setAttentionCount] = useState(0);
   const [syncNotice, setSyncNotice] = useState("");
   const pendingQueueId = useRef<string | null>(null);
+  const measuredTask = useRef<ProductUsageTask | null>(null);
+
+  function completeMeasuredTask() {
+    if (!measuredTask.current) return;
+    completeProductUsageTask(measuredTask.current);
+    measuredTask.current = null;
+  }
 
   useEffect(() => {
     let active = true;
@@ -96,6 +104,7 @@ export default function QuickDailyCheckIn() {
             setKind(null);
             setNote("");
             setSavedAt(new Date().toISOString());
+            completeMeasuredTask();
           }
         }
         if (result.synced > 0) {
@@ -146,6 +155,14 @@ export default function QuickDailyCheckIn() {
   }
 
   function selectKind(value: CheckInKind) {
+    if (!measuredTask.current) {
+      measuredTask.current = beginProductUsageTask("daily_care", "quick_daily_checkin", {
+        entry_point: "quick_checkin",
+        ...(typeof adaptationVersion === "number" && Number.isInteger(adaptationVersion) && adaptationVersion >= 0
+          ? { adaptation_version: adaptationVersion }
+          : {}),
+      });
+    }
     setKind(value);
     setError("");
     setSavedAt(null);
@@ -218,6 +235,10 @@ export default function QuickDailyCheckIn() {
           recorded_at?: string | null;
         };
 
+      if (response.success !== true || response.id === undefined || response.id === null || !String(response.id).trim()) {
+        throw new Error("The server did not confirm that this check-in was saved.");
+      }
+      completeMeasuredTask();
       setSavedAt(response.recorded_at || new Date().toISOString());
       pendingQueueId.current = null;
       setPendingLocal(false);
@@ -228,6 +249,9 @@ export default function QuickDailyCheckIn() {
       setNote("");
       window.dispatchEvent(new Event("careRecordUpdated"));
     } catch (cause) {
+      if (isDefinitiveProductUsageFailure(cause) && measuredTask.current) {
+        failProductUsageTask(measuredTask.current, "server_rejected");
+      }
       const status = typeof cause === "object" && cause !== null && "status" in cause
         ? Number((cause as { status?: unknown }).status)
         : null;
