@@ -271,6 +271,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
   const [contextRefs, setContextRefs] = useState<TaskContextReference[]>([]);
   const [inheritedContextRefs, setInheritedContextRefs] = useState<TaskContextReference[]>([]);
   const [assignableMembers, setAssignableMembers] = useState<Array<{ caregiver_id: string; name: string }>>([]);
+  const [assignableMembersUnavailable, setAssignableMembersUnavailable] = useState(false);
   const [evidenceOptions, setEvidenceOptions] = useState<TaskContextEvidenceOption[]>([]);
   const [evidenceOptionsUnavailable, setEvidenceOptionsUnavailable] = useState(false);
   const [contextOptions, setContextOptions] = useState<TaskContextSource[]>([]);
@@ -293,7 +294,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
     setLoading(true);
     Promise.all([
       getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence"),
-      getJSON("/caregiver-access/assignable-members").catch(() => []),
+      getJSON("/caregiver-access/assignable-members").catch(() => ({ items: [], unavailable: true })),
       getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence/evidence-options?limit=75").catch(() => ({ items: [], unavailable: true })),
       getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence/context-options?limit=100").catch(() => ({ items: [], unavailable: true })),
       getJSON("/open-loops/" + encodeURIComponent(loop.id) + "/intelligence/history").catch(() => []),
@@ -301,7 +302,9 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
       .then(([value, members, evidenceResult, contextResult, historyResult]) => {
         if (!active || personId !== getPersonId() || caregiverId !== getCaregiverId()) return;
         const data = value as TaskContextIntelligence;
-        setAssignableMembers(Array.isArray(members) ? members as Array<{ caregiver_id: string; name: string }> : []);
+        const memberData = members as Array<{ caregiver_id: string; name: string }> | { items?: Array<{ caregiver_id: string; name: string }>; unavailable?: boolean };
+        setAssignableMembersUnavailable(!Array.isArray(memberData) && memberData.unavailable === true);
+        setAssignableMembers(Array.isArray(memberData) ? memberData : Array.isArray(memberData.items) ? memberData.items : []);
         const evidenceData = evidenceResult as { items?: TaskContextEvidenceOption[]; unavailable?: boolean };
         setEvidenceOptionsUnavailable(evidenceData.unavailable === true);
         setEvidenceOptions(Array.isArray(evidenceData.items) ? evidenceData.items : []);
@@ -350,6 +353,7 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
       setEvidenceOptions([]);
       setEvidenceOptionsUnavailable(false);
       setAssignableMembers([]);
+      setAssignableMembersUnavailable(false);
       setContextRefs([]);
       setInheritedContextRefs([]);
       setExpectations([]);
@@ -476,10 +480,13 @@ function TaskContextExpectationsPanel({ loop }: { loop: OpenLoop }) {
         <label htmlFor={"tce-context-" + loop.id}>Why does it matter? Add the relevant care context.</label>
         <textarea id={"tce-context-" + loop.id} rows={3} maxLength={8000} value={context} onChange={(event) => setContext(event.target.value)} placeholder="Record the circumstances and what is still unknown. Do not add assumptions." />
         <label htmlFor={"tce-owner-" + loop.id}>Who is responsible?</label>
-        <select id={"tce-owner-" + loop.id} value={ownerId} onChange={(event) => setOwnerId(event.target.value)}>
+        <select id={"tce-owner-" + loop.id} value={ownerId} disabled={assignableMembersUnavailable} onChange={(event) => setOwnerId(event.target.value)}>
           <option value="">No one assigned</option>
           {assignableMembers.map((member) => <option key={member.caregiver_id} value={member.caregiver_id}>{member.name}</option>)}
         </select>
+        {assignableMembersUnavailable
+          ? <p role="status">Family assignment options could not be loaded. The current responsibility has not been reassigned.</p>
+          : null}
         <label htmlFor={"tce-due-" + loop.id}>When should this be addressed? (optional)</label>
         <input id={"tce-due-" + loop.id} type="datetime-local" value={dueAt} onChange={(event) => setDueAt(event.target.value)} />
         <fieldset className="followup-detail">
