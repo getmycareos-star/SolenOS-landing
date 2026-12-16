@@ -40,6 +40,10 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
   const [syncNotice, setSyncNotice] = useState("");
   const pendingQueueId = useRef<string | null>(null);
   const measuredTaskInstance = useRef<string | null>(null);
+  // Keep only an in-memory normalized comparison with the last successful save.
+  // No care text or content fingerprint is sent to telemetry or persisted here.
+  const lastSuccessfullySavedReport = useRef<string | null>(null);
+  const repeatedEntryCandidateReported = useRef(false);
   const measuredTaskAdaptationVersion = useRef<number | null>(null);
   const measuredTaskStartedAt = useRef<number | null>(null);
   const measuredTaskElapsedProperty = (): Record<string, string | number | boolean> => {
@@ -194,6 +198,25 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
   }, []);
 
   function updateReport(value: string) {
+    const normalizedReport = value.trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+    const previousSavedReport = lastSuccessfullySavedReport.current;
+    if (
+      previousSavedReport
+      && normalizedReport.length >= 40
+      && normalizedReport === previousSavedReport
+      && !repeatedEntryCandidateReported.current
+    ) {
+      // A same-text re-entry is a candidate friction signal, not proof that
+      // the caregiver was forced to repeat work. Emit no text, IDs or hashes.
+      recordProductUsageEvent("repeated_entry_candidate", "daily_care", {
+        task_key: "record_daily_update",
+        entry_point: "natural_language_update",
+        detection_scope: "same_component_session",
+      });
+      repeatedEntryCandidateReported.current = true;
+    } else if (normalizedReport !== previousSavedReport) {
+      repeatedEntryCandidateReported.current = false;
+    }
     if (value.trim() && !measuredTaskInstance.current) {
       const instanceId = crypto.randomUUID();
       measuredTaskInstance.current = instanceId;
@@ -269,6 +292,9 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       if (response.success !== true || typeof response.id !== "string" || !response.id.trim()) {
         throw new Error("Your update could not be confirmed as saved. Please try again.");
       }
+
+      lastSuccessfullySavedReport.current = report.trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+      repeatedEntryCandidateReported.current = false;
 
       if (measuredTaskInstance.current) {
         recordProductUsageEvent("workflow_completed", "daily_care", {
