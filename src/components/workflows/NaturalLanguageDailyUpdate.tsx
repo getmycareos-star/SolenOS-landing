@@ -198,7 +198,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
   }, []);
 
   function updateReport(value: string) {
-    const normalizedReport = value.trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+    const normalizedReport = value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
     const previousSavedReport = lastSuccessfullySavedReport.current;
     if (
       previousSavedReport
@@ -293,7 +293,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
         throw new Error("Your update could not be confirmed as saved. Please try again.");
       }
 
-      lastSuccessfullySavedReport.current = report.trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+      lastSuccessfullySavedReport.current = report.trim().replace(/\s+/g, " ").toLocaleLowerCase();
       repeatedEntryCandidateReported.current = false;
 
       if (measuredTaskInstance.current) {
