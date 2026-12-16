@@ -214,8 +214,6 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
         detection_scope: "same_component_session",
       });
       repeatedEntryCandidateReported.current = true;
-    } else if (normalizedReport !== previousSavedReport) {
-      repeatedEntryCandidateReported.current = false;
     }
     if (value.trim() && !measuredTaskInstance.current) {
       const instanceId = crypto.randomUUID();
