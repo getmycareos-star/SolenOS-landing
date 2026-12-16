@@ -544,6 +544,7 @@ export class ApiResponseError extends Error {
     readonly status: number,
     message: string,
     readonly detail: unknown = null,
+    readonly requestId: string | null = null,
   ) {
     super(message)
     this.name = 'ApiResponseError'
@@ -575,7 +576,7 @@ async function handleResponse(res: Response) {
     // Keep the original detail for programmatic status/conflict handling, but
     // never copy raw API detail or provider text into Error.message.
     const message = caregiverSafeApiErrorMessage(res.status, explicitCaregiverMessage)
-    throw new ApiResponseError(res.status, message, detail)
+    throw new ApiResponseError(res.status, message, detail, res.headers.get('x-request-id'))
   }
 
   if (!isJson) {
