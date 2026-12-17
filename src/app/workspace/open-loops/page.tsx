@@ -614,6 +614,7 @@ function AttentionCard({ item, loops, onUpdate, onAction, onReviewDependency, on
   const reasonLines = reasonCandidates
     .map((line) => caregiverSafeGeneratedText(line))
     .filter((line): line is string => Boolean(line));
+  const isCompletedDependencyReview = loop?.status === "closed";
   const categoryLabel = loop?.dependency_review_required ? "Needs review"
     : item.category === "needs_attention_now" ? "Needs attention now"
       : item.category === "important_to_address" ? "Important to address"
@@ -677,8 +678,10 @@ function AttentionCard({ item, loops, onUpdate, onAction, onReviewDependency, on
       {occurrences && occurrences.length > 0 && <section className="followup-history"><strong>Happened more than once</strong><ol>{occurrences.map((item) => <li key={item.id}>{caregiverInformationAreaLabel(item.source_type) || "Care event"} · {dateLabel(item.occurred_at)}</li>)}</ol></section>}
     </div>}
     {loop?.dependency_review_required && <section className="followup-update-area" role="status">
-      <strong>This completed step needs another check</strong>
-      <p>The information it depended on changed. It is still saved as completed, but another care step is waiting until someone reviews whether that completion is still valid.</p>
+      <strong>{isCompletedDependencyReview ? "This completed step needs another check" : "This care responsibility needs another check"}</strong>
+      <p>{isCompletedDependencyReview
+        ? "The information it depended on changed. It is still saved as completed, but another care step is waiting until someone reviews whether that completion is still valid."
+        : "The care information this responsibility relies on changed. Review the latest information and confirm whether this responsibility still applies. This review does not mark it complete."}</p>
       <form onSubmit={(event) => {
         event.preventDefault();
         if (dependencyReviewText.trim()) void onReviewDependency(loop, dependencyReviewText.trim()).then(() => setDependencyReviewText("")).catch(() => {
@@ -686,9 +689,9 @@ function AttentionCard({ item, loops, onUpdate, onAction, onReviewDependency, on
         });
       }}>
         <label htmlFor={"dependency-review-" + loop.id}>What did you check?</label>
-        <textarea id={"dependency-review-" + loop.id} rows={3} value={dependencyReviewText} onChange={(event) => setDependencyReviewText(event.target.value)} maxLength={12000} placeholder="Describe how you checked that this step is still complete…" />
+        <textarea id={"dependency-review-" + loop.id} rows={3} value={dependencyReviewText} onChange={(event) => setDependencyReviewText(event.target.value)} maxLength={12000} placeholder={isCompletedDependencyReview ? "Describe how you checked that this step is still complete…" : "Describe how you checked that this responsibility still applies…"} />
         <div className="followup-actions">
-          <button type="submit" className="followup-primary-button" disabled={busy || !dependencyReviewText.trim()}>{busy ? "Saving…" : "Confirm this is still complete"}</button>
+          <button type="submit" className="followup-primary-button" disabled={busy || !dependencyReviewText.trim()}>{busy ? "Saving…" : isCompletedDependencyReview ? "Confirm this is still complete" : "Confirm this responsibility still applies"}</button>
         </div>
       </form>
     </section>}
@@ -1055,7 +1058,9 @@ export default function FollowUpsPage() {
       await refresh();
       if (!isCurrentScope()) return;
       delete pendingReviewKeys.current[loop.id];
-      setNotice("Your review was saved. The completed step can now be used by the next care step.");
+      setNotice(loop.status === "closed"
+        ? "Your review was saved. The completed step can now be used by the next care step."
+        : "Your review was saved. This responsibility remains active; it has not been marked complete.");
     } catch (error) {
       if (!isCurrentScope()) return;
       const staleVersion = error instanceof ApiResponseError
