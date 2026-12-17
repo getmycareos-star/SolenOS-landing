@@ -291,6 +291,7 @@ export class VoiceConversationController implements IVoiceController {
         priorInputRaw,
         conversationSessionId: this.conversationSessionId,
       });
+      if (!this.active) return;
       if (typeof raw.session_id === "string" && raw.session_id) {
         this.conversationSessionId = raw.session_id;
       }
