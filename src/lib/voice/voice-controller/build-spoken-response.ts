@@ -2,6 +2,12 @@ import { normalizeClarityEnvelope } from "@/lib/mvp-workspace";
 
 /** Spoken response for Voice Conversation Mode — clarity fields, not raw transcript. */
 export function buildVoiceSpokenResponse(raw: Record<string, unknown>): string {
+  // The shared Companion API already returns the caregiver-facing answer.
+  // Speak that exact answer rather than rebuilding a second interpretation
+  // from a separate voice-only clarity envelope.
+  if (typeof raw.reply === "string" && raw.reply.trim()) {
+    return raw.reply.trim();
+  }
   const envelope = normalizeClarityEnvelope(raw);
   const parts = [
     envelope.what_is_happening,
