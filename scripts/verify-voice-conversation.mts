@@ -65,7 +65,7 @@ assert(
   VOICE_CONVERSATION_MVP.speechOutput === "browser-speech-synthesis",
   "preferred TTS",
 );
-assert(VOICE_CONVERSATION_MVP.reasoning.includes("private Qwen"), "future reasoning must use the authenticated private Qwen boundary");
+assert(VOICE_CONVERSATION_MVP.reasoning.includes("SolenOS-owned Companion conversation API"), "voice must use SolenOS-owned model-independent conversation lifecycle");
 assert(MAP_VOICE_CONVERSATION.moduleRoot === "src/lib/voice", "architecture map module root");
 console.log("✓ FUTURE status + providers + MVP input architecture");
 
