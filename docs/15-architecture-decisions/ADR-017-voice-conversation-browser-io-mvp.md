@@ -44,7 +44,7 @@ src/lib/voice/
   voice-controller/    # Listening | Processing | Responding loop
 ```
 
-Application code depends on **interfaces**, not providers. Voice becomes another channel into the generic input pipeline — never a separate product brain.
+Application code depends on **interfaces**, not providers. Voice becomes another channel into the same SolenOS conversation lifecycle — never a separate product brain. The browser voice controller must submit each final transcript to the authenticated `POST /api/v1/conversation/message` endpoint, retain the returned conversation session ID for subsequent turns, and speak the exact caregiver-facing `reply` returned by that endpoint. It must not call a separate care-reasoning endpoint or build a second voice-only answer. This preserves the same identity, authorization, context, dialogue state, safety checks, response validation, and persistence as typed conversation.
 
 ### Multilingual
 
