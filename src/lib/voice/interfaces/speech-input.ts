@@ -14,7 +14,7 @@ export type SpeechInputError = {
 
 export type SpeechInputCallbacks = {
   onPartial?: (text: string) => void;
-  onFinal: (text: string) => void;
+  onFinal: (text: string, confidence?: number) => void;
   onError: (error: SpeechInputError) => void;
   onEnd?: () => void;
 };
