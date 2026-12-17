@@ -9,7 +9,7 @@ export type SpeechRecognitionLike = {
   stop: () => void;
   onresult:
     | ((event: {
-        results: ArrayLike<{ 0: { transcript: string }; isFinal: boolean }>;
+        results: ArrayLike<{ 0: { transcript: string }; isFinal: boolean; confidence?: number }>;
       }) => void)
     | null;
   onerror: ((event: { error?: string }) => void) | null;
@@ -39,7 +39,7 @@ export class BrowserWebSpeechInput implements ISpeechInput {
   readonly providerId = "browser-web-speech";
 
   private recognition: SpeechRecognitionLike | null = null;
-  private finalBuffer = "";
+  private finalBuffer = "";\n  private finalConfidences: number[] = [];
 
   isSupported(): boolean {
     return isBrowserWebSpeechSupported();
@@ -57,7 +57,7 @@ export class BrowserWebSpeechInput implements ISpeechInput {
     }
 
     this.stop();
-    this.finalBuffer = "";
+    this.finalBuffer = "";\n    this.finalConfidences = [];
 
     const recognition = new SpeechRecognitionCtor();
     recognition.continuous = false;
@@ -69,8 +69,13 @@ export class BrowserWebSpeechInput implements ISpeechInput {
       let finalChunk = "";
       for (let i = 0; i < event.results.length; i++) {
         const result = event.results[i];
-        if (result.isFinal) finalChunk += result[0].transcript;
-        else interim += result[0].transcript;
+        if (result.isFinal) {
+          finalChunk += result[0].transcript;
+          const confidence = result.confidence;
+          if (typeof confidence === "number" && Number.isFinite(confidence) && confidence >= 0 && confidence <= 1) {
+            this.finalConfidences.push(confidence);
+          }
+        } else interim += result[0].transcript;
       }
       if (interim.trim()) {
         callbacks.onPartial?.(`${this.finalBuffer} ${interim}`.replace(/\s+/g, " ").trim());
@@ -104,7 +109,10 @@ export class BrowserWebSpeechInput implements ISpeechInput {
     recognition.onend = () => {
       const transcript = this.finalBuffer.trim();
       if (transcript) {
-        callbacks.onFinal(transcript);
+        const confidence = this.finalConfidences.length
+          ? this.finalConfidences.reduce((sum, value) => sum + value, 0) / this.finalConfidences.length
+          : undefined;
+        callbacks.onFinal(transcript, confidence);
       } else {
         callbacks.onError({
           code: "no_speech",
