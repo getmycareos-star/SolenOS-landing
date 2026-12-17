@@ -289,7 +289,11 @@ export class VoiceConversationController implements IVoiceController {
         telemetryUserId: this.options.telemetryUserId,
         careSessionId: this.options.careSessionId,
         priorInputRaw,
+        conversationSessionId: this.conversationSessionId,
       });
+      if (typeof raw.session_id === "string" && raw.session_id) {
+        this.conversationSessionId = raw.session_id;
+      }
 
       const spokenResponse = buildVoiceSpokenResponse(raw);
       const turn: VoiceConversationTurn = {
