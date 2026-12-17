@@ -30,7 +30,7 @@ Cloud TTS (Polly/Google per ADR-013) remains the documented upgrade path behind 
 
 ### Reasoning
 
-**Gemini API** via existing understanding routes (`POST /api/analyze` / situation pipeline) — text in, structured clarity out. No Voice→Whisper→Translation→Gemini pipeline.
+**SolenOS-owned Companion conversation API** via authenticated `POST /api/v1/conversation/message`. The server selects Qwen, GPT, Claude, or another explicitly registered provider. Voice must not call a separate `/api/situation` or model-specific reasoning path. No Voice→Whisper→Translation→separate-model pipeline.
 
 ### Modular architecture
 
