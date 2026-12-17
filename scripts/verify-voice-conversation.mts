@@ -93,6 +93,28 @@ assert(spoken.includes("Mom is asking"), "spoken includes happening");
 assert(spoken.includes("What matters now"), "spoken includes matters now");
 assert(!spoken.includes("whisper"), "no server STT in spoken builder");
 console.log("✓ buildVoiceSpokenResponse");
+assert(
+  buildVoiceSpokenResponse({ reply: "I couldn't find that in the care notes." }) ===
+    "I couldn't find that in the care notes.",
+  "voice must speak the exact shared Companion reply",
+);
+const controllerSource = fs.readFileSync(
+  path.join(root, "src/lib/voice/voice-controller/conversation-controller.ts"),
+  "utf8",
+);
+assert(
+  controllerSource.includes('apiUrl("/api/v1/conversation/message")'),
+  "voice transcript must use the shared Companion message endpoint",
+);
+assert(
+  !controllerSource.includes('apiUrl("/api/situation")'),
+  "voice must not use a separate care-reasoning pipeline",
+);
+assert(
+  controllerSource.includes("conversationSessionId: this.conversationSessionId"),
+  "voice turns must retain the shared conversation session",
+);
+console.log("✓ voice uses the exact shared Companion answer and session lifecycle");
 
 assert(buildVoiceModeGreeting("en").includes("listening"), "en greeting");
 assert(buildVoiceModeGreeting("es").length > 10, "es greeting");
