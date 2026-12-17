@@ -343,7 +343,7 @@ function mapStoredConversationMessage(message: any): Message {
 
 export default function Companion({ home = false, initialPrompt = null }: { home?: boolean; initialPrompt?: string | null }) {
   const { profileVersion, loading: adaptationLoading } = useCaregiverAdaptationPolicy();
-  const usageVersionProperties = adaptationLoading || profileVersion === null ? {} : { adaptation_version: profileVersion };
+  const usageVersionProperties: Record<string, string | number | boolean> = adaptationLoading || profileVersion === null ? {} : { adaptation_version: profileVersion };
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)

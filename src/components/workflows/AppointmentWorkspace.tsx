@@ -408,7 +408,7 @@ function personVoiceCommunicationLabel(method?: string | null): string | null {
 
 export default function AppointmentWorkspace() {
   const { profileVersion, loading: adaptationLoading } = useCaregiverAdaptationPolicy();
-  const usageVersionProperties = adaptationLoading || profileVersion === null ? {} : { adaptation_version: profileVersion };
+  const usageVersionProperties: Record<string, string | number | boolean> = adaptationLoading || profileVersion === null ? {} : { adaptation_version: profileVersion };
   const [open, setOpen] = useState(true)
   const [stage, setStage] = useState<Stage>('prepare')
   const [brief, setBrief] = useState<PreparationBrief | null>(null)
