@@ -18,6 +18,7 @@ export type VoiceConversationAnalyzeFn = (params: {
   careSessionId?: string;
   priorInputRaw?: string;
   conversationSessionId?: string;
+  transcriptionConfidence?: number;
 }) => Promise<Record<string, unknown>>;
 
 export type VoiceConversationControllerOptions = {
@@ -35,6 +36,7 @@ export type VoiceConversationControllerOptions = {
 const DEFAULT_ANALYZE: VoiceConversationAnalyzeFn = async ({
   input,
   conversationSessionId,
+  transcriptionConfidence,
 }) => {
   // Voice is an input/output channel, not a second care-reasoning pipeline.
   // Every transcript enters the same authenticated Companion turn lifecycle
@@ -54,6 +56,10 @@ const DEFAULT_ANALYZE: VoiceConversationAnalyzeFn = async ({
     body: JSON.stringify({
       text: input,
       person_id: session.person.id,
+      input_channel: "voice",
+      ...(typeof transcriptionConfidence === "number"
+        ? { transcription_confidence: transcriptionConfidence }
+        : {}),
       ...(conversationSessionId ? { session_id: conversationSessionId } : {}),
       ...(clientTurnId ? { client_turn_id: clientTurnId } : {}),
     }),
@@ -248,8 +254,8 @@ export class VoiceConversationController implements IVoiceController {
     this.setState("listening");
 
     const started = this.speechInput.start(this.options.languagePreference, {
-      onFinal: (transcript) => {
-        void this.handleFinalTranscript(transcript);
+      onFinal: (transcript, confidence) => {
+        void this.handleFinalTranscript(transcript, confidence);
       },
       onError: (err) => {
         if (!this.active) return;
@@ -269,7 +275,7 @@ export class VoiceConversationController implements IVoiceController {
     }
   }
 
-  private async handleFinalTranscript(transcript: string): Promise<void> {
+  private async handleFinalTranscript(transcript: string, confidence?: number): Promise<void> {
     if (!this.active) return;
     const trimmed = transcript.trim();
     if (!trimmed) {
@@ -290,6 +296,7 @@ export class VoiceConversationController implements IVoiceController {
         careSessionId: this.options.careSessionId,
         priorInputRaw,
         conversationSessionId: this.conversationSessionId,
+        transcriptionConfidence: confidence,
       });
       if (!this.active) return;
       if (typeof raw.session_id === "string" && raw.session_id) {
