@@ -17,6 +17,83 @@ export type VoiceConversationAnalyzeFn = (params: {
   telemetryUserId?: string;
   careSessionId?: string;
   priorInputRaw?: string;
+  conversationSessionId?: string;
+}) => Promise<Record<string, unknown>>;
+
+export type VoiceConversationControllerOptions = {
+  languagePreference?: string;
+  telemetryUserId?: string;
+  careSessionId?: string;
+  speechInput?: ISpeechInput;
+  speechOutput?: ISpeechOutput;
+  analyze?: VoiceConversationAnalyzeFn;
+  onStateChange?: (state: VoiceConversationState) => void;
+  onTurn?: (turn: VoiceConversationTurn, turnIndex: number) => void;
+  onError?: (message: string) => void;
+};
+
+const DEFAULT_ANALYZE: VoiceConversationAnalyzeFn = async ({
+  input,
+  conversationSessionId,
+}) => {
+  // Voice is an input/output channel, not a second care-reasoning pipeline.
+  // Every transcript enters the same authenticated Companion turn lifecycle
+  // used by typed messages: shared identity, context, dialogue state, safety,
+  // response checks, persistence, and no automatic care-record writes.
+  const session = await ensureAnonymousSession();
+  const clientTurnId =
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : undefined;
+  const res = await fetch(apiUrl("/api/v1/conversation/message"), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${session.access_token}`,
+    },
+    body: JSON.stringify({
+      text: input,
+      person_id: session.person.id,
+      ...(conversationSessionId ? { session_id: conversationSessionId } : {}),
+      ...(clientTurnId ? { client_turn_id: clientTurnId } : {}),
+    }),
+  });
+  const data = (await res.json()) as Record<string, unknown> & {
+    reply?: unknown;
+    session_id?: unknown;
+    detail?: unknown;
+  };
+  if (!res.ok) {
+    const message =
+      typeof data.detail === "string"
+        ? data.detail
+        : "I couldn't prepare a reply. Please try again.";
+    throw new Error(message);
+  }
+  if (typeof data.reply !== "string" || !data.reply.trim()) {
+    throw new Error("I couldn't prepare a reply. Please try again.");
+  }
+  return data;
+};port { apiUrl } from "@/lib/api-url";
+import { ensureAnonymousSession } from "@/api/client";
+import type { ISpeechInput } from "../interfaces/speech-input";
+import type { ISpeechOutput } from "../interfaces/speech-output";
+import type {
+  IVoiceController,
+  VoiceConversationState,
+  VoiceConversationTurn,
+} from "../interfaces/voice-controller";
+import { defaultBrowserSpeechInput } from "../speech-to-text/browser-web-speech";
+import { defaultBrowserSpeechOutput } from "../speech-output/browser-speech-synthesis";
+import { buildVoiceModeGreeting, buildVoiceSpokenResponse } from "./build-spoken-response";
+
+export type VoiceConversationAnalyzeFn = (params: {
+  input: string;
+  languagePreference?: string;
+  telemetryUserId?: string;
+  careSessionId?: string;
+  priorInputRaw?: string;
+  conversationSessionId?: string;
 }) => Promise<Record<string, unknown>>;
 
 export type VoiceConversationControllerOptions = {
@@ -84,7 +161,7 @@ export class VoiceConversationController implements IVoiceController {
   private readonly speechOutput: ISpeechOutput;
   private readonly analyze: VoiceConversationAnalyzeFn;
   private readonly options: VoiceConversationControllerOptions;
-  private greeted = false;
+  private greeted = false;\n  private conversationSessionId: string | undefined;
 
   constructor(options: VoiceConversationControllerOptions = {}) {
     this.options = options;
@@ -103,7 +180,7 @@ export class VoiceConversationController implements IVoiceController {
     this.active = true;
     this.turns = [];
     this.lastTurn = null;
-    this.greeted = false;
+    this.greeted = false;\n    this.conversationSessionId = undefined;
 
     if (!this.speechInput.isSupported()) {
       this.lastError =
