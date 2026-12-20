@@ -463,7 +463,7 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
     };
   }
 
-  if (!cookieMode && shouldUseHttpOnlyBrowserSession()) {
+  if (revocationMarkerAtStart === null && !cookieMode && shouldUseHttpOnlyBrowserSession()) {
     // Recover a first-party HttpOnly session even if localStorage was cleared
     // or the browser restarted before the non-secret identity marker persisted.
     const currentResponse = await fetchWithTimeout("/api/v1/sessions/current", {
