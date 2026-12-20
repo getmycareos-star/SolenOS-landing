@@ -1,6 +1,6 @@
 // Use the same-origin API proxy in Next.js and Netlify production.
 // Netlify forwards /api/* to the backend, so browser requests do not expose a backend hostname.
-import { apiUrl } from "@/lib/api-url";
+import { apiUrl, directApiUrl } from "@/lib/api-url";
 import { caregiverSafeApiErrorMessage } from "@/lib/caregiver-language";
 
 const API_BASE = '/api/v1'
@@ -1074,22 +1074,65 @@ function uploadFormDataWithProgress(
   });
 }
 
+async function issueDocumentUploadCapability(): Promise<string> {
+  const response = await fetchWithTimeout("/api/v1/sessions/document-upload-capability", {
+    method: "POST",
+    headers: authorizationHeaders(),
+  });
+  const result = await handleResponse(response) as {
+    upload_token?: string;
+    expires_in_seconds?: number;
+    purpose?: string;
+  };
+  if (
+    !result.upload_token ||
+    result.purpose !== "single_document_upload" ||
+    !result.expires_in_seconds ||
+    result.expires_in_seconds > 120
+  ) {
+    throw new Error("SolenOS could not issue a valid short-lived document upload capability.");
+  }
+  return result.upload_token;
+}
+
 export async function postFormData(path: string, body: FormData, onUploadProgress?: UploadProgressHandler) {
   const normalized = path.startsWith("/") ? path : `/${path}`;
   const backendPath = normalized.startsWith("/api/v1/")
     ? normalized
     : `/api/v1${normalized}`;
   const headers = await requestAuthorizationHeaders(backendPath);
-  const url = apiUrl(backendPath);
+  const isDocumentUpload = backendPath === "/api/v1/upload";
+  const cookieMode = window.localStorage.getItem(ANONYMOUS_COOKIE_MODE_KEY) === "1";
+  if (isDocumentUpload && shouldUseHttpOnlyBrowserSession() && !cookieMode) {
+    throw new Error("SolenOS could not establish a first-party secure session. The document was not uploaded.");
+  }
+
+  let url = apiUrl(backendPath);
+  let transferHeaders = headers;
+  const usesUploadCapability = isDocumentUpload && cookieMode;
+  if (usesUploadCapability) {
+    const uploadToken = await issueDocumentUploadCapability();
+    // The Netlify proxy buffers request bodies (8 MiB ceiling). Send the
+    // original file directly to Railway with a one-use, 120-second capability
+    // restricted by backend middleware to POST /api/v1/upload.
+    url = directApiUrl(backendPath);
+    transferHeaders = { Authorization: `Bearer ${uploadToken}` };
+  }
+
   const send = (requestHeaders: Record<string, string>) => onUploadProgress
     ? uploadFormDataWithProgress(url, requestHeaders, body, onUploadProgress)
     : fetchWithTimeout(url, { method: "POST", headers: requestHeaders, body });
-  let res = await send(headers);
+  let res = await send(transferHeaders);
   const ingestionKey = body.get("ingestion_key");
-  if (res.status === 401 && headers.Authorization && typeof ingestionKey === "string" && ingestionKey.trim()) {
-    const previousToken = headers.Authorization.replace(/^Bearer\s+/i, "");
-    const nextToken = await refreshSessionAfterUnauthorized(previousToken);
-    res = await send({ ...headers, Authorization: `Bearer ${nextToken}` });
+  if (res.status === 401 && typeof ingestionKey === "string" && ingestionKey.trim()) {
+    if (usesUploadCapability) {
+      transferHeaders = { Authorization: `Bearer ${await issueDocumentUploadCapability()}` };
+      res = await send(transferHeaders);
+    } else if (headers.Authorization) {
+      const previousToken = headers.Authorization.replace(/^Bearer\s+/i, "");
+      const nextToken = await refreshSessionAfterUnauthorized(previousToken);
+      res = await send({ ...headers, Authorization: `Bearer ${nextToken}` });
+    }
   }
   recordApiWriteOutcome(backendPath, res.status);
   return handleResponse(res);
