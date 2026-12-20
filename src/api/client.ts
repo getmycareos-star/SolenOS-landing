@@ -297,7 +297,9 @@ async function requestAuthorizationHeaders(path: string): Promise<Record<string,
     Number.isFinite(expiry) &&
     expiry > Date.now() + 60_000;
 
-  if (!hasUsableSession) await ensureAnonymousSession();
+  const needsCookieMigration =
+    shouldUseHttpOnlyBrowserSession() && token !== COOKIE_AUTH_SENTINEL;
+  if (!hasUsableSession || needsCookieMigration) await ensureAnonymousSession();
 
   const headers = authorizationHeaders();
   if (!headers.Authorization) {
