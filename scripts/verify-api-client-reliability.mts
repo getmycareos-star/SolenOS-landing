@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ensureAnonymousSession, getBlob, getJSON, postFormData, postJSON, setCareIdentity, setPersonId } from "../src/api/client";
+import { ensureAnonymousSession, getBlob, getJSON, postFormData, postJSON, setCareIdentity, setPersonId, signInToAccount } from "../src/api/client";
 
 const values = new Map<string, string>([
   ["solenos_anonymous_access_token", "server-issued-token"],
@@ -405,6 +405,37 @@ async function main() {
   assert.equal(uploadRequests[0]?.url, "/api/v1/sessions/document-upload-capability");
   assert.ok(uploadRequests.some((item) => /^https?:\/\//.test(item.url) && item.url.endsWith("/api/v1/upload")));
   assert.equal(values.get("solenos_anonymous_access_token"), undefined);
+
+  // Production account login must never fall back to localStorage bearer tokens
+  // if the backend fails to issue the first-party HttpOnly cookie.
+  values.clear();
+  values.set("solenos_session_revoked", "1");
+  const loginRequests: string[] = [];
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    loginRequests.push(url);
+    if (url === "/api/v1/accounts/login") {
+      return response({
+        auth_mode: "bearer",
+        access_token: "must-never-be-persisted",
+        person: { id: "person-login-1", name: "Login person" },
+        caregiver: { id: "caregiver-login-1", name: "Login caregiver" },
+      });
+    }
+    if (url === "/api/v1/sessions/revoke") {
+      assert.equal((init?.headers as Record<string, string>)?.Authorization, "Bearer must-never-be-persisted");
+      return response({ revoked: true });
+    }
+    return response({ recorded: true });
+  }) as typeof fetch;
+  await assert.rejects(
+    signInToAccount("caregiver@example.com", "correct horse battery staple"),
+    /secure browser session/i,
+  );
+  assert.equal(values.get("solenos_anonymous_access_token"), undefined);
+  assert.equal(values.get("solenos_http_only_session"), undefined);
+  assert.equal(values.get("solenos_session_revoked"), "1");
+  assert.ok(loginRequests.includes("/api/v1/sessions/revoke"));
 
   // The deployment proxy must expose every backend root route used by apiUrl.
   const netlifyConfig = readFileSync(new URL("../netlify.toml", import.meta.url), "utf8");
