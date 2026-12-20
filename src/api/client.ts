@@ -927,10 +927,12 @@ export async function acceptCaregiverInvitation(input: {
   password: string;
   name: string;
 }): Promise<CaregiverInvitationAcceptResponse> {
-  const result = await postJSON(
-    "/caregiver-access/invitations/accept",
-    input,
-  ) as CaregiverInvitationAcceptResponse;
+  const response = await fetchWithTimeout("/api/v1/caregiver-access/invitations/accept", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const result = await handleResponse(response) as CaregiverInvitationAcceptResponse;
   if (result.auth_mode === "http_only_cookie") {
     window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
     window.localStorage.setItem(ANONYMOUS_COOKIE_MODE_KEY, "1");
