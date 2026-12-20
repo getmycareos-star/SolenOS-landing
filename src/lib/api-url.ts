@@ -52,6 +52,6 @@ export async function safeJson(response: Response): Promise<unknown> {
 /** Direct backend origin for narrowly scoped large-file upload capabilities. */
 export function directApiUrl(path: string): string {
   const normalized = path.startsWith("/") ? path : `/${path}`;
-  const base = (API_BASE || "https://solenosbackend-production.up.railway.app").replace(/\\/$/, "");
+  const base = (API_BASE || "https://solenosbackend-production.up.railway.app").replace(/\/$/, "");
   return `${base}${normalized}`;
 }
