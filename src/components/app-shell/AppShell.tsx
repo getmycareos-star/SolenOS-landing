@@ -36,6 +36,7 @@ const LOCAL_WORKSPACE_KEYS = [
   // Current and legacy browser identity credentials. Deleting this workspace
   // must revoke the token and remove every local identifier and expiry value.
   "solenos_anonymous_access_token",
+  "solenos_http_only_session",
   "solenos_backend_person_id",
   "solenos_backend_caregiver_id",
   "solenos_anonymous_session_expires_at",
