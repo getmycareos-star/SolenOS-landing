@@ -367,6 +367,62 @@ async function main() {
   assert.equal(values.get("solenos_backend_person_id"), "person-cookie-2");
   assert.equal(values.get("solenos_backend_caregiver_id"), "caregiver-cookie-2");
 
+  // Large document uploads bypass the Netlify proxy body limit only with a
+  // one-use capability minted through the first-party HttpOnly session.
+  values.clear();
+  values.set("solenos_http_only_session", "1");
+  values.set("solenos_backend_person_id", "person-upload-1");
+  values.set("solenos_backend_caregiver_id", "caregiver-upload-1");
+  values.set("solenos_anonymous_session_expires_at", new Date(Date.now() + 60 * 60 * 1000).toISOString());
+  const uploadRequests: Array<{ url: string; init?: RequestInit }> = [];
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    uploadRequests.push({ url, init });
+    if (url === "/api/v1/sessions/document-upload-capability") {
+      assert.equal((init?.headers as Record<string, string>)?.Authorization, "Bearer cookie-session");
+      assert.equal(init?.credentials, "same-origin");
+      return response({
+        upload_token: "one-use-document-upload-capability",
+        expires_in_seconds: 120,
+        purpose: "single_document_upload",
+      }, 201);
+    }
+    if (url.endsWith("/api/v1/upload") && url.startsWith("https://")) {
+      assert.equal((init?.headers as Record<string, string>)?.Authorization, "Bearer one-use-document-upload-capability");
+      assert.equal(init?.credentials, "same-origin");
+      return response({ evidence_id: "evidence-upload-1", persisted: true }, 201);
+    }
+    if (isLearningTelemetry(input)) return telemetryResponse();
+    return response({ recorded: true });
+  }) as typeof fetch;
+  const uploadForm = new FormData();
+  uploadForm.set("person_id", "person-upload-1");
+  uploadForm.set("caregiver_id", "caregiver-upload-1");
+  uploadForm.set("evidence_type", "document");
+  uploadForm.set("file", new Blob(["private care document"], { type: "text/plain" }), "care-note.txt");
+  const uploadResult = await postFormData("/upload", uploadForm) as { evidence_id: string };
+  assert.equal(uploadResult.evidence_id, "evidence-upload-1");
+  assert.equal(uploadRequests[0]?.url, "/api/v1/sessions/document-upload-capability");
+  assert.ok(uploadRequests.some((item) => item.url.startsWith("https://") && item.url.endsWith("/api/v1/upload")));
+  assert.equal(values.get("solenos_anonymous_access_token"), undefined);
+
+  // The deployment proxy must expose every backend root route used by apiUrl.
+  const netlifyConfig = readFileSync(new URL("../netlify.toml", import.meta.url), "utf8");
+  for (const route of [
+    "/api/v1/*",
+    "/api/situation",
+    "/api/lcr/orientation",
+    "/api/meetings",
+    "/api/care-journey/timeline",
+    "/api/pattern-intelligence",
+    "/api/care-contexts/dementia",
+    "/api/memory/reconstruct",
+    "/api/continuity-graph",
+    "/api/tts/synthesize",
+  ]) {
+    assert.ok(netlifyConfig.includes(`from = "${route}"`), `missing first-party proxy for ${route}`);
+  }
+
   console.log("API reliability checks passed, including telemetry-failure isolation: safe GET retry, no mutation replay, request idempotency, photo-upload retry identity, and Companion/document-specific deadlines.");
 }
 void main();
