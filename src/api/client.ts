@@ -996,9 +996,19 @@ export function markAnonymousSessionRevokedLocally(): void {
 }
 
 export async function revokeAnonymousSession(): Promise<void> {
-  // A browser with no bearer has no server session to revoke. Do not let the
-  // generic protected-request path silently create one just to delete it.
-  if (!getAnonymousAccessToken()) {
+  const token = getAnonymousAccessToken();
+  if (!token) {
+    // localStorage may have been cleared while the HttpOnly cookie remains.
+    // Probe revocation with the non-secret sentinel; this request never
+    // bootstraps or replaces a session.
+    try {
+      await fetchWithTimeout("/api/v1/sessions/revoke", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${COOKIE_AUTH_SENTINEL}` },
+      });
+    } catch {
+      // Preserve the local deletion boundary even when the network is down.
+    }
     markAnonymousSessionRevokedLocally();
     return;
   }
