@@ -21,11 +21,12 @@ export function apiUrl(path: string): string {
     const trustedNetlifyOrigin =
       hostname === "solenosai.netlify.app" ||
       hostname.endsWith("--solenosai.netlify.app");
+    const pathname = normalized.split(/[?#]/, 1)[0];
     const hasFirstPartyProxy =
-      normalized.startsWith("/api/v1/") ||
-      normalized === "/api/situation" ||
-      normalized === "/api/lcr/orientation" ||
-      normalized === "/api/extract";
+      pathname.startsWith("/api/v1/") ||
+      pathname === "/api/situation" ||
+      pathname === "/api/lcr/orientation" ||
+      pathname === "/api/extract";
     if (trustedNetlifyOrigin && hasFirstPartyProxy) return normalized;
   }
   // Consent requests stay same-origin so the browser does not issue a
