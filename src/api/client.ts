@@ -183,7 +183,7 @@ function shouldUseHttpOnlyBrowserSession(): boolean {
     window.location.protocol !== "https:"
   ) return false;
   const hostname = window.location.hostname.toLowerCase();
-  return hostname === "solenosai.netlify.app" || /^[a-z0-9-]+--solenosai\\.netlify\\.app$/.test(hostname);
+  return hostname === "solenosai.netlify.app" || /^[a-z0-9-]+--solenosai\.netlify\.app$/.test(hostname);
 }
 
 export function getAnonymousAccessToken(): string | null {
