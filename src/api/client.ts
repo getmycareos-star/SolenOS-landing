@@ -842,7 +842,7 @@ async function refreshSessionAfterUnauthorized(previousToken: string): Promise<s
         window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
         window.localStorage.setItem(ANONYMOUS_COOKIE_MODE_KEY, "1");
         window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, refreshed.expires_at);
-        await verifyHttpOnlyCookieSession({ session_id: result.session_id, person_id: result.person_id, caregiver_id: result.caregiver_id });
+        await verifyHttpOnlyCookieSession({ session_id: refreshed.session_id, person_id: refreshed.person_id, caregiver_id: refreshed.caregiver_id });
         return COOKIE_AUTH_SENTINEL;
       }
       if (!refreshed.access_token) {
@@ -1041,7 +1041,7 @@ export async function signInToAccount(email: string, password: string): Promise<
     window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
   }
   window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, result.expires_at);
-  if (result.auth_mode === "http_only_cookie") await verifyHttpOnlyCookieSession({ session_id: refreshed.session_id, person_id: refreshed.person_id, caregiver_id: refreshed.caregiver_id });
+  if (result.auth_mode === "http_only_cookie") await verifyHttpOnlyCookieSession({ session_id: result.session_id, person_id: result.person_id, caregiver_id: result.caregiver_id });
   // Clear the revocation tombstone only after the browser has confirmed the
   // newly issued cookie session, or a permitted non-browser bearer was stored.
   window.localStorage.removeItem(ANONYMOUS_SESSION_REVOKED_KEY);
