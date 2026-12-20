@@ -488,8 +488,9 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
       window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
     }
     window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, refreshed.expires_at);
-    completeExplicitSessionBootstrap(revocationMarkerAtStart);
     setCareIdentity(refreshed.person_id, refreshed.caregiver_id);
+    if (cookieIssued) await verifyHttpOnlyCookieSession();
+    completeExplicitSessionBootstrap(revocationMarkerAtStart);
     return {
       session_id: refreshed.session_id,
       person: { id: refreshed.person_id, name: "Care recipient", date_of_birth: null },
@@ -584,8 +585,9 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
     window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
   }
   window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, created.expires_at);
-  completeExplicitSessionBootstrap(revocationMarkerAtStart);
   setCareIdentity(created.person.id, created.caregiver.id);
+  if (cookieIssued) await verifyHttpOnlyCookieSession();
+  completeExplicitSessionBootstrap(revocationMarkerAtStart);
   return {
     ...created,
     access_token: cookieIssued ? COOKIE_AUTH_SENTINEL : created.access_token,
@@ -829,6 +831,7 @@ async function refreshSessionAfterUnauthorized(previousToken: string): Promise<s
         window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
         window.localStorage.setItem(ANONYMOUS_COOKIE_MODE_KEY, "1");
         window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, refreshed.expires_at);
+        await verifyHttpOnlyCookieSession();
         return COOKIE_AUTH_SENTINEL;
       }
       if (!refreshed.access_token) {
@@ -999,6 +1002,7 @@ export async function acceptCaregiverInvitation(input: {
     window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
   }
   window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, result.expires_at);
+  if (result.auth_mode === "http_only_cookie") await verifyHttpOnlyCookieSession();
   // Preserve a one-time success notice if the person-scope event remounts
   // Settings before the submitting component can update its local state.
   try { window.sessionStorage.setItem(ACCOUNT_SIGNED_IN_NOTICE_STORAGE, "1"); } catch {}
@@ -1025,10 +1029,11 @@ export async function signInToAccount(email: string, password: string): Promise<
     window.localStorage.setItem(ANONYMOUS_TOKEN_KEY, result.access_token);
     window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
   }
-  // Clear the revocation tombstone only after a usable session credential
-  // has been established and stored in its permitted location.
-  window.localStorage.removeItem(ANONYMOUS_SESSION_REVOKED_KEY);
   window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, result.expires_at);
+  if (result.auth_mode === "http_only_cookie") await verifyHttpOnlyCookieSession();
+  // Clear the revocation tombstone only after the browser has confirmed the
+  // newly issued cookie session, or a permitted non-browser bearer was stored.
+  window.localStorage.removeItem(ANONYMOUS_SESSION_REVOKED_KEY);
   // Preserve the success notice before the identity-change event can remount
   // Settings and discard AccountCard's local React state.
   try { window.sessionStorage.setItem(ACCOUNT_SIGNED_IN_NOTICE_STORAGE, "1"); } catch {}
