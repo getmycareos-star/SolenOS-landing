@@ -52,50 +52,6 @@
   status = 200
   force = true
 
-# Additional backend-owned root routes must remain on the same-origin
-# proxy so browser HttpOnly session cookies are sent first-party.
-[[redirects]]
-  from = "/api/meetings"
-  to = "https://solenosbackend-production.up.railway.app/api/meetings"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/care-journey/timeline"
-  to = "https://solenosbackend-production.up.railway.app/api/care-journey/timeline"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/pattern-intelligence"
-  to = "https://solenosbackend-production.up.railway.app/api/pattern-intelligence"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/care-contexts/dementia"
-  to = "https://solenosbackend-production.up.railway.app/api/care-contexts/dementia"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/memory/reconstruct"
-  to = "https://solenosbackend-production.up.railway.app/api/memory/reconstruct"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/continuity-graph"
-  to = "https://solenosbackend-production.up.railway.app/api/continuity-graph"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/tts/synthesize"
-  to = "https://solenosbackend-production.up.railway.app/api/tts/synthesize"
-  status = 200
-  force = true
-
 # Security headers
 [[headers]]
   for = "/*"
