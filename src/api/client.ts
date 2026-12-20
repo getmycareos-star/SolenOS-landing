@@ -60,6 +60,8 @@ function resolveApiUrl(path: string): string {
 
 
 const ANONYMOUS_TOKEN_KEY = "solenos_anonymous_access_token";
+const ANONYMOUS_COOKIE_MODE_KEY = "solenos_http_only_session";
+const COOKIE_AUTH_SENTINEL = "cookie-session";
 const ANONYMOUS_PERSON_KEY = "solenos_backend_person_id";
 const ANONYMOUS_CAREGIVER_KEY = "solenos_backend_caregiver_id";
 const ANONYMOUS_EXPIRY_KEY = "solenos_anonymous_session_expires_at";
@@ -156,12 +158,16 @@ export type AnonymousSession = {
   caregiver: { id: string; name: string; relationship: string };
   access_token: string;
   token_type: "Bearer";
+  auth_mode?: "bearer" | "http_only_cookie";
   expires_at: string;
   expires_in_seconds: number;
 };
 
 export function getAnonymousAccessToken(): string | null {
   if (typeof window === "undefined") return null;
+  if (window.localStorage.getItem(ANONYMOUS_COOKIE_MODE_KEY) === "1") {
+    return COOKIE_AUTH_SENTINEL;
+  }
   return window.localStorage.getItem(ANONYMOUS_TOKEN_KEY);
 }
 
@@ -275,7 +281,7 @@ async function requestAuthorizationHeaders(path: string): Promise<Record<string,
     await ensureAnonymousSession();
   }
 
-  const token = window.localStorage.getItem(ANONYMOUS_TOKEN_KEY);
+  const token = getAnonymousAccessToken();
   const personId = window.localStorage.getItem(ANONYMOUS_PERSON_KEY);
   const caregiverId = window.localStorage.getItem(ANONYMOUS_CAREGIVER_KEY);
   const expiresAt = window.localStorage.getItem(ANONYMOUS_EXPIRY_KEY);
@@ -302,18 +308,80 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
 
   const revocationMarkerAtStart = captureSessionBootstrapRevocation();
   if (revocationMarkerAtStart !== null) {
-    // The caregiver explicitly chose a new record. Do not reuse any stale
-    // browser credentials or identifiers from the deleted workspace.
+    // The caregiver explicitly chose a new record. Do not reuse stale
+    // browser credentials, identifiers, or cookie-mode state.
     window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
+    window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
     window.localStorage.removeItem(ANONYMOUS_PERSON_KEY);
     window.localStorage.removeItem(ANONYMOUS_CAREGIVER_KEY);
     window.localStorage.removeItem(ANONYMOUS_EXPIRY_KEY);
   }
 
+  const cookieMode = window.localStorage.getItem(ANONYMOUS_COOKIE_MODE_KEY) === "1";
   const token = window.localStorage.getItem(ANONYMOUS_TOKEN_KEY);
   const personId = window.localStorage.getItem(ANONYMOUS_PERSON_KEY);
   const caregiverId = window.localStorage.getItem(ANONYMOUS_CAREGIVER_KEY);
   const expiresAt = window.localStorage.getItem(ANONYMOUS_EXPIRY_KEY);
+
+  if (cookieMode) {
+    // The browser stores only non-secret identity metadata. The HttpOnly
+    // cookie is the sole reusable credential and is never read by JavaScript.
+    const currentResponse = await fetchWithTimeout("/api/v1/sessions/current", {
+      headers: { Authorization: `Bearer ${COOKIE_AUTH_SENTINEL}` },
+      cache: "no-store",
+    });
+    const current = await handleResponse(currentResponse) as {
+      session_id: string;
+      person: AnonymousSession["person"];
+      caregiver: AnonymousSession["caregiver"];
+      expires_at: string;
+      expires_in_seconds: number;
+      auth_mode: "http_only_cookie";
+    };
+    if (current.auth_mode !== "http_only_cookie") {
+      throw new Error("The browser session could not be confirmed as an HttpOnly session.");
+    }
+    assertSessionBootstrapNotRevoked(revocationMarkerAtStart);
+    let sessionInfo = current;
+    if (Date.parse(current.expires_at) <= Date.now() + 5 * 60 * 1000) {
+      const refreshResponse = await fetchWithTimeout("/api/v1/sessions/refresh", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${COOKIE_AUTH_SENTINEL}` },
+      });
+      const refreshed = await handleResponse(refreshResponse) as {
+        session_id: string;
+        person_id: string;
+        caregiver_id: string;
+        expires_at: string;
+        expires_in_seconds: number;
+        auth_mode: "http_only_cookie";
+      };
+      if (refreshed.auth_mode !== "http_only_cookie") {
+        throw new Error("The HttpOnly browser session could not be rotated safely.");
+      }
+      sessionInfo = {
+        ...current,
+        session_id: refreshed.session_id,
+        expires_at: refreshed.expires_at,
+        expires_in_seconds: refreshed.expires_in_seconds,
+      };
+    }
+    assertSessionBootstrapNotRevoked(revocationMarkerAtStart);
+    window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
+    window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, sessionInfo.expires_at);
+    completeExplicitSessionBootstrap(revocationMarkerAtStart);
+    setCareIdentity(current.person.id, current.caregiver.id);
+    return {
+      session_id: sessionInfo.session_id,
+      person: current.person,
+      caregiver: current.caregiver,
+      access_token: COOKIE_AUTH_SENTINEL,
+      token_type: "Bearer",
+      expires_at: sessionInfo.expires_at,
+      expires_in_seconds: sessionInfo.expires_in_seconds,
+      auth_mode: "http_only_cookie",
+    };
+  }
 
   if (token) {
     if (expiresAt && Date.parse(expiresAt) <= Date.now()) {
@@ -322,41 +390,35 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
       );
     }
 
-    // Reuse a still-valid bearer session. Refresh only shortly before expiry;
-    // requiring 30 days of remaining lifetime forced a network round-trip on
-    // almost every visit and delayed access to Daily Care capture.
-    if (
-      personId &&
-      caregiverId &&
-      expiresAt &&
-      Date.parse(expiresAt) > Date.now() + 5 * 60 * 1000
-    ) {
-      setPersonId(personId);
-      return {
-        person: { id: personId, name: "Care recipient", date_of_birth: null },
-        caregiver: { id: caregiverId, name: "Caregiver", relationship: "Family" },
-        access_token: token,
-        token_type: "Bearer",
-        expires_at: expiresAt,
-        expires_in_seconds: Math.max(0, Math.floor((Date.parse(expiresAt) - Date.now()) / 1000)),
-      };
-    }
-
+    // Exchange every legacy localStorage bearer for a rotated HttpOnly cookie.
+    // If the current origin is not trusted for cookies (local/direct API mode),
+    // the backend returns a bearer and the compatibility path remains active.
     const refreshResponse = await fetchWithTimeout("/api/v1/sessions/refresh", {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
     });
-    const refreshed = (await handleResponse(refreshResponse)) as {
+    const refreshed = await handleResponse(refreshResponse) as {
       session_id: string;
       person_id: string;
       caregiver_id: string;
-      access_token: string;
+      access_token?: string;
       token_type: "Bearer";
       expires_at: string;
       expires_in_seconds: number;
+      auth_mode?: "bearer" | "http_only_cookie";
     };
     assertSessionBootstrapNotRevoked(revocationMarkerAtStart);
-    window.localStorage.setItem(ANONYMOUS_TOKEN_KEY, refreshed.access_token);
+    const cookieIssued = refreshed.auth_mode === "http_only_cookie";
+    if (cookieIssued) {
+      window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
+      window.localStorage.setItem(ANONYMOUS_COOKIE_MODE_KEY, "1");
+    } else {
+      if (!refreshed.access_token) {
+        throw new Error("Session refresh did not return a usable browser credential.");
+      }
+      window.localStorage.setItem(ANONYMOUS_TOKEN_KEY, refreshed.access_token);
+      window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
+    }
     window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, refreshed.expires_at);
     completeExplicitSessionBootstrap(revocationMarkerAtStart);
     setCareIdentity(refreshed.person_id, refreshed.caregiver_id);
@@ -364,15 +426,16 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
       session_id: refreshed.session_id,
       person: { id: refreshed.person_id, name: "Care recipient", date_of_birth: null },
       caregiver: { id: refreshed.caregiver_id, name: "Caregiver", relationship: "Family" },
-      access_token: refreshed.access_token,
+      access_token: cookieIssued ? COOKIE_AUTH_SENTINEL : refreshed.access_token!,
       token_type: "Bearer",
       expires_at: refreshed.expires_at,
       expires_in_seconds: refreshed.expires_in_seconds,
+      auth_mode: cookieIssued ? "http_only_cookie" : "bearer",
     };
   }
 
-  // Existing record IDs without the bearer secret are not proof of ownership.
-  // Do not silently create a new record and make the prior one appear lost.
+  // Existing record IDs without a bearer or confirmed HttpOnly cookie are
+  // not proof of ownership. Never create a replacement record silently.
   const legacyPersonId = window.localStorage.getItem("solenos_person_id")?.trim() || "";
   if (personId || caregiverId || (legacyPersonId && !isPlaceholderIdentifier(legacyPersonId))) {
     throw new Error(
@@ -387,11 +450,24 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
   });
   const created = (await handleResponse(response)) as AnonymousSession;
   assertSessionBootstrapNotRevoked(revocationMarkerAtStart);
-  window.localStorage.setItem(ANONYMOUS_TOKEN_KEY, created.access_token);
+  const cookieIssued = created.auth_mode === "http_only_cookie";
+  if (cookieIssued) {
+    window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
+    window.localStorage.setItem(ANONYMOUS_COOKIE_MODE_KEY, "1");
+  } else {
+    if (!created.access_token) {
+      throw new Error("Session creation did not return a usable browser credential.");
+    }
+    window.localStorage.setItem(ANONYMOUS_TOKEN_KEY, created.access_token);
+    window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
+  }
   window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, created.expires_at);
   completeExplicitSessionBootstrap(revocationMarkerAtStart);
   setCareIdentity(created.person.id, created.caregiver.id);
-  return created;
+  return {
+    ...created,
+    access_token: cookieIssued ? COOKIE_AUTH_SENTINEL : created.access_token,
+  };
 }
 
 let anonymousSessionPromise: Promise<AnonymousSession> | null = null;
