@@ -13,6 +13,15 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
 
 export function apiUrl(path: string): string {
   const normalized = path.startsWith("/") ? path : `/${path}`;
+  // Production browser traffic must stay on this origin so the backend's
+  // HttpOnly session cookie is first-party. Only local development may opt
+  // into a direct backend origin; server-side callers may still use API_BASE.
+  if (
+    typeof window !== "undefined" &&
+    !["localhost", "127.0.0.1", "::1"].includes(window.location.hostname)
+  ) {
+    return normalized;
+  }
   // Consent requests stay same-origin so the browser does not issue a
   // cross-origin Authorization preflight. Netlify forwards this small JSON
   // contract to the canonical Railway backend using the explicit API proxy.
