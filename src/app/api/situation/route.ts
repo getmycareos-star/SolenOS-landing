@@ -29,6 +29,15 @@ async function proxySituation(request: Request): Promise<Response> {
     Authorization: authorization,
     Accept: request.headers.get("accept") || "application/json",
   });
+  // Forward only the request context required for backend HttpOnly-cookie
+  // authentication. The cookie is host-only at the browser and never exposed
+  // to JavaScript; this server route relays it to the canonical API.
+  const cookie = request.headers.get("cookie");
+  const origin = request.headers.get("origin");
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (cookie) headers.set("Cookie", cookie);
+  if (origin) headers.set("Origin", origin);
+  if (fetchSite) headers.set("Sec-Fetch-Site", fetchSite);
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("Content-Type", contentType);
 
