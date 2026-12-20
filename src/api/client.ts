@@ -488,9 +488,9 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
       window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
     }
     window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, refreshed.expires_at);
-    setCareIdentity(refreshed.person_id, refreshed.caregiver_id);
     if (cookieIssued) await verifyHttpOnlyCookieSession();
     completeExplicitSessionBootstrap(revocationMarkerAtStart);
+    setCareIdentity(refreshed.person_id, refreshed.caregiver_id);
     return {
       session_id: refreshed.session_id,
       person: { id: refreshed.person_id, name: "Care recipient", date_of_birth: null },
@@ -585,9 +585,9 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
     window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
   }
   window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, created.expires_at);
-  setCareIdentity(created.person.id, created.caregiver.id);
   if (cookieIssued) await verifyHttpOnlyCookieSession();
   completeExplicitSessionBootstrap(revocationMarkerAtStart);
+  setCareIdentity(created.person.id, created.caregiver.id);
   return {
     ...created,
     access_token: cookieIssued ? COOKIE_AUTH_SENTINEL : created.access_token,
