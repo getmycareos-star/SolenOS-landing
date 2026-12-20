@@ -971,6 +971,10 @@ export async function acceptCaregiverInvitation(input: {
     window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
     window.localStorage.setItem(ANONYMOUS_COOKIE_MODE_KEY, "1");
   } else {
+    if (shouldUseHttpOnlyBrowserSession()) {
+      await revokeUnusableBrowserBearer(result.access_token);
+      throw new Error("SolenOS could not establish a secure browser session. No bearer credential was stored.");
+    }
     if (!result.access_token) throw new Error("Invitation acceptance did not return a usable session credential.");
     window.localStorage.setItem(ANONYMOUS_TOKEN_KEY, result.access_token);
     window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
@@ -990,18 +994,21 @@ export async function signInToAccount(email: string, password: string): Promise<
     body: JSON.stringify({ email, password }),
   });
   const result = await handleResponse(res) as AccountLoginResponse;
-  // A successful account sign-in replaces the revoked local capability with
-  // the newly issued account session. Clear the device-deletion tombstone only
-  // after the server has confirmed the new bearer.
-  window.localStorage.removeItem(ANONYMOUS_SESSION_REVOKED_KEY);
   if (result.auth_mode === "http_only_cookie") {
     window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
     window.localStorage.setItem(ANONYMOUS_COOKIE_MODE_KEY, "1");
   } else {
+    if (shouldUseHttpOnlyBrowserSession()) {
+      await revokeUnusableBrowserBearer(result.access_token);
+      throw new Error("SolenOS could not establish a secure browser session. No bearer credential was stored.");
+    }
     if (!result.access_token) throw new Error("Account sign-in did not return a usable session credential.");
     window.localStorage.setItem(ANONYMOUS_TOKEN_KEY, result.access_token);
     window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
   }
+  // Clear the revocation tombstone only after a usable session credential
+  // has been established and stored in its permitted location.
+  window.localStorage.removeItem(ANONYMOUS_SESSION_REVOKED_KEY);
   window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, result.expires_at);
   // Preserve the success notice before the identity-change event can remount
   // Settings and discard AccountCard's local React state.
