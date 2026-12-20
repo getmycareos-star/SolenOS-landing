@@ -483,6 +483,7 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
         throw new Error("The existing browser session could not be confirmed safely.");
       }
       assertSessionBootstrapNotRevoked(revocationMarkerAtStart);
+      window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
       window.localStorage.setItem(ANONYMOUS_COOKIE_MODE_KEY, "1");
       window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, current.expires_at);
       completeExplicitSessionBootstrap(revocationMarkerAtStart);
