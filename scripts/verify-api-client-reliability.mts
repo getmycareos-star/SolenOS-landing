@@ -297,6 +297,76 @@ async function main() {
   assert.equal(telemetryAttempts, 1, "the failed telemetry event must be attempted once and never awaited or replayed");
   assert.equal(unhandledTelemetryFailure, undefined, "telemetry rejection must be contained without an unhandled promise rejection");
 
+  // Production Netlify browser sessions must exchange the legacy bearer for
+  // an HttpOnly cookie before the first protected API read. JavaScript keeps
+  // only a non-secret sentinel and identity metadata afterward.
+  values.clear();
+  values.set("solenos_anonymous_access_token", "legacy-readable-bearer");
+  values.set("solenos_backend_person_id", "person-cookie-1");
+  values.set("solenos_backend_caregiver_id", "caregiver-cookie-1");
+  values.set("solenos_anonymous_session_expires_at", new Date(Date.now() + 60 * 60 * 1000).toISOString());
+  (globalThis.window as unknown as { location: { protocol: string; hostname: string } }).location = {
+    protocol: "https:",
+    hostname: "solenosai.netlify.app",
+  };
+  const cookieRequests: Array<{ url: string; init?: RequestInit }> = [];
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    cookieRequests.push({ url, init });
+    if (url === "/api/v1/sessions/current") return response({ detail: "No cookie session" }, 401);
+    if (url === "/api/v1/sessions/refresh") {
+      assert.equal((init?.headers as Record<string, string>)?.Authorization, "Bearer legacy-readable-bearer");
+      return response({
+        session_id: "session-cookie-1",
+        person_id: "person-cookie-1",
+        caregiver_id: "caregiver-cookie-1",
+        expires_at: new Date(Date.now() + 365 * 86400000).toISOString(),
+        expires_in_seconds: 365 * 86400,
+        auth_mode: "http_only_cookie",
+      });
+    }
+    if (isLearningTelemetry(input)) return telemetryResponse();
+    assert.equal(url, "/api/v1/events/person-cookie-1");
+    assert.equal((init?.headers as Record<string, string>)?.Authorization, "Bearer cookie-session");
+    assert.equal(init?.credentials, "same-origin");
+    return response({ events: [] });
+  }) as typeof fetch;
+  await getJSON("/events/person-cookie-1");
+  assert.equal(values.get("solenos_anonymous_access_token"), undefined,
+    "the legacy bearer must be removed after the backend confirms cookie issuance");
+  assert.equal(values.get("solenos_http_only_session"), "1",
+    "the browser may persist only a non-secret HttpOnly-session mode marker");
+  assert.equal(cookieRequests.filter((item) => item.url === "/api/v1/sessions/refresh").length, 1);
+  assert.equal(cookieRequests.at(-1)?.init?.credentials, "same-origin");
+
+  // A cookie-mode browser can recover its identity after localStorage metadata
+  // is cleared without receiving or persisting a bearer token.
+  values.clear();
+  values.set("solenos_http_only_session", "1");
+  values.set("solenos_anonymous_session_expires_at", new Date(Date.now() + 60 * 60 * 1000).toISOString());
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (url === "/api/v1/sessions/current") {
+      assert.equal((init?.headers as Record<string, string>)?.Authorization, "Bearer cookie-session");
+      return response({
+        session_id: "session-cookie-2",
+        person: { id: "person-cookie-2", name: "Recipient", date_of_birth: null },
+        caregiver: { id: "caregiver-cookie-2", name: "Caregiver", relationship: "Family" },
+        expires_at: new Date(Date.now() + 365 * 86400000).toISOString(),
+        expires_in_seconds: 365 * 86400,
+        auth_mode: "http_only_cookie",
+      });
+    }
+    if (isLearningTelemetry(input)) return telemetryResponse();
+    assert.equal((init?.headers as Record<string, string>)?.Authorization, "Bearer cookie-session");
+    return response({ events: [] });
+  }) as typeof fetch;
+  await ensureAnonymousSession();
+  assert.equal(values.get("solenos_anonymous_access_token"), undefined);
+  assert.equal(values.get("solenos_http_only_session"), "1");
+  assert.equal(values.get("solenos_backend_person_id"), "person-cookie-2");
+  assert.equal(values.get("solenos_backend_caregiver_id"), "caregiver-cookie-2");
+
   console.log("API reliability checks passed, including telemetry-failure isolation: safe GET retry, no mutation replay, request idempotency, photo-upload retry identity, and Companion/document-specific deadlines.");
 }
 void main();
