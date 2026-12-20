@@ -310,11 +310,23 @@ async function main() {
     hostname: "solenosai.netlify.app",
   };
   const cookieRequests: Array<{ url: string; init?: RequestInit }> = [];
+  let cookieRefreshIssued = false;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     cookieRequests.push({ url, init });
-    if (url === "/api/v1/sessions/current") return response({ detail: "No cookie session" }, 401);
+    if (url === "/api/v1/sessions/current") {
+      if (!cookieRefreshIssued) return response({ detail: "No cookie session" }, 401);
+      return response({
+        session_id: "session-cookie-1",
+        person: { id: "person-cookie-1", name: "Recipient", date_of_birth: null },
+        caregiver: { id: "caregiver-cookie-1", name: "Caregiver", relationship: "Family" },
+        expires_at: new Date(Date.now() + 365 * 86400000).toISOString(),
+        expires_in_seconds: 365 * 86400,
+        auth_mode: "http_only_cookie",
+      });
+    }
     if (url === "/api/v1/sessions/refresh") {
+      cookieRefreshIssued = true;
       assert.equal((init?.headers as Record<string, string>)?.Authorization, "Bearer legacy-readable-bearer");
       return response({
         session_id: "session-cookie-1",
