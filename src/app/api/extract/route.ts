@@ -86,9 +86,16 @@ export async function POST(request: Request) {
 
     let backendResponse: Response;
     try {
+      const backendHeaders = new Headers({ Authorization: authorization });
+      const cookie = request.headers.get("cookie");
+      const origin = request.headers.get("origin");
+      const fetchSite = request.headers.get("sec-fetch-site");
+      if (cookie) backendHeaders.set("Cookie", cookie);
+      if (origin) backendHeaders.set("Origin", origin);
+      if (fetchSite) backendHeaders.set("Sec-Fetch-Site", fetchSite);
       backendResponse = await fetch(`${getBackendOrigin()}/api/extract`, {
         method: "POST",
-        headers: { Authorization: authorization },
+        headers: backendHeaders,
         body: backendForm,
         signal: AbortSignal.timeout(35_000),
         cache: "no-store",
