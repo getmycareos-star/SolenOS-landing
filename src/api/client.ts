@@ -499,6 +499,14 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
         auth_mode: "http_only_cookie",
       };
     }
+    if (
+      currentResponse.status === 401 &&
+      currentResponse.headers.get("X-SolenOS-Session-State") === "invalid"
+    ) {
+      throw new Error(
+        "This browser's saved session is no longer valid. SolenOS will not silently create a replacement care record."
+      );
+    }
     if (currentResponse.status !== 401) {
       await handleResponse(currentResponse);
     }
