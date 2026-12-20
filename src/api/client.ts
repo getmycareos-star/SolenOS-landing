@@ -671,7 +671,7 @@ async function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit = {}
     try { performance.mark(startMark); } catch { /* Performance API is optional. */ }
   }
   try {
-    const response = await fetch(input, { ...init, credentials: init.credentials ?? "same-origin", signal: controller.signal });
+    const response = await fetch(input, { ...init, credentials: init?.credentials ?? "same-origin", signal: controller.signal });
     outcome = String(response.status);
     return response;
   } catch (error) {
