@@ -199,6 +199,25 @@ function authorizationHeaders(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
+async function verifyHttpOnlyCookieSession(): Promise<void> {
+  const response = await fetchWithTimeout("/api/v1/sessions/current", {
+    method: "GET",
+    headers: authorizationHeaders(),
+  });
+  if (!response.ok) {
+    throw new Error(
+      "SolenOS received a cookie-session response but could not verify the browser session. No bearer fallback is permitted.",
+    );
+  }
+  const current = await response.json() as {
+    auth_mode?: string;
+    session_id?: string;
+  };
+  if (current.auth_mode !== "http_only_cookie" || !current.session_id) {
+    throw new Error("SolenOS could not verify the first-party HttpOnly browser session.");
+  }
+}
+
 /** Record coarse API outcomes only; never send request bodies, URLs with IDs, or care text. */
 function workflowForUsagePath(path: string): string | null {
   const normalized = (path.split("?")[0] || "").replace(/^\/api\/v1/, "").toLowerCase();
