@@ -693,18 +693,29 @@ async function refreshSessionAfterUnauthorized(previousToken: string): Promise<s
         headers: { Authorization: `Bearer ${currentToken || previousToken}` },
       });
       const refreshed = await handleResponse(response) as {
-        person_id: string; caregiver_id: string; access_token: string; expires_at: string;
+        person_id: string; caregiver_id: string; access_token?: string; expires_at: string;
+        auth_mode?: "bearer" | "http_only_cookie";
       };
       if (refreshed.person_id !== personId || refreshed.caregiver_id !== caregiverId ||
-          !refreshed.access_token || !refreshed.expires_at) {
+          !refreshed.expires_at) {
         throw new Error("Session refresh returned a different care-record identity. No identity was changed.");
       }
       if (!identityStillMatches()) {
-        throw new Error("The active care-record identity changed during session refresh. The refreshed token was not applied.");
+        throw new Error("The active care-record identity changed during session refresh. The refreshed credential was not applied.");
+      }
+      if (refreshed.auth_mode === "http_only_cookie") {
+        window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
+        window.localStorage.setItem(ANONYMOUS_COOKIE_MODE_KEY, "1");
+        window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, refreshed.expires_at);
+        return COOKIE_AUTH_SENTINEL;
+      }
+      if (!refreshed.access_token) {
+        throw new Error("Session refresh did not return a usable credential.");
       }
       window.localStorage.setItem(ANONYMOUS_TOKEN_KEY, refreshed.access_token);
+      window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
       window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, refreshed.expires_at);
-        return refreshed.access_token;
+      return refreshed.access_token;
     })().finally(() => { anonymousSessionRefreshPromise = null; });
   }
   try {
@@ -806,10 +817,11 @@ export type AccountLoginResponse = {
   session_id: string;
   person_id: string;
   caregiver_id: string;
-  access_token: string;
+  access_token?: string;
   token_type: "Bearer";
   expires_at: string;
   expires_in_seconds: number;
+  auth_mode?: "bearer" | "http_only_cookie";
 };
 
 export type AccountCreateResponse = {
@@ -832,10 +844,11 @@ export type CaregiverInvitationAcceptResponse = {
   caregiver_id: string;
   caregiver_profile_id: string;
   session_id: string;
-  access_token: string;
+  access_token?: string;
   token_type: "Bearer";
   expires_at: string;
   access_scope: string;
+  auth_mode?: "bearer" | "http_only_cookie";
 };
 
 /** Accept a pre-authorised caregiver invitation and bind the returned session to this browser. */
@@ -849,7 +862,14 @@ export async function acceptCaregiverInvitation(input: {
     "/caregiver-access/invitations/accept",
     input,
   ) as CaregiverInvitationAcceptResponse;
-  window.localStorage.setItem(ANONYMOUS_TOKEN_KEY, result.access_token);
+  if (result.auth_mode === "http_only_cookie") {
+    window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
+    window.localStorage.setItem(ANONYMOUS_COOKIE_MODE_KEY, "1");
+  } else {
+    if (!result.access_token) throw new Error("Invitation acceptance did not return a usable session credential.");
+    window.localStorage.setItem(ANONYMOUS_TOKEN_KEY, result.access_token);
+    window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
+  }
   window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, result.expires_at);
   // Preserve a one-time success notice if the person-scope event remounts
   // Settings before the submitting component can update its local state.
@@ -869,7 +889,14 @@ export async function signInToAccount(email: string, password: string): Promise<
   // the newly issued account session. Clear the device-deletion tombstone only
   // after the server has confirmed the new bearer.
   window.localStorage.removeItem(ANONYMOUS_SESSION_REVOKED_KEY);
-  window.localStorage.setItem(ANONYMOUS_TOKEN_KEY, result.access_token);
+  if (result.auth_mode === "http_only_cookie") {
+    window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
+    window.localStorage.setItem(ANONYMOUS_COOKIE_MODE_KEY, "1");
+  } else {
+    if (!result.access_token) throw new Error("Account sign-in did not return a usable session credential.");
+    window.localStorage.setItem(ANONYMOUS_TOKEN_KEY, result.access_token);
+    window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
+  }
   window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, result.expires_at);
   // Preserve the success notice before the identity-change event can remount
   // Settings and discard AccountCard's local React state.
@@ -896,6 +923,7 @@ export function markAnonymousSessionRevokedLocally(): void {
   window.localStorage.setItem(ANONYMOUS_SESSION_REVOKED_KEY, createSessionRevocationMarker());
   anonymousSessionPromise = null;
   window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
+  window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
   window.localStorage.removeItem(ANONYMOUS_PERSON_KEY);
   window.localStorage.removeItem(ANONYMOUS_CAREGIVER_KEY);
   window.localStorage.removeItem(ANONYMOUS_EXPIRY_KEY);
