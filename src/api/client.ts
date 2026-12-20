@@ -163,6 +163,19 @@ export type AnonymousSession = {
   expires_in_seconds: number;
 };
 
+async function revokeUnusableBrowserBearer(token: string | undefined): Promise<void> {
+  if (!token) return;
+  try {
+    await fetchWithTimeout("/api/v1/sessions/revoke", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    // The token is never persisted; revocation is best-effort if the API is
+    // temporarily unavailable. The browser must still fail closed.
+  }
+}
+
 function shouldUseHttpOnlyBrowserSession(): boolean {
   if (
     typeof window === "undefined" ||
@@ -366,9 +379,11 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
         caregiver_id: string;
         expires_at: string;
         expires_in_seconds: number;
-        auth_mode: "http_only_cookie";
+        auth_mode: "http_only_cookie" | "bearer";
+        access_token?: string;
       };
       if (refreshed.auth_mode !== "http_only_cookie") {
+        await revokeUnusableBrowserBearer(refreshed.access_token);
         throw new Error("The HttpOnly browser session could not be rotated safely.");
       }
       sessionInfo = {
@@ -442,6 +457,11 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
       window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
       window.localStorage.setItem(ANONYMOUS_COOKIE_MODE_KEY, "1");
     } else {
+      if (shouldUseHttpOnlyBrowserSession()) {
+        await revokeUnusableBrowserBearer(refreshed.access_token);
+        window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
+        throw new Error("SolenOS could not establish a secure browser session. No bearer credential was stored.");
+      }
       if (!refreshed.access_token) {
         throw new Error("Session refresh did not return a usable browser credential.");
       }
@@ -533,6 +553,11 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
     window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
     window.localStorage.setItem(ANONYMOUS_COOKIE_MODE_KEY, "1");
   } else {
+    if (shouldUseHttpOnlyBrowserSession()) {
+      await revokeUnusableBrowserBearer(created.access_token);
+      window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
+      throw new Error("SolenOS could not establish a secure browser session. No bearer credential was stored.");
+    }
     if (!created.access_token) {
       throw new Error("Session creation did not return a usable browser credential.");
     }
