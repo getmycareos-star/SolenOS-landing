@@ -459,6 +459,46 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
     };
   }
 
+  if (!token && !cookieMode) {
+    // Recover a first-party HttpOnly session even if localStorage was cleared
+    // or the browser restarted before the non-secret identity marker persisted.
+    const currentResponse = await fetchWithTimeout("/api/v1/sessions/current", {
+      headers: { Authorization: `Bearer ${COOKIE_AUTH_SENTINEL}` },
+      cache: "no-store",
+    });
+    if (currentResponse.ok) {
+      const current = await handleResponse(currentResponse) as {
+        session_id: string;
+        person: AnonymousSession["person"];
+        caregiver: AnonymousSession["caregiver"];
+        expires_at: string;
+        expires_in_seconds: number;
+        auth_mode: "http_only_cookie";
+      };
+      if (current.auth_mode !== "http_only_cookie") {
+        throw new Error("The existing browser session could not be confirmed safely.");
+      }
+      assertSessionBootstrapNotRevoked(revocationMarkerAtStart);
+      window.localStorage.setItem(ANONYMOUS_COOKIE_MODE_KEY, "1");
+      window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, current.expires_at);
+      completeExplicitSessionBootstrap(revocationMarkerAtStart);
+      setCareIdentity(current.person.id, current.caregiver.id);
+      return {
+        session_id: current.session_id,
+        person: current.person,
+        caregiver: current.caregiver,
+        access_token: COOKIE_AUTH_SENTINEL,
+        token_type: "Bearer",
+        expires_at: current.expires_at,
+        expires_in_seconds: current.expires_in_seconds,
+        auth_mode: "http_only_cookie",
+      };
+    }
+    if (currentResponse.status !== 401) {
+      await handleResponse(currentResponse);
+    }
+  }
+
   // Existing record IDs without a bearer or confirmed HttpOnly cookie are
   // not proof of ownership. Never create a replacement record silently.
   const legacyPersonId = window.localStorage.getItem("solenos_person_id")?.trim() || "";
