@@ -16,11 +16,12 @@ export function apiUrl(path: string): string {
   // Production browser traffic must stay on this origin so the backend's
   // HttpOnly session cookie is first-party. Only local development may opt
   // into a direct backend origin; server-side callers may still use API_BASE.
-  if (
-    typeof window !== "undefined" &&
-    !["localhost", "127.0.0.1", "::1"].includes(window.location.hostname)
-  ) {
-    return normalized;
+  if (typeof window !== "undefined") {
+    const hostname = window.location.hostname.toLowerCase();
+    const trustedNetlifyOrigin =
+      hostname === "solenosai.netlify.app" ||
+      hostname.endsWith("--solenosai.netlify.app");
+    if (trustedNetlifyOrigin) return normalized;
   }
   // Consent requests stay same-origin so the browser does not issue a
   // cross-origin Authorization preflight. Netlify forwards this small JSON
@@ -45,4 +46,12 @@ export async function safeJson(response: Response): Promise<unknown> {
   } catch {
     throw new Error("SolenOS couldn't read that information. Please try again.");
   }
+}
+
+
+/** Direct backend origin for narrowly scoped large-file upload capabilities. */
+export function directApiUrl(path: string): string {
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  const base = (API_BASE || "https://solenosbackend-production.up.railway.app").replace(/\\/$/, "");
+  return `${base}${normalized}`;
 }
