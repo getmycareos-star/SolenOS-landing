@@ -20,7 +20,7 @@ export function apiUrl(path: string): string {
     const hostname = window.location.hostname.toLowerCase();
     const trustedNetlifyOrigin =
       hostname === "solenosai.netlify.app" ||
-      /^[a-z0-9-]+--solenosai\\.netlify\\.app$/.test(hostname);
+      /^[a-z0-9-]+--solenosai\.netlify\.app$/.test(hostname);
     const pathname = normalized.split(/[?#]/, 1)[0];
     const hasFirstPartyProxy =
       pathname.startsWith("/api/v1/") ||
