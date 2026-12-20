@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ensureAnonymousSession, getBlob, getJSON, postFormData, postJSON, setCareIdentity, setPersonId, signInToAccount } from "../src/api/client";
+import { ensureAnonymousSession, getBlob, getJSON, postFormData, postJSON, setCareIdentity, setPersonId, signInToAccount, acceptCaregiverInvitation } from "../src/api/client";
 
 const values = new Map<string, string>([
   ["solenos_anonymous_access_token", "server-issued-token"],
@@ -448,6 +448,73 @@ async function main() {
   assert.equal(values.get("solenos_http_only_session"), undefined);
   assert.equal(values.get("solenos_session_revoked"), "1");
   assert.ok(loginRequests.includes("/api/v1/sessions/revoke"));
+
+  values.clear();
+  values.set("solenos_session_revoked", "1");
+  const successfulLoginSession = {
+    session_id: "session-login-cookie",
+    person_id: "person-login-cookie",
+    caregiver_id: "caregiver-login-cookie",
+    expires_at: new Date(Date.now() + 365 * 86400000).toISOString(),
+    expires_in_seconds: 365 * 86400,
+    auth_mode: "http_only_cookie",
+    token_type: "Bearer",
+  };
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (url === "/api/v1/accounts/login") return response(successfulLoginSession);
+    if (url === "/api/v1/sessions/current") {
+      assert.equal((init?.headers as Record<string, string>)?.Authorization, "Bearer cookie-session");
+      return response({
+        auth_mode: "http_only_cookie",
+        session_id: successfulLoginSession.session_id,
+        person: { id: successfulLoginSession.person_id },
+        caregiver: { id: successfulLoginSession.caregiver_id },
+      });
+    }
+    return response({ recorded: true });
+  }) as typeof fetch;
+  await signInToAccount("caregiver@example.com", "correct horse battery staple");
+  assert.equal(values.get("solenos_anonymous_access_token"), undefined);
+  assert.equal(values.get("solenos_http_only_session"), "1");
+  assert.equal(values.get("solenos_session_revoked"), undefined);
+  assert.equal(values.get("solenos_backend_person_id"), "person-login-cookie");
+  assert.equal(values.get("solenos_backend_caregiver_id"), "caregiver-login-cookie");
+
+  values.clear();
+  const invitationSession = {
+    session_id: "session-invite-cookie",
+    person_id: "person-invite-cookie",
+    caregiver_id: "caregiver-invite-cookie",
+    expires_at: new Date(Date.now() + 365 * 86400000).toISOString(),
+    expires_in_seconds: 365 * 86400,
+    auth_mode: "http_only_cookie",
+    token_type: "Bearer",
+  };
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (url === "/api/v1/caregiver-access/invitations/accept") return response(invitationSession);
+    if (url === "/api/v1/sessions/current") {
+      assert.equal((init?.headers as Record<string, string>)?.Authorization, "Bearer cookie-session");
+      return response({
+        auth_mode: "http_only_cookie",
+        session_id: invitationSession.session_id,
+        person: { id: invitationSession.person_id },
+        caregiver: { id: invitationSession.caregiver_id },
+      });
+    }
+    return response({ recorded: true });
+  }) as typeof fetch;
+  await acceptCaregiverInvitation({
+    token: "invitation-token",
+    email: "caregiver@example.com",
+    password: "correct horse battery staple",
+    name: "Caregiver",
+  });
+  assert.equal(values.get("solenos_anonymous_access_token"), undefined);
+  assert.equal(values.get("solenos_http_only_session"), "1");
+  assert.equal(values.get("solenos_backend_person_id"), "person-invite-cookie");
+  assert.equal(values.get("solenos_backend_caregiver_id"), "caregiver-invite-cookie");
 
   // The deployment proxy must expose every backend root route used by apiUrl.
   const netlifyConfig = readFileSync(new URL("../netlify.toml", import.meta.url), "utf8");
