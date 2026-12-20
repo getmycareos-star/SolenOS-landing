@@ -156,7 +156,7 @@ export type AnonymousSession = {
   session_id?: string;
   person: { id: string; name: string; date_of_birth: string | null };
   caregiver: { id: string; name: string; relationship: string };
-  access_token: string;
+  access_token?: string;
   token_type: "Bearer";
   auth_mode?: "bearer" | "http_only_cookie";
   expires_at: string;
@@ -941,8 +941,9 @@ export async function revokeAnonymousSession(): Promise<void> {
   markAnonymousSessionRevokedLocally();
 }
 
-// Multipart uploads go directly to Railway to avoid Netlify's proxy body-size
-// limits. Do not set Content-Type manually: the browser must add the boundary.
+// Multipart uploads use the same-origin Netlify API proxy so the HttpOnly
+// session cookie is first-party. Do not set Content-Type manually: the browser
+// must add the multipart boundary.
 type UploadProgressHandler = (loaded: number, total: number) => void;
 
 function uploadFormDataWithProgress(
