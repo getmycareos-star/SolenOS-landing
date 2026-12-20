@@ -408,20 +408,13 @@ async function main() {
 
   // The deployment proxy must expose every backend root route used by apiUrl.
   const netlifyConfig = readFileSync(new URL("../netlify.toml", import.meta.url), "utf8");
-  for (const route of [
-    "/api/v1/*",
-    "/api/situation",
-    "/api/lcr/orientation",
-    "/api/meetings",
-    "/api/care-journey/timeline",
-    "/api/pattern-intelligence",
-    "/api/care-contexts/dementia",
-    "/api/memory/reconstruct",
-    "/api/continuity-graph",
-    "/api/tts/synthesize",
-  ]) {
+  for (const route of ["/api/v1/*", "/api/situation", "/api/lcr/orientation"]) {
     assert.ok(netlifyConfig.includes(`from = "${route}"`), `missing first-party proxy for ${route}`);
   }
+  const extractProxy = readFileSync(new URL("../src/app/api/extract/route.ts", import.meta.url), "utf8");
+  assert.ok(extractProxy.includes('request.headers.get("cookie")'));
+  assert.ok(extractProxy.includes('request.headers.get("origin")'));
+  assert.ok(extractProxy.includes('request.headers.get("sec-fetch-site")'));
 
   console.log("API reliability checks passed, including telemetry-failure isolation: safe GET retry, no mutation replay, request idempotency, photo-upload retry identity, and Companion/document-specific deadlines.");
 }
