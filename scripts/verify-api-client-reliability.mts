@@ -387,7 +387,7 @@ async function main() {
         purpose: "single_document_upload",
       }, 201);
     }
-    if (url.endsWith("/api/v1/upload") && /^https?:\\/\\//.test(url)) {
+    if (url.endsWith("/api/v1/upload") && /^https?:\/\//.test(url)) {
       assert.equal((init?.headers as Record<string, string>)?.Authorization, "Bearer one-use-document-upload-capability");
       assert.equal(init?.credentials, "same-origin");
       return response({ evidence_id: "evidence-upload-1", persisted: true }, 201);
@@ -403,7 +403,7 @@ async function main() {
   const uploadResult = await postFormData("/upload", uploadForm) as { evidence_id: string };
   assert.equal(uploadResult.evidence_id, "evidence-upload-1");
   assert.equal(uploadRequests[0]?.url, "/api/v1/sessions/document-upload-capability");
-  assert.ok(uploadRequests.some((item) => /^https?:\\/\\//.test(item.url) && item.url.endsWith("/api/v1/upload")));
+  assert.ok(uploadRequests.some((item) => /^https?:\/\//.test(item.url) && item.url.endsWith("/api/v1/upload")));
   assert.equal(values.get("solenos_anonymous_access_token"), undefined);
 
   // The deployment proxy must expose every backend root route used by apiUrl.
