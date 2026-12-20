@@ -164,7 +164,11 @@ export type AnonymousSession = {
 };
 
 function shouldUseHttpOnlyBrowserSession(): boolean {
-  if (typeof window === "undefined" || window.location.protocol !== "https:") return false;
+  if (
+    typeof window === "undefined" ||
+    !window.location ||
+    window.location.protocol !== "https:"
+  ) return false;
   const hostname = window.location.hostname.toLowerCase();
   return hostname === "solenosai.netlify.app" || hostname.endsWith("--solenosai.netlify.app");
 }
