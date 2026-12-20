@@ -199,7 +199,11 @@ function authorizationHeaders(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-async function verifyHttpOnlyCookieSession(): Promise<void> {
+async function verifyHttpOnlyCookieSession(expected: {
+  session_id: string;
+  person_id: string;
+  caregiver_id: string;
+}): Promise<void> {
   const response = await fetchWithTimeout("/api/v1/sessions/current", {
     method: "GET",
     headers: authorizationHeaders(),
@@ -212,9 +216,16 @@ async function verifyHttpOnlyCookieSession(): Promise<void> {
   const current = await response.json() as {
     auth_mode?: string;
     session_id?: string;
+    person?: { id?: string };
+    caregiver?: { id?: string };
   };
-  if (current.auth_mode !== "http_only_cookie" || !current.session_id) {
-    throw new Error("SolenOS could not verify the first-party HttpOnly browser session.");
+  if (
+    current.auth_mode !== "http_only_cookie" ||
+    current.session_id !== expected.session_id ||
+    current.person?.id !== expected.person_id ||
+    current.caregiver?.id !== expected.caregiver_id
+  ) {
+    throw new Error("SolenOS could not verify the exact first-party HttpOnly browser session.");
   }
 }
 
@@ -488,7 +499,7 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
       window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
     }
     window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, refreshed.expires_at);
-    if (cookieIssued) await verifyHttpOnlyCookieSession();
+    if (cookieIssued) await verifyHttpOnlyCookieSession({ session_id: refreshed.session_id, person_id: refreshed.person_id, caregiver_id: refreshed.caregiver_id });
     completeExplicitSessionBootstrap(revocationMarkerAtStart);
     setCareIdentity(refreshed.person_id, refreshed.caregiver_id);
     return {
@@ -585,7 +596,7 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
     window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
   }
   window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, created.expires_at);
-  if (cookieIssued) await verifyHttpOnlyCookieSession();
+  if (cookieIssued) await verifyHttpOnlyCookieSession({ session_id: created.session_id, person_id: created.person.id, caregiver_id: created.caregiver.id });
   completeExplicitSessionBootstrap(revocationMarkerAtStart);
   setCareIdentity(created.person.id, created.caregiver.id);
   return {
@@ -831,7 +842,7 @@ async function refreshSessionAfterUnauthorized(previousToken: string): Promise<s
         window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
         window.localStorage.setItem(ANONYMOUS_COOKIE_MODE_KEY, "1");
         window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, refreshed.expires_at);
-        await verifyHttpOnlyCookieSession();
+        await verifyHttpOnlyCookieSession({ session_id: result.session_id, person_id: result.person_id, caregiver_id: result.caregiver_id });
         return COOKIE_AUTH_SENTINEL;
       }
       if (!refreshed.access_token) {
@@ -1002,7 +1013,7 @@ export async function acceptCaregiverInvitation(input: {
     window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
   }
   window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, result.expires_at);
-  if (result.auth_mode === "http_only_cookie") await verifyHttpOnlyCookieSession();
+  if (result.auth_mode === "http_only_cookie") await verifyHttpOnlyCookieSession({ session_id: result.session_id, person_id: result.person_id, caregiver_id: result.caregiver_id });
   // Preserve a one-time success notice if the person-scope event remounts
   // Settings before the submitting component can update its local state.
   try { window.sessionStorage.setItem(ACCOUNT_SIGNED_IN_NOTICE_STORAGE, "1"); } catch {}
@@ -1030,7 +1041,7 @@ export async function signInToAccount(email: string, password: string): Promise<
     window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
   }
   window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, result.expires_at);
-  if (result.auth_mode === "http_only_cookie") await verifyHttpOnlyCookieSession();
+  if (result.auth_mode === "http_only_cookie") await verifyHttpOnlyCookieSession({ session_id: refreshed.session_id, person_id: refreshed.person_id, caregiver_id: refreshed.caregiver_id });
   // Clear the revocation tombstone only after the browser has confirmed the
   // newly issued cookie session, or a permitted non-browser bearer was stored.
   window.localStorage.removeItem(ANONYMOUS_SESSION_REVOKED_KEY);
