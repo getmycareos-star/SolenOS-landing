@@ -163,6 +163,12 @@ export type AnonymousSession = {
   expires_in_seconds: number;
 };
 
+function shouldUseHttpOnlyBrowserSession(): boolean {
+  if (typeof window === "undefined" || window.location.protocol !== "https:") return false;
+  const hostname = window.location.hostname.toLowerCase();
+  return hostname === "solenosai.netlify.app" || hostname.endsWith("--solenosai.netlify.app");
+}
+
 export function getAnonymousAccessToken(): string | null {
   if (typeof window === "undefined") return null;
   if (window.localStorage.getItem(ANONYMOUS_COOKIE_MODE_KEY) === "1") {
@@ -384,6 +390,23 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
   }
 
   if (token) {
+    if (
+      !shouldUseHttpOnlyBrowserSession() &&
+      expiresAt &&
+      Date.parse(expiresAt) > Date.now() + 5 * 60 * 1000
+    ) {
+      // Local development and non-production preview hosts retain the
+      // explicit bearer path until their same-origin proxy is configured.
+      return {
+        person: { id: personId || "", name: "Care recipient", date_of_birth: null },
+        caregiver: { id: caregiverId || "", name: "Caregiver", relationship: "Family" },
+        access_token: token,
+        token_type: "Bearer",
+        expires_at: expiresAt,
+        expires_in_seconds: Math.max(0, Math.floor((Date.parse(expiresAt) - Date.now()) / 1000)),
+        auth_mode: "bearer",
+      };
+    }
     if (expiresAt && Date.parse(expiresAt) <= Date.now()) {
       throw new Error(
         "This anonymous session has expired. SolenOS will not silently create a different care record."
