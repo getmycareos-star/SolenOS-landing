@@ -1,0 +1,63 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ensureAnonymousSession } from "@/api/client";
+import { RecordState } from "@/components/ui/RecordState";
+import CareInformationQuestionNav from "@/components/mvp-workspace/CareInformationQuestionNav";
+import ClarificationWorkflowPanel from "@/components/ClarificationWorkflowPanel";
+import ConflictResolutionPanel from "@/components/ConflictResolutionPanel";
+import EvidenceReviewPanel from "@/components/EvidenceReviewPanel";
+
+export default function CareClarificationPage() {
+  const [personId, setPersonId] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    void ensureAnonymousSession().then((session) => {
+      if (!active) return;
+      if (!session.person?.id) throw new Error("Care record unavailable");
+      setPersonId(session.person.id);
+    }).catch(() => {
+      if (active) setError("Saved care questions could not be opened. Check your connection and try again.");
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
+  }, []);
+
+  return (
+    <div className="mobile-screen lcr-screen">
+      <header className="lcr-header">
+        <div>
+          <p className="lcr-eyebrow">YOUR CARE RECORD</p>
+          <h1>What are we unsure about?</h1>
+          <p className="lcr-intro">Review details that are missing, unclear or reported differently. SolenOS keeps competing accounts visible until a caregiver has enough information to review them.</p>
+        </div>
+      </header>
+      <CareInformationQuestionNav activeId="clarification" />
+      {loading ? <RecordState kind="loading" title="Loading details that may need checking" /> : error ? (
+        <RecordState kind="error" description={error} />
+      ) : personId ? (
+        <div className="lcr-question-view">
+          <section className="lcr-question-view__section" aria-labelledby="clarification-questions-heading">
+            <h2 id="clarification-questions-heading">Questions that still need answers</h2>
+            <p>Answers are saved with who provided them and what evidence was used. A response remains a report until it is explicitly reviewed.</p>
+            <ClarificationWorkflowPanel personId={personId} />
+          </section>
+          <section className="lcr-question-view__section" aria-labelledby="conflicting-reports-heading">
+            <h2 id="conflicting-reports-heading">Reports that do not match</h2>
+            <p>Different reports are shown together. Choosing a review status does not erase either original account.</p>
+            <ConflictResolutionPanel personId={personId} />
+          </section>
+          <details className="lcr-question-view__section lcr-question-view__details">
+            <summary>Open the original notes and documents</summary>
+            <p>Check the source material behind a care detail, including who shared it and when it was recorded.</p>
+            <EvidenceReviewPanel personId={personId} />
+          </details>
+        </div>
+      ) : <RecordState kind="unavailable" title="Care record unavailable" />}
+    </div>
+  );
+}
