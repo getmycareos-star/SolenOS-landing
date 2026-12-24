@@ -1775,6 +1775,16 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
     if (!existsInProjection) return null;
     return `${viewMode === "today" ? "/workspace/care-continuity" : ""}#lcr-care-item-${encodeURIComponent(reference.source)}-${encodeURIComponent(reference.record_id)}`;
   };
+  // A priority is shown on Today only when at least one cited source can be opened.
+  // Unlinked assessment output is not promoted into a caregiver-facing urgent claim.
+  const linkedImmediateCareDecisions = immediateCareDecisions.filter((decision) =>
+    decision.records?.some((reference) => careRecordHref(reference) !== null),
+  );
+  const unlinkedImmediateCareCount = immediateCareDecisions.length - linkedImmediateCareDecisions.length;
+  const linkedImportantCareDecisions = importantCareDecisions.filter((decision) =>
+    decision.records?.some((reference) => careRecordHref(reference) !== null),
+  );
+  const unlinkedImportantCareCount = importantCareDecisions.length - linkedImportantCareDecisions.length;
   const contextualNextRecord = contextualNextDecision?.records?.find((reference) => careRecordHref(reference) !== null) ?? null;
   const contextualNextRecordHref = contextualNextRecord ? careRecordHref(contextualNextRecord) : null;
   const findAttentionLoop = (decision: CareAttentionDecision) => {
@@ -2622,10 +2632,10 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
             <RecordState kind="first-empty" title="No care information to review yet" description="The record is empty, so SolenOS cannot identify what needs attention. Add information as it becomes available." />
           ) : assessment.coverage.records_examined === 0 ? (
             <RecordState kind="incomplete" title="Care priorities could not be checked" description="The available review did not examine enough saved information to say what needs attention. Check the available Care Record and try again." onAction={() => void refreshWholeRecord()} />
-          ) : immediateCareDecisions.length > 0 ? (
+          ) : linkedImmediateCareDecisions.length > 0 ? (
             <>
               <ul className="lcr-first-screen-list">
-                {immediateCareDecisions.slice(0, 1).map((decision) => (
+                {linkedImmediateCareDecisions.slice(0, 1).map((decision) => (
                   <li key={decision.id || decision.source + ":" + decision.record_id}>
                     <strong>{caregiverSafeGeneratedText(decision.title) || "Care follow-up"}</strong>
                     <p>{caregiverSafeGeneratedText(decision.reason || decision.priority_basis?.join("; ")) || "This item was marked for attention in the saved care review."}</p>
@@ -2650,8 +2660,10 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                   </li>
                 ))}
               </ul>
-              {immediateCareDecisions.length > 1 && <p className="lcr-entry-status">There are {immediateCareDecisions.length - 1} other items to review. <Link href="/workspace/open-loops">See all needs attention</Link>.</p>}
+              {linkedImmediateCareDecisions.length > 1 && <p className="lcr-entry-status">There are {linkedImmediateCareDecisions.length - 1} other linked items to review. <Link href="/workspace/open-loops">See all needs attention</Link>.</p>}
             </>
+          ) : unlinkedImmediateCareCount > 0 ? (
+            <p role="status">A saved care review flagged {unlinkedImmediateCareCount} item{unlinkedImmediateCareCount === 1 ? "" : "s"}, but the supporting care record could not be opened. SolenOS has not presented {unlinkedImmediateCareCount === 1 ? "it" : "them"} as a confirmed priority. <Link href="/workspace/care-continuity">Review the Care Record</Link>.</p>
           ) : needsAttentionNow.length > 0 ? (
             <ul className="lcr-first-screen-list">
               {needsAttentionNow.slice(0, 1).map((item) => (
@@ -2662,11 +2674,11 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                 </li>
               ))}
             </ul>
-          ) : importantCareDecisions.length > 0 ? (
+          ) : linkedImportantCareDecisions.length > 0 ? (
             <>
               <p>Nothing in the information reviewed is marked for immediate attention. These saved changes and follow-ups are important to review.</p>
               <ul className="lcr-first-screen-list">
-                {importantCareDecisions.slice(0, 1).map((decision) => (
+                {linkedImportantCareDecisions.slice(0, 1).map((decision) => (
                   <li key={decision.id || decision.source + ":" + decision.record_id}>
                     <strong>{caregiverSafeGeneratedText(decision.title) || "Care information to review"}</strong>
                     <p>{caregiverSafeGeneratedText(decision.reason || decision.priority_basis?.join("; ")) || "The saved information indicates this may need review."}</p>
@@ -2689,7 +2701,8 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                   </li>
                 ))}
               </ul>
-              {importantCareDecisions.length > 1 && <p className="lcr-entry-status">There are {importantCareDecisions.length - 1} other items to review. <Link href="/workspace/open-loops">See all follow-ups</Link>.</p>}
+              {linkedImportantCareDecisions.length > 1 && <p className="lcr-entry-status">There are {linkedImportantCareDecisions.length - 1} other linked items to review. <Link href="/workspace/open-loops">See all follow-ups</Link>.</p>}
+              {unlinkedImportantCareCount > 0 && <p className="lcr-entry-status">{unlinkedImportantCareCount} additional item{unlinkedImportantCareCount === 1 ? " has" : "s have"} no open supporting record and {unlinkedImportantCareCount === 1 ? "is" : "are"} not shown as a confirmed priority.</p>}
               {clarificationCareDecisions.length > 0 && (
                 <p className="lcr-entry-status">{clarificationCareDecisions.length} {clarificationCareDecisions.length === 1 ? "detail still needs" : "details still need"} clarification.</p>
               )}
