@@ -71,6 +71,8 @@ assert.match(styles, /@media \(max-width: 900px\)[\s\S]*?\.lcr-question-nav/);
 assert.match(styles, /\.lcr-question-view__section/);
 assert.match(currentUnderstanding, /This record reflects the care information saved here/);
 assert.match(currentUnderstanding, /recorded_by_caregiver_id/);
+assert.doesNotMatch(currentUnderstanding, /Shared by: \{caregiverSafeGeneratedText\(source\.source_label\)/);
+assert.match(currentUnderstanding, /Source: \{caregiverSafeGeneratedText\(source\.source_label\)/);
 assert.match(currentUnderstanding, /Saved by: \{item\.recorded_by_caregiver_id/);
 assert.match(currentUnderstanding, /Shared by: \{item\.reported_by_caregiver_id/);
 assert.doesNotMatch(currentUnderstanding, /reported_by_caregiver_id \? "another caregiver" : caregiverSafeGeneratedText\(item\.source_label\)/);
