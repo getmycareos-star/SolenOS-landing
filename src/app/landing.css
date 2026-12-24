@@ -42,8 +42,7 @@
   background-color: #dfe2d8;
   background-image:
     linear-gradient(90deg, #eef0e8 0%, rgba(233,242,241,.12) 24%, transparent 45%),
-    url("https://images.unsplash.com/photo-1576765608866-5b51046452b5?auto=format&fit=crop&w=1600&q=85"),
-    url("/images/hero-caregiving-fallback.svg");
+    url("https://images.unsplash.com/photo-1762955913084-96ea3f986468?auto=format&fit=crop&w=1800&q=85");
   background-position: center, center 35%, center;
   background-size: cover, cover, cover;
   background-repeat: no-repeat;
