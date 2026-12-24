@@ -31,6 +31,8 @@ console.log("✓ brand contract");
 
 const wordmark = path.join(root, "src/components/brand/SolenosWordmark.tsx");
 const loading = path.join(root, "src/components/brand/BrandLoading.tsx");
+const launch = path.join(root, "src/components/brand/SolenosLaunchExperience.tsx");
+const launchCss = path.join(root, "src/app/launch-experience.css");
 const globals = path.join(root, "src/app/globals.css");
 const icon = path.join(root, "src/app/icon.tsx");
 const appleIcon = path.join(root, "src/app/apple-icon.tsx");
@@ -39,6 +41,8 @@ const og = path.join(root, "src/app/opengraph-image.tsx");
 
 assert(fs.existsSync(wordmark), "SolenosWordmark component");
 assert(fs.existsSync(loading), "BrandLoading component");
+assert(fs.existsSync(launch), "global signature launch component");
+assert(fs.existsSync(launchCss), "signature launch styles");
 assert(fs.existsSync(icon), "PWA icon route");
 assert(fs.existsSync(appleIcon), "Apple touch icon route");
 assert(fs.existsSync(manifestPath), "PWA manifest");
@@ -50,6 +54,8 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as {
   name?: string;
   short_name?: string;
   display?: string;
+  background_color?: string;
+  theme_color?: string;
   icons?: Array<{ src?: string; sizes?: string; type?: string; purpose?: string }>;
 };
 
@@ -59,6 +65,8 @@ assert(iconSource.includes("BRAND_COLORS.slate") && iconSource.includes("BRAND_C
 assert(appleIconSource.includes("BRAND_COLORS.slate") && appleIconSource.includes("BRAND_COLORS.sage"), "Apple icon uses official brand colors");
 assert(manifest.name === "SolenOS" && manifest.short_name === "SolenOS", "PWA app name");
 assert(manifest.display === "standalone", "PWA standalone display");
+assert(manifest.background_color === BRAND_COLORS.paper, "PWA launch background uses official paper color");
+assert(manifest.theme_color === BRAND_COLORS.slate, "PWA browser chrome uses official slate color");
 assert(manifest.icons?.some((item) => item.src === "/icon" && item.sizes === "512x512" && item.purpose === "any"), "PWA any-purpose icon");
 assert(manifest.icons?.some((item) => item.src === "/icon" && item.sizes === "512x512" && item.purpose === "maskable"), "PWA maskable icon");
 console.log("✓ PWA and Apple installation assets");
@@ -75,7 +83,18 @@ assert(layout.includes("title: BRAND_NAME") || layout.includes("BRAND_NAME"), "m
 assert(layout.includes("openGraph"), "openGraph metadata");
 assert(layout.includes('url: "/apple-icon"'), "Apple touch icon metadata");
 assert(layout.includes("appleWebApp"), "Apple standalone web app metadata");
-console.log("✓ layout metadata");
+assert(layout.includes("SolenosLaunchExperience"), "launch experience mounted in the root layout");
+console.log("✓ layout metadata and global launch integration");
+
+const launchSource = fs.readFileSync(launch, "utf8");
+const launchStyles = fs.readFileSync(launchCss, "utf8");
+assert(launchSource.includes("LivingArchiveMark") && launchSource.includes("SolenosWordmark"), "launch uses official archive mark and wordmark components");
+assert(launchSource.includes("BRAND_TAGLINE"), "launch uses official tagline constant");
+assert(launchStyles.includes("pointer-events: none"), "launch layer never blocks workspace interaction");
+assert(launchStyles.includes("prefers-reduced-motion: reduce"), "launch respects reduced motion");
+assert(launchStyles.includes("solenos-launch-exit"), "launch self-dismisses without client JavaScript");
+assert(!launchStyles.includes("infinite"), "launch motion is one-shot, not a perpetual loader");
+console.log("✓ signature launch behavior and accessibility");
 
 const page = fs.readFileSync(path.join(root, "src/app/page.tsx"), "utf8");
 assert(page.includes("SolenosWordmark"), "header wordmark");
@@ -109,7 +128,7 @@ function scanForProhibited(dir: string): string[] {
 }
 
 const prohibitedInComponents = scanForProhibited(componentsDir);
-assert(prohibitedInComponents.length === 0, `no SolenOS in components: ${prohibitedInComponents.join(", ")}`);
+assert(prohibitedInComponents.length === 0, `no prohibited mixed-case in UI components: ${prohibitedInComponents.join(", ")}`);
 console.log("✓ no prohibited mixed-case in UI components");
 
 assert(BRAND_PROHIBITED.includes("SolenOS"), "prohibited list includes SolenOS");

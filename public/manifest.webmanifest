@@ -4,7 +4,7 @@
   "description": "The care journey, remembered.",
   "start_url": "/?enter=1",
   "display": "standalone",
-  "background_color": "#F7F5F0",
+  "background_color": "#F8F6F2",
   "theme_color": "#3D4543",
   "icons": [
     {

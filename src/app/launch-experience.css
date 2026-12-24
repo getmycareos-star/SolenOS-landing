@@ -1,0 +1,144 @@
+/*
+ * SolenOS Signature Launch Experience
+ *
+ * A one-shot first-paint identity sequence. The application renders underneath
+ * and remains interactive; this layer is pointer-transparent and self-dismisses
+ * in CSS, even if client JavaScript is delayed or unavailable.
+ */
+.solenos-launch {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--solenos-paper, #F8F6F2);
+  color: var(--solenos-slate, #3D4543);
+  pointer-events: none;
+  opacity: 1;
+  animation: solenos-launch-exit 360ms cubic-bezier(0.22, 0.72, 0.24, 1) 1.12s forwards;
+}
+
+.solenos-launch__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.05rem;
+  width: min(100% - 3rem, 24rem);
+  text-align: center;
+}
+
+.solenos-launch__mark-wrap {
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.15rem;
+  transform-origin: center;
+  animation: solenos-launch-mark-settle 780ms cubic-bezier(0.2, 0.72, 0.25, 1) both;
+}
+
+.solenos-launch__mark {
+  color: var(--solenos-sage, #7D8B75);
+}
+
+.solenos-launch .living-archive-loading__arch--outer {
+  stroke-dasharray: 110;
+  stroke-dashoffset: 110;
+  animation: solenos-launch-draw 700ms cubic-bezier(0.35, 0, 0.2, 1) 70ms forwards;
+}
+
+.solenos-launch .living-archive-loading__arch--inner {
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+  animation: solenos-launch-draw 620ms cubic-bezier(0.35, 0, 0.2, 1) 190ms forwards;
+}
+
+.solenos-launch .living-archive-loading__spine {
+  stroke-dasharray: 75;
+  stroke-dashoffset: 75;
+  animation: solenos-launch-draw 520ms cubic-bezier(0.35, 0, 0.2, 1) 350ms forwards;
+}
+
+.solenos-launch__wordmark {
+  opacity: 0;
+  transform: translateY(5px);
+  animation: solenos-launch-identity-in 420ms ease-out 570ms forwards;
+}
+
+.solenos-launch__tagline {
+  margin: -0.35rem 0 0;
+  color: var(--solenos-muted, #6B7280);
+  font-family: var(--font-solenos-sans, Arial, sans-serif);
+  font-size: 0.88rem;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  line-height: 1.5;
+  opacity: 0;
+  transform: translateY(4px);
+  animation: solenos-launch-identity-in 400ms ease-out 720ms forwards;
+}
+
+@keyframes solenos-launch-draw {
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes solenos-launch-mark-settle {
+  from {
+    opacity: 0.78;
+    transform: scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes solenos-launch-identity-in {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes solenos-launch-exit {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 480px) {
+  .solenos-launch__content {
+    gap: 0.95rem;
+  }
+
+  .solenos-launch .living-archive-loading {
+    --archive-mark-size: 5rem;
+  }
+
+  .solenos-launch__tagline {
+    font-size: 0.84rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solenos-launch {
+    animation: solenos-launch-exit 120ms ease-out 180ms forwards;
+  }
+
+  .solenos-launch__mark-wrap,
+  .solenos-launch .living-archive-loading__arch--outer,
+  .solenos-launch .living-archive-loading__arch--inner,
+  .solenos-launch .living-archive-loading__spine,
+  .solenos-launch__wordmark,
+  .solenos-launch__tagline {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+}

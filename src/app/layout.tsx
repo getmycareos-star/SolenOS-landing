@@ -3,8 +3,10 @@ import "./globals.css";
 import "./mobile-app.css";
 import "./accessibility-overrides.css";
 import "./dark-mode-remediation.css";
+import "./launch-experience.css";
 import { BRAND_NAME, BRAND_TAGLINE, BRAND_PROMISE } from "@/lib/brand";
 import { RuntimeErrorListeners } from "@/components/runtime-error-listeners";
+import { SolenosLaunchExperience } from "@/components/brand/SolenosLaunchExperience";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://solenosai.netlify.app"),
@@ -42,6 +44,7 @@ export default function RootLayout({
     <html lang="en" className="solenos-font-fallbacks">
       <body>
         <RuntimeErrorListeners />
+        <SolenosLaunchExperience />
         {children}
       </body>
     </html>
