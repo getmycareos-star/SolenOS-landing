@@ -112,9 +112,7 @@
 
 
 /* First visit is a focused capture surface, not a navigation dashboard. */
-html.solenos-first-visit-mode .solenos-chat-topbar {
-  display: none !important;
-}
+/* Keep global navigation, notifications and settings available on first visit. */
 html.solenos-first-visit-mode .solenos-chat-main {
   padding-top: 0;
 }
@@ -124,9 +122,6 @@ html.solenos-first-visit-mode .solenos-first-visit {
   padding-top: clamp(1.25rem, 4vh, 2.5rem);
 }
 
-html.solenos-first-visit-mode .solenos-workspace-breadcrumbs {
-  display: none !important;
-}
 
 
 /* The route heading is the visible page title; keep the current breadcrumb
