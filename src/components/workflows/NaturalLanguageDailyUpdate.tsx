@@ -38,6 +38,9 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
   const [receipt, setReceipt] = useState<SaveReceipt | null>(null);
   const [reviewAnalysisId, setReviewAnalysisId] = useState<string | null>(null);
   const [duplicateNotice, setDuplicateNotice] = useState("");
+  const [duplicateMatches, setDuplicateMatches] = useState<Array<{ event_id: string; recorded_at: string | null; match_type: string }>>([]);
+  const [duplicateCheckReport, setDuplicateCheckReport] = useState<string | null>(null);
+  const [duplicateAcknowledged, setDuplicateAcknowledged] = useState(false);
   const [pendingLocal, setPendingLocal] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
   const [attentionCount, setAttentionCount] = useState(0);
@@ -276,6 +279,9 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       }
     } else {
       setDuplicateNotice("");
+      setDuplicateMatches([]);
+      setDuplicateCheckReport(null);
+      setDuplicateAcknowledged(false);
       repeatedEntryCandidateReported.current = false;
     }
     if (value.trim() && !measuredTaskInstance.current) {
@@ -301,6 +307,36 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
 
   async function saveUpdate() {
     if (saving || !report.trim()) return;
+    const normalizedForDuplicateCheck = report.trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+    if (
+      typeof navigator !== "undefined"
+      && navigator.onLine
+      && duplicateCheckReport !== normalizedForDuplicateCheck
+      && !duplicateAcknowledged
+    ) {
+      setSaving(true);
+      setError("");
+      try {
+        const duplicateResult = await getJSON("/daily-care/duplicate-check", {
+          method: "POST",
+          body: JSON.stringify({ notes: report }),
+        }) as {
+          matches?: Array<{ event_id: string; recorded_at: string | null; match_type: string }>;
+        };
+        const matches = Array.isArray(duplicateResult.matches) ? duplicateResult.matches : [];
+        setDuplicateCheckReport(normalizedForDuplicateCheck);
+        if (matches.length) {
+          setDuplicateMatches(matches);
+          setSaving(false);
+          return;
+        }
+      } catch {
+        // Do not block a caregiver from saving or securely queueing an update
+        // because the optional historical duplicate check is unavailable.
+        setDuplicateCheckReport(normalizedForDuplicateCheck);
+      }
+      setSaving(false);
+    }
     const personId = getPersonId();
     const caregiverId = getCaregiverId();
     if (!personId || !caregiverId) {
@@ -551,6 +587,34 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
           {saving ? "Saving…" : pendingLocal ? "Retry save" : "Save update"}
         </button>
       </div>
+      {duplicateMatches.length > 0 && (
+        <div role="alert" style={{ border: "1px solid var(--theme-panel-border)", borderRadius: 9, padding: 12 }}>
+          <strong>This may already be in the Care Record</strong>
+          <p style={{ margin: "6px 0" }}>We found similar wording in an earlier update. Check whether it describes the same occurrence. If this is a new occurrence, you can still save it.</p>
+          <ul style={{ margin: "6px 0", paddingLeft: 20 }}>
+            {duplicateMatches.map((match) => (
+              <li key={match.event_id}>
+                {match.match_type === "same_wording" ? "Same wording" : "Similar wording"}
+                {match.recorded_at ? ` — saved ${new Date(match.recorded_at).toLocaleString()}` : ""}
+              </li>
+            ))}
+          </ul>
+          <button type="button" disabled={saving} onClick={() => {
+            setDuplicateAcknowledged(true);
+            setDuplicateMatches([]);
+            void saveUpdate();
+          }}>
+            Save as a new occurrence
+          </button>
+          <button type="button" disabled={saving} onClick={() => {
+            setDuplicateMatches([]);
+            setDuplicateCheckReport(null);
+            setDuplicateAcknowledged(false);
+          }} style={{ marginLeft: 8 }}>
+            Review my wording
+          </button>
+        </div>
+      )}
       {error && <p role="alert" style={{ margin: 0, color: "var(--theme-danger-fg, #9b3434)" }}>{error}</p>}
       {pendingLocal && requestKey && (
         <button
