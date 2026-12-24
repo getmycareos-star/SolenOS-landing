@@ -16,6 +16,9 @@ assert.match(appShell, /<GlobalDisplayPreferences \/>/, "display preferences mus
 assert.match(appShell, /import \{ GlobalDisplayPreferences \}/);
 assert.doesNotMatch(shellContent, /GlobalDisplayPreferences/, "the old floating sibling mount must be removed");
 assert.match(source, /closeOnOutsidePress/);
+assert.match(source, /solenos-display-preferences\$\{open \? " is-open" : ""\}/, "the display control must expose its open state to the layout");
+assert.match(accessibilityStyles, /\.solenos-chat-topbar:has\(\.solenos-display-preferences\.is-open\)[\s\S]*?flex-wrap: wrap/, "opening display preferences must create a header row rather than covering the workspace");
+assert.match(accessibilityStyles, /\.solenos-display-preferences\.is-open \.solenos-display-panel \{[\s\S]*?position: static[\s\S]*?max-height: min\(45dvh, 24rem\)/, "the open panel must stay in normal document flow and remain internally scrollable");
 assert.match(source, /event\.key !== "Escape"/);
 assert.match(source, /aria-modal="false"/);
 assert.match(source, /triggerRef\.current\?\.focus/);
