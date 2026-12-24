@@ -67,10 +67,11 @@ function WorkspaceHomeInner() {
             <p className={styles.activityFootnote}>
               <Link href="/workspace/care-continuity">View all care information</Link>
             </p>
+            <UpcomingAppointmentSummary />
           </>
         }
       />
-      <UpcomingAppointmentSummary />
+
       {prompt && (
         <section className="today-companion-entry" aria-label="Your question for SolenOS">
           <Companion key={prompt} home initialPrompt={prompt} />
