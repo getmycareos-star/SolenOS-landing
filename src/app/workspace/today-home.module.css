@@ -234,3 +234,17 @@
     min-height: 2.75rem;
   }
 }
+
+.actionsHeading {
+  margin: 1.15rem 0 0.35rem;
+  font-size: calc(1.05rem * var(--solenos-text-scale, 1));
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--sn-ink, #24352a);
+}
+
+@media (max-width: 720px) {
+  .actionsHeading {
+    margin-top: 0.8rem;
+  }
+}
