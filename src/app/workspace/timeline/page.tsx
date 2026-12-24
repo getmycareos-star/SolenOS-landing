@@ -338,6 +338,17 @@ export default function TimelinePage() {
     // Preserve a native disclosure opened before React finishes hydrating.
     if (changeHistoryDetailsRef.current?.open) setChangeHistoryOpen(true);
   }, []);
+
+  useEffect(() => {
+    if (!personId || window.location.hash !== "#care-changes") return;
+    const details = changeHistoryDetailsRef.current;
+    if (!details) return;
+    details.open = true;
+    setChangeHistoryOpen(true);
+    window.requestAnimationFrame(() => {
+      document.getElementById("care-changes")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }, [personId]);
   const [filter, setFilter] = useState<FilterKey>("all");
   const [query, setQuery] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -975,7 +986,7 @@ export default function TimelinePage() {
       )}
 
       {personId && (
-        <section className="timeline-change-history" aria-label="Care changes over time">
+        <section id="care-changes" className="timeline-change-history" aria-label="Care changes over time">
           <details
             ref={changeHistoryDetailsRef}
             className="timeline-history-details"
