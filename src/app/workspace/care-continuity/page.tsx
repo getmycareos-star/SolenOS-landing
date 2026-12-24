@@ -143,9 +143,9 @@ function WorkspacePageInner() {
           </button>
         </section>
 
+        <LCRCurrentUnderstanding />
         <CareResponsibilitiesPanel />
         <MedicationContinuityPanel />
-        <LCRCurrentUnderstanding />
 
 
 
