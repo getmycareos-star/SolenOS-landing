@@ -815,3 +815,27 @@ a, button, input, select, textarea, label, summary { -webkit-tap-highlight-color
   color: #1b2b20 !important;
   -webkit-text-fill-color: #1b2b20 !important;
 }
+
+
+/* Secondary Daily Care tools are mounted only when the caregiver opens them. */
+.daily-care-supporting-tools {
+  margin: 1rem 0 1.25rem;
+  border: 1px solid var(--theme-panel-border, #d8e2dc);
+  border-radius: 12px;
+  background: var(--theme-panel-bg, #fff);
+  color: var(--theme-panel-fg, #24352b);
+}
+.daily-care-supporting-tools > summary {
+  min-height: 48px;
+  padding: 12px 14px;
+  cursor: pointer;
+  font-weight: 650;
+}
+.daily-care-supporting-tools[open] > summary {
+  border-bottom: 1px solid var(--theme-panel-border, #d8e2dc);
+}
+.daily-care-supporting-tools__content {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+}
