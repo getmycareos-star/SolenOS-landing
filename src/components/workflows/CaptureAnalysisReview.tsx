@@ -104,7 +104,7 @@ export default function CaptureAnalysisReview({
         const loaded = result as CaptureAnalysisPayload;
         setAnalysis(loaded);
         const attribution = loaded.candidates?.source_attribution;
-        setReporterDraft(loaded.source?.reported_by_label || attribution?.reporter_suggestion || "");
+        setReporterDraft((attribution?.reporter_requires_confirmation ? attribution.reporter_suggestion : null) || loaded.source?.reported_by_label || attribution?.reporter_suggestion || "");
         setEventDateDraft(attribution?.suggested_event_date || "");
         setConfirmReporter(false);
         setConfirmEventDate(false);
@@ -263,7 +263,7 @@ export default function CaptureAnalysisReview({
             Added by: {analysis.source.recorded_by_you ? "You" : "A caregiver"}
           </p>
           <p style={{ margin: "4px 0 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
-            Reporter named in saved details: {analysis.source.reported_by_label?.trim() || (analysis.source.reported_by_current_caregiver ? "You" : "Not separately recorded; see the original wording below")}
+            Reporter named in saved details: {analysis.candidates?.source_attribution?.reporter_confirmed ? (analysis.source.reported_by_label?.trim() || "Not separately identified") : analysis.candidates?.source_attribution?.reporter_suggestion ? `Not confirmed — the wording may refer to ${analysis.candidates.source_attribution.reporter_suggestion}` : (analysis.source.reported_by_label?.trim() && analysis.source.reported_by_label.trim().toLowerCase() !== "caregiver" ? analysis.source.reported_by_label : analysis.source.reported_by_current_caregiver ? "Recorded as you; check the original wording if someone else reported it" : "Not separately recorded; see the original wording below")}
           </p>
           <p style={{ margin: "4px 0 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
             When it happened: {displaySourceTime(analysis.source.event_time)
