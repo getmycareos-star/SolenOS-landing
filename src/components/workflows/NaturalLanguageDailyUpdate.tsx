@@ -37,6 +37,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
   const [error, setError] = useState("");
   const [receipt, setReceipt] = useState<SaveReceipt | null>(null);
   const [reviewAnalysisId, setReviewAnalysisId] = useState<string | null>(null);
+  const [duplicateNotice, setDuplicateNotice] = useState("");
   const [pendingLocal, setPendingLocal] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
   const [attentionCount, setAttentionCount] = useState(0);
@@ -84,7 +85,8 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
                 analysisId: status.daily_capture?.analysis_id || current.analysisId,
               }
             : current);
-          if (status.daily_capture?.analysis_id) setReviewAnalysisId(status.daily_capture.analysis_id);
+          const completedAnalysisId = status.daily_capture?.analysis_id || receipt?.analysisId;
+          if (completedAnalysisId) setReviewAnalysisId(completedAnalysisId);
           window.dispatchEvent(new Event("careRecordUpdated"));
           return;
         }
@@ -228,8 +230,9 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       previousSavedReport
       && normalizedReport.length >= 40
       && normalizedReport === previousSavedReport
-      && !repeatedEntryCandidateReported.current
     ) {
+      setDuplicateNotice("This looks like an update you just saved. If it describes a new occurrence, you can still save it.");
+      if (!repeatedEntryCandidateReported.current) {
       // A same-text re-entry is a candidate friction signal, not proof that
       // the caregiver was forced to repeat work. Emit no text, IDs or hashes.
       recordProductUsageEvent("duplicate_entry_candidate", "daily_care", {
@@ -237,6 +240,10 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
         detection_scope: "same_component_session",
       });
       repeatedEntryCandidateReported.current = true;
+      }
+    } else {
+      setDuplicateNotice("");
+      repeatedEntryCandidateReported.current = false;
     }
     if (value.trim() && !measuredTaskInstance.current) {
       const instanceId = crypto.randomUUID();
@@ -496,6 +503,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
         Write it in your own words. One sentence is enough. You do not need to choose a category or fill in extra fields.
       </p>
       <label htmlFor="natural-daily-update-report" style={{ fontWeight: 650 }}>Your update</label>
+      {duplicateNotice && <p role="status" style={{ margin: 0, color: "var(--theme-warning-fg, var(--theme-panel-muted))" }}>{duplicateNotice}</p>}
       <textarea id="natural-daily-update-report" value={report} onChange={(event) => updateReport(event.target.value)}
         maxLength={12000} rows={4}
         placeholder="For example: Slept poorly last night and seemed more unsettled this morning."
