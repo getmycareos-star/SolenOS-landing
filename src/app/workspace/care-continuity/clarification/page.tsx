@@ -24,6 +24,7 @@ export default function CareClarificationPage() {
   const [careFacts, setCareFacts] = useState<CareFactForConflict[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [loadVersion, setLoadVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -70,7 +71,7 @@ export default function CareClarificationPage() {
       requestSequence += 1;
       window.removeEventListener("personIdChanged", loadScopedPerson);
     };
-  }, []);
+  }, [loadVersion]);
 
   return (
     <div className="mobile-screen lcr-screen">
@@ -83,7 +84,7 @@ export default function CareClarificationPage() {
       </header>
       <CareInformationQuestionNav activeId="clarification" />
       {loading ? <RecordState kind="loading" title="Loading details that may need checking" /> : error ? (
-        <RecordState kind="error" description={error} />
+        <RecordState kind="error" description={error} onAction={() => setLoadVersion((version) => version + 1)} />
       ) : personId ? (
         <div className="lcr-question-view">
           <section className="lcr-question-view__section" aria-labelledby="clarification-questions-heading">
