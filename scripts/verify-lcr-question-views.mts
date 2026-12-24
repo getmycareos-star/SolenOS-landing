@@ -23,6 +23,11 @@ assert.match(questionNav, /PRIMARY_CARE_INFORMATION_NAVIGATION\.map/);
 assert.match(questionNav, /hashchange/);
 
 assert.match(currentView, /CareInformationQuestionNav activeId="current-understanding"/);
+assert.match(currentView, /<summary>More care details<\/summary>/);
+assert.match(currentView, /additionalCareDetailsOpen \? \(/);
+assert.match(currentView, /<CareResponsibilitiesPanel \/>/);
+assert.match(currentView, /<MedicationContinuityPanel \/>/);
+
 assert.match(currentView, /<LCRCurrentUnderstanding \/>/);
 assert.match(historyView, /CareInformationQuestionNav activeId="care-history"/);
 assert.match(historyView, /daily-care\/intelligence\/history/);
