@@ -30,9 +30,9 @@ export function GlobalDisplayPreferences() {
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [saveState, setSaveState] = useState<"saved" | "session-only">("saved");
-  const containerRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLElement>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const panelRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     try {
