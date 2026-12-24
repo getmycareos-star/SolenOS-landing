@@ -9,6 +9,7 @@ import styles from "./today-home.module.css";
 import { LCRCurrentUnderstanding } from "@/components/mvp-workspace/LCRCurrentUnderstanding";
 import { UpcomingAppointmentSummary } from "@/components/app-shell/UpcomingAppointmentSummary";
 import { FirstUseOrientation } from "@/components/onboarding/FirstUseOrientation";
+import { TodayRecentActivity } from "@/components/app-shell/TodayRecentActivity";
 
 const Companion = dynamic(() => import("@/components/workflows/AICompanion"), {
   ssr: false,
@@ -56,6 +57,7 @@ function WorkspaceHomeInner() {
           <span className={styles.quickActionDescription}>Ask the Care Assistant a question about saved care information.</span>
         </Link>
       </nav>
+      <TodayRecentActivity />
       <LCRCurrentUnderstanding showNextStep viewMode="today" />
       <UpcomingAppointmentSummary />
       {prompt && (
