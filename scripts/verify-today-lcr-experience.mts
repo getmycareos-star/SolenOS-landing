@@ -24,6 +24,8 @@ assert.match(homeStyles, /:focus-visible/, "Today actions must have a visible ke
 assert.ok(home.indexOf('<nav className={styles.quickActions}') < home.indexOf('<LCRCurrentUnderstanding showNextStep viewMode="today" />'), "the three direct actions must be available before the longer care summary");
 assert.match(home, /<TodayRecentActivity \/>/, "Today must show the persisted activity experience");
 assert.match(recentActivity, /postJSON\("\/workspace-activity\/open"/, "recent activity must use the authenticated backend visit contract");
+assert.match(recentActivity, /postJSON\("\/workspace-activity\/acknowledge"/, "the last-visit boundary must advance only after the browser receives activity");
+assert.match(recentActivity, /requires_acknowledgement/, "the client must respect the server acknowledgement contract");
 assert.match(recentActivity, /crypto\.randomUUID\(\)/, "each page visit must have a retry-safe request identifier");
 assert.doesNotMatch(recentActivity, /localStorage|sessionStorage/, "browser storage must not become the authority for last-visit history");
 assert.match(recentActivity, /This is your first visit/, "first visit must establish a baseline without inventing recent activity");
