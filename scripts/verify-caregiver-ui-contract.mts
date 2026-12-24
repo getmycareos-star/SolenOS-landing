@@ -328,4 +328,11 @@ assert.ok(captureReview.includes("No separate event time was recorded"), "unknow
 assert.ok(captureReview.includes("SolenOS understood this as"), "AI interpretation must not be labelled as the caregiver's own reported wording");
 assert.ok(captureReview.includes("Original words from your update"), "the exact caregiver source wording must remain separately visible");
 assert.ok(captureReview.includes("Try loading again"), "a failed review read must offer an in-place recovery action");
+assert.ok(captureReview.includes("/attribution"), "source reporter and event-date confirmation must persist through the backend");
+assert.ok(captureReview.includes("Confirm this reporter detail") && captureReview.includes("Confirm this event date"), "reporter and event-date metadata must require separate caregiver confirmation");
+assert.ok(captureReview.includes("source_text_sha256"), "source attribution confirmation must be bound to the immutable evidence fingerprint");
+assert.ok(naturalDailyUpdate.includes("/daily-care/duplicate-check"), "Daily Care must check prior saved notes for possible duplicates");
+assert.ok(naturalDailyUpdate.includes("Save as a new occurrence"), "duplicate warnings must not silently block a genuine new occurrence");
+assert.ok(naturalDailyUpdate.includes("postJSON"), "duplicate checks must use the authenticated API write helper");
+
 console.log("Caregiver UI contract checks passed.");
