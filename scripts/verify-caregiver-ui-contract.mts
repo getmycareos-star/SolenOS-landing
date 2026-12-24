@@ -318,6 +318,8 @@ assert.ok(naturalDailyUpdate.includes("response.qwen_analysis_id"), "the save re
 assert.ok(naturalDailyUpdate.includes("completedAnalysisId"), "the background job completion must connect the saved analysis to the inline review");
 assert.ok(naturalDailyUpdate.includes("could not provide separate details to review"), "completed extraction without a reviewable analysis must not imply that review is available");
 assert.ok(naturalDailyUpdate.includes("This looks like an update you just saved"), "same-session duplicate candidates must be visible without blocking a genuinely new occurrence");
+assert.ok(naturalDailyUpdate.includes("onSynced: (endpoint, payload, result)"), "an offline-delivered capture must retain the backend receipt for its inline review");
+assert.ok(naturalDailyUpdate.includes("Resume inline Daily Care review") || naturalDailyUpdate.includes("complete review without a Care history detour"), "offline recovery must return the caregiver to the same review flow");
 assert.ok(captureReview.includes("AI suggestion"), "AI-generated interpretation must be visibly distinguished from the caregiver source report");
 assert.ok(captureReview.includes("Reporter named in saved details:"), "the review must show available reporter attribution");
 assert.ok(captureReview.includes("When it happened:"), "the review must distinguish event time from recording time");
