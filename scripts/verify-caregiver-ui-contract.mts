@@ -336,5 +336,8 @@ assert.ok(captureReview.includes("displaySourceTime(analysis.source.event_time, 
 assert.ok(naturalDailyUpdate.includes("/daily-care/duplicate-check"), "Daily Care must check prior saved notes for possible duplicates");
 assert.ok(naturalDailyUpdate.includes("Save as a new occurrence"), "duplicate warnings must not silently block a genuine new occurrence");
 assert.ok(naturalDailyUpdate.includes("postJSON"), "duplicate checks must use the authenticated API write helper");
+assert.ok(naturalDailyUpdate.includes("history_truncated"), "duplicate checking must expose when the bounded history scan is incomplete");
+assert.ok(naturalDailyUpdate.includes("150 most recent updates"), "caregivers must be told when older updates were outside the duplicate scan");
+assert.ok(naturalDailyUpdate.includes("setDuplicateHistoryTruncated(false)"), "duplicate coverage warnings must clear when wording changes or a save succeeds");
 
 console.log("Caregiver UI contract checks passed.");
