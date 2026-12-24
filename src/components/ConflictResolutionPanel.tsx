@@ -20,6 +20,17 @@ type Conflict = {
   unresolved_remainder?: string | null;
   evidence_ids?: string[] | null;
   matching_candidate_ids?: string[];
+  source_assertion_ids?: string[] | null;
+};
+type CareFactForConflict = {
+  id: string;
+  title: string;
+  description?: string;
+  reported_by_label?: string | null;
+  occurred_at?: string | null;
+  reported_at?: string | null;
+  recorded_at?: string | null;
+  epistemic_status?: string | null;
 };
 type Evidence = { id: string; person_id: string; type: string; source_text: string };
 type ResolutionEvent = {
@@ -50,7 +61,7 @@ const button: CSSProperties = {
 };
 const statuses = ["unresolved", "partially_resolved", "qualified", "resolved", "superseded", "reopened"] as const;
 
-export default function ConflictResolutionPanel({ personId }: { personId?: string }) {
+export default function ConflictResolutionPanel({ personId, careFacts = [] }: { personId?: string; careFacts?: CareFactForConflict[] }) {
   const [scopedPersonId, setScopedPersonId] = useState("");
   const [conflicts, setConflicts] = useState<Conflict[]>([]);
   const [evidence, setEvidence] = useState<Evidence[]>([]);
@@ -68,6 +79,26 @@ export default function ConflictResolutionPanel({ personId }: { personId?: strin
   const [notice, setNotice] = useState("");
 
   const selected = conflicts.find((item) => item.id === selectedId);
+  const linkedAssertionIds = selected?.source_assertion_ids ?? [];
+  const linkedReports = linkedAssertionIds
+    .map((id) => careFacts.find((item) => item.id === id))
+    .filter((item): item is CareFactForConflict => Boolean(item));
+  const unavailableReportCount = Math.max(0, linkedAssertionIds.length - linkedReports.length);
+  const reportStatusLabel = (value?: string | null) => {
+    const status = (value || "").trim().toLowerCase();
+    if (["reported", "caregiver_reported"].includes(status)) return "Reported";
+    if (status === "observed") return "Observed";
+    if (status === "verified" || status === "confirmed") return "Confirmed by another saved source";
+    if (status === "inferred") return "Suggested by saved information";
+    if (["uncertain", "unknown", "unverified"].includes(status)) return "Not yet clear";
+    if (["conflicting", "disputed"].includes(status)) return "Reports do not match";
+    return caregiverStatusLabel(status) || "Not recorded";
+  };
+  const reportDate = (value?: string | null) => {
+    if (!value) return "Not recorded";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "Not recorded" : date.toLocaleString();
+  };
 
   useEffect(() => {
     const availableEvidenceIds = new Set(evidence.map((item) => item.id));
@@ -190,7 +221,31 @@ export default function ConflictResolutionPanel({ personId }: { personId?: strin
           {conflicts.map((item) => <option key={item.id} value={item.id}>Care detail: {caregiverSafeGeneratedText(item.description) || "Saved reports differ"} · {caregiverStatusLabel(item.resolution_status) || "Status not available"}</option>)}
         </select>
       </label>
-      {selected && <div style={{ border: "1px solid var(--border)", borderRadius: 7, padding: 10, marginBottom: 10, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
+      {selected && <>
+        <section aria-label="Reports that do not match" style={{ marginBottom: 12 }}>
+          <h4 style={{ fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>Reports that do not match</h4>
+          <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", color: "var(--text-secondary)" }}>
+            These reports are shown separately. Neither is treated as correct just because it is newer or appears more often.
+          </p>
+          {linkedReports.length > 0 ? (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 8 }}>
+              {linkedReports.map((report, index) => (
+                <article key={report.id} style={{ border: "1px solid var(--border)", borderRadius: 7, padding: 10, minWidth: 0 }}>
+                  <strong>{caregiverSafeAssistantText(report.reported_by_label) || `Reporter ${index + 1} — name not recorded`}</strong>
+                  <p>{caregiverSourceText(report.description || report.title) || "The report text is not available in this summary."}</p>
+                  <p><strong>Status:</strong> {reportStatusLabel(report.epistemic_status)}</p>
+                  <p><strong>Happened:</strong> {reportDate(report.occurred_at)}</p>
+                  <p><strong>Reported:</strong> {reportDate(report.reported_at)}</p>
+                  <p><strong>Saved:</strong> {reportDate(report.recorded_at)}</p>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p role="status">The individual reports are not available in the current care summary. The saved disagreement and linked notes or documents remain available below.</p>
+          )}
+          {unavailableReportCount > 0 && <p role="status">{unavailableReportCount} linked report(s) could not be loaded into this view. No report has been treated as the correct one.</p>}
+        </section>
+        <div style={{ border: "1px solid var(--border)", borderRadius: 7, padding: 10, marginBottom: 10, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
         <p><strong>Care detail:</strong> {caregiverSafeGeneratedText(selected.description) || "Saved reports differ"}</p>
         <p>{caregiverSafeGeneratedText(selected.description) || "Saved reports differ."}</p>
          
@@ -199,7 +254,8 @@ export default function ConflictResolutionPanel({ personId }: { personId?: strin
         <p><strong>What still needs checking:</strong> {caregiverSafeAssistantText(selected.unresolved_remainder) || "Not recorded"}</p>
         <p><strong>Related notes or documents:</strong> {selected.evidence_ids?.length ? selected.evidence_ids.length + " saved item(s)" : "None recorded"}</p>
         {selected.matching_candidate_ids?.length ? <p><strong>Other reports:</strong> {selected.matching_candidate_ids.length}</p> : null}
-      </div>}
+        </div>
+      </>}
       <label style={{ display: "block", fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 9 }}>What did you find?
         <select style={field} value={status} onChange={(event) => setStatus(event.target.value as (typeof statuses)[number])}>
           {statuses.map((value) => <option key={value} value={value}>{caregiverStatusLabel(value) || "Not available"}</option>)}
