@@ -282,6 +282,9 @@ assert.ok(!more.includes("HistoryDrawer") && !more.includes("Recent care history
 assert.ok(addUpdate.includes('href="/workspace/documents"'), "document upload remains discoverable from Add an update");
 assert.ok(addUpdate.includes("Upload a medical document"), "medical document upload is a visible Add an update action");
 assert.match(addUpdate, /useState<CaptureMode \| null>\("update"\)/, "Daily Care opens the natural-language update path immediately without an extra workflow-selection step");
+assert.match(addUpdate, /captureMode === "update" \? "Describe what happened" : "What would you like to add\?"/, "the Daily Care heading must describe the active task instead of asking the caregiver to choose again");
+assert.match(addUpdate, /visibleCaptureOptions\.length > 1 && <Button variant="secondary" onClick=\{returnToChoices\}>Other ways to add<\/Button>/, "the back-to-choices control must disappear when adaptation leaves no real alternative");
+assert.match(addUpdate, /Write what you noticed or what happened\. You do not need to choose a category\./, "the Daily Care introduction must remove unnecessary category-selection language");
 assert.match(addUpdate, /NaturalLanguageDailyUpdate adaptationVersion=\{profileVersion\}/, "the default capture path uses the existing durable natural-language update workflow");
 assert.ok(!navigation.toLowerCase().includes("community"), "the disabled Community feature remains absent from navigation");
 
