@@ -142,7 +142,7 @@ assert.match(breadcrumbs, /Care information/, "nested care routes use the caregi
 assert.match(breadcrumbs, /aria-label="Breadcrumb"/);
 assert.match(breadcrumbs, /aria-current="page"/);
 assert.doesNotMatch(breadcrumbs, /href: "\/workspace", label: "Today"/, "unrelated routes do not receive a redundant Today breadcrumb");
-assert.match(breadcrumbs, /<Link href=\{item\.href\}>\{item\.label\}<\/Link>/,
+assert.match(breadcrumbs, /aria-label=\{`Back to \$\{item\.label\}`}\>[\s\S]*?Back to \$\{item\.label\}/,
   "breadcrumb links must use the resolved route from the shared navigation registry");
 assert.match(workspaceStyles, /:focus-visible/);
 assert.match(workspaceExperienceStyles, /\.solenos-skip-link:focus/);
