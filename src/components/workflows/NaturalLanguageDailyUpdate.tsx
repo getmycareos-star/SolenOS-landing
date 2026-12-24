@@ -558,9 +558,14 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
               SolenOS is organizing the details in the background. You can keep using Daily Care.
             </p>
           )}
-          {receipt.processingStatus === "completed" && (
+          {receipt.processingStatus === "completed" && reviewAnalysisId && (
             <p style={{ margin: "6px 0 0" }}>
-              The details from your update are ready for you to review.
+              The details from your update are ready for you to review below.
+            </p>
+          )}
+          {receipt.processingStatus === "completed" && !reviewAnalysisId && (
+            <p style={{ margin: "6px 0 0" }}>
+              SolenOS could not provide separate details to review for this update. Your original wording is saved, and no AI suggestion has been added to your Care Record.
             </p>
           )}
           {(receipt.processingStatus === "failed" || receipt.processingStatus === "unavailable") && (
