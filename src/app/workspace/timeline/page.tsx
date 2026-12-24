@@ -156,7 +156,7 @@ function mapHistoryRecord(value: unknown, personId: string): CareEvent | null {
       lcrFields.observer_label,
       lcrFields.original_author,
     ].find((value): value is string => typeof value === "string" && value.trim().length > 0) ?? null,
-    target_type: typeof row.target_type === "string" ? row.target_type : null;
+    target_type: typeof row.target_type === "string" ? row.target_type : null,
     target_id: typeof row.target_id === "string" ? row.target_id : null,
     original_text: originalText,
     corrected_text: correctedText,
