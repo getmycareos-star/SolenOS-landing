@@ -28,6 +28,7 @@ type TodayActivityResponse = {
   activity: TodayActivityItem[];
   follow_ups: TodayFollowUp[];
   activity_complete: boolean;
+  activity_truncated: boolean;
 };
 
 function displayDate(value: string | null): string {
@@ -144,8 +145,10 @@ export function TodayRecentActivity() {
           ) : (
             <p className={styles.activityMessage}>
               {result.first_visit
-                ? "This is your first visit. New updates will appear here when you come back."
-                : "No new care updates or documents have been added since your last visit."}
+                ? "This is your first visit. Updates you can access will appear here when you come back."
+                : result.activity_complete
+                  ? "No new care updates or documents have been added since your last visit."
+                  : "No new care updates are available to show here. Some document updates may be hidden because your access is limited."}
             </p>
           )}
 
@@ -164,9 +167,14 @@ export function TodayRecentActivity() {
             </div>
           )}
 
-          {!result.activity_complete && (
+          {result.activity_truncated && (
             <p className={styles.activityFootnote}>
-              Some updates are not shown because your access to this care record is limited.
+              Showing the latest updates. Open Care history or Documents to see more.
+            </p>
+          )}
+          {!result.activity_complete && !result.activity_truncated && (
+            <p className={styles.activityFootnote}>
+              Some document updates are not shown because your access is limited.
             </p>
           )}
         </>
