@@ -214,11 +214,11 @@ const STATUS_LABELS: Readonly<Record<string, string>> = {
 };
 
 const INFORMATION_LABELS: Readonly<Record<string, string>> = {
-  reported: "Caregiver report",
-  observed: "Seen by a caregiver",
-  verified: "Checked against another note or report",
-  inferred: "Possible explanation",
-  uncertain: "Not sure yet",
+  reported: "Reported",
+  observed: "Observed by a caregiver",
+  verified: "Confirmed by another saved source",
+  inferred: "Suggested by saved information",
+  uncertain: "Not yet clear",
   conflicting: "Reports do not match",
   missing: "Not recorded",
 };
