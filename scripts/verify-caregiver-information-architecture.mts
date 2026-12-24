@@ -178,6 +178,14 @@ for (const [source, expected, label] of [
   assert.ok(source.includes(expected), `${label} page title matches its navigation label`);
 }
 assert.ok(careInformation.includes("CARE_INFORMATION_NAVIGATION.map"), "Care information exposes its child destinations");
+assert.ok(careInformation.includes("PRIMARY_CARE_INFORMATION_NAVIGATION.map"), "Care information presents the five caregiver questions as its primary destinations");
+assert.ok(careInformation.includes('CARE_INFORMATION_NAVIGATION.filter((item) => ["documents", "appointments", "reminders", "care-sharing"].includes(item.id))'), "specific care tools remain available separately without competing with the five primary questions");
+const primaryNavigation = navigation.slice(navigation.indexOf("export const PRIMARY_CARE_INFORMATION_NAVIGATION"), navigation.indexOf("/** Care-related destinations"));
+for (const question of ["What do we know?", "What happened?", "What has changed?", "What are we unsure about?", "What needs following up?"]) {
+  assert.ok(primaryNavigation.includes(`label: "${question}"`), `${question} is a primary care-record destination`);
+}
+assert.equal((primaryNavigation.match(/    id: /g) || []).length, 5, "the primary care-record navigation has exactly five destinations");
+assert.ok(history.includes('id="care-changes"') && history.includes('window.location.hash !== "#care-changes"'), "the Changes destination opens the existing saved change history rather than a separate record");
 assert.ok(careInformation.includes("Care summary updated") && !careInformation.includes("<span>Updated {formatLastUpdated"), "the date label describes the summary timestamp rather than implying every care record was updated");
 assert.ok(home.includes('viewMode="today"'), "Today uses the concise current-care projection");
 assert.ok(appointments.includes('addEventListener("personIdChanged", resetAppointmentWorkspace)') && appointments.includes("<AppointmentWorkspace key={scopeEpoch}"), "appointment drafts and in-flight workspace state are discarded when the active care recipient changes");
