@@ -282,7 +282,7 @@ export default function CaptureAnalysisReview({
           </p>
           {analysis.candidates?.source_attribution && (
             <details style={{ borderTop: "1px solid var(--border)", marginTop: 10, paddingTop: 10 }}>
-              <summary style={{ cursor: "pointer", fontWeight: 600 }}>
+              <summary style={{ cursor: "pointer", fontWeight: 600, minHeight: 44, display: "flex", alignItems: "center", padding: "8px 0" }}>
                 {analysis.candidates.source_attribution.reporter_suggestion || analysis.candidates.source_attribution.event_time_phrase
                   ? "Check suggested source details"
                   : "Add or correct source details (optional)"}
@@ -301,7 +301,7 @@ export default function CaptureAnalysisReview({
                   maxLength={120}
                   disabled={attributionBusy || (analysis.candidates.source_attribution.reporter_confirmed === true && !editingReporter)}
                   onChange={(event) => { setReporterDraft(event.target.value); setConfirmReporter(true); }}
-                  style={{ display: "block", width: "100%", boxSizing: "border-box", marginTop: 4 }}
+                  style={{ display: "block", width: "100%", boxSizing: "border-box", marginTop: 4, minHeight: 44 }}
                   placeholder="For example, my sister or the nurse"
                 />
               </label>
@@ -339,7 +339,7 @@ export default function CaptureAnalysisReview({
                       value={eventDateDraft}
                       disabled={attributionBusy || analysis.candidates.source_attribution.timezone_configured !== true}
                       onChange={(event) => { setEventDateDraft(event.target.value); setConfirmEventDate(true); }}
-                      style={{ display: "block", marginTop: 4 }}
+                      style={{ display: "block", marginTop: 4, minHeight: 44 }}
                     />
                   </label>
                   <label style={{ display: "block", marginTop: 6 }}>
