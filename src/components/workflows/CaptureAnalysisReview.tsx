@@ -335,7 +335,7 @@ export default function CaptureAnalysisReview({
                   {analysis.candidates.source_attribution.event_time_note}
                 </p>
               ) : null}
-              {analysis.written_to_lcr === true && !analysis.source?.event_time ? (
+              {analysis.written_to_lcr === true && (!analysis.source?.event_time || ["unknown", "legacy_unverified"].includes(analysis.source.event_time_precision || "")) ? (
                 <p role="status">A suggested detail has already been approved. Correct its event date through the Care Record correction workflow.</p>
               ) : null}
               {analysis.candidates.source_attribution.event_time_confirmed !== true ? (
@@ -346,13 +346,13 @@ export default function CaptureAnalysisReview({
                       type="date"
                       aria-label="Date this care event happened"
                       value={eventDateDraft}
-                      disabled={attributionBusy || analysis.candidates.source_attribution.timezone_configured !== true || (analysis.written_to_lcr === true && !analysis.source?.event_time)}
+                      disabled={attributionBusy || analysis.candidates.source_attribution.timezone_configured !== true || (analysis.written_to_lcr === true && (!analysis.source?.event_time || ["unknown", "legacy_unverified"].includes(analysis.source.event_time_precision || "")))}
                       onChange={(event) => { setEventDateDraft(event.target.value); setConfirmEventDate(true); }}
                       style={{ display: "block", marginTop: 4, minHeight: 44 }}
                     />
                   </label>
                   <label style={{ display: "block", marginTop: 6 }}>
-                    <input type="checkbox" checked={confirmEventDate} disabled={attributionBusy || analysis.candidates.source_attribution.timezone_configured !== true || (analysis.written_to_lcr === true && !analysis.source?.event_time)} onChange={(event) => setConfirmEventDate(event.target.checked)} />
+                    <input type="checkbox" checked={confirmEventDate} disabled={attributionBusy || analysis.candidates.source_attribution.timezone_configured !== true || (analysis.written_to_lcr === true && (!analysis.source?.event_time || ["unknown", "legacy_unverified"].includes(analysis.source.event_time_precision || "")))} onChange={(event) => setConfirmEventDate(event.target.checked)} />
                     Confirm this event date
                   </label>
                 </>
