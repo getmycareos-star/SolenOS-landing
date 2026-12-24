@@ -7,9 +7,19 @@ const understanding = read("src/components/mvp-workspace/LCRCurrentUnderstanding
 const appointments = read("src/components/app-shell/UpcomingAppointmentSummary.tsx");
 const styles = read("src/app/globals.css");
 const companion = read("src/components/workflows/AICompanion.tsx");
+const homeStyles = read("src/app/workspace/today-home.module.css");
 
 assert.match(home, /<h1>Today<\/h1>/, "the primary caregiver landing page must be Today");
-assert.match(home, /<Link href="\/workspace\/care-continuity">View care information<\/Link>/, "Today must link directly to Care information");
+assert.match(home, /<Link className=\{\x60\$\{styles\.quickAction\} \$\{styles\.quickActionPrimary\}\x60\} href="\/workspace\/daily-care">/, "Today must make adding a care update the clearest starting action");
+assert.match(home, /<Link className=\{styles\.quickAction\} href="\/workspace\/documents">/, "Today must offer a direct way to find a document");
+assert.match(home, /<Link className=\{styles\.quickAction\} href="\/workspace\/companion">/, "Today must offer a direct way to ask about saved care information");
+assert.match(home, /Add a care update/, "the primary action must use everyday caregiver language");
+assert.match(home, /Find a document/, "the document action must use a clear task label");
+assert.match(home, /Ask about the care record/, "the question action must explain what the caregiver can do");
+assert.match(homeStyles, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/, "Today actions must be easy to scan on wider screens");
+assert.match(homeStyles, /@media \(max-width: 720px\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\)/, "Today actions must stack cleanly on narrow screens");
+assert.match(homeStyles, /:focus-visible/, "Today actions must have a visible keyboard focus state");
+assert.ok(home.indexOf('<nav className={styles.quickActions}') < home.indexOf('<LCRCurrentUnderstanding showNextStep viewMode="today" />'), "the three direct actions must be available before the longer care summary");
 assert.match(home, /<LCRCurrentUnderstanding showNextStep viewMode="today" \/>/, "Today must render the authoritative care understanding in compact mode");
 assert.match(understanding, /viewMode\?: "today" \| "complete"/, "the LCR component must distinguish the compact Home view from the complete record");
 const assignableFetch = understanding.indexOf('getJSON("/caregiver-access/assignable-members")');
