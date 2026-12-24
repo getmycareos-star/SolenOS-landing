@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/app-shell/AppShell";
 import { WorkspaceNavigationAccessibility } from "@/components/app-shell/WorkspaceNavigationAccessibility";
 import { WorkspaceRouteBreadcrumbs } from "@/components/app-shell/WorkspaceRouteBreadcrumbs";
-import { GlobalDisplayPreferences } from "@/components/accessibility/GlobalDisplayPreferences";
 import { caregiverSafeGeneratedText, caregiverStatusLabel } from "@/lib/caregiver-language";
 import { useWorkspace } from "@/lib/workspace-context";
 import { getJSON } from "@/api/client";
@@ -106,7 +105,6 @@ export function WorkspaceShellContent({ children }: { children: ReactNode }) {
         {children}
       </AppShell>
       <WorkspaceNavigationAccessibility />
-      <GlobalDisplayPreferences />
     </>
   );
 }
