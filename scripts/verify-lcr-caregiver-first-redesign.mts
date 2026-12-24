@@ -17,6 +17,7 @@ const experienceStyles = fs.readFileSync("src/app/workspace/experience-design-sy
 const workspaceLayout = fs.readFileSync("src/app/workspace/layout.tsx", "utf8");
 const dailyCare = fs.readFileSync("src/app/workspace/daily-care/page.tsx", "utf8");
 const structuredDailyCapture = fs.readFileSync("src/components/workflows/StructuredDailyCapture.tsx", "utf8");
+const naturalLanguageCapture = fs.readFileSync("src/components/workflows/NaturalLanguageDailyUpdate.tsx", "utf8");
 const durableWriteSender = fs.readFileSync("src/lib/offline-sync/send-queued-care-write.ts", "utf8");
 const workspaceHome = fs.readFileSync("src/app/workspace/page.tsx", "utf8");
 const handoffs = fs.readFileSync("src/app/workspace/handoffs/page.tsx", "utf8");
@@ -35,6 +36,13 @@ assert.doesNotMatch(capture, /HelpImproveSolenos|QwenAssistPanel/, "capture work
 assert.match(capture, /Start with one thing you want to remember/);
 assert.match(capture, /Add a new detail to the care record/, "first-time and returning caregivers retain the shared care-record capture workflow");
 assert.match(dailyCare, /StructuredDailyCapture/, "Daily Care retains its structured capture workflow");
+assert.match(structuredDailyCapture, /Who first noticed or reported this\?/);
+assert.match(structuredDailyCapture, /reporter_kind: reporterKind/);
+assert.match(structuredDailyCapture, /reporter_label: reporterLabel\.trim\(\) \|\| null/);
+assert.match(structuredDailyCapture, /The person saving this update is recorded separately/);
+assert.match(naturalLanguageCapture, /reporter_kind: reporterKind/);
+assert.match(naturalLanguageCapture, /reporter_label: reporterLabel\.trim\(\) \|\| null/);
+
 assert.match(dailyCare, /useState<CaptureMode \| null>\(null\)/, "Add an update presents contribution choices before opening a specialised form");
 assert.match(dailyCare, /<NaturalLanguageDailyUpdate \/>/, "the main update entry uses the existing natural-language capture");
 assert.match(dailyCare, /Upload a medical document/, "medical document upload is visible from Add an update");
