@@ -3205,7 +3205,7 @@
 .solenos-mobile-add-update { display: none; }
 @media (max-width: 900px) {
   .solenos-chat-app .solenos-chat-main {
-    padding-bottom: calc(142px + env(safe-area-inset-bottom));
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
   }
   .solenos-chat-app .solenos-mobile-bottom-nav {
     position: fixed;
@@ -3214,7 +3214,7 @@
     bottom: 0;
     left: 0;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     min-height: 62px;
     padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
     border-top: 1px solid rgba(218,228,218,.92);
@@ -3240,30 +3240,6 @@
   .solenos-chat-app .solenos-mobile-bottom-nav a.is-active {
     background: #edf3ec;
     color: #294333;
-  }
-  .solenos-chat-app .solenos-mobile-add-update {
-    position: fixed;
-    z-index: 71;
-    right: 14px;
-    bottom: calc(76px + env(safe-area-inset-bottom));
-    display: inline-flex;
-    min-height: 42px;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    padding: 0 15px;
-    border: 1px solid #314b39;
-    border-radius: 999px;
-    background: #314b39;
-    box-shadow: 0 5px 18px rgba(33,58,41,.22);
-    color: #fff;
-    font-size: calc(12px * var(--solenos-text-scale, 1));
-    font-weight: 650;
-    text-decoration: none;
-  }
-  .solenos-chat-app .solenos-mobile-add-update:focus-visible {
-    outline: 3px solid rgba(82,125,91,.48);
-    outline-offset: 3px;
   }
 }
 
@@ -3957,5 +3933,40 @@ html.solenos-first-visit-mode .solenos-chat-app .solenos-chat-main {
 @media (max-width: 560px) {
   .solenos-chat-app .lcr-question-view__section {
     padding: 12px;
+  }
+}
+
+
+/* Persistent settings access stays in the header on every workspace route. */
+.solenos-chat-app .solenos-settings-shortcut {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--sn-line);
+  border-radius: 10px;
+  background: var(--sn-surface);
+  color: #58685d;
+  text-decoration: none;
+}
+.solenos-chat-app .solenos-settings-shortcut:hover,
+.solenos-chat-app .solenos-settings-shortcut.is-active {
+  border-color: #cbd9cb;
+  background: #f1f5f0;
+  color: #294333;
+}
+.solenos-chat-app .solenos-settings-shortcut:focus-visible {
+  outline: 3px solid var(--sn-focus);
+  outline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .solenos-chat-app .solenos-mobile-bottom-nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .solenos-chat-app .solenos-mobile-bottom-nav a {
+    font-size: calc(9px * var(--solenos-text-scale, 1));
+    gap: 2px;
   }
 }
