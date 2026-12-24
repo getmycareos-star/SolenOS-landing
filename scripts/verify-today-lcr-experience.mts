@@ -8,6 +8,7 @@ const appointments = read("src/components/app-shell/UpcomingAppointmentSummary.t
 const styles = read("src/app/globals.css");
 const companion = read("src/components/workflows/AICompanion.tsx");
 const homeStyles = read("src/app/workspace/today-home.module.css");
+const recentActivity = read("src/components/app-shell/TodayRecentActivity.tsx");
 
 assert.match(home, /<h1>Today<\/h1>/, "the primary caregiver landing page must be Today");
 assert.match(home, /<Link className=\{\x60\$\{styles\.quickAction\} \$\{styles\.quickActionPrimary\}\x60\} href="\/workspace\/daily-care">/, "Today must make adding a care update the clearest starting action");
@@ -20,6 +21,15 @@ assert.match(homeStyles, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/,
 assert.match(homeStyles, /@media \(max-width: 720px\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\)/, "Today actions must stack cleanly on narrow screens");
 assert.match(homeStyles, /:focus-visible/, "Today actions must have a visible keyboard focus state");
 assert.ok(home.indexOf('<nav className={styles.quickActions}') < home.indexOf('<LCRCurrentUnderstanding showNextStep viewMode="today" />'), "the three direct actions must be available before the longer care summary");
+assert.match(home, /<TodayRecentActivity \/>/, "Today must show the persisted activity experience");
+assert.match(recentActivity, /postJSON\("\/workspace-activity\/open"/, "recent activity must use the authenticated backend visit contract");
+assert.match(recentActivity, /crypto\.randomUUID\(\)/, "each page visit must have a retry-safe request identifier");
+assert.doesNotMatch(recentActivity, /localStorage|sessionStorage/, "browser storage must not become the authority for last-visit history");
+assert.match(recentActivity, /This is your first visit/, "first visit must establish a baseline without inventing recent activity");
+assert.match(recentActivity, /No new care updates or documents have been added since your last visit/, "empty activity must be explained in plain English");
+assert.match(recentActivity, /Some document updates are not shown because your access is limited/, "restricted document access must not be presented as a complete activity feed");
+assert.match(recentActivity, /Showing the latest updates/, "truncated activity must not be presented as a complete list");
+assert.match(recentActivity, /Follow-ups to check/, "changed unresolved follow-ups must be presented separately from new activity");
 assert.match(home, /<LCRCurrentUnderstanding showNextStep viewMode="today" \/>/, "Today must render the authoritative care understanding in compact mode");
 assert.match(understanding, /viewMode\?: "today" \| "complete"/, "the LCR component must distinguish the compact Home view from the complete record");
 const assignableFetch = understanding.indexOf('getJSON("/caregiver-access/assignable-members")');
