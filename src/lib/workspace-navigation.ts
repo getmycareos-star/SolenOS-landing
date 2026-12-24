@@ -85,14 +85,14 @@ export const PRIMARY_CARE_INFORMATION_NAVIGATION: WorkspaceNavigationItem[] = [
   },
   {
     id: "changes",
-    href: "/workspace/timeline#care-changes",
+    href: "/workspace/care-continuity/changes",
     label: "What has changed?",
     description: "Changes over time — compare recent information with earlier records.",
     icon: Clock3,
   },
   {
     id: "clarification",
-    href: "/workspace/care-continuity#lcr-clarification-workflow",
+    href: "/workspace/care-continuity/clarification",
     label: "What are we unsure about?",
     description: "Needs clarification — details that are missing or do not match.",
     icon: AlertCircle,
