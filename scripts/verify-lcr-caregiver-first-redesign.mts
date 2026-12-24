@@ -107,7 +107,7 @@ assert.ok(navigation.includes('href: "/workspace/companion"') && navigation.incl
 assert.ok(navigation.includes('href: "/workspace/daily-care"') && navigation.includes('label: "Add an update"'), "Add an update remains a primary destination");
 assert.match(currentUnderstanding, /evidenceReviewOpen \? <EvidenceReviewPanel personId={personId} \/>/, "evidence review mounts only when its own disclosure is opened");
 assert.match(currentUnderstanding, /claimAssessmentOpen \? <ClaimAssessmentPanel \/>/, "claim review mounts only when its own disclosure is opened");
-assert.match(currentUnderstanding, /conflictReviewOpen \? <ConflictResolutionPanel personId={personId} \/>/, "conflict review mounts only when its own disclosure is opened");
+assert.doesNotMatch(currentUnderstanding, /ConflictResolutionPanel|conflictReviewOpen/, "conflict review is not embedded in the current-understanding view");
 assert.match(currentUnderstanding, /recordHistoryOpen \? <CareContinuityIntegrityPanel personId={personId} \/>/, "record history mounts only when its own disclosure is opened");
 assert.doesNotMatch(currentUnderstanding, /advancedPanelsOpen|setAdvancedPanelsOpen/, "opening the outer evidence disclosure must not mount every advanced panel");
 assert.match(currentUnderstanding, /if \(evidenceReviewDetailsRef\.current\?\.open\) setEvidenceReviewOpen\(true\)/, "an evidence section opened before hydration still mounts its panel");
@@ -142,7 +142,7 @@ assert.doesNotMatch(integrityPanel, /Record a structured observation|Record a so
 assert.doesNotMatch(integrityPanel, /<form\b/, "Care Continuity integrity panel contains no record-creation forms");
 assert.doesNotMatch(integrityPanel, /Review window in days|reviewWindows|setReviewWindows/, "review-window values cannot be independently entered from Care Continuity");
 assert.doesNotMatch(integrityPanel, /When information differs|Next questions|recordOutcome|loadResolutionHistory/, "legacy duplicate conflict and question workflows are removed from the integrity panel");
-assert.match(currentUnderstanding, /<ConflictResolutionPanel personId={personId} \/>/, "conflict review remains available in its dedicated section");
+assert.match(clarificationView, /<ConflictResolutionPanel personId=\{personId\} careFacts=\{careFacts\} \/>/, "conflict review remains available in the dedicated clarification view");
 assert.match(currentUnderstanding, /Questions that still need answers/, "care questions are discoverable without dominating the first LCR view");
 assert.doesNotMatch(currentUnderstanding, /ClarificationWorkflowPanel|clarificationOpen/, "the clarification workflow is not embedded in the current-understanding view");
 assert.match(clarificationView, /<ClarificationWorkflowPanel personId=\{personId\} \/>/, "clarification questions mount in the dedicated clarification view");
