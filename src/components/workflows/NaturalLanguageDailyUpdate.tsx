@@ -233,6 +233,11 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
           setPendingLocal(false);
           setRequestKey(null);
           setReport("");
+          setDuplicateMatches([]);
+          setDuplicateHistoryTruncated(false);
+          setDuplicateCheckReport(null);
+          setDuplicateAcknowledged(false);
+          setDuplicateNotice("");
           setSyncNotice("Your original update has reached SolenOS. Any additional details still need review before they become part of your Care Record.");
           window.dispatchEvent(new Event("careRecordUpdated"));
         } else if (result.synced > 0) {
@@ -522,6 +527,11 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
         });
       }
       setReport("");
+      setDuplicateMatches([]);
+      setDuplicateHistoryTruncated(false);
+      setDuplicateCheckReport(null);
+      setDuplicateAcknowledged(false);
+      setDuplicateNotice("");
       pendingQueueId.current = null;
       setPendingLocal(false);
       setPendingCount(0);
