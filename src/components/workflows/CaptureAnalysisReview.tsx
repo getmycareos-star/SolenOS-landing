@@ -63,10 +63,11 @@ type CaptureAnalysisPayload = {
   written_to_lcr?: boolean;
 };
 
-function displaySourceTime(value?: string | null) {
+function displaySourceTime(value?: string | null, precision?: string | null) {
   if (!value) return null;
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date.toLocaleString();
+  if (Number.isNaN(date.getTime())) return null;
+  return precision === "date" ? date.toLocaleDateString() : date.toLocaleString();
 }
 
 export default function CaptureAnalysisReview({
@@ -269,8 +270,8 @@ export default function CaptureAnalysisReview({
             Reporter named in saved details: {analysis.candidates?.source_attribution?.reporter_confirmed ? (analysis.source.reported_by_label?.trim() || "Not separately identified") : analysis.candidates?.source_attribution?.reporter_suggestion ? `Not confirmed — the wording may refer to ${analysis.candidates.source_attribution.reporter_suggestion}` : (analysis.source.reported_by_label?.trim() && analysis.source.reported_by_label.trim().toLowerCase() !== "caregiver" ? analysis.source.reported_by_label : analysis.source.reported_by_current_caregiver ? "Recorded as you; check the original wording if someone else reported it" : "Not separately recorded; see the original wording below")}
           </p>
           <p style={{ margin: "4px 0 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
-            When it happened: {displaySourceTime(analysis.source.event_time)
-              ? `${displaySourceTime(analysis.source.event_time)}${analysis.source.event_time_precision === "exact" ? "" : ` (recorded precision: ${analysis.source.event_time_precision || "not confirmed"})`}`
+            When it happened: {displaySourceTime(analysis.source.event_time, analysis.source.event_time_precision)
+              ? `${displaySourceTime(analysis.source.event_time, analysis.source.event_time_precision)}${analysis.source.event_time_precision === "exact" ? "" : ` (recorded precision: ${analysis.source.event_time_precision || "not confirmed"})`}`
               : "No separate event time was recorded. Check the original wording for timing."}
           </p>
           <p style={{ margin: "4px 0 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
