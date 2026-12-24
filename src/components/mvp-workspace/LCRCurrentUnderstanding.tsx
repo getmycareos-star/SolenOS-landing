@@ -2558,6 +2558,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
         </details>
       )}
       <section className="lcr-first-screen-summary" aria-label="Care at a glance">
+
         <div className="lcr-first-screen-card lcr-first-screen-card--attention">
           <h3>What needs attention</h3>
           {assessment && !assessment.coverage.is_complete && (
@@ -2845,6 +2846,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
             <RecordState kind="unavailable" description="Your care information isn’t available right now. Please try again." onAction={() => void load(true)} />
           )}
         </div>
+      </section>
       </section>
       {viewMode === "complete" && (
         <>
