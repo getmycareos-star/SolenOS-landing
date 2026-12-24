@@ -2110,9 +2110,6 @@
     white-space: normal;
     justify-content: center;
   }
-  .solenos-display-preferences {
-    inset-block-end: max(14px, calc(env(safe-area-inset-bottom) + 10px)) !important;
-  }
   .solenos-display-trigger {
     width: 48px;
     min-width: 48px;
