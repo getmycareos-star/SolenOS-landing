@@ -190,7 +190,8 @@ export function TodayRecentActivity() {
 
           {result.activity_truncated && (
             <p className={styles.activityFootnote}>
-              There are more updates than shown here. Open Care history to see more.
+              There are more updates than shown here.{" "}
+              <Link className={styles.activityItemLink} href="/workspace/care-continuity">Open Care history</Link> to see more.
             </p>
           )}
           {!result.documents_visible && (
