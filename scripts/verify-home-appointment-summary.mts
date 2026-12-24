@@ -38,7 +38,7 @@ assert.ok(component.includes("urgencyRank(leftDue) - urgencyRank(rightDue)"), "o
 assert.ok(component.includes("left.source_id.localeCompare(right.source_id)"), "appointment follow-up ordering must be deterministic when timing and priority match");
 assert.ok(component.includes("Appointment follow-ups"), "appointment-related open loops and questions must be visible even without a booked appointment");
 assert.ok(component.includes('href="/workspace/open-loops"'), "caregivers must have a direct route to review recorded follow-ups");
-assert.ok(component.includes('href="/workspace/care-continuity#lcr-clarification-workflow"'), "appointment questions must open the existing clarification workflow rather than the open-loop list");
+assert.ok(component.includes('href="/workspace/care-continuity/clarification"'), "appointment questions must open the existing clarification workflow rather than the open-loop list");
 assert.ok(component.includes("Review appointment questions"), "appointment questions must have a distinct action label");
 assert.ok(component.includes("lcr_retrieval_status"), "the summary must inspect source retrieval completeness");
 assert.ok(component.includes("appointmentContextIncomplete"), "partial or failed source retrieval must qualify the appointment summary");
