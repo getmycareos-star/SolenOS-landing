@@ -43,7 +43,20 @@ type CaptureAnalysisPayload = {
     time_provenance?: string | null;
     reported_by_label?: string | null;
     reported_by_current_caregiver?: boolean;
+    source_text_sha256?: string | null;
   };
+  candidates?: { observations?: CaptureCandidate[]; source_attribution?: {
+    reporter_suggestion?: string | null;
+    reporter_source_phrase?: string | null;
+    reporter_requires_confirmation?: boolean;
+    reporter_confirmed?: boolean;
+    event_time_phrase?: string | null;
+    suggested_event_date?: string | null;
+    event_time_timezone?: string | null;
+    event_time_note?: string | null;
+    event_time_requires_confirmation?: boolean;
+    event_time_confirmed?: boolean;
+  } };
   extraction_status?: string;
   candidates?: { observations?: CaptureCandidate[] };
   review_required?: boolean;
@@ -74,6 +87,12 @@ export default function CaptureAnalysisReview({
   const [feedback, setFeedback] = useState("");
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [understandingConfirmed, setUnderstandingConfirmed] = useState<Record<number, boolean>>({});
+  const [reporterDraft, setReporterDraft] = useState("");
+  const [eventDateDraft, setEventDateDraft] = useState("");
+  const [confirmReporter, setConfirmReporter] = useState(false);
+  const [confirmEventDate, setConfirmEventDate] = useState(false);
+  const [attributionBusy, setAttributionBusy] = useState(false);
+  const [attributionFeedback, setAttributionFeedback] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -82,7 +101,13 @@ export default function CaptureAnalysisReview({
     void getJSON(`/capture/analyses/${encodeURIComponent(analysisId)}`)
       .then((result) => {
         if (!active) return;
-        setAnalysis(result as CaptureAnalysisPayload);
+        const loaded = result as CaptureAnalysisPayload;
+        setAnalysis(loaded);
+        const attribution = loaded.candidates?.source_attribution;
+        setReporterDraft(loaded.source?.reported_by_label || attribution?.reporter_suggestion || "");
+        setEventDateDraft(attribution?.suggested_event_date || "");
+        setConfirmReporter(false);
+        setConfirmEventDate(false);
       })
       .catch(() => {
         if (active) setError("These suggested details could not be loaded. Your original care entry is still saved.");
@@ -92,6 +117,38 @@ export default function CaptureAnalysisReview({
       });
     return () => { active = false; };
   }, [analysisId, loadAttempt]);
+
+  async function saveSourceAttribution() {
+    const sourceHash = analysis?.source?.source_text_sha256;
+    if (!sourceHash || (!confirmReporter && !confirmEventDate)) return;
+    if (confirmEventDate && !eventDateDraft) {
+      setAttributionFeedback("Choose the date before confirming when it happened.");
+      return;
+    }
+    setAttributionBusy(true);
+    setAttributionFeedback("");
+    try {
+      await postJSON(`/capture/analyses/${encodeURIComponent(analysisId)}/attribution`, {
+        expected_source_text_sha256: sourceHash,
+        confirm_reporter: confirmReporter,
+        reported_by_label: confirmReporter ? reporterDraft.trim() || null : undefined,
+        confirm_event_date: confirmEventDate,
+        event_date: confirmEventDate ? eventDateDraft : undefined,
+      });
+      const refreshed = await getJSON(`/capture/analyses/${encodeURIComponent(analysisId)}`) as CaptureAnalysisPayload;
+      setAnalysis(refreshed);
+      setReporterDraft(refreshed.source?.reported_by_label || "");
+      setEventDateDraft(refreshed.candidates?.source_attribution?.suggested_event_date || "");
+      setConfirmReporter(false);
+      setConfirmEventDate(false);
+      setAttributionFeedback("Confirmed source details saved. The original wording has not been changed.");
+      window.dispatchEvent(new Event("careRecordUpdated"));
+    } catch {
+      setAttributionFeedback("We couldn’t confirm those source details were saved. Reload the review before trying again.");
+    } finally {
+      setAttributionBusy(false);
+    }
+  }
 
   async function review(index: number, decision: "accept" | "correct" | "reject") {
     const candidate = analysis?.candidates?.observations?.[index];
@@ -216,6 +273,69 @@ export default function CaptureAnalysisReview({
           <p style={{ margin: "4px 0 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
             Added to SolenOS: {displaySourceTime(analysis.source.recorded_at) || "Time unavailable"}
           </p>
+          {analysis.candidates?.source_attribution && (
+            <div style={{ borderTop: "1px solid var(--border)", marginTop: 10, paddingTop: 10 }}>
+              <strong>Check who reported this and when it happened</strong>
+              {analysis.candidates.source_attribution.reporter_source_phrase ? (
+                <p style={{ margin: "6px 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
+                  Original wording: “{analysis.candidates.source_attribution.reporter_source_phrase}”
+                </p>
+              ) : null}
+              <label style={{ display: "block", marginTop: 8 }}>
+                Who saw or reported it?
+                <input
+                  aria-label="Who reported this care update"
+                  value={reporterDraft}
+                  maxLength={120}
+                  disabled={attributionBusy || analysis.candidates.source_attribution.reporter_confirmed === true}
+                  onChange={(event) => { setReporterDraft(event.target.value); setConfirmReporter(true); }}
+                  style={{ display: "block", width: "100%", boxSizing: "border-box", marginTop: 4 }}
+                  placeholder="For example, my sister or the nurse"
+                />
+              </label>
+              {analysis.candidates.source_attribution.reporter_confirmed !== true ? (
+                <label style={{ display: "block", marginTop: 6 }}>
+                  <input type="checkbox" checked={confirmReporter} disabled={attributionBusy} onChange={(event) => setConfirmReporter(event.target.checked)} />
+                  Confirm this reporter detail
+                </label>
+              ) : <p role="status">Reporter detail confirmed.</p>}
+              {analysis.candidates.source_attribution.event_time_phrase ? (
+                <p style={{ margin: "8px 0 4px", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
+                  Timing phrase in your update: “{analysis.candidates.source_attribution.event_time_phrase}”
+                </p>
+              ) : null}
+              {analysis.candidates.source_attribution.event_time_note ? (
+                <p style={{ margin: "4px 0", color: "var(--text-secondary)", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
+                  {analysis.candidates.source_attribution.event_time_note}
+                </p>
+              ) : null}
+              {analysis.candidates.source_attribution.event_time_confirmed !== true ? (
+                <>
+                  <label style={{ display: "block", marginTop: 8 }}>
+                    Date this happened
+                    <input
+                      type="date"
+                      aria-label="Date this care event happened"
+                      value={eventDateDraft}
+                      disabled={attributionBusy}
+                      onChange={(event) => { setEventDateDraft(event.target.value); setConfirmEventDate(true); }}
+                      style={{ display: "block", marginTop: 4 }}
+                    />
+                  </label>
+                  <label style={{ display: "block", marginTop: 6 }}>
+                    <input type="checkbox" checked={confirmEventDate} disabled={attributionBusy} onChange={(event) => setConfirmEventDate(event.target.checked)} />
+                    Confirm this event date
+                  </label>
+                </>
+              ) : <p role="status">Event date confirmed.</p>}
+              {(analysis.candidates.source_attribution.reporter_confirmed !== true || analysis.candidates.source_attribution.event_time_confirmed !== true) ? (
+                <button type="button" disabled={attributionBusy || (!confirmReporter && !confirmEventDate)} onClick={() => void saveSourceAttribution()} style={{ marginTop: 10 }}>
+                  {attributionBusy ? "Saving…" : "Save confirmed source details"}
+                </button>
+              ) : null}
+              {attributionFeedback ? <p role="status">{attributionFeedback}</p> : null}
+            </div>
+          )}
         </div>
       ) : null}
       {!loading && !error && (analysis?.candidates?.observations || []).length === 0
