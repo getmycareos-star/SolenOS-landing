@@ -116,12 +116,8 @@ export function TodayRecentActivity() {
 
     setOutstandingFollowUps(null);
     setFollowUpsFailed(false);
-    getJSON("/open-loops?limit=100&offset=0")
-      .then(async (firstPage) => {
-        // Re-read through the same complete, count-checked pagination contract used by Follow-ups.
-        const firstCount = (firstPage as { count?: unknown })?.count;
-        if (typeof firstCount !== "number" || !Number.isInteger(firstCount) || firstCount < 0) throw new Error("Incomplete follow-up response.");
-        const all = await loadOutstandingFollowUps();
+    loadOutstandingFollowUps()
+      .then((all) => {
         if (active) setOutstandingFollowUps(all);
       })
       .catch(() => { if (active) setFollowUpsFailed(true); });
