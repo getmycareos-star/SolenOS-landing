@@ -1237,6 +1237,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
     }
 
     const normalizedNotes = form.notes.trim().replace(/\s+/g, " ").toLocaleLowerCase();
+    if (!normalizedNotes) setStructuredDuplicateNotice("");
     if (
       normalizedNotes
       && structuredDuplicateMatches.length > 0
