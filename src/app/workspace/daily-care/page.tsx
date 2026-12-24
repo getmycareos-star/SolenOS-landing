@@ -74,7 +74,7 @@ export default function DailyCarePage() {
         <div>
           <p className="daily-care-eyebrow"><CalendarDays size={15} aria-hidden /> ADD AN UPDATE</p>
           <h1>Add an update</h1>
-          <p>Tell SolenOS what happened, what you noticed or what you want to remember. Use your own words; you do not need to choose a category.</p>
+          <p>Write what you noticed or what happened. You do not need to choose a category.</p>
           <Link href="/workspace/documents" className="daily-care-upload-link">
             <FileText size={16} aria-hidden /> Upload a medical document
           </Link>
@@ -84,8 +84,8 @@ export default function DailyCarePage() {
       <DailyCareOfflineQueueNotice />
 
       <section aria-labelledby="daily-care-capture-title" className="daily-care-context-panel add-update-capture-panel">
-        <h2 id="daily-care-capture-title">What would you like to add?</h2>
-        <p className="daily-care-muted">Choose the easiest way. You can add more information later.</p>
+        <h2 id="daily-care-capture-title">{captureMode === "update" ? "Describe what happened" : "What would you like to add?"}</h2>
+        <p className="daily-care-muted">{captureMode === "update" ? "Use your own words. Add only what you know; you can include more details later." : "Choose the easiest way. You can add more information later."}</p>
         {policy.level !== "standard" && <p className="daily-care-muted">We’ll keep the choices simple. You can still add a medical document above.</p>}
 
         {!captureMode ? (
@@ -112,7 +112,7 @@ export default function DailyCarePage() {
           <div className="daily-care-capture-state">
             <div className="daily-care-capture-mode-heading">
               <strong>{captureOptions.find((option) => option.value === captureMode)?.label ?? "Add an update"}</strong>
-              <Button variant="secondary" onClick={returnToChoices}>Back to choices</Button>
+              {visibleCaptureOptions.length > 1 && <Button variant="secondary" onClick={returnToChoices}>Other ways to add</Button>}
             </div>
 
             {captureMode === "checkin" ? (
