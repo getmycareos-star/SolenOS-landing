@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const navigation = fs.readFileSync("src/lib/workspace-navigation.ts", "utf8");
+const questionNav = fs.readFileSync("src/components/mvp-workspace/CareInformationQuestionNav.tsx", "utf8");
+const currentView = fs.readFileSync("src/app/workspace/care-continuity/page.tsx", "utf8");
+const historyView = fs.readFileSync("src/app/workspace/timeline/page.tsx", "utf8");
+const changesView = fs.readFileSync("src/app/workspace/care-continuity/changes/page.tsx", "utf8");
+const clarificationView = fs.readFileSync("src/app/workspace/care-continuity/clarification/page.tsx", "utf8");
+const followUpsView = fs.readFileSync("src/app/workspace/open-loops/page.tsx", "utf8");
+const styles = fs.readFileSync("src/app/workspace/experience-design-system-v2.css", "utf8");
+const currentUnderstanding = fs.readFileSync("src/components/mvp-workspace/LCRCurrentUnderstanding.tsx", "utf8");
+
+for (const id of ["current-understanding", "care-history", "changes", "clarification", "follow-ups"]) {
+  assert.match(navigation, new RegExp(`id: "${id}"`), `question navigation includes ${id}`);
+}
+assert.match(questionNav, /aria-label="Five views of the care record"/);
+assert.match(questionNav, /aria-current=\{active \? "page" : undefined\}/);
+assert.match(questionNav, /PRIMARY_CARE_INFORMATION_NAVIGATION\.map/);
+assert.match(questionNav, /hashchange/);
+
+assert.match(currentView, /CareInformationQuestionNav activeId="current-understanding"/);
+assert.match(currentView, /<LCRCurrentUnderstanding \/>/);
+assert.match(historyView, /CareInformationQuestionNav activeId="care-history"/);
+assert.match(historyView, /daily-care\/intelligence\/history/);
+assert.match(historyView, /occurred_at/);
+assert.match(historyView, /recorded_at/);
+assert.match(historyView, /source_type === "correction"/);
+
+assert.match(changesView, /CareInformationQuestionNav activeId="changes"/);
+assert.match(changesView, /PersonalBaselineMonitoringPanel/);
+assert.match(changesView, /BehaviouralIntelligencePanel/);
+assert.match(changesView, /ChangeIntelligencePanel/);
+assert.match(changesView, /CareChangeHistoryPanel/);
+assert.match(changesView, /does not by itself prove why it happened/);
+
+assert.match(clarificationView, /CareInformationQuestionNav activeId="clarification"/);
+assert.match(clarificationView, /ClarificationWorkflowPanel personId=\{personId\}/);
+assert.match(clarificationView, /ConflictResolutionPanel personId=\{personId\}/);
+assert.match(clarificationView, /EvidenceReviewPanel personId=\{personId\}/);
+assert.match(clarificationView, /keeps competing accounts visible/);
+
+assert.match(followUpsView, /CareInformationQuestionNav activeId="follow-ups"/);
+assert.match(followUpsView, /Needs attention now/);
+assert.match(followUpsView, /Resolved/);
+assert.match(followUpsView, /No longer relevant/);
+
+assert.match(styles, /\.lcr-question-nav/);
+assert.match(styles, /@media \(max-width: 900px\)[\s\S]*?\.lcr-question-nav/);
+assert.match(styles, /\.lcr-question-view__section/);
+assert.match(currentUnderstanding, /same saved care record|same saved information/i);
+
+console.log("LCR question-view contract passed: five shared destinations, dedicated current/history/changes/clarification/follow-up views, responsive navigation, source-preserving history, and explicit uncertainty/conflict review.");
