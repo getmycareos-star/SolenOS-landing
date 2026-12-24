@@ -137,11 +137,11 @@ assert.match(navigationA11y, /main\.focus/, "route changes move keyboard focus t
 assert.match(breadcrumbs, /CARE_INFORMATION_NAVIGATION/, "breadcrumbs use the same Care information destination labels");
 assert.match(breadcrumbs, /isCareInformationChild/, "Care information children receive their parent in the breadcrumb trail");
 assert.match(breadcrumbs, /isMoreChild/, "Settings receives More as its breadcrumb parent");
-assert.match(breadcrumbs, /label: "Today"/, "workspace breadcrumbs use Today rather than an internal record label");
+assert.match(breadcrumbs, /Care information/, "nested care routes use the caregiver-facing parent label");
 
 assert.match(breadcrumbs, /aria-label="Breadcrumb"/);
 assert.match(breadcrumbs, /aria-current="page"/);
-assert.match(breadcrumbs, /href: "\/workspace", label: "Today"/);
+assert.doesNotMatch(breadcrumbs, /href: "\/workspace", label: "Today"/, "unrelated routes do not receive a redundant Today breadcrumb");
 assert.match(breadcrumbs, /<Link href=\{item\.href\}>\{item\.label\}<\/Link>/,
   "breadcrumb links must use the resolved route from the shared navigation registry");
 assert.match(workspaceStyles, /:focus-visible/);
