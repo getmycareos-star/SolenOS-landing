@@ -29,6 +29,7 @@ type TodayActivityResponse = {
   follow_ups: TodayFollowUp[];
   activity_complete: boolean;
   activity_truncated: boolean;
+  documents_visible: boolean;
 };
 
 function displayDate(value: string | null): string {
@@ -172,7 +173,7 @@ export function TodayRecentActivity() {
               Showing the latest updates. Open Care history or Documents to see more.
             </p>
           )}
-          {!result.activity_complete && !result.activity_truncated && (
+          {!result.documents_visible && (
             <p className={styles.activityFootnote}>
               Some document updates are not shown because your access is limited.
             </p>
