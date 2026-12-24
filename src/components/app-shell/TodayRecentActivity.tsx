@@ -6,7 +6,7 @@ import { postJSON } from "@/api/client";
 import styles from "./today-home.module.css";
 
 type TodayActivityItem = {
-  type: "care_update" | "document_added";
+  type: "care_update" | "care_update_corrected" | "document_added";
   id: string;
   title: string;
   recorded_at: string | null;
@@ -133,7 +133,7 @@ export function TodayRecentActivity() {
                 <li className={styles.activityItem} key={`${item.type}:${item.id}`}>
                   <div className={styles.activityItemCopy}>
                     <span className={styles.activityItemType}>
-                      {item.type === "document_added" ? "Document added" : "Care update"}
+                      {item.type === "document_added" ? "Document added" : item.type === "care_update_corrected" ? "Care update corrected" : "Care update"}
                     </span>
                     <span className={styles.activityItemTitle}>{item.title || "Saved care information"}</span>
                     <time className={styles.activityItemDate} dateTime={item.recorded_at || undefined}>
