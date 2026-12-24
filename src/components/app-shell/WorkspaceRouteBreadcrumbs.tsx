@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CARE_INFORMATION_NAVIGATION, WORKSPACE_NAVIGATION, WORKSPACE_SECONDARY_NAVIGATION } from "@/lib/workspace-navigation";
+import { CARE_INFORMATION_NAVIGATION, PRIMARY_CARE_INFORMATION_NAVIGATION, WORKSPACE_NAVIGATION, WORKSPACE_SECONDARY_NAVIGATION } from "@/lib/workspace-navigation";
 
 const items = [
   ...WORKSPACE_NAVIGATION.care,
+  ...WORKSPACE_NAVIGATION.support,
   ...WORKSPACE_NAVIGATION.settings,
+  ...PRIMARY_CARE_INFORMATION_NAVIGATION,
   ...CARE_INFORMATION_NAVIGATION,
   ...WORKSPACE_SECONDARY_NAVIGATION,
 ];
@@ -18,17 +20,18 @@ export function WorkspaceRouteBreadcrumbs() {
     .sort((left, right) => right.href.length - left.href.length)[0];
 
   const isHome = !current || current.href === "/workspace";
-  const isCareInformationChild = CARE_INFORMATION_NAVIGATION.some(
-    (item) => pathname === item.href || pathname.startsWith(item.href + "/"),
+  const isCareInformationChild = [...CARE_INFORMATION_NAVIGATION, ...PRIMARY_CARE_INFORMATION_NAVIGATION].some(
+    (item) => pathname === item.href || pathname.startsWith(item.href.split("#")[0] + "/"),
   );
   const isMoreChild = WORKSPACE_SECONDARY_NAVIGATION.some(
     (item) => pathname === item.href || pathname.startsWith(item.href + "/"),
   );
 
-  const trail = isHome
+  // Show a breadcrumb only when the route has a real parent. A universal
+  // Today > Current page trail adds noise and makes unrelated routes look nested.
+  const trail = isHome || (!isCareInformationChild && !isMoreChild)
     ? []
     : [
-        { href: "/workspace", label: "Today" },
         ...(isCareInformationChild ? [{ href: "/workspace/care-continuity", label: "Care information" }] : []),
         ...(isMoreChild ? [{ href: "/workspace/more", label: "More" }] : []),
         ...(current ? [{ href: current.href, label: current.label }] : []),
