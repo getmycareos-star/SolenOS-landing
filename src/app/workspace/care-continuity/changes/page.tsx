@@ -16,16 +16,32 @@ export default function CareChangesPage() {
 
   useEffect(() => {
     let active = true;
-    void ensureAnonymousSession().then((session) => {
-      if (!active) return;
-      if (!session.person?.id) throw new Error("Care record unavailable");
-      setPersonId(session.person.id);
-    }).catch(() => {
-      if (active) setError("Saved care changes could not be opened. Check your connection and try again.");
-    }).finally(() => {
-      if (active) setLoading(false);
-    });
-    return () => { active = false; };
+    let requestSequence = 0;
+    const loadScopedPerson = async () => {
+      const requestId = ++requestSequence;
+      setPersonId("");
+      setLoading(true);
+      setError("");
+      try {
+        const session = await ensureAnonymousSession();
+        if (!active || requestId !== requestSequence) return;
+        if (!session.person?.id) throw new Error("Care record unavailable");
+        setPersonId(session.person.id);
+      } catch {
+        if (active && requestId === requestSequence) {
+          setError("Saved care changes could not be opened. Check your connection and try again.");
+        }
+      } finally {
+        if (active && requestId === requestSequence) setLoading(false);
+      }
+    };
+    void loadScopedPerson();
+    window.addEventListener("personIdChanged", loadScopedPerson);
+    return () => {
+      active = false;
+      requestSequence += 1;
+      window.removeEventListener("personIdChanged", loadScopedPerson);
+    };
   }, []);
 
   return (
