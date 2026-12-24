@@ -43,8 +43,8 @@
   background-image:
     linear-gradient(90deg, #eef0e8 0%, rgba(233,242,241,.12) 24%, transparent 45%),
     url("https://images.unsplash.com/photo-1762955913084-96ea3f986468?auto=format&fit=crop&w=1800&q=85");
-  background-position: center, center 35%, center;
-  background-size: cover, cover, cover;
+  background-position: center, center 35%;
+  background-size: cover, cover;
   background-repeat: no-repeat;
 }
 .editorial-landing .el-photo-caption { position: absolute; right: 1.4rem; bottom: 1.2rem; color: white; font: italic .8rem var(--font-solenos-serif, Georgia, serif); text-shadow: 0 1px 8px #333; }
