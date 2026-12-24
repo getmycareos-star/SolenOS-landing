@@ -58,7 +58,6 @@ type CaptureAnalysisPayload = {
     event_time_confirmed?: boolean;
   } };
   extraction_status?: string;
-  candidates?: { observations?: CaptureCandidate[] };
   review_required?: boolean;
   written_to_lcr?: boolean;
 };
