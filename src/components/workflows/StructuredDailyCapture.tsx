@@ -1265,6 +1265,9 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
               return;
             }
             setStructuredDuplicateMatches([]);
+            if (duplicateResult.history_truncated === true) {
+              setStructuredDuplicateNotice("The duplicate check covered the 150 most recent updates from the last 90 days. Older updates may not be included.");
+            }
           } catch {
             setStructuredDuplicateHistoryTruncated(false);
             setStructuredDuplicateCheckReport(null);
