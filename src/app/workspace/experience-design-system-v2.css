@@ -1633,22 +1633,19 @@
   line-height: 1.65;
 }
 .solenos-chat-app .solenos-lcr-home .lcr-first-screen-summary {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 14px;
 }
-/* Today puts the existing evidence-backed priority before supporting overview cards. */
-.solenos-chat-app .solenos-lcr-home .lcr-first-screen-summary > .lcr-first-screen-card:nth-child(1) {
-  order: 3;
-  grid-column: auto;
-}
-.solenos-chat-app .solenos-lcr-home .lcr-first-screen-summary > .lcr-first-screen-card:nth-child(2) {
-  order: 1;
-  grid-column: 1 / -1;
-}
-.solenos-chat-app .solenos-lcr-home .lcr-first-screen-summary > .lcr-first-screen-card:nth-child(3) {
-  order: 2;
-  grid-column: 1 / -1;
-}
+/* Today is a guided sequence: attention, changes, new activity and follow-ups,
+   simple actions, then the compact overview of saved care information. */
+.solenos-chat-app .solenos-lcr-home .lcr-first-screen-card--attention { order: 1; }
+.solenos-chat-app .solenos-lcr-home .lcr-first-screen-card--changes { order: 2; }
+.solenos-chat-app .solenos-lcr-home .lcr-first-screen-summary > .activityPanel { order: 3; }
+.solenos-chat-app .solenos-lcr-home .lcr-first-screen-summary > .actionsHeading,
+.solenos-chat-app .solenos-lcr-home .lcr-first-screen-summary > .quickActions,
+.solenos-chat-app .solenos-lcr-home .lcr-first-screen-summary > .activityFootnote { order: 4; }
+.solenos-chat-app .solenos-lcr-home .lcr-first-screen-card--overview { order: 5; }
 .solenos-chat-app .solenos-lcr-home :where(.lcr-first-screen-card,.lcr-progressive-disclosure,.lcr-history-details,.lcr-current-fact) {
   border-color: var(--sn-line);
   border-radius: 15px;
