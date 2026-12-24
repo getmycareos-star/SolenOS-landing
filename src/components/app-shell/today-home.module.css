@@ -265,3 +265,19 @@
   outline: 3px solid var(--sn-focus, #456b4e);
   outline-offset: 3px;
 }
+
+
+.activityFootnote a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: var(--sn-forest, #31513a);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.activityFootnote a:focus-visible {
+  outline: 3px solid var(--sn-focus, #456b4e);
+  outline-offset: 3px;
+  border-radius: 0.25rem;
+}
