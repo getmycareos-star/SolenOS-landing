@@ -173,7 +173,7 @@ export function TodayRecentActivity() {
 
           {result.activity_truncated && (
             <p className={styles.activityFootnote}>
-              Showing the latest updates. Open Care history or Documents to see more.
+              There are more updates than shown here. Open Care history to see more.
             </p>
           )}
           {!result.documents_visible && (
