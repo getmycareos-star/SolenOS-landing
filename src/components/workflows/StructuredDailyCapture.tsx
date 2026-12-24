@@ -61,6 +61,7 @@ const SCALE_LABELS: Record<string, string> = {
 };
 
 type DailyCaptureMode = "all" | "something" | "medicine" | "measurement" | "note";
+type DailyCaptureReporterKind = "self" | "family_member" | "healthcare_professional" | "other" | "unsure";
 
 export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyCaptureMode }) {
   const [submitting, setSubmitting] = useState(false);
@@ -107,6 +108,8 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
   const [medicationFeedback, setMedicationFeedback] = useState<string | null>(null);
   
   const [eventOccurredAt, setEventOccurredAt] = useState("");
+  const [reporterKind, setReporterKind] = useState<DailyCaptureReporterKind>("unsure");
+  const [reporterLabel, setReporterLabel] = useState("");
 
   // Daily Care writes are confirmed before extraction and longitudinal
   // reconciliation. Poll the durable job and then load the caregiver-scoped
@@ -983,17 +986,21 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
         note: string | null;
       }>;
       notes: string;
+      reporterKind: DailyCaptureReporterKind;
+      reporterLabel: string;
       captureKind: DailyCaptureMode;
       occurredAt: string | null;
       captureIdempotencyKey: string;
     }
   >({
-    mutationFn: async ({ personId, caregiverId, medications, vitals, scales, notes, captureKind, occurredAt, captureIdempotencyKey }) => {
+    mutationFn: async ({ personId, caregiverId, medications, vitals, scales, notes, reporterKind, reporterLabel, captureKind, occurredAt, captureIdempotencyKey }) => {
       const payload = {
         person_id: personId,
         caregiver_id: caregiverId,
         capture_idempotency_key: captureIdempotencyKey,
         capture_kind: captureKind,
+        reporter_kind: reporterKind,
+        reporter_label: reporterLabel.trim() || null,
         occurred_at_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
         ...(occurredAt ? { occurred_at: new Date(occurredAt).toISOString() } : {}),
         medications: medications.map(med => ({
@@ -1287,6 +1294,8 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
       vitals: form.vitals,
       scales: form.scales,
       notes: form.notes,
+      reporterKind,
+      reporterLabel,
       captureKind: mode,
       occurredAt: eventOccurredAt || (
         mode === "medicine" && form.medications.length === 1
@@ -2716,6 +2725,45 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
         </section>
         )}
         
+        <section aria-labelledby="daily-capture-reporter-heading" style={{ marginTop: 14, padding: 14, border: "1px solid var(--border)", borderRadius: 8, background: "var(--surface)" }}>
+          <h3 id="daily-capture-reporter-heading" style={{ margin: "0 0 8px", fontSize: "calc(14px * var(--solenos-text-scale, 1))", fontWeight: 650 }}>
+            Who first noticed or reported this?
+          </h3>
+          <label htmlFor="daily-capture-reporter-kind" style={{ display: "block", marginBottom: 6, fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
+            Choose the original reporter, if you know
+          </label>
+          <select
+            id="daily-capture-reporter-kind"
+            value={reporterKind}
+            onChange={(event) => {
+              setReporterKind(event.target.value as DailyCaptureReporterKind);
+              setReporterLabel("");
+            }}
+            disabled={submitting || submittingMutation || pendingLocal}
+            style={{ width: "100%", minHeight: 42, padding: 9, border: "1px solid var(--border)", borderRadius: 8, background: "var(--bg)", font: "inherit" }}
+          >
+            <option value="unsure">I’m not sure / I’m passing this on</option>
+            <option value="self">I noticed this myself</option>
+            <option value="family_member">Another family member</option>
+            <option value="healthcare_professional">A healthcare professional</option>
+            <option value="other">Someone else</option>
+          </select>
+          {reporterKind !== "self" && reporterKind !== "unsure" ? (
+            <input
+              aria-label="Reporter name or description (optional)"
+              value={reporterLabel}
+              onChange={(event) => setReporterLabel(event.target.value.slice(0, 120))}
+              maxLength={120}
+              placeholder="Name or description (optional)"
+              disabled={submitting || submittingMutation || pendingLocal}
+              style={{ width: "100%", minHeight: 42, marginTop: 8, padding: 9, border: "1px solid var(--border)", borderRadius: 8, background: "var(--bg)", font: "inherit" }}
+            />
+          ) : null}
+          <p style={{ margin: "8px 0 0", color: "var(--text-secondary)", fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5 }}>
+            The person saving this update is recorded separately from the person who first noticed or reported it.
+          </p>
+        </section>
+
         {structuredDuplicateNotice ? (
           <p role="status" style={{ margin: "12px 0", color: "var(--text-secondary)", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
             {structuredDuplicateNotice}
