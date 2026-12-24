@@ -32,6 +32,8 @@ assert.match(lcr, /className="lcr-today-quick-actions-slot"/, "Today actions mus
 assert.match(home, /todayActivity=\{<TodayRecentActivity \/>\}/, "Today activity must be mounted exactly once inside the guided sequence");
 assert.doesNotMatch(home, /<TodayRecentActivity \/>[\s\S]*?<TodayRecentActivity \/>/, "Today must not duplicate its activity loader");
 assert.match(home, /<TodayRecentActivity \/>/, "Today must show the persisted activity experience");
+assert.match(recentActivity, /New since your last visit/, "record additions must be clearly distinguished from changes in care");
+assert.match(recentActivity, /Changes in care are summarized above/, "the activity feed must explain that it is a record-addition feed, not a second care-change summary");
 assert.match(recentActivity, /postJSON\("\/workspace-activity\/open"/, "recent activity must use the authenticated backend visit contract");
 assert.match(recentActivity, /postJSON\("\/workspace-activity\/acknowledge"/, "the last-visit boundary must advance only after the browser receives activity");
 assert.match(recentActivity, /requires_acknowledgement/, "the client must respect the server acknowledgement contract");
@@ -133,6 +135,7 @@ assert.match(understanding, /item\.time_provenance === "entry_time_defaulted" \|
 assert.match(understanding, /Change review saved \{formatWhen\(change\.created_at\)\}/, "change detection time must not be confused with the event comparison window");
 
 assert.match(home, /<UpcomingAppointmentSummary \/>/, "Today must retain recorded appointment information");
+assert.ok(home.indexOf("todayQuickActions={") < home.indexOf("<UpcomingAppointmentSummary />"), "appointments must remain ahead of the final care overview");
 assert.match(home, /searchParams\.getAll\("prompt"\)/, "Companion deep links must inspect repeated prompt parameters");
 assert.match(home, /promptValues\.length === 1/, "ambiguous repeated prompt parameters must not select one value silently");
 assert.match(home, /params\.delete\("prompt"\)/, "malformed or repeated Companion prompt parameters must be removed from the URL");
