@@ -339,7 +339,7 @@ export default function CaptureAnalysisReview({
                   </label>
                 </>
               ) : <p role="status">Event date confirmed. If this date is wrong, correct it through the Care Record correction workflow.</p>}
-              {(analysis.candidates.source_attribution.reporter_confirmed !== true || analysis.candidates.source_attribution.event_time_confirmed !== true) ? (
+              {(analysis.candidates.source_attribution.reporter_confirmed !== true || analysis.candidates.source_attribution.event_time_confirmed !== true || confirmReporter || confirmEventDate) ? (
                 <button type="button" disabled={attributionBusy || (!confirmReporter && !confirmEventDate)} onClick={() => void saveSourceAttribution()} style={{ marginTop: 10 }}>
                   {attributionBusy ? "Saving…" : "Save confirmed source details"}
                 </button>
