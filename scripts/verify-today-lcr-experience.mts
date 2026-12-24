@@ -29,7 +29,7 @@ assert.doesNotMatch(recentActivity, /localStorage|sessionStorage/, "browser stor
 assert.match(recentActivity, /This is your first visit/, "first visit must establish a baseline without inventing recent activity");
 assert.match(recentActivity, /No new care updates or documents have been added since your last visit/, "empty activity must be explained in plain English");
 assert.match(recentActivity, /Some document updates are not shown because your access is limited/, "restricted document access must not be presented as a complete activity feed");
-assert.match(recentActivity, /Showing the latest updates/, "truncated activity must not be presented as a complete list");
+assert.match(recentActivity, /There are more updates than shown here/, "truncated activity must not be presented as a complete list");
 assert.match(recentActivity, /typeof data\.activity_complete !== "boolean"/, "the activity panel must reject an incomplete backend contract");
 assert.match(recentActivity, /typeof data\.documents_visible !== "boolean"/, "document visibility must be explicit before an empty activity state is shown");
 assert.match(recentActivity, /A few follow-ups to check/, "changed unresolved follow-ups must be presented separately from new activity");
