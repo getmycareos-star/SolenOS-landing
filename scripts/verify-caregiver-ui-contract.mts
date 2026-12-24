@@ -333,6 +333,10 @@ assert.ok(captureReview.includes("Confirm this reporter detail") && captureRevie
 assert.ok(captureReview.includes("source_text_sha256"), "source attribution confirmation must be bound to the immutable evidence fingerprint");
 assert.ok(captureReview.includes("reporter_ambiguity_note"), "conflicting reporter references must be surfaced instead of selecting one silently");
 assert.match(dailyCapture, /CaptureAnalysisReview[\s\S]*?sourceAttributionOnly/, "structured Daily Care must expose the same persisted reporter and event-date review without duplicating candidate approval");
+assert.ok(dailyCapture.includes('/daily-care/duplicate-check'), "structured Daily Care notes must be checked against earlier saved updates");
+assert.ok(dailyCapture.includes("Save as a new occurrence") && dailyCapture.includes("structuredDuplicateHistoryTruncated"), "structured duplicate matches must be reviewable without silently discarding a genuine new occurrence");
+assert.ok(dailyCapture.includes("A historical duplicate check could not run while you were offline"), "structured offline saves must disclose when historical duplicate checking was skipped");
+
 assert.match(captureReview, /sourceAttributionOnly \? "Check source details"/, "the shared review must support source-only mode for structured capture");
 assert.match(captureReview, /eventDateLocked = sourceEventTimeIsKnown \|\| eventDateCorrectionRequired/, "source attribution must not overwrite an already-recorded event time");
 
