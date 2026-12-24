@@ -43,6 +43,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
   const [attentionCount, setAttentionCount] = useState(0);
   const [syncNotice, setSyncNotice] = useState("");
   const pendingQueueId = useRef<string | null>(null);
+  const pendingAnalysisId = useRef<string | null>(null);
   const measuredTaskInstance = useRef<string | null>(null);
   // Keep only an in-memory normalized comparison with the last successful save.
   // No care text or content fingerprint is sent to telemetry or persisted here.
@@ -85,7 +86,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
                 analysisId: status.daily_capture?.analysis_id || current.analysisId,
               }
             : current);
-          const completedAnalysisId = status.daily_capture?.analysis_id || receipt?.analysisId;
+          const completedAnalysisId = status.daily_capture?.analysis_id || pendingAnalysisId.current;
           if (completedAnalysisId) setReviewAnalysisId(completedAnalysisId);
           window.dispatchEvent(new Event("careRecordUpdated"));
           return;
@@ -261,6 +262,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
     setRequestKey(null);
     setReceipt(null);
     setReviewAnalysisId(null);
+    pendingAnalysisId.current = null;
     setError("");
     setSyncNotice("");
   }
@@ -346,6 +348,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       const uncertainty = /\b(i think|maybe|might|may have|not sure|cannot remember|can't remember|don't remember|forgot)\b/i.test(report);
       const medicationNeedsConfirmation = medicationMentioned && possibleChange && uncertainty;
       const extractionStatus = response.qwen_extraction_status || "unavailable";
+      pendingAnalysisId.current = response.qwen_analysis_id || null;
       setReceipt({
         id: response.id ?? null,
         jobId: response.qwen_job_id || null,
