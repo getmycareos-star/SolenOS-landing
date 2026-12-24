@@ -1216,9 +1216,9 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
   });
 
   // Handle form submission to backend
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent, allowPossibleDuplicate = false) => {
     e.preventDefault();
-    
+
     if (!personId || !caregiverId) {
       const error = new Error('A secure care session is required to save this entry.');
       setSaveError(error);
@@ -1235,6 +1235,46 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
     if (mode === "measurement" && form.vitals.length === 0) {
       setSaveError(new Error("Add a measurement before saving."));
       return;
+    }
+
+    const normalizedNotes = form.notes.trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+    if (
+      normalizedNotes
+      && structuredDuplicateMatches.length > 0
+      && structuredDuplicateCheckReport === normalizedNotes
+      && !allowPossibleDuplicate
+    ) {
+      return;
+    }
+
+    setSubmitting(true);
+    if (normalizedNotes && !allowPossibleDuplicate) {
+      if (typeof navigator !== "undefined" && navigator.onLine) {
+        if (structuredDuplicateCheckReport !== normalizedNotes) {
+          setStructuredDuplicateNotice("");
+          try {
+            const duplicateResult = await postJSON("/daily-care/duplicate-check", { notes: form.notes }) as {
+              matches?: Array<{ event_id: string; recorded_at: string | null; match_type: string; preview?: string }>;
+              history_truncated?: boolean;
+            };
+            const matches = Array.isArray(duplicateResult.matches) ? duplicateResult.matches : [];
+            setStructuredDuplicateHistoryTruncated(duplicateResult.history_truncated === true);
+            setStructuredDuplicateCheckReport(normalizedNotes);
+            if (matches.length > 0) {
+              setStructuredDuplicateMatches(matches);
+              setSubmitting(false);
+              return;
+            }
+            setStructuredDuplicateMatches([]);
+          } catch {
+            setStructuredDuplicateHistoryTruncated(false);
+            setStructuredDuplicateCheckReport(null);
+            setStructuredDuplicateNotice("We couldn't check earlier updates just now. You can still save this entry, but a duplicate check wasn't completed.");
+          }
+        }
+      } else {
+        setStructuredDuplicateNotice("A historical duplicate check could not run while you were offline. This entry will still be saved securely.");
+      }
     }
 
     const submission = {
