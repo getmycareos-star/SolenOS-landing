@@ -26,6 +26,7 @@ type CareFactForConflict = {
 export default function CareClarificationPage() {
   const [personId, setPersonId] = useState("");
   const [careFacts, setCareFacts] = useState<CareFactForConflict[]>([]);
+  const [careFactsStatus, setCareFactsStatus] = useState<"loading" | "available" | "unavailable">("loading");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [loadVersion, setLoadVersion] = useState(0);
@@ -38,6 +39,7 @@ export default function CareClarificationPage() {
       const requestId = ++requestSequence;
       setPersonId("");
       setCareFacts([]);
+      setCareFactsStatus("loading");
       setLoading(true);
       setError("");
       try {
@@ -55,14 +57,23 @@ export default function CareClarificationPage() {
                 Boolean(item && typeof item === "object" && typeof (item as { id?: unknown }).id === "string" && typeof (item as { title?: unknown }).title === "string")
               );
               setCareFacts(validItems);
+              setCareFactsStatus("available");
+            } else {
+              setCareFactsStatus("unavailable");
             }
+          } else {
+            setCareFactsStatus("unavailable");
           }
         } catch {
-          if (active && requestId === requestSequence) setCareFacts([]);
+          if (active && requestId === requestSequence) {
+            setCareFacts([]);
+            setCareFactsStatus("unavailable");
+          }
         }
       } catch {
         if (active && requestId === requestSequence) {
           setCareFacts([]);
+          setCareFactsStatus("unavailable");
           setError("Saved care questions could not be opened. Check your connection and try again.");
         }
       } finally {
@@ -100,6 +111,12 @@ export default function CareClarificationPage() {
           <section className="lcr-question-view__section" aria-labelledby="conflicting-reports-heading">
             <h2 id="conflicting-reports-heading">Reports that do not match</h2>
             <p>Different reports are shown together. Choosing a review status does not erase either original account.</p>
+            {careFactsStatus === "unavailable" && (
+              <div role="alert" style={{ border: "1px solid var(--theme-warning-border, var(--theme-panel-border))", borderRadius: 10, padding: 12, marginBottom: 12 }}>
+                <p style={{ margin: 0 }}>Linked care reports could not be loaded. The reports shown below may be incomplete; an empty list does not mean there are no conflicting reports.</p>
+                <button type="button" onClick={() => setLoadVersion((version) => version + 1)} style={{ marginTop: 8 }}>Try loading linked reports again</button>
+              </div>
+            )}
             <ConflictResolutionPanel personId={personId} careFacts={careFacts} />
           </section>
           <details
