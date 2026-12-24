@@ -69,6 +69,8 @@ type CurrentCareItem = {
   information_status?: string | null;
   correction_lineage_status?: string | null;
   interpretation_limit?: string | null;
+  recorded_by_caregiver_id?: string | null;
+  recorded_by_label?: string | null;
   reported_by_caregiver_id?: string | null;
   reported_by_label?: string | null;
   related_record_type?: string | null;
@@ -2791,7 +2793,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                     {displayCurrentCareDescription(item) && <p>{displayCurrentCareDescription(item)}</p>}
                     {currentCareLineageNotice(item) && <p role="status" className="lcr-entry-status">{currentCareLineageNotice(item)}</p>}
                     <small>
-                      {caregiverLabel(item.epistemic_status)} · Shared by {item.reported_by_caregiver_id === currentCaregiverId ? "you" : caregiverSafeAssistantText(item.reported_by_label) || (item.reported_by_caregiver_id ? "another caregiver" : caregiverSafeGeneratedText(item.source_label) || "not recorded")}
+                      {caregiverLabel(item.epistemic_status)} · Shared by {item.reported_by_caregiver_id === currentCaregiverId ? "you" : caregiverSafeAssistantText(item.reported_by_label) || (item.reported_by_caregiver_id ? "another caregiver" : "not recorded")} · Saved by {item.recorded_by_caregiver_id === currentCaregiverId ? "you" : item.recorded_by_caregiver_id ? "another caregiver" : "not recorded"}
                       {item.time_provenance === "server_recorded_at" || item.time_provenance === "entry_time_defaulted" || !item.occurred_at ? " · Event time not provided" : ` · Happened ${formatWhen(item.occurred_at)}`}
                       {item.reported_at ? ` · Reported ${formatWhen(item.reported_at)}` : ""}
                       {item.recorded_at ? ` · Saved ${formatWhen(item.recorded_at)}` : ""}
@@ -3642,7 +3644,8 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                       <summary>Care details</summary>
                       <p>{caregiverLabel(item.kind)} · {item.status === "recorded" ? "Saved" : caregiverStatusLabel(item.status) || "Status not available"}</p>
 
-                      <small>Shared by: {item.reported_by_caregiver_id === currentCaregiverId ? "You" : caregiverSafeAssistantText(item.reported_by_label) || (item.reported_by_caregiver_id ? "Another caregiver" : caregiverSafeGeneratedText(item.source_label) || "Not recorded")}</small>
+                      <small>Shared by: {item.reported_by_caregiver_id === currentCaregiverId ? "You" : caregiverSafeAssistantText(item.reported_by_label) || (item.reported_by_caregiver_id ? "Another caregiver" : "Not recorded")}</small>
+                      <small>Saved by: {item.recorded_by_caregiver_id === currentCaregiverId ? "You" : item.recorded_by_caregiver_id ? "Another caregiver" : "Not recorded"}</small>
                       {documentStatementContextLabels(item).length > 0 && <small>{documentStatementContextLabels(item).join(" · ")}</small>}
                       <small>{item.time_provenance === "server_recorded_at" || item.time_provenance === "entry_time_defaulted" || !item.occurred_at ? "Event time not provided · " : `Happened: ${formatWhen(item.occurred_at)} · `}{item.reported_at ? `Caregiver shared: ${formatWhen(item.reported_at)} · ` : ""}Saved to the care record: {formatWhen(item.recorded_at || item.occurred_at)}</small>
                       {item.evidence_ids?.length > 0 ? (
