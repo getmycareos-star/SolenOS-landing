@@ -100,10 +100,12 @@ export default function CaptureAnalysisReview({
   analysisId,
   onClose,
   onReviewed,
+  sourceAttributionOnly = false,
 }: {
   analysisId: string;
   onClose: () => void;
   onReviewed?: () => void;
+  sourceAttributionOnly?: boolean;
 }) {
   const [analysis, setAnalysis] = useState<CaptureAnalysisPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -268,16 +270,16 @@ export default function CaptureAnalysisReview({
   }
 
   return (
-    <section aria-label="Review suggested care details" style={{
+    <section aria-label={sourceAttributionOnly ? "Review who reported this and when it happened" : "Review suggested care details"} style={{
       border: "1px solid var(--border)", borderRadius: 10, padding: 16,
       margin: "12px 0", background: "var(--surface)",
     }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-        <h3 style={{ margin: 0, fontSize: "calc(16px * var(--solenos-text-scale, 1))" }}>Review suggested details</h3>
+        <h3 style={{ margin: 0, fontSize: "calc(16px * var(--solenos-text-scale, 1))" }}>{sourceAttributionOnly ? "Check source details" : "Review suggested details"}</h3>
         <button type="button" onClick={onClose} aria-label="Close review">Close</button>
       </div>
       <p style={{ color: "var(--text-secondary)", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
-        These suggestions are not part of the care record until you accept them.
+        {sourceAttributionOnly ? "Check who reported this update and when it happened. These details do not add or change a care fact." : "These suggestions are not part of the care record until you accept them."}
       </p>
       {loading ? <p role="status">Loading saved suggestions…</p> : null}
       {error ? (
@@ -304,7 +306,7 @@ export default function CaptureAnalysisReview({
             Added to SolenOS: {displaySourceTime(analysis.source.recorded_at) || "Time unavailable"}
           </p>
           {analysis.candidates?.source_attribution && (
-            <details style={{ borderTop: "1px solid var(--border)", marginTop: 10, paddingTop: 10 }}>
+            <details open={sourceAttributionOnly} style={{ borderTop: "1px solid var(--border)", marginTop: 10, paddingTop: 10 }}>
               <summary style={{ cursor: "pointer", fontWeight: 600, minHeight: 44, display: "flex", alignItems: "center", padding: "8px 0" }}>
                 {analysis.candidates.source_attribution.reporter_suggestion || analysis.candidates.source_attribution.event_time_phrase
                   ? "Check suggested source details"
@@ -395,10 +397,10 @@ export default function CaptureAnalysisReview({
           )}
         </div>
       ) : null}
-      {!loading && !error && (analysis?.candidates?.observations || []).length === 0
+      {!sourceAttributionOnly && !loading && !error && (analysis?.candidates?.observations || []).length === 0
         ? <p>No suggested details are waiting for review.</p>
         : null}
-      {!loading && !error && (analysis?.candidates?.observations || []).map((candidate, index) => {
+      {!sourceAttributionOnly && !loading && !error && (analysis?.candidates?.observations || []).map((candidate, index) => {
         const status = candidate.review_status || "pending_review";
         const final = status === "accepted_by_caregiver" || status === "rejected_by_caregiver";
         const values = candidateReviewValues(candidate);
@@ -514,7 +516,7 @@ export default function CaptureAnalysisReview({
           </article>
         );
       })}
-      {feedback ? <p role="status">{feedback}</p> : null}
+      {!sourceAttributionOnly && feedback ? <p role="status">{feedback}</p> : null}
     </section>
   );
 }
