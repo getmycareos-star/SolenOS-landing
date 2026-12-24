@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { getCaregiverId, getPersonId, getJSON, recordProductUsageEvent } from "@/api/client";
 import { caregiverSafeAssistantText, caregiverSafeErrorMessage, caregiverSourceText } from "@/lib/caregiver-language";
 import { sendQueuedCareWrite } from "@/lib/offline-sync/send-queued-care-write";
+import CaptureAnalysisReview from "@/components/workflows/CaptureAnalysisReview";
 import {
   deliverDurableWrite,
   discardDurableWrite,
@@ -24,6 +25,7 @@ type SaveReceipt = {
   processingStatus: "queued" | "processing" | "completed" | "failed" | "unavailable";
   extractionStatus: string;
   assessmentStatus: string;
+  analysisId: string | null;
   medicationNeedsConfirmation: boolean;
   medicationContext: string | null;
 };
@@ -34,6 +36,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [receipt, setReceipt] = useState<SaveReceipt | null>(null);
+  const [reviewAnalysisId, setReviewAnalysisId] = useState<string | null>(null);
   const [pendingLocal, setPendingLocal] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
   const [attentionCount, setAttentionCount] = useState(0);
@@ -66,7 +69,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       try {
         const status = await getJSON(`/assistant/jobs/${jobId}`) as {
           status?: string;
-          daily_capture?: { assessment_status?: string; observation_count?: number };
+          daily_capture?: { assessment_status?: string; observation_count?: number; analysis_id?: string | null };
         };
         if (!active) return;
         if (status.status === "completed") {
@@ -78,8 +81,10 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
                 processingStatus: assessmentFailed ? "failed" : "completed",
                 extractionStatus: assessmentFailed ? assessmentStatus : "available",
                 assessmentStatus,
+                analysisId: status.daily_capture?.analysis_id || current.analysisId,
               }
             : current);
+          if (status.daily_capture?.analysis_id) setReviewAnalysisId(status.daily_capture.analysis_id);
           window.dispatchEvent(new Event("careRecordUpdated"));
           return;
         }
@@ -248,6 +253,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
     setReport(value);
     setRequestKey(null);
     setReceipt(null);
+    setReviewAnalysisId(null);
     setError("");
     setSyncNotice("");
   }
@@ -296,6 +302,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
             id?: string;
             qwen_extraction_status?: string;
             qwen_job_id?: string | null;
+            qwen_analysis_id?: string | null;
             execution_status?: { assessment?: string };
           }>(queueId, sendQueuedCareWrite)
         : await sendQueuedCareWrite("/daily-care/entries", payload)) as {
@@ -303,6 +310,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
           id?: string;
           qwen_extraction_status?: string;
           qwen_job_id?: string | null;
+          qwen_analysis_id?: string | null;
           execution_status?: { assessment?: string };
         };
 
@@ -339,9 +347,13 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
           : extractionStatus === "available" ? "completed" : "unavailable",
         extractionStatus,
         assessmentStatus: response.execution_status?.assessment || "pending",
+        analysisId: response.qwen_analysis_id || null,
         medicationNeedsConfirmation,
         medicationContext: medicationNeedsConfirmation ? "Checking the existing medication record…" : null,
       });
+      if (!response.qwen_job_id && extractionStatus === "available" && response.qwen_analysis_id) {
+        setReviewAnalysisId(response.qwen_analysis_id);
+      }
       if (medicationNeedsConfirmation) {
         void Promise.allSettled([
           getJSON("/care-continuity/medications"),
@@ -553,6 +565,21 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
               </p>
             </>
           )}
+        </div>
+      )}
+      {reviewAnalysisId && receipt?.processingStatus === "completed" && (
+        <div aria-live="polite">
+          <div style={{ borderTop: "1px solid var(--theme-panel-border)", paddingTop: 12, marginTop: 8 }}>
+            <h4 style={{ margin: "0 0 6px", fontSize: "calc(16px * var(--solenos-text-scale, 1))" }}>Review this update</h4>
+            <p style={{ margin: "0 0 10px", color: "var(--theme-panel-muted)", lineHeight: 1.5 }}>
+              Check each suggested detail below. Nothing suggested by SolenOS becomes an accepted care record detail until you approve it.
+            </p>
+            <CaptureAnalysisReview
+              analysisId={reviewAnalysisId}
+              onClose={() => setReviewAnalysisId(null)}
+              onReviewed={() => window.dispatchEvent(new Event("careRecordUpdated"))}
+            />
+          </div>
         </div>
       )}
     </section>
