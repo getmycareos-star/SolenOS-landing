@@ -346,7 +346,7 @@ export default function CaptureAnalysisReview({
                     />
                   </label>
                   <label style={{ display: "block", marginTop: 6 }}>
-                    <input type="checkbox" checked={confirmEventDate} disabled={attributionBusy || analysis.candidates.source_attribution.timezone_configured !== true} onChange={(event) => setConfirmEventDate(event.target.checked)} />
+                    <input type="checkbox" checked={confirmEventDate} disabled={attributionBusy || analysis.candidates.source_attribution.timezone_configured !== true || (analysis.written_to_lcr === true && !analysis.source?.event_time)} onChange={(event) => setConfirmEventDate(event.target.checked)} />
                     Confirm this event date
                   </label>
                 </>
