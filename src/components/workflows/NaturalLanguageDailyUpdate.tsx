@@ -156,7 +156,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
           personId,
           caregiverId,
           send,
-          onSynced: (endpoint, payload) => {
+          onSynced: (endpoint, payload, result) => {
             if (
               endpoint !== "/daily-care/entries"
               || !payload || typeof payload !== "object"
@@ -169,6 +169,38 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
             lastSuccessfullySavedReport.current = notes.trim().replace(/\s+/g, " ").toLocaleLowerCase();
             repeatedEntryCandidateReported.current = false;
             pendingQueueIdempotencyKey.current = null;
+
+            // Preserve server analysis/job identifiers after reconnecting so
+            // the caregiver can complete review without a Care history detour.
+            const response = result && typeof result === "object"
+              ? result as {
+                  success?: boolean;
+                  id?: string;
+                  qwen_extraction_status?: string;
+                  qwen_job_id?: string | null;
+                  qwen_analysis_id?: string | null;
+                  execution_status?: { assessment?: string };
+                }
+              : null;
+            if (response?.success === true && typeof response.id === "string") {
+              const extractionStatus = response.qwen_extraction_status || "unavailable";
+              const jobId = response.qwen_job_id || null;
+              const analysisId = response.qwen_analysis_id || null;
+              pendingAnalysisId.current = analysisId;
+              setReceipt({
+                id: response.id,
+                jobId,
+                processingStatus: jobId ? "queued" : extractionStatus === "available" ? "completed" : "unavailable",
+                extractionStatus,
+                assessmentStatus: response.execution_status?.assessment || "pending",
+                analysisId,
+                medicationNeedsConfirmation: false,
+                medicationContext: null,
+              });
+              if (!jobId && extractionStatus === "available" && analysisId) {
+                setReviewAnalysisId(analysisId);
+              }
+            }
           },
         });
         const afterSync = await getDurableWriteSummary(personId, caregiverId);
