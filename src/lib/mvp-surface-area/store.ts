@@ -1,27 +1,28 @@
-const lastVisitByCaregiver = new Map<string, string>();
-const lastEventCountByCaregiver = new Map<string, number>();
-const lastUnresolvedByCaregiver = new Map<string, string[]>();
-
-export function recordMvpVisit(caregiverId: string, eventCount: number, unresolved: string[]): void {
-  lastVisitByCaregiver.set(caregiverId, new Date().toISOString());
-  lastEventCountByCaregiver.set(caregiverId, eventCount);
-  lastUnresolvedByCaregiver.set(caregiverId, [...unresolved]);
+/**
+ * Last-visit state is owned by the PostgreSQL workspace-activity API.
+ * This module remains as a compatibility shim for older internal imports;
+ * it deliberately keeps no process-local or browser-local visit history.
+ */
+export function recordMvpVisit(
+  _caregiverId: string,
+  _eventCount: number,
+  _unresolved: string[],
+): void {
+  // Intentionally no-op. Never treat process memory as a visit boundary.
 }
 
-export function getLastMvpVisit(caregiverId: string): {
+export function getLastMvpVisit(_caregiverId: string): {
   visited_at: string | null;
   prior_event_count: number;
   prior_unresolved: string[];
 } {
   return {
-    visited_at: lastVisitByCaregiver.get(caregiverId) ?? null,
-    prior_event_count: lastEventCountByCaregiver.get(caregiverId) ?? 0,
-    prior_unresolved: lastUnresolvedByCaregiver.get(caregiverId) ?? [],
+    visited_at: null,
+    prior_event_count: 0,
+    prior_unresolved: [],
   };
 }
 
 export function resetMvpSurfaceStore(): void {
-  lastVisitByCaregiver.clear();
-  lastEventCountByCaregiver.clear();
-  lastUnresolvedByCaregiver.clear();
+  // No in-memory visit state exists to reset.
 }
