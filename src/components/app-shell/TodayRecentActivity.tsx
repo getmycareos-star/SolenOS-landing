@@ -51,8 +51,10 @@ async function loadOutstandingFollowUps(): Promise<TodayFollowUp[]> {
       return records
         .filter((row) => !["closed", "cancelled"].includes(row.status))
         .sort((a, b) => {
-          const aDue = a.deadline_at ? Date.parse(a.deadline_at) : Number.POSITIVE_INFINITY;
-          const bDue = b.deadline_at ? Date.parse(b.deadline_at) : Number.POSITIVE_INFINITY;
+          const aDueValue = a.deadline_at || a.review_at;
+          const bDueValue = b.deadline_at || b.review_at;
+          const aDue = aDueValue ? Date.parse(aDueValue) : Number.POSITIVE_INFINITY;
+          const bDue = bDueValue ? Date.parse(bDueValue) : Number.POSITIVE_INFINITY;
           return (Number.isFinite(aDue) ? aDue : Number.POSITIVE_INFINITY) - (Number.isFinite(bDue) ? bDue : Number.POSITIVE_INFINITY);
         });
     }
@@ -236,21 +238,6 @@ export function TodayRecentActivity() {
             </p>
           )}
 
-          {result.follow_ups.length > 0 && (
-            <div className={styles.followUpBlock}>
-              <h3>A few follow-ups to check</h3>
-              <p>These items changed since your last visit and still need an update.</p>
-              <ul className={styles.followUpList}>
-                {result.follow_ups.slice(0, 3).map((item) => (
-                  <li key={item.id}>
-                    <span>{item.title}</span>
-                    <Link href="/workspace/open-loops">Review</Link>
-                  </li>
-                ))}
-              </ul>
-              <Link className={styles.followUpSeeAll} href="/workspace/open-loops">See all follow-ups</Link>
-            </div>
-          )}
 
           {result.activity_truncated && (
             <p className={styles.activityFootnote}>
@@ -270,6 +257,42 @@ export function TodayRecentActivity() {
           )}
         </>
       )}
+
+      <div className={styles.followUpBlock} aria-labelledby="today-open-followups-title">
+        <h3 id="today-open-followups-title">Follow-ups still open</h3>
+        <p>These saved care matters have not been marked as resolved.</p>
+        {outstandingFollowUps === null && !followUpsFailed && (
+          <p className={styles.activityMessage} role="status">Checking saved follow-ups…</p>
+        )}
+        {followUpsFailed && (
+          <div className={styles.activityMessage} role="alert">
+            <p>We couldn’t check your saved follow-ups. Some items may still need attention.</p>
+            <button
+              className={styles.activityRetry}
+              type="button"
+              onClick={() => setRetryCount((value) => value + 1)}
+            >
+              Try again
+            </button>
+          </div>
+        )}
+        {outstandingFollowUps !== null && outstandingFollowUps.length === 0 && (
+          <p className={styles.activityMessage}>There are no open follow-ups in the saved record.</p>
+        )}
+        {outstandingFollowUps && outstandingFollowUps.length > 0 && (
+          <>
+            <ul className={styles.followUpList}>
+              {outstandingFollowUps.slice(0, 3).map((item) => (
+                <li key={item.id}>
+                  <span>{item.title}</span>
+                  <Link href="/workspace/open-loops">Review</Link>
+                </li>
+              ))}
+            </ul>
+            <Link className={styles.followUpSeeAll} href="/workspace/open-loops">See all follow-ups</Link>
+          </>
+        )}
+      </div>
     </section>
   );
 }
