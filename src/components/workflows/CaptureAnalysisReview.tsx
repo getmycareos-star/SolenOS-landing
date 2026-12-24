@@ -365,7 +365,7 @@ export default function CaptureAnalysisReview({
                   {analysis.candidates.source_attribution.event_time_note}
                 </p>
               ) : null}
-              {analysis.candidates.source_attribution.timezone_configured !== true && analysis.candidates.source_attribution.event_time_confirmed !== true ? (
+              {analysis.candidates.source_attribution.timezone_configured !== true && analysis.candidates.source_attribution.event_time_confirmed !== true && !eventDateLocked ? (
                 <p role="status" style={{ margin: "4px 0", color: "var(--text-secondary)", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
                   Confirm your time zone in Settings before saving an event date. SolenOS will not guess which local date you mean.
                 </p>
