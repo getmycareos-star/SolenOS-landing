@@ -3103,7 +3103,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                           {item.evidence_ids.length > 0
                             ? <small>Related notes or documents: {item.evidence_ids.length}</small>
                             : <small>This item was marked for follow-up in the saved record, but no supporting information is linked here.</small>}
-                          {source?.source_label && <small>Shared by: {caregiverSafeGeneratedText(source.source_label) || "Not recorded"}</small>}
+                          {source?.source_label && <small>Source: {caregiverSafeGeneratedText(source.source_label) || "Not specified"}</small>}
                           {source?.source_passage && <details><summary>Read the original note</summary><blockquote>{caregiverReadableCaptureText(source.source_passage) || "The original note could not be displayed."}</blockquote></details>}
                           {source && source.claim_count > 0 && <small>{source.claim_count} related reports. Check the saved details before deciding whether they differ.</small>}
                         </details>
