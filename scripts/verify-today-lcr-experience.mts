@@ -7,7 +7,7 @@ const understanding = read("src/components/mvp-workspace/LCRCurrentUnderstanding
 const appointments = read("src/components/app-shell/UpcomingAppointmentSummary.tsx");
 const styles = read("src/app/globals.css");
 const companion = read("src/components/workflows/AICompanion.tsx");
-const homeStyles = read("src/app/workspace/today-home.module.css");
+const homeStyles = read("src/components/app-shell/today-home.module.css");
 const recentActivity = read("src/components/app-shell/TodayRecentActivity.tsx");
 
 assert.match(home, /<h1>Today<\/h1>/, "the primary caregiver landing page must be Today");
