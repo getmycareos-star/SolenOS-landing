@@ -64,6 +64,48 @@ export const WORKSPACE_NAVIGATION = {
   settings: WorkspaceNavigationItem[];
 };
 
+/**
+ * The five questions caregivers use to understand the same saved care record.
+ * These are views over existing destinations, not separate data stores.
+ */
+export const PRIMARY_CARE_INFORMATION_NAVIGATION: WorkspaceNavigationItem[] = [
+  {
+    id: "current-understanding",
+    href: "/workspace/care-continuity#lcr-current-understanding-heading",
+    label: "What do we know?",
+    description: "Current understanding — the latest saved picture of their care.",
+    icon: Home,
+  },
+  {
+    id: "care-history",
+    href: "/workspace/timeline",
+    label: "What happened?",
+    description: "Care history — updates, visits, documents and corrections.",
+    icon: History,
+  },
+  {
+    id: "changes",
+    href: "/workspace/timeline#care-changes",
+    label: "What has changed?",
+    description: "Changes over time — compare recent information with earlier records.",
+    icon: Clock3,
+  },
+  {
+    id: "clarification",
+    href: "/workspace/care-continuity#lcr-clarification-workflow",
+    label: "What are we unsure about?",
+    description: "Needs clarification — details that are missing or do not match.",
+    icon: AlertCircle,
+  },
+  {
+    id: "follow-ups",
+    href: "/workspace/open-loops",
+    label: "What needs following up?",
+    description: "Outstanding care matters — actions still waiting for a next step.",
+    icon: Clock3,
+  },
+];
+
 /** Care-related destinations are grouped under Care information, not More. */
 export const CARE_INFORMATION_NAVIGATION: WorkspaceNavigationItem[] = [
   {
