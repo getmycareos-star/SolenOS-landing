@@ -40,6 +40,7 @@ type CaptureAnalysisPayload = {
     recorded_at?: string | null;
     event_time?: string | null;
     event_time_precision?: string | null;
+    event_time_timezone?: string | null;
     time_provenance?: string | null;
     reported_by_label?: string | null;
     reported_by_current_caregiver?: boolean;
@@ -63,11 +64,13 @@ type CaptureAnalysisPayload = {
   written_to_lcr?: boolean;
 };
 
-function displaySourceTime(value?: string | null, precision?: string | null) {
+function displaySourceTime(value?: string | null, precision?: string | null, sourceTimezone?: string | null) {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return precision === "date" ? date.toLocaleDateString() : date.toLocaleString();
+  return precision === "date"
+    ? new Intl.DateTimeFormat(undefined, { timeZone: sourceTimezone || undefined, year: "numeric", month: "short", day: "numeric" }).format(date)
+    : date.toLocaleString();
 }
 
 export default function CaptureAnalysisReview({
@@ -270,7 +273,7 @@ export default function CaptureAnalysisReview({
             Reporter named in saved details: {analysis.candidates?.source_attribution?.reporter_confirmed ? (analysis.source.reported_by_label?.trim() || "Not separately identified") : analysis.candidates?.source_attribution?.reporter_suggestion ? `Not confirmed — the wording may refer to ${analysis.candidates.source_attribution.reporter_suggestion}` : (analysis.source.reported_by_label?.trim() && analysis.source.reported_by_label.trim().toLowerCase() !== "caregiver" ? analysis.source.reported_by_label : analysis.source.reported_by_current_caregiver ? "Recorded as you; check the original wording if someone else reported it" : "Not separately recorded; see the original wording below")}
           </p>
           <p style={{ margin: "4px 0 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
-            When it happened: {displaySourceTime(analysis.source.event_time, analysis.source.event_time_precision)
+            When it happened: {displaySourceTime(analysis.source.event_time, analysis.source.event_time_precision, analysis.source.event_time_timezone)
               ? `${displaySourceTime(analysis.source.event_time, analysis.source.event_time_precision)}${analysis.source.event_time_precision === "exact" ? "" : ` (recorded precision: ${analysis.source.event_time_precision || "not confirmed"})`}`
               : "No separate event time was recorded. Check the original wording for timing."}
           </p>
