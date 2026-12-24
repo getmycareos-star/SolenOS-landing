@@ -257,6 +257,8 @@ assert.ok(home.includes('href="/workspace/care-continuity"') && home.includes("V
 assert.ok(!more.includes("HistoryDrawer") && !more.includes("Recent care history"), "More does not duplicate core care browsing");
 assert.ok(addUpdate.includes('href="/workspace/documents"'), "document upload remains discoverable from Add an update");
 assert.ok(addUpdate.includes("Upload a medical document"), "medical document upload is a visible Add an update action");
+assert.match(addUpdate, /useState<CaptureMode \| null>\("update"\)/, "Daily Care opens the natural-language update path immediately without an extra workflow-selection step");
+assert.match(addUpdate, /NaturalLanguageDailyUpdate adaptationVersion=\{profileVersion\}/, "the default capture path uses the existing durable natural-language update workflow");
 assert.ok(!navigation.toLowerCase().includes("community"), "the disabled Community feature remains absent from navigation");
 
 console.log("Caregiver information architecture contract checks passed.");
