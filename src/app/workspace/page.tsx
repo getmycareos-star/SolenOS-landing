@@ -43,6 +43,7 @@ function WorkspaceHomeInner() {
         <h1>Today</h1>
         <p>See what has changed, what may need your attention, and where to go next.</p>
       </header>
+      <h2 className={styles.actionsHeading}>What would you like to do?</h2>
       <nav className={styles.quickActions} aria-label="Things you can do">
         <Link className={`${styles.quickAction} ${styles.quickActionPrimary}`} href="/workspace/daily-care">
           <span className={styles.quickActionTitle}>Add a care update</span>
