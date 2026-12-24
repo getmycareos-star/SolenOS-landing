@@ -26,7 +26,9 @@ assert.ok(home.indexOf("todayActivity={<TodayRecentActivity />}") < home.indexOf
 assert.match(lcr, /lcr-first-screen-card--attention/, "Today attention must remain a distinct evidence-backed section");
 assert.match(lcr, /lcr-first-screen-card--changes/, "Today care changes must remain separate from newly added record activity");
 assert.match(lcr, /todayActivity\?: ReactNode; todayQuickActions\?: ReactNode/, "the LCR Today layout must own the ordering of activity and actions without duplicate data loaders");
-assert.ok(lcr.indexOf("lcr-first-screen-card--attention") < lcr.indexOf("lcr-first-screen-card--changes") && lcr.indexOf("lcr-first-screen-card--changes") < lcr.indexOf("{viewMode === \"today\" && todayActivity}") && lcr.indexOf("{viewMode === \"today\" && todayActivity}") < lcr.indexOf("{viewMode === \"today\" && todayQuickActions}") && lcr.indexOf("{viewMode === \"today\" && todayQuickActions}") < lcr.indexOf("lcr-first-screen-card--overview"), "Today content must follow attention, care changes, activity and follow-ups, actions, then overview");
+assert.ok(lcr.indexOf("lcr-first-screen-card--attention") < lcr.indexOf("lcr-first-screen-card--changes") && lcr.indexOf("lcr-first-screen-card--changes") < lcr.indexOf("lcr-today-activity-slot") && lcr.indexOf("lcr-today-activity-slot") < lcr.indexOf("lcr-today-quick-actions-slot") && lcr.indexOf("lcr-today-quick-actions-slot") < lcr.indexOf("lcr-first-screen-card--overview"), "Today content must follow attention, care changes, activity and follow-ups, actions, then overview");
+assert.match(lcr, /className="lcr-today-activity-slot"/, "Today activity must have a stable layout slot");
+assert.match(lcr, /className="lcr-today-quick-actions-slot"/, "Today actions must have a stable layout slot");
 assert.match(home, /todayActivity=\{<TodayRecentActivity \/>\}/, "Today activity must be mounted exactly once inside the guided sequence");
 assert.doesNotMatch(home, /<TodayRecentActivity \/>[\s\S]*?<TodayRecentActivity \/>/, "Today must not duplicate its activity loader");
 assert.match(home, /<TodayRecentActivity \/>/, "Today must show the persisted activity experience");
@@ -71,8 +73,11 @@ const contextualNextStep = understanding.indexOf('      {showNextStep && !hasCon
 const secondCompletePanel = understanding.lastIndexOf('      {viewMode === "complete" && (');
 assert.ok(firstCompletePanel >= 0 && contextualNextStep > firstCompletePanel && secondCompletePanel > contextualNextStep, "Today next steps must remain visible between complete-record-only panels");
 assert.match(understanding, /viewMode === "today" \? \([\s\S]*?href="\/workspace\/care-continuity#lcr-clarification-workflow"/, "Today clarification actions must navigate to a visible complete-record destination");
-assert.match(experienceV2, /\.lcr-first-screen-summary > \.lcr-first-screen-card:nth-child\(2\) \{\s*order: 1;[\s\S]*?grid-column: 1 \/ -1;/, "care attention must appear before ordinary record details");
-assert.match(experienceV2, /\.lcr-first-screen-summary > \.lcr-first-screen-card:nth-child\(1\) \{\s*order: 3;/, "the care overview must follow the attention and change summaries");
+assert.match(experienceV2, /\.lcr-first-screen-card--attention \{ order: 1; \}/, "care attention must appear first in the Today sequence");
+assert.match(experienceV2, /\.lcr-first-screen-card--changes \{ order: 2; \}/, "care changes must follow attention in the Today sequence");
+assert.match(experienceV2, /\.lcr-today-activity-slot \{ order: 3; \}/, "new activity and open follow-ups must follow care changes");
+assert.match(experienceV2, /\.lcr-today-quick-actions-slot \{ order: 4; \}/, "quick actions must follow the activity and follow-up panel");
+assert.match(experienceV2, /\.lcr-first-screen-card--overview \{ order: 5; \}/, "the care overview must be last in the Today sequence");
 
 assert.match(understanding, /Your Care Record starts here/, "a confirmed empty record must explain the purpose of the record");
 assert.match(understanding, /No care information to review yet/, "an empty record must not be presented as evidence that nothing needs attention");
