@@ -49,7 +49,9 @@ export default function DailyCarePage() {
       : policy.suppressNonEssentialPrompts
         ? captureOptions.filter((option) => option.value !== "checkin")
         : captureOptions;
-  const [captureMode, setCaptureMode] = useState<CaptureMode | null>(null);
+  // Start with the simplest path: caregivers can write naturally without first choosing a workflow.
+  // Other capture methods remain available through "Back to choices".
+  const [captureMode, setCaptureMode] = useState<CaptureMode | null>("update");
   const [structuredMode, setStructuredMode] = useState<StructuredCaptureMode | null>(null);
 
   const returnToChoices = () => {
