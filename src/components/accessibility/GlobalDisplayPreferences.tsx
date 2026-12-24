@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type ThemePreference = "light" | "dark" | "system";
 type TextScale = "100" | "125";
@@ -30,6 +30,9 @@ export function GlobalDisplayPreferences() {
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [saveState, setSaveState] = useState<"saved" | "session-only">("saved");
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     try {
@@ -78,13 +81,39 @@ export function GlobalDisplayPreferences() {
     };
   }, [prefs, ready]);
 
+  useEffect(() => {
+    if (!open) return;
+
+    const closeOnOutsidePress = (event: PointerEvent) => {
+      if (event.target instanceof Node && !containerRef.current?.contains(event.target)) {
+        setOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setOpen(false);
+      triggerRef.current?.focus({ preventScroll: true });
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsidePress);
+    document.addEventListener("keydown", closeOnEscape);
+    panelRef.current?.focus({ preventScroll: true });
+
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePress);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [open]);
+
   function update(next: Partial<Preferences>) {
     setPrefs((current) => ({ ...current, ...next }));
   }
 
   return (
-    <div className="solenos-display-preferences">
+    <div ref={containerRef} className="solenos-display-preferences">
       <button
+        ref={triggerRef}
         type="button"
         className="solenos-display-trigger"
         aria-expanded={open}
@@ -96,10 +125,10 @@ export function GlobalDisplayPreferences() {
         <span>Display</span>
       </button>
       {open && (
-        <section id="solenos-display-panel" className="solenos-display-panel" role="region" aria-label="Display and accessibility settings">
+        <section ref={panelRef} id="solenos-display-panel" className="solenos-display-panel" role="dialog" aria-modal="false" aria-labelledby="solenos-display-panel-title" tabIndex={-1}>
           <div className="solenos-display-panel-heading">
-            <h2>Display & accessibility</h2>
-            <button type="button" className="solenos-display-close" onClick={() => setOpen(false)} aria-label="Close display settings">×</button>
+            <h2 id="solenos-display-panel-title">Display & accessibility</h2>
+            <button type="button" className="solenos-display-close" onClick={() => { setOpen(false); triggerRef.current?.focus({ preventScroll: true }); }} aria-label="Close display settings">×</button>
           </div>
           <fieldset>
             <legend>Colour theme</legend>
