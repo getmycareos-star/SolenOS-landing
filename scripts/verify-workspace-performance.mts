@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 const workspace = fs.readFileSync("src/components/mvp-workspace/LCRCurrentUnderstanding.tsx", "utf8");
+const clarificationPage = fs.readFileSync("src/app/workspace/care-continuity/clarification/page.tsx", "utf8");
 const page = fs.readFileSync("src/app/workspace/page.tsx", "utf8");
 const landingStartLink = fs.readFileSync("src/components/public/LandingStartLink.tsx", "utf8");
 const shell = fs.readFileSync("src/components/app-shell/AppShell.tsx", "utf8");
@@ -27,12 +28,13 @@ assert.match(workspace, /const CareContinuityIntegrityPanel = dynamic/, "advance
 assert.match(workspace, /const EvidenceReviewPanel = dynamic/, "evidence review must be code-split");
 assert.match(workspace, /evidenceReviewOpen \? <EvidenceReviewPanel/, "evidence review must mount only when its own subsection is opened");
 assert.match(workspace, /claimAssessmentOpen \? <ClaimAssessmentPanel/, "claim assessment must mount only when its own subsection is opened");
-assert.match(workspace, /conflictReviewOpen \? <ConflictResolutionPanel/, "conflict review must mount only when its own subsection is opened");
+assert.doesNotMatch(workspace, /ConflictResolutionPanel|conflictReviewOpen/, "conflict review is excluded from the initial LCR bundle and lives on its dedicated route");
+assert.match(clarificationPage, /<ConflictResolutionPanel personId=\{personId\} careFacts=\{careFacts\} \/>/, "conflict review is loaded only on the dedicated clarification route");
 assert.match(workspace, /recordHistoryOpen \? <CareContinuityIntegrityPanel/, "record history must mount only when its own subsection is opened");
 assert.doesNotMatch(workspace, /advancedPanelsOpen|setAdvancedPanelsOpen/, "opening the outer source section must not mount all advanced review panels");
 assert.match(workspace, /setEvidenceReviewOpen\(event\.currentTarget\.open\)/, "evidence review loading follows its own disclosure");
 assert.match(workspace, /setClaimAssessmentOpen\(event\.currentTarget\.open\)/, "claim assessment loading follows its own disclosure");
-assert.match(workspace, /setConflictReviewOpen\(event\.currentTarget\.open\)/, "conflict review loading follows its own disclosure");
+assert.match(clarificationPage, /personIdChanged/, "the dedicated clarification route refreshes when the active care recipient changes");
 assert.match(workspace, /setRecordHistoryOpen\(event\.currentTarget\.open\)/, "record history loading follows its own disclosure");
 assert.match(workspace, /solenos\.workspace\.first-care-ready/, "first validated care readiness must be measurable");
 assert.match(workspace, /solenos\.journey\.landing-to-first-care/, "landing-to-care readiness must be measurable");
