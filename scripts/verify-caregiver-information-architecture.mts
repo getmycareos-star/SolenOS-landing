@@ -286,6 +286,10 @@ assert.match(addUpdate, /captureMode === "update" \? "Describe what happened" : 
 assert.match(addUpdate, /visibleCaptureOptions\.length > 1 && <Button variant="secondary" onClick=\{returnToChoices\}>Other ways to add<\/Button>/, "the back-to-choices control must disappear when adaptation leaves no real alternative");
 assert.match(addUpdate, /Write what you noticed or what happened\. You do not need to choose a category\./, "the Daily Care introduction must remove unnecessary category-selection language");
 assert.match(addUpdate, /NaturalLanguageDailyUpdate adaptationVersion=\{profileVersion\}/, "the default capture path uses the existing durable natural-language update workflow");
+assert.match(addUpdate, /className="daily-care-supporting-tools"/, "secondary care tools must be grouped behind a clear disclosure");
+assert.match(addUpdate, /supportingToolsOpen && \(/, "secondary care tools must mount only when the caregiver opens the disclosure");
+assert.ok(addUpdate.indexOf("supportingToolsOpen && (") < addUpdate.indexOf("<CareResponsibilitiesPanel />") && addUpdate.indexOf("supportingToolsOpen && (") < addUpdate.indexOf("<DailyCareRecentDocuments />"), "background responsibility and document queries must not run on the primary capture path");
+assert.match(addUpdate, /You do not need to complete them to add a care update/, "secondary care tools must not look like required steps in the capture workflow");
 assert.ok(!navigation.toLowerCase().includes("community"), "the disabled Community feature remains absent from navigation");
 
 console.log("Caregiver information architecture contract checks passed.");
