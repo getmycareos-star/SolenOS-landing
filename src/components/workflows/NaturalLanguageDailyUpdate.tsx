@@ -351,7 +351,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
         // Do not block a caregiver from saving or securely queueing an update
         // because the optional historical duplicate check is unavailable.
         setDuplicateNotice("We couldn't check earlier updates just now. You can still save this update, but a duplicate check wasn't completed.");
-        setDuplicateCheckReport(normalizedForDuplicateCheck);
+        setDuplicateCheckReport(null);
       }
       setSaving(false);
     }
