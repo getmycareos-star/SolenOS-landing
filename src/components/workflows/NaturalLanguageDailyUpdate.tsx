@@ -539,7 +539,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       setDuplicateAcknowledged(false);
       setDuplicateNotice((current) => (
         current.startsWith("We couldn't check earlier updates")
-        || current.startsWith("The duplicate check covered the 150 most recent updates")
+        || current.startsWith("No possible match was found in the 150 most recent updates")
           ? current
           : ""
       ));
