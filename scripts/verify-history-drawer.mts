@@ -145,7 +145,7 @@ for (const [route, label] of [
   ["/workspace", "Today"],
   ["/workspace/daily-care", "Add an update"],
   ["/workspace/appointments", "Appointments"],
-  ["/workspace/open-loops", "Needs attention"],
+  ["/workspace/open-loops", "Follow-ups"],
   ["/workspace/more", "More"],
 ]) {
   assert.match(navigation, new RegExp('href: "' + route.replaceAll("/", "\\/") + '"[\\s\\S]*?label: "' + label + '"'),
@@ -155,7 +155,7 @@ for (const [route, label] of [
   ["/workspace/companion", "Care Assistant"],
   ["/workspace/timeline", "Care history"],
   ["/workspace/documents", "Documents"],
-  ["/workspace/handoffs", "Care handoffs"],
+  ["/workspace/handoffs", "Handoffs"],
 ]) {
   assert.match(navigation, new RegExp('href: "' + route.replaceAll("/", "\\/") + '"[\\s\\S]*?label: "' + label + '"'),
     label + " remains available in caregiver navigation");
