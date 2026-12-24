@@ -44,12 +44,16 @@ assert.match(changesView, /PersonalBaselineMonitoringPanel/);
 assert.match(changesView, /BehaviouralIntelligencePanel/);
 assert.match(changesView, /ChangeIntelligencePanel/);
 assert.match(changesView, /CareChangeHistoryPanel/);
+assert.match(changesView, /personIdChanged/);
+assert.match(changesView, /onAction=\{\(\) => setLoadVersion/);
 assert.match(changesView, /does not by itself prove why it happened/);
 
 assert.match(clarificationView, /CareInformationQuestionNav activeId="clarification"/);
 assert.match(clarificationView, /ClarificationWorkflowPanel personId=\{personId\}/);
 assert.match(clarificationView, /ConflictResolutionPanel personId=\{personId\}/);
 assert.match(clarificationView, /EvidenceReviewPanel personId=\{personId\}/);
+assert.match(clarificationView, /personIdChanged/);
+assert.match(clarificationView, /onAction=\{\(\) => setLoadVersion/);
 assert.match(clarificationView, /keeps competing accounts visible/);
 
 assert.match(followUpsView, /CareInformationQuestionNav activeId="follow-ups"/);
