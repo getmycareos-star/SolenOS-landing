@@ -35,6 +35,8 @@ export const WORKSPACE_NAVIGATION = {
       description: "Browse the current care picture and supporting information",
       icon: FileText,
     },
+  ],
+  support: [
     {
       id: "ask-solenos",
       href: "/workspace/companion",
@@ -61,6 +63,7 @@ export const WORKSPACE_NAVIGATION = {
   ],
 } satisfies {
   care: WorkspaceNavigationItem[];
+  support: WorkspaceNavigationItem[];
   settings: WorkspaceNavigationItem[];
 };
 
@@ -132,7 +135,7 @@ export const CARE_INFORMATION_NAVIGATION: WorkspaceNavigationItem[] = [
   {
     id: "follow-ups",
     href: "/workspace/open-loops",
-    label: "Needs attention",
+    label: "Follow-ups",
     description: "Review care matters that remain unresolved",
     icon: Clock3,
   },
@@ -146,7 +149,7 @@ export const CARE_INFORMATION_NAVIGATION: WorkspaceNavigationItem[] = [
   {
     id: "care-sharing",
     href: "/workspace/handoffs",
-    label: "Care handoffs",
+    label: "Handoffs",
     description: "Prepare and review care summaries shared with others",
     icon: Handshake,
   },
