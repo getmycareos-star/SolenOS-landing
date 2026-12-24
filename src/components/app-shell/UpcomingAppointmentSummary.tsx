@@ -231,7 +231,7 @@ export function UpcomingAppointmentSummary() {
                 </div>
               ))}
               {appointmentFollowUps.length > 0 && <p><Link href="/workspace/open-loops">Review care follow-ups</Link></p>}
-              {appointmentQuestions.length > 0 && <p><Link href="/workspace/care-continuity#lcr-clarification-workflow">Review appointment questions</Link></p>}
+              {appointmentQuestions.length > 0 && <p><Link href="/workspace/care-continuity/clarification">Review appointment questions</Link></p>}
             </div>
           )}
           {!appointment && (brief?.appointments?.length ?? 0) === 0 && appointmentFollowUps.length === 0 && appointmentQuestions.length === 0 && (
