@@ -42,6 +42,7 @@ type CareEvent = {
   created_by_caregiver_id?: string | null;
   source_type?: string | null;
   source_label?: string | null;
+  reported_by_label?: string | null;
   target_type?: string | null;
   target_id?: string | null;
   original_text?: string | null;
@@ -62,7 +63,7 @@ type CareEvent = {
   } | null;
 };
 
-type FilterKey = "all" | "observations" | "decisions" | "documents" | "corrections" | "open";
+type FilterKey = "all" | "observations" | "appointments" | "decisions" | "documents" | "corrections" | "open";
 
 function historyPath(filter: FilterKey, query: string): string {
   const params = new URLSearchParams();
@@ -73,12 +74,13 @@ function historyPath(filter: FilterKey, query: string): string {
 }
 
 const FILTERS: { id: FilterKey; label: string }[] = [
-  { id: "all", label: "All updates" },
-  { id: "observations", label: "What caregivers noticed" },
+  { id: "all", label: "All care history" },
+  { id: "observations", label: "Observations" },
+  { id: "appointments", label: "Appointments" },
   { id: "decisions", label: "Decisions" },
   { id: "documents", label: "Documents" },
   { id: "corrections", label: "Corrections" },
-  { id: "open", label: "Needs attention" },
+  { id: "open", label: "Follow-ups" },
 ];
 
 function mapHistoryRecord(value: unknown, personId: string): CareEvent | null {
@@ -86,6 +88,9 @@ function mapHistoryRecord(value: unknown, personId: string): CareEvent | null {
   const row = value as Record<string, unknown>;
   const sourceType = typeof row.source_type === "string" ? row.source_type : "care_record";
   const idValue = typeof row.source_id === "string" ? row.source_id : typeof row.id === "string" ? row.id : "";
+  const lcrFields = row.lcr_fields && typeof row.lcr_fields === "object" && !Array.isArray(row.lcr_fields)
+    ? row.lcr_fields as Record<string, unknown>
+    : {};
   if (!idValue) return null;
 
   const originalText = typeof row.original_text === "string" ? row.original_text : undefined;
@@ -144,7 +149,14 @@ function mapHistoryRecord(value: unknown, personId: string): CareEvent | null {
     created_by_caregiver_id: typeof row.created_by_caregiver_id === "string" ? row.created_by_caregiver_id : null,
     source_type: sourceType,
     source_label: typeof row.source_label === "string" ? row.source_label : null,
-    target_type: typeof row.target_type === "string" ? row.target_type : null,
+    reported_by_label: [
+      row.reported_by_label,
+      row.observer_label,
+      lcrFields.reported_by_label,
+      lcrFields.observer_label,
+      lcrFields.original_author,
+    ].find((value): value is string => typeof value === "string" && value.trim().length > 0) ?? null,
+    target_type: typeof row.target_type === "string" ? row.target_type : null;
     target_id: typeof row.target_id === "string" ? row.target_id : null,
     original_text: originalText,
     corrected_text: correctedText,
@@ -202,7 +214,8 @@ function eventCategory(event: CareEvent): string {
   if (event.source_type === "correction" || /correction|amend|supersed/.test(value)) return "Correction";
   if (/decision|decided|choice/.test(value)) return "Decision";
   if (/document|upload|file|discharge|letter|report/.test(value)) return "Document";
-  if (/follow.?up|open.?loop|pending|unresolved|question|appointment|conflict|uncertaint|missing.?information|information.?gap|reconciliation/.test(value) || event.follow_up_candidate || event.attention_candidate) return "Follow-up";
+  if (/appointment|scheduled visit|clinic visit/.test(value)) return "Appointment";
+  if (/follow.?up|open.?loop|pending|unresolved|question|conflict|uncertaint|missing.?information|information.?gap|reconciliation/.test(value) || event.follow_up_candidate || event.attention_candidate) return "Follow-up";
   if (/observation|daily.?care|daily.?capture|symptom|behavio[u]?r/.test(value)) return "Observation";
   if (/handoff|hand.?over|transfer/.test(value)) return "Handoff";
   if (/outcome|result|completed/.test(value)) return "Outcome";
@@ -213,6 +226,7 @@ function matchesFilter(event: CareEvent, filter: FilterKey): boolean {
   if (filter === "all") return true;
   const category = eventCategory(event).toLowerCase();
   if (filter === "observations") return category === "observation";
+  if (filter === "appointments") return category === "appointment";
   if (filter === "decisions") return category === "decision";
   if (filter === "documents") return category === "document";
   if (filter === "corrections") return event.source_type === "correction" || category === "correction";
@@ -721,7 +735,7 @@ export default function TimelinePage() {
         <div>
           <p className="timeline-eyebrow">CARE HISTORY</p>
           <h1 className="timeline-page-title">Care history</h1>
-          <p className="timeline-page-description">A history of saved care updates. Older reports remain separate from the latest care summary.</p>
+          <p className="timeline-page-description">See what happened, when it happened, who reported it and which notes or documents are linked.</p>
         </div>
         <div className="timeline-header-actions">
           <Button variant="secondary" onClick={() => setAllRecordsOpen((open) => !open)}>
@@ -866,7 +880,8 @@ export default function TimelinePage() {
                             <dt>When it was saved</dt><dd>{formatDateTime(event.recorded_at)}</dd>
                             <dt>What is known</dt><dd>{caregiverStatusLabel(event.status) || caregiverInformationLabel(event.status) || "Not recorded"}</dd>
                             <dt>How the date was described</dt><dd>{caregiverStatusLabel(event.time_provenance) || "Not recorded"}</dd>
-                            <dt>Who shared it</dt><dd>{caregiverSafeAssistantText(event.source_label) || (event.created_by_caregiver_id ? "Caregiver" : "Not recorded")}</dd>
+                            <dt>{event.reported_by_label ? "Reported by" : "Added by"}</dt><dd>{caregiverSafeAssistantText(event.reported_by_label) || (event.created_by_caregiver_id ? "Caregiver" : "Not recorded")}</dd>
+                            {event.source_label && <><dt>Source</dt><dd>{caregiverSafeAssistantText(event.source_label) || "Source not recorded"}</dd></>}
                             <dt>Type of update</dt><dd>{event.source_type === "correction" ? "Correction" : event.source_type === "evidence" ? "Document" : event.source_type === "appointment" ? "Appointment" : event.source_type === "professional" ? "Healthcare professional" : event.created_by_caregiver_id ? "Caregiver" : "Care update"}</dd>
                             {event.source_type === "correction" && event.target_id && (
                               <>
