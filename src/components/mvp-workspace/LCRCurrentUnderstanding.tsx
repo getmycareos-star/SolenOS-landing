@@ -2847,7 +2847,6 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
           )}
         </div>
       </section>
-      </section>
       {viewMode === "complete" && (
         <>
       <details className="lcr-history-details">
