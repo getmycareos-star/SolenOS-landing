@@ -56,6 +56,7 @@ type CaptureAnalysisPayload = {
     event_time_note?: string | null;
     event_time_requires_confirmation?: boolean;
     event_time_confirmed?: boolean;
+    timezone_configured?: boolean;
   } };
   extraction_status?: string;
   review_required?: boolean;
@@ -316,13 +317,13 @@ export default function CaptureAnalysisReview({
                       type="date"
                       aria-label="Date this care event happened"
                       value={eventDateDraft}
-                      disabled={attributionBusy}
+                      disabled={attributionBusy || analysis.candidates.source_attribution.timezone_configured !== true}
                       onChange={(event) => { setEventDateDraft(event.target.value); setConfirmEventDate(true); }}
                       style={{ display: "block", marginTop: 4 }}
                     />
                   </label>
                   <label style={{ display: "block", marginTop: 6 }}>
-                    <input type="checkbox" checked={confirmEventDate} disabled={attributionBusy} onChange={(event) => setConfirmEventDate(event.target.checked)} />
+                    <input type="checkbox" checked={confirmEventDate} disabled={attributionBusy || analysis.candidates.source_attribution.timezone_configured !== true} onChange={(event) => setConfirmEventDate(event.target.checked)} />
                     Confirm this event date
                   </label>
                 </>
