@@ -1609,6 +1609,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
               </button>
               {sourceAttributionReviewOpen ? (
                 <CaptureAnalysisReview
+                  key={`${qwenAnalysis.analysisId}:${qwenAnalysis.processingStatus}`}
                   analysisId={qwenAnalysis.analysisId}
                   sourceAttributionOnly
                   onClose={() => setSourceAttributionReviewOpen(false)}
