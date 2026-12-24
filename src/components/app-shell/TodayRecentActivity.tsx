@@ -78,7 +78,10 @@ export function TodayRecentActivity() {
           data.visit_id !== visitId.current ||
           !Array.isArray(data.activity) ||
           !Array.isArray(data.follow_ups) ||
-          typeof data.first_visit !== "boolean"
+          typeof data.first_visit !== "boolean",
+          typeof data.activity_complete !== "boolean" ||
+          typeof data.activity_truncated !== "boolean" ||
+          typeof data.documents_visible !== "boolean"
         ) {
           throw new Error("The recent activity response was incomplete.");
         }
