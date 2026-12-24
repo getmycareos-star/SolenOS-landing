@@ -48,7 +48,7 @@ export function WorkspaceRouteBreadcrumbs() {
               {isCurrent ? (
                 <span aria-current="page" className="solenos-workspace-breadcrumb-current">{item.label}</span>
               ) : (
-                <Link href={item.href}>{item.label}</Link>
+                <Link href={item.href} aria-label={`Back to ${item.label}`}>{index === 0 ? `Back to ${item.label}` : item.label}</Link>
               )}
             </li>
           );
