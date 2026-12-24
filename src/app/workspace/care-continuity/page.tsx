@@ -11,7 +11,8 @@ import { LCRCurrentUnderstanding } from "@/components/mvp-workspace/LCRCurrentUn
 import CareResponsibilitiesPanel from "@/components/workflows/CareResponsibilitiesPanel";
 import { MedicationContinuityPanel } from "@/components/mvp-workspace/MedicationContinuityPanel";
 import "@/components/mvp-workspace/medication-continuity-panel.css";
-import { CARE_INFORMATION_NAVIGATION, PRIMARY_CARE_INFORMATION_NAVIGATION } from "@/lib/workspace-navigation";
+import { CARE_INFORMATION_NAVIGATION } from "@/lib/workspace-navigation";
+import CareInformationQuestionNav from "@/components/mvp-workspace/CareInformationQuestionNav";
 
 function formatLastUpdated(iso: string): string | null {
   const date = new Date(iso);
@@ -87,32 +88,8 @@ function WorkspacePageInner() {
           </div>
         </header>
 
-        <section className="care-information-directory" aria-labelledby="care-information-directory-heading">
-          <div className="care-information-directory__intro">
-            <h2 id="care-information-directory-heading">Start with a question</h2>
-            <p>Choose what you need to understand. These five views all use the same saved care record.</p>
-          </div>
-          <nav className="care-information-directory__grid" aria-label="Care information sections">
-            {PRIMARY_CARE_INFORMATION_NAVIGATION.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  className="care-information-directory__link"
-                  aria-labelledby={`care-information-${item.id}-label`}
-                  aria-describedby={`care-information-${item.id}-description`}
-                >
-                  <span className="care-information-directory__icon" aria-hidden="true"><Icon size={19} /></span>
-                  <span className="care-information-directory__copy">
-                    <strong id={`care-information-${item.id}-label`}>{item.label}</strong>
-                    <span id={`care-information-${item.id}-description`}>{item.description}</span>
-                  </span>
-                  <span className="care-information-directory__arrow" aria-hidden="true">→</span>
-                </Link>
-              );
-            })}
-          </nav>
+        <CareInformationQuestionNav activeId="current-understanding" />
+        <section className="care-information-directory" aria-label="Other care tools">
           <details className="care-information-more-tools">
             <summary>Other care tools</summary>
             <p>Use these when you need a specific document, appointment, reminder or handoff.</p>
