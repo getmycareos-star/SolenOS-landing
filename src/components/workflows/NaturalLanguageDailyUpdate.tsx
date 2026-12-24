@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getCaregiverId, getPersonId, getJSON, recordProductUsageEvent } from "@/api/client";
+import { getCaregiverId, getPersonId, getJSON, postJSON, recordProductUsageEvent } from "@/api/client";
 import { caregiverSafeAssistantText, caregiverSafeErrorMessage, caregiverSourceText } from "@/lib/caregiver-language";
 import { sendQueuedCareWrite } from "@/lib/offline-sync/send-queued-care-write";
 import CaptureAnalysisReview from "@/components/workflows/CaptureAnalysisReview";
@@ -317,10 +317,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       setSaving(true);
       setError("");
       try {
-        const duplicateResult = await getJSON("/daily-care/duplicate-check", {
-          method: "POST",
-          body: JSON.stringify({ notes: report }),
-        }) as {
+        const duplicateResult = await postJSON("/daily-care/duplicate-check", { notes: report }) as {
           matches?: Array<{ event_id: string; recorded_at: string | null; match_type: string }>;
         };
         const matches = Array.isArray(duplicateResult.matches) ? duplicateResult.matches : [];
