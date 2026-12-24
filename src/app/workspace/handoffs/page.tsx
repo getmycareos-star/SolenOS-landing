@@ -52,7 +52,7 @@ export default function HandoffsPage() {
       <header className="workspace-handoffs-header">
         <div>
           <p className="workspace-handoffs-eyebrow">CARE HANDOFFS</p>
-          <h1 id="care-handoffs-title">Care handoffs</h1>
+          <h1 id="care-handoffs-title">Handoffs</h1>
           <p>Prepare a care summary, review what will be shared, and manage summaries shared with you or by you.</p>
         </div>
 
