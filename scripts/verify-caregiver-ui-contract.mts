@@ -341,6 +341,7 @@ assert.ok(naturalDailyUpdate.includes("/daily-care/duplicate-check"), "Daily Car
 assert.ok(naturalDailyUpdate.includes("Save as a new occurrence"), "duplicate warnings must not silently block a genuine new occurrence");
 assert.ok(naturalDailyUpdate.includes("postJSON"), "duplicate checks must use the authenticated API write helper");
 assert.ok(naturalDailyUpdate.includes("history_truncated"), "duplicate checking must expose when the bounded history scan is incomplete");
+assert.ok(naturalDailyUpdate.includes("historical duplicate check could not run while you were offline"), "offline queue delivery must disclose that historical duplicate checking was skipped");
 assert.ok(naturalDailyUpdate.includes("150 most recent updates"), "caregivers must be told when older updates were outside the duplicate scan");
 assert.ok(naturalDailyUpdate.includes("setDuplicateHistoryTruncated(false)"), "duplicate coverage warnings must clear when wording changes or a save succeeds");
 
