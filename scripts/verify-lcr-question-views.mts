@@ -25,6 +25,8 @@ assert.match(questionNav, /hashchange/);
 assert.match(currentView, /CareInformationQuestionNav activeId="current-understanding"/);
 assert.match(currentView, /<summary>More care details<\/summary>/);
 assert.match(currentView, /additionalCareDetailsOpen \? \(/);
+assert.match(currentView, /const CareResponsibilitiesPanel = dynamic/);
+assert.match(currentView, /const MedicationContinuityPanel = dynamic/);
 assert.match(currentView, /<CareResponsibilitiesPanel \/>/);
 assert.match(currentView, /<MedicationContinuityPanel \/>/);
 
