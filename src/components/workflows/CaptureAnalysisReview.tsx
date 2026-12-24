@@ -206,13 +206,11 @@ export default function CaptureAnalysisReview({
             Added by: {analysis.source.recorded_by_you ? "You" : "A caregiver"}
           </p>
           <p style={{ margin: "4px 0 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
-            Reported by: {analysis.source.reported_by_label?.trim() || (analysis.source.reported_by_current_caregiver ? "You" : "Not separately identified")}
+            Reporter named in saved details: {analysis.source.reported_by_label?.trim() || (analysis.source.reported_by_current_caregiver ? "You" : "Not separately recorded; see the original wording below")}
           </p>
           <p style={{ margin: "4px 0 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
             When it happened: {displaySourceTime(analysis.source.event_time)
-              ? analysis.source.event_time_precision === "legacy_unverified"
-                ? `${displaySourceTime(analysis.source.event_time)} (time not verified)`
-                : displaySourceTime(analysis.source.event_time)
+              ? `${displaySourceTime(analysis.source.event_time)}${analysis.source.event_time_precision === "exact" ? "" : ` (recorded precision: ${analysis.source.event_time_precision || "not confirmed"})`}`
               : "No separate event time was recorded. Check the original wording for timing."}
           </p>
           <p style={{ margin: "4px 0 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
