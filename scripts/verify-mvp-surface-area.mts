@@ -106,6 +106,11 @@ assert(
 );
 // Empty delta must not invent last-N as "new" when prior count equals current (same session revisit edge)
 assert(Array.isArray(home.since_last_visit.new_events), "new_events is an array");
+assert(home.since_last_visit.new_events.length === 0, "the pure MVP projection must not invent new activity without a durable visit boundary");
+const visitStoreSrc = fs.readFileSync(path.join(root, "src/lib/mvp-surface-area/store.ts"), "utf8");
+const mvpPipelineSrc = fs.readFileSync(path.join(root, "src/lib/mvp-surface-area/pipeline.ts"), "utf8");
+assert(!/new Map/.test(visitStoreSrc), "visit history must not live in process memory");
+assert(!/recordMvpVisit/.test(mvpPipelineSrc), "the care pipeline must not record a process-local visit");
 assert(
   !/careevent/i.test(second.mvp_surface_area_layer.post_entry!.integration_summary),
   "post-entry summary has no CareEvent jargon",
