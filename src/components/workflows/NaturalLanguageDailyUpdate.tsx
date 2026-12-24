@@ -323,7 +323,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       setError("We couldn’t confirm which Care Record to use. Please reopen SolenOS and try again.");
       return;
     }
-    const normalizedForDuplicateCheck = report.trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+    const normalizedForDuplicateCheck = report.trim().replace(/\s+/g, " ").toLocaleLowerCase();
     if (
       typeof navigator !== "undefined"
       && navigator.onLine
@@ -345,6 +345,11 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
           setDuplicateMatches(matches);
           setSaving(false);
           return;
+        }
+        if (historyTruncated) {
+          setDuplicateNotice("The duplicate check covered the 150 most recent updates from the last 90 days. Older updates may not be included.");
+        } else {
+          setDuplicateNotice("");
         }
       } catch {
         setDuplicateHistoryTruncated(false);
@@ -532,7 +537,12 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       setDuplicateHistoryTruncated(false);
       setDuplicateCheckReport(null);
       setDuplicateAcknowledged(false);
-      setDuplicateNotice("");
+      setDuplicateNotice((current) => (
+        current.startsWith("We couldn't check earlier updates")
+        || current.startsWith("The duplicate check covered the 150 most recent updates")
+          ? current
+          : ""
+      ));
       pendingQueueId.current = null;
       setPendingLocal(false);
       setPendingCount(0);
