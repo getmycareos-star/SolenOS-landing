@@ -104,6 +104,8 @@ export function TodayRecentActivity() {
     let active = true;
     setLoading(true);
     setFailed(false);
+    setResult(null);
+    setAcknowledgementPending(false);
 
     if (!visitId.current) {
       if (typeof crypto === "undefined" || typeof crypto.randomUUID !== "function") {
@@ -163,7 +165,18 @@ export function TodayRecentActivity() {
         if (active) setLoading(false);
       });
 
-    return () => { active = false; };
+    const refreshForPersonChange = () => {
+      // A new person/caregiver scope gets a new visit identity and a fresh read.
+      visitId.current = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : null;
+      setRetryCount((value) => value + 1);
+    };
+    window.addEventListener("personIdChanged", refreshForPersonChange);
+    return () => {
+      active = false;
+      window.removeEventListener("personIdChanged", refreshForPersonChange);
+    };
   }, [retryCount]);
 
   return (
