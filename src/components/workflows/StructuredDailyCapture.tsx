@@ -1106,7 +1106,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
       setStructuredDuplicateMatches([]);
       setStructuredDuplicateHistoryTruncated(false);
       setStructuredDuplicateCheckReport(null);
-      setStructuredDuplicateNotice("");
+      setStructuredDuplicateNotice((current) => current.startsWith("We couldn't check earlier updates") ? current : "");
       setQwenAnalysis({
         status: typeof data?.qwen_extraction_status === 'string' ? data.qwen_extraction_status : 'not_reported',
         processingStatus: typeof data?.qwen_processing_status === 'string'
