@@ -5911,7 +5911,7 @@ await record("Care disagreement with no saved evidence explains the missing choi
   await page.getByText("Check a care detail against the original information", { exact: true }).click();
   await page.getByText("There are no saved care details to review yet. Add a care update first; it will appear here when it is saved to your Care Record.", { exact: true }).waitFor();
   assert.equal(await page.getByRole("link", { name: "Add a care update", exact: true }).getAttribute("href"), "/workspace");
-  await page.getByRole("link", { name: "Review both reports", exact: true }).click();
+  await page.getByRole("link", { name: "What are we unsure about?", exact: true }).click();
   await page.getByRole("heading", { name: "What are we unsure about?", exact: true }).waitFor({ timeout: 15_000 });
   await page.getByRole("heading", { name: "When information differs", exact: true }).waitFor({ timeout: 15_000 });
   await page.getByText("No notes or documents are saved yet. Add one before marking this disagreement as resolved or partly resolved. SolenOS will not create supporting evidence on your behalf.", { exact: true }).waitFor();
