@@ -28,47 +28,30 @@ export default function CareClarificationPage() {
   useEffect(() => {
     let active = true;
     let requestSequence = 0;
-    const load = async () => {
-      const request = ++requestSequence;
-      const isCurrent = () => active && request === requestSequence;
+    const loadScopedPerson = async () => {
+      const requestId = ++requestSequence;
+      setPersonId("");
       setLoading(true);
       setError("");
-      setPersonId("");
-      setCareFacts([]);
       try {
         const session = await ensureAnonymousSession();
-        if (!isCurrent()) return;
+        if (!active || requestId !== requestSequence) return;
         if (!session.person?.id) throw new Error("Care record unavailable");
-        const currentPersonId = session.person.id;
-        setPersonId(currentPersonId);
-        try {
-          const result = await getJSON("/care-continuity/current-care?limit_per_source=50&source=assertions") as unknown;
-          if (!isCurrent() || !result || typeof result !== "object") return;
-          const projection = result as { person_id?: unknown; items?: unknown };
-          if (projection.person_id !== currentPersonId || !Array.isArray(projection.items)) {
-            throw new Error("The saved reports did not match the active care record.");
-          }
-          const validItems = projection.items.filter((item): item is CareFactForConflict => {
-            if (!item || typeof item !== "object" || Array.isArray(item)) return false;
-            const record = item as Record<string, unknown>;
-            return typeof record.id === "string" && typeof record.title === "string";
-          });
-          setCareFacts(validItems);
-        } catch {
-          if (isCurrent()) setCareFacts([]);
-        }
+        setPersonId(session.person.id);
       } catch {
-        if (isCurrent()) setError("Saved care questions could not be opened. Check your connection and try again.");
+        if (active && requestId === requestSequence) {
+          setError("Saved care questions could not be opened. Check your connection and try again.");
+        }
       } finally {
-        if (isCurrent()) setLoading(false);
+        if (active && requestId === requestSequence) setLoading(false);
       }
     };
-    void load();
-    window.addEventListener("personIdChanged", load);
+    void loadScopedPerson();
+    window.addEventListener("personIdChanged", loadScopedPerson);
     return () => {
       active = false;
       requestSequence += 1;
-      window.removeEventListener("personIdChanged", load);
+      window.removeEventListener("personIdChanged", loadScopedPerson);
     };
   }, []);
 
