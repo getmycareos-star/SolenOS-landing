@@ -35,11 +35,26 @@ function candidateReviewValues(candidate: CaptureCandidate) {
 
 type CaptureAnalysisPayload = {
   analysis_id: string;
+  source?: {
+    recorded_by_you?: boolean;
+    recorded_at?: string | null;
+    event_time?: string | null;
+    event_time_precision?: string | null;
+    time_provenance?: string | null;
+    reported_by_label?: string | null;
+    reported_by_current_caregiver?: boolean;
+  };
   extraction_status?: string;
   candidates?: { observations?: CaptureCandidate[] };
   review_required?: boolean;
   written_to_lcr?: boolean;
 };
+
+function displaySourceTime(value?: string | null) {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toLocaleString();
+}
 
 export default function CaptureAnalysisReview({
   analysisId,
@@ -178,6 +193,27 @@ export default function CaptureAnalysisReview({
       </p>
       {loading ? <p role="status">Loading saved suggestions…</p> : null}
       {error ? <p role="alert">{error}</p> : null}
+      {analysis?.source && !loading && !error ? (
+        <div style={{ background: "var(--surface-muted, var(--surface))", border: "1px solid var(--border)", borderRadius: 8, padding: 12, margin: "10px 0" }}>
+          <strong>About the original update</strong>
+          <p style={{ margin: "6px 0 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
+            Added by: {analysis.source.recorded_by_you ? "You" : "A caregiver"}
+          </p>
+          <p style={{ margin: "4px 0 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
+            Reported by: {analysis.source.reported_by_label?.trim() || (analysis.source.reported_by_current_caregiver ? "You" : "Not separately identified")}
+          </p>
+          <p style={{ margin: "4px 0 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
+            When it happened: {displaySourceTime(analysis.source.event_time)
+              ? analysis.source.event_time_precision === "legacy_unverified"
+                ? `${displaySourceTime(analysis.source.event_time)} (time not verified)`
+                : displaySourceTime(analysis.source.event_time)
+              : "No separate event time was recorded. Check the original wording for timing."}
+          </p>
+          <p style={{ margin: "4px 0 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
+            Added to SolenOS: {displaySourceTime(analysis.source.recorded_at) || "Time unavailable"}
+          </p>
+        </div>
+      ) : null}
       {!loading && !error && (analysis?.candidates?.observations || []).length === 0
         ? <p>No suggested details are waiting for review.</p>
         : null}
@@ -191,7 +227,7 @@ export default function CaptureAnalysisReview({
         };
         return (
           <article key={index} style={{ borderTop: "1px solid var(--border)", paddingTop: 12, marginTop: 12 }}>
-            <strong>Suggested detail {index + 1}</strong>
+            <strong>AI suggestion {index + 1} — check before accepting</strong>
             <p style={{ color: "var(--text-secondary)", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
               {status === "accepted_by_caregiver" ? "Accepted and added to the care record"
                 : status === "rejected_by_caregiver" ? "Dismissed"
