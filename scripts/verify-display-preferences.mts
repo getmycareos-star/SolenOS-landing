@@ -5,10 +5,24 @@ const source = readFileSync(
   "src/components/accessibility/GlobalDisplayPreferences.tsx",
   "utf8",
 );
+const appShell = readFileSync("src/components/app-shell/AppShell.tsx", "utf8");
+const shellContent = readFileSync("src/components/app-shell/WorkspaceShellContent.tsx", "utf8");
 const baseStyles = readFileSync("src/app/workspace/experience-design-system.css", "utf8");
 const v2Styles = readFileSync("src/app/workspace/experience-design-system-v2.css", "utf8");
 const navigationStyles = readFileSync("src/app/workspace/navigation-accessibility.css", "utf8");
 const accessibilityStyles = readFileSync("src/app/accessibility-overrides.css", "utf8");
+
+assert.match(appShell, /<GlobalDisplayPreferences \/>/, "display preferences must be mounted in the workspace top bar");
+assert.match(appShell, /import \{ GlobalDisplayPreferences \}/);
+assert.doesNotMatch(shellContent, /GlobalDisplayPreferences/, "the old floating sibling mount must be removed");
+assert.match(source, /closeOnOutsidePress/);
+assert.match(source, /event\.key !== "Escape"/);
+assert.match(source, /aria-modal="false"/);
+assert.match(source, /triggerRef\.current\?\.focus/);
+assert.match(accessibilityStyles, /\.solenos-display-preferences \{\s*position: relative;/, "display preferences must participate in header layout");
+assert.match(accessibilityStyles, /\.solenos-display-panel \{[\s\S]*?inset-block-start: calc\(100% \+ 8px\)/, "the settings panel must open below its header trigger");
+assert.doesNotMatch(accessibilityStyles, /\.solenos-display-preferences \{[\s\S]{0,120}position: fixed/, "display preferences must not float over the care interface");
+assert.doesNotMatch(v2Styles, /\.solenos-display-preferences \{[\s\S]{0,100}inset-block-end/, "legacy mobile offsets must not reposition the header control");
 
 assert.match(source, /const DEFAULTS: Preferences = \{ theme: "light", scale: "100" \}/);
 assert.match(source, /saved\.theme === "system" \? \{ \.\.\.saved, theme: "light" \} : saved/);
