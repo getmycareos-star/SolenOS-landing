@@ -6,6 +6,7 @@ const home = read("src/app/workspace/page.tsx");
 const understanding = read("src/components/mvp-workspace/LCRCurrentUnderstanding.tsx");
 const appointments = read("src/components/app-shell/UpcomingAppointmentSummary.tsx");
 const styles = read("src/app/globals.css");
+const experienceV2 = read("src/app/workspace/experience-design-system-v2.css");
 const companion = read("src/components/workflows/AICompanion.tsx");
 const homeStyles = read("src/components/app-shell/today-home.module.css");
 const recentActivity = read("src/components/app-shell/TodayRecentActivity.tsx");
@@ -21,7 +22,7 @@ assert.match(home, /Ask about the care record/, "the question action must explai
 assert.match(homeStyles, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/, "Today actions must be easy to scan on wider screens");
 assert.match(homeStyles, /@media \(max-width: 720px\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\)/, "Today actions must stack cleanly on narrow screens");
 assert.match(homeStyles, /:focus-visible/, "Today actions must have a visible keyboard focus state");
-assert.ok(home.indexOf('<nav className={styles.quickActions}') < home.indexOf('<LCRCurrentUnderstanding showNextStep viewMode="today" />'), "the three direct actions must be available before the longer care summary");
+assert.ok(home.indexOf('<LCRCurrentUnderstanding showNextStep viewMode="today" />') < home.indexOf('<TodayRecentActivity />') && home.indexOf('<TodayRecentActivity />') < home.indexOf('<nav className={styles.quickActions}'), "Today must show care priorities and recent changes before secondary quick actions");
 assert.match(home, /<TodayRecentActivity \/>/, "Today must show the persisted activity experience");
 assert.match(recentActivity, /postJSON\("\/workspace-activity\/open"/, "recent activity must use the authenticated backend visit contract");
 assert.match(recentActivity, /postJSON\("\/workspace-activity\/acknowledge"/, "the last-visit boundary must advance only after the browser receives activity");
@@ -60,7 +61,8 @@ const contextualNextStep = understanding.indexOf('      {showNextStep && !hasCon
 const secondCompletePanel = understanding.lastIndexOf('      {viewMode === "complete" && (');
 assert.ok(firstCompletePanel >= 0 && contextualNextStep > firstCompletePanel && secondCompletePanel > contextualNextStep, "Today next steps must remain visible between complete-record-only panels");
 assert.match(understanding, /viewMode === "today" \? \([\s\S]*?href="\/workspace\/care-continuity#lcr-clarification-workflow"/, "Today clarification actions must navigate to a visible complete-record destination");
-assert.match(styles, /\.lcr-first-screen-summary > \.lcr-first-screen-card:nth-child\(2\) \{\s*order: 1;/, "care attention must appear before ordinary record details");
+assert.match(experienceV2, /\.lcr-first-screen-summary > \.lcr-first-screen-card:nth-child\(2\) \{\s*order: 1;[\s\S]*?grid-column: 1 \/ -1;/, "care attention must appear before ordinary record details");
+assert.match(experienceV2, /\.lcr-first-screen-summary > \.lcr-first-screen-card:nth-child\(1\) \{\s*order: 3;/, "the care overview must follow the attention and change summaries");
 
 assert.match(understanding, /Your Care Record starts here/, "a confirmed empty record must explain the purpose of the record");
 assert.match(understanding, /No care information to review yet/, "an empty record must not be presented as evidence that nothing needs attention");
@@ -135,7 +137,10 @@ assert.match(understanding, /showNextStep\?: boolean/, "contextual next steps mu
 assert.match(understanding, /immediateCareDecisions\.length > 0/, "saved immediate follow-ups must influence the next step");
 assert.match(understanding, /clarificationCareDecisions\.length > 0 \|\| watchMissingInformation\.length > 0/, "uncertainty and relevant missing information must influence the next step");
 assert.match(understanding, /importantCareDecisions\.length > 0 \|\| watchChanges\.length > 0/, "important changes must influence the next step");
-assert.match(understanding, /importantCareDecisions\.slice\(0, 2\)/, "Today must show the actual important care changes, not only a count");
+assert.match(understanding, /importantCareDecisions\.slice\(0, 1\)/, "Today must surface one primary routine review item rather than a list of competing cards");
+assert.match(understanding, /immediateCareDecisions\.slice\(0, 1\)/, "Today must surface one primary immediate concern");
+assert.match(understanding, /Supporting information/, "the primary concern must expose its supporting information without another disclosure step");
+assert.match(understanding, /A supporting care record could not be linked to this item/, "an unlinked priority must disclose the missing evidence link instead of implying the source was found");
 assert.match(understanding, /Nothing in the information reviewed is marked for immediate attention/, "important review items must not be mislabeled as urgent");
 
 assert.match(understanding, /Your Care Record starts here/, "a confirmed empty record must offer initial-record guidance");
