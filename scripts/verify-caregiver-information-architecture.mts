@@ -133,9 +133,9 @@ for (const label of ["Today", "Add an update", "Care information", "Documents", 
 for (const [route, label] of [
   ["/workspace/timeline", "Care history"],
   ["/workspace/appointments", "Appointments"],
-  ["/workspace/open-loops", "Needs attention"],
+  ["/workspace/open-loops", "Follow-ups"],
   ["/workspace/reminders", "Reminders"],
-  ["/workspace/handoffs", "Care handoffs"],
+  ["/workspace/handoffs", "Handoffs"],
 ] as const) {
   const routeIndex = navigation.indexOf(`href: "${route}"`);
   assert.ok(routeIndex >= 0, `${route} exists in the navigation registry`);
@@ -158,8 +158,8 @@ assert.ok(workspaceContext.includes("Legacy browser caches do not") && workspace
 assert.ok(apiClient.includes('Authorization: `Bearer ${token}`') && apiClient.includes("personIdChanged"), "API requests retain bearer authorization and active care-recipient change signalling");
 
 assert.ok(shell.includes("solenos-chat-nav-subnav") && shell.includes("aria-expanded={careInformationExpanded}"), "desktop and mobile menus expose an accessible expandable Care information hierarchy");
-assert.ok(shell.includes("solenos-mobile-bottom-nav"), "mobile navigation exposes Today, Care, Ask and More");
-assert.ok(shell.includes("solenos-mobile-add-update"), "Add an update remains a prominent action outside the mobile destination bar");
+assert.ok(shell.includes("solenos-mobile-bottom-nav") && shell.includes("href=\"/workspace/daily-care\"") && shell.includes("href=\"/workspace/companion\""), "mobile navigation exposes Today, Add an update, Care information, Care Assistant and More");
+assert.ok(!shell.includes("solenos-mobile-add-update"), "Add an update is not rendered as a floating control over care content");
 assert.ok(shell.includes("solenos-notification-shortcut"), "Notifications remains directly accessible from the workspace header");
 assert.ok(shell.includes('getJSON("/notifications/unread-count")') && shell.includes("unreadNotificationCount"), "the header notification indicator reads the authenticated unread count");
 assert.ok(shell.includes("solenos:notifications-updated") && notificationCenter.includes('new Event("solenos:notifications-updated")'), "marking a notification read refreshes the global unread indicator");
@@ -173,8 +173,8 @@ for (const [source, expected, label] of [
   [careInformation, "<h1>Care information</h1>", "Care information"],
   [appointments, "<h1>Appointments</h1>", "Appointments"],
   [reminders, "<h1>Reminders</h1>", "Reminders"],
-  [handoffs, '<h1 id="care-handoffs-title">Care handoffs</h1>', "Care handoffs"],
-  [needsAttention, "<h1>Needs attention</h1>", "Needs attention"],
+  [handoffs, '<h1 id="care-handoffs-title">Handoffs</h1>', "Handoffs"],
+  [needsAttention, "<h1>Follow-ups</h1>", "Follow-ups"],
   [companion, '<h1 className="companion-page-title">Care Assistant</h1>', "Care Assistant"],
   [more, "<h1>More</h1>", "More"],
 ] as const) {
@@ -262,7 +262,7 @@ assert.ok(currentUnderstanding.includes("setAssignableCaregivers([])") && curren
 assert.ok(settings.includes('href="/workspace/notifications"'), "Settings links to the separate notification destination");
 assert.ok(notificationCenter.includes("/read"), "marking a notification read uses its own notification endpoint");
 assert.ok(needsAttention.includes("/open-loops?limit="), "Needs attention retrieves persisted follow-ups from their own service");
-assert.ok(navigation.includes("Notifications") && navigation.includes("Needs attention"), "notifications and unresolved matters have distinct caregiver labels");
+assert.ok(navigation.includes("Notifications") && navigation.includes("Follow-ups"), "notifications and unresolved matters have distinct caregiver labels");
 assert.ok(navigation.includes('href: "/workspace/documents"') && navigation.indexOf('href: "/workspace/documents"') > navigation.indexOf("export const CARE_INFORMATION_NAVIGATION"), "Documents belongs inside Care information, not at the top navigation level");
 
 assert.ok(legacyRecord.includes("redirect") && legacyRecord.includes("/workspace/care-continuity"), "the legacy full-record route preserves a safe Care information destination");
