@@ -53,6 +53,7 @@ export default function DailyCarePage() {
   // Other capture methods remain available through "Back to choices".
   const [captureMode, setCaptureMode] = useState<CaptureMode | null>("update");
   const [structuredMode, setStructuredMode] = useState<StructuredCaptureMode | null>(null);
+  const [supportingToolsOpen, setSupportingToolsOpen] = useState(false);
 
   const returnToChoices = () => {
     setCaptureMode(null);
@@ -159,12 +160,22 @@ export default function DailyCarePage() {
         )}
       </section>
 
-      <CareResponsibilitiesPanel />
-      <DailyCareRecentDocuments />
-
-      <p className="daily-care-muted add-update-history-link">
-        Need to review something already saved? <Link href="/workspace/timeline">Open Care history</Link>.
-      </p>
+      <details
+        className="daily-care-supporting-tools"
+        onToggle={(event) => setSupportingToolsOpen(event.currentTarget.open)}
+      >
+        <summary>More care tools</summary>
+        {supportingToolsOpen && (
+          <div className="daily-care-supporting-tools__content">
+            <p className="daily-care-muted">These tools are optional. You do not need to complete them to add a care update.</p>
+            <CareResponsibilitiesPanel />
+            <DailyCareRecentDocuments />
+            <p className="daily-care-muted add-update-history-link">
+              Need to review something already saved? <Link href="/workspace/timeline">Open Care history</Link>.
+            </p>
+          </div>
+        )}
+      </details>
     </div>
   );
 }
