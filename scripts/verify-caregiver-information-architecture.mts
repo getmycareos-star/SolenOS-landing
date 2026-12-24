@@ -39,6 +39,7 @@ const freshnessReview = read("src/components/EvidenceReviewPanel.tsx");
 const conflictReview = read("src/components/ConflictResolutionPanel.tsx");
 const claimReview = read("src/components/ClaimAssessmentPanel.tsx");
 const currentUnderstanding = read("src/components/mvp-workspace/LCRCurrentUnderstanding.tsx");
+const caregiverLanguage = read("src/lib/caregiver-language.ts");
 const more = read("src/app/workspace/more/page.tsx");
 const legacyRecord = read("src/app/workspace/record/page.tsx");
 const legacyContinuity = read("src/app/workspace/continuity/page.tsx");
@@ -233,6 +234,16 @@ assert.ok(!freshnessReview.includes("createFreshnessPolicy") && !freshnessReview
 assert.ok(conflictReview.includes("No notes or documents are saved yet") && conflictReview.includes('href="/workspace/documents"'), "Conflict review explains missing evidence and links to the real document intake");
 assert.ok(claimReview.includes("No saved notes or documents are available to support this review") && claimReview.includes("There is no other saved care detail to connect yet") && claimReview.includes("Refresh saved care details"), "Claim review explains missing evidence and provides a refresh path for newly added related care details");
 assert.ok(freshnessReview.includes("freshnessPolicyLabel") && freshnessReview.includes("Treat as historical after"), "Freshness policy choices display the saved policy domain and review boundaries");
+assert.ok(currentUnderstanding.includes('id="lcr-current-understanding-heading"') && currentUnderstanding.includes("What we know about their care"), "the main care picture uses a plain-language caregiver heading");
+assert.ok(currentUnderstanding.includes("reported_by_label?: string | null") && currentUnderstanding.includes("item.reported_by_label"), "a named reporter is shown when the saved record provides one");
+assert.ok(currentUnderstanding.includes("caregiverSafeAssistantText(observation.observer_label)"), "a named observer is shown instead of hiding their identity behind another-caregiver wording");
+for (const [state, label] of [
+  ["reported: \"Reported\"", "reported information is labelled plainly"],
+  ["verified: \"Confirmed by another saved source\"", "checked information is not described as an unsupported medical conclusion"],
+  ["inferred: \"Suggested by saved information\"", "suggested information is distinguished from a report"],
+  ["uncertain: \"Not yet clear\"", "uncertain information is described in plain language"],
+  ["conflicting: \"Reports do not match\"", "conflicting information is described plainly"],
+] as const) assert.ok(caregiverLanguage.includes(state), label);
 assert.ok(currentUnderstanding.includes('href="/workspace/settings#settings-caregivers"'), "Unavailable caregiver assignments link directly to caregiver access settings");
 assert.ok(currentUnderstanding.includes("assignableCaregiversLoading") && currentUnderstanding.includes("Checking which caregivers can take this step") && currentUnderstanding.includes("assignableCaregiversError") && currentUnderstanding.includes("You remain responsible for this step") && currentUnderstanding.includes("No other caregiver is available"), "Suggested follow-up distinguishes caregiver loading, request failure and a genuinely empty assignment list");
 assert.ok(currentUnderstanding.includes("setAssignableCaregivers([])") && currentUnderstanding.includes("setAssignableCaregiversLoading(true)") && currentUnderstanding.includes("setAssignableCaregiversError(null)"), "caregiver assignment choices are cleared and reloaded when the active care record changes");
