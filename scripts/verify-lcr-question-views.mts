@@ -48,6 +48,6 @@ assert.match(followUpsView, /No longer relevant/);
 assert.match(styles, /\.lcr-question-nav/);
 assert.match(styles, /@media \(max-width: 900px\)[\s\S]*?\.lcr-question-nav/);
 assert.match(styles, /\.lcr-question-view__section/);
-assert.match(currentUnderstanding, /same saved care record|same saved information/i);
+assert.match(currentUnderstanding, /This record reflects the care information saved here/);
 
 console.log("LCR question-view contract passed: five shared destinations, dedicated current/history/changes/clarification/follow-up views, responsive navigation, source-preserving history, and explicit uncertainty/conflict review.");
