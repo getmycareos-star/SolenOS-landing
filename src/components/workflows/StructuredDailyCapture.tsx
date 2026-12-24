@@ -2668,7 +2668,13 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
             <textarea
               id="daily-capture-original-words"
               value={form.notes}
-              onChange={(e) => setForm(prev => ({ ...prev, notes: e.target.value }))}
+              onChange={(e) => {
+                setForm(prev => ({ ...prev, notes: e.target.value }));
+                setStructuredDuplicateMatches([]);
+                setStructuredDuplicateHistoryTruncated(false);
+                setStructuredDuplicateCheckReport(null);
+                setStructuredDuplicateNotice("");
+              }}
               placeholder={mode === "something"
                 ? "Share what you noticed in your own words. A few words are enough."
                 : mode === "note" ? "Write your note in your own words." : "Add any additional notes, if useful."}
