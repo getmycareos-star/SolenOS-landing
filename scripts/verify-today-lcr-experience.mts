@@ -46,7 +46,9 @@ assert.match(recentActivity, /There are more updates than shown here/, "truncate
 assert.match(recentActivity, /typeof data\.activity_complete !== "boolean"/, "the activity panel must reject an incomplete backend contract");
 assert.match(recentActivity, /typeof data\.documents_visible !== "boolean"/, "document visibility must be explicit before an empty activity state is shown");
 assert.match(recentActivity, /typeof data\.requires_acknowledgement !== "boolean"/, "the frontend must require the visit acknowledgement contract");
-assert.match(recentActivity, /Follow-ups still open/, "Today must show the full unresolved follow-up list separately from last-visit activity");
+assert.match(recentActivity, /Follow-ups to review/, "Today must show the full unresolved follow-up list separately from last-visit activity");
+assert.match(recentActivity, /dependency_review_required === true/, "completed follow-ups that need dependency review must remain visible on Today");
+assert.match(recentActivity, /This completed step needs another check/, "a completed follow-up awaiting dependency review must not be presented as an ordinary open task");
 assert.match(recentActivity, /outstandingFollowUps\.slice\(0, 3\)/, "Today must keep the follow-up preview deliberately short");
 assert.match(recentActivity, /outstandingFollowUps !== null && outstandingFollowUps\.length === 0/, "Today may show an empty follow-up state only after the complete saved list loads");
 assert.match(recentActivity, /followUpsFailed/, "a failed follow-up read must remain visible instead of looking like an empty list");
