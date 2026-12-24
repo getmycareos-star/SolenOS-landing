@@ -22,7 +22,13 @@ assert.match(home, /Ask about the care record/, "the question action must explai
 assert.match(homeStyles, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/, "Today actions must be easy to scan on wider screens");
 assert.match(homeStyles, /@media \(max-width: 720px\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\)/, "Today actions must stack cleanly on narrow screens");
 assert.match(homeStyles, /:focus-visible/, "Today actions must have a visible keyboard focus state");
-assert.ok(home.indexOf('<LCRCurrentUnderstanding showNextStep viewMode="today" />') < home.indexOf('<TodayRecentActivity />') && home.indexOf('<TodayRecentActivity />') < home.indexOf('<nav className={styles.quickActions}'), "Today must show care priorities and recent changes before secondary quick actions");
+assert.ok(home.indexOf("todayActivity={<TodayRecentActivity />}") < home.indexOf("todayQuickActions={") && home.indexOf("todayQuickActions={") < home.indexOf("<UpcomingAppointmentSummary />"), "Today must place the activity and follow-up panel after care attention and before quick actions and appointments");
+assert.match(lcr, /lcr-first-screen-card--attention/, "Today attention must remain a distinct evidence-backed section");
+assert.match(lcr, /lcr-first-screen-card--changes/, "Today care changes must remain separate from newly added record activity");
+assert.match(lcr, /todayActivity\?: ReactNode; todayQuickActions\?: ReactNode/, "the LCR Today layout must own the ordering of activity and actions without duplicate data loaders");
+assert.ok(lcr.indexOf("lcr-first-screen-card--attention") < lcr.indexOf("lcr-first-screen-card--changes") && lcr.indexOf("lcr-first-screen-card--changes") < lcr.indexOf("{viewMode === \"today\" && todayActivity}") && lcr.indexOf("{viewMode === \"today\" && todayActivity}") < lcr.indexOf("{viewMode === \"today\" && todayQuickActions}") && lcr.indexOf("{viewMode === \"today\" && todayQuickActions}") < lcr.indexOf("lcr-first-screen-card--overview"), "Today content must follow attention, care changes, activity and follow-ups, actions, then overview");
+assert.match(home, /todayActivity=\{<TodayRecentActivity \/>\}/, "Today activity must be mounted exactly once inside the guided sequence");
+assert.doesNotMatch(home, /<TodayRecentActivity \/>[\s\S]*?<TodayRecentActivity \/>/, "Today must not duplicate its activity loader");
 assert.match(home, /<TodayRecentActivity \/>/, "Today must show the persisted activity experience");
 assert.match(recentActivity, /postJSON\("\/workspace-activity\/open"/, "recent activity must use the authenticated backend visit contract");
 assert.match(recentActivity, /postJSON\("\/workspace-activity\/acknowledge"/, "the last-visit boundary must advance only after the browser receives activity");
@@ -42,7 +48,7 @@ assert.match(recentActivity, /outstandingFollowUps !== null && outstandingFollow
 assert.match(recentActivity, /followUpsFailed/, "a failed follow-up read must remain visible instead of looking like an empty list");
 assert.doesNotMatch(recentActivity, /result\.follow_ups\.slice/, "a last-visit delta must not be substituted for the complete unresolved follow-up list");
 assert.match(recentActivity, /Care update corrected/, "completed corrections must remain visible in recent activity");
-assert.match(home, /<LCRCurrentUnderstanding showNextStep viewMode="today" \/>/, "Today must render the authoritative care understanding in compact mode");
+assert.match(home, /<LCRCurrentUnderstanding[\s\S]*?viewMode="today"/, "Today must render the authoritative care understanding in compact mode");
 assert.match(understanding, /viewMode\?: "today" \| "complete"/, "the LCR component must distinguish the compact Home view from the complete record");
 const assignableFetch = understanding.indexOf('getJSON("/caregiver-access/assignable-members")');
 const registeredActionsFetch = understanding.indexOf('getJSON(`/registered-actions/');
