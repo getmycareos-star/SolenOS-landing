@@ -16,6 +16,7 @@ type TodayFollowUp = {
   id: string;
   title: string;
   status: string;
+  dependency_review_required?: boolean;
   review_at: string | null;
   deadline_at: string | null;
   updated_at?: string;
@@ -49,7 +50,7 @@ async function loadOutstandingFollowUps(): Promise<TodayFollowUp[]> {
     }
     if (records.length === expectedCount) {
       return records
-        .filter((row) => !["closed", "cancelled"].includes(row.status))
+        .filter((row) => !["closed", "cancelled"].includes(row.status) || row.dependency_review_required === true)
         .sort((a, b) => {
           const aDueValue = a.deadline_at || a.review_at;
           const bDueValue = b.deadline_at || b.review_at;
@@ -259,8 +260,8 @@ export function TodayRecentActivity() {
       )}
 
       <div className={styles.followUpBlock} aria-labelledby="today-open-followups-title">
-        <h3 id="today-open-followups-title">Follow-ups still open</h3>
-        <p>These saved care matters have not been marked as resolved.</p>
+        <h3 id="today-open-followups-title">Follow-ups to review</h3>
+        <p>Open care matters and completed steps that need another check.</p>
         {outstandingFollowUps === null && !followUpsFailed && (
           <p className={styles.activityMessage} role="status">Checking saved follow-ups…</p>
         )}
@@ -284,7 +285,10 @@ export function TodayRecentActivity() {
             <ul className={styles.followUpList}>
               {outstandingFollowUps.slice(0, 3).map((item) => (
                 <li key={item.id}>
-                  <span>{item.title}</span>
+                  <span>
+                    <strong>{item.title}</strong>
+                    {item.status === "closed" && item.dependency_review_required === true && <small>This completed step needs another check.</small>}
+                  </span>
                   <Link href="/workspace/open-loops">Review</Link>
                 </li>
               ))}
