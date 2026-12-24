@@ -1133,7 +1133,9 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
         notes: '',
       });
       setEventOccurredAt("");
-      
+      setReporterKind("unsure");
+      setReporterLabel("");
+
       // Reset medication form
       setMedicationForm({
         medication_name: '',
