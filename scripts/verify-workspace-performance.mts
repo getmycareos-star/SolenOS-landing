@@ -35,6 +35,8 @@ assert.doesNotMatch(workspace, /advancedPanelsOpen|setAdvancedPanelsOpen/, "open
 assert.match(workspace, /setEvidenceReviewOpen\(event\.currentTarget\.open\)/, "evidence review loading follows its own disclosure");
 assert.match(workspace, /setClaimAssessmentOpen\(event\.currentTarget\.open\)/, "claim assessment loading follows its own disclosure");
 assert.match(clarificationPage, /personIdChanged/, "the dedicated clarification route refreshes when the active care recipient changes");
+assert.match(clarificationPage, /const EvidenceReviewPanel = dynamic/);
+assert.match(clarificationPage, /evidenceOpen \? <EvidenceReviewPanel personId=\{personId\} \/>/);
 const careInformationPage = fs.readFileSync("src/app/workspace/care-continuity/page.tsx", "utf8");
 assert.match(careInformationPage, /const CareResponsibilitiesPanel = dynamic/);
 assert.match(careInformationPage, /const MedicationContinuityPanel = dynamic/);
