@@ -5,7 +5,7 @@ import { Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { BrandLoading } from "@/components/brand";
 import Link from "next/link";
-import styles from "./today-home.module.css";
+import styles from "@/components/app-shell/today-home.module.css";
 import { LCRCurrentUnderstanding } from "@/components/mvp-workspace/LCRCurrentUnderstanding";
 import { UpcomingAppointmentSummary } from "@/components/app-shell/UpcomingAppointmentSummary";
 import { FirstUseOrientation } from "@/components/onboarding/FirstUseOrientation";
