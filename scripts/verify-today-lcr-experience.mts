@@ -29,6 +29,8 @@ assert.match(recentActivity, /This is your first visit/, "first visit must estab
 assert.match(recentActivity, /No new care updates or documents have been added since your last visit/, "empty activity must be explained in plain English");
 assert.match(recentActivity, /Some document updates are not shown because your access is limited/, "restricted document access must not be presented as a complete activity feed");
 assert.match(recentActivity, /Showing the latest updates/, "truncated activity must not be presented as a complete list");
+assert.match(recentActivity, /typeof data\.activity_complete !== "boolean"/, "the activity panel must reject an incomplete backend contract");
+assert.match(recentActivity, /typeof data\.documents_visible !== "boolean"/, "document visibility must be explicit before an empty activity state is shown");
 assert.match(recentActivity, /Follow-ups to check/, "changed unresolved follow-ups must be presented separately from new activity");
 assert.match(home, /<LCRCurrentUnderstanding showNextStep viewMode="today" \/>/, "Today must render the authoritative care understanding in compact mode");
 assert.match(understanding, /viewMode\?: "today" \| "complete"/, "the LCR component must distinguish the compact Home view from the complete record");
