@@ -2674,3 +2674,41 @@
 :root[data-solenos-theme="dark"] .behavioural-intelligence-baseline,
 :root[data-solenos-theme="dark"] .behavioural-intelligence-limitations,
 :root[data-solenos-theme="dark"] .behavioural-intelligence-refresh { background: #29332c; }
+
+
+/* First-use progressive disclosure: one clear next action, optional detail on demand. */
+.first-use-early-access-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.7rem;
+  margin: 0;
+  color: var(--text-secondary, #5c665f);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.first-use-primary-action {
+  display: grid;
+  gap: 0.45rem;
+}
+.first-use-primary-action .first-use-continue { margin: 0; }
+.first-use-disclosure {
+  border-top: 1px solid var(--border-subtle, rgba(35, 45, 38, 0.14));
+  padding-top: 0.8rem;
+}
+.first-use-disclosure > summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--text-primary, #26342d);
+  font-size: 0.92rem;
+  font-weight: 650;
+  cursor: pointer;
+  list-style-position: inside;
+}
+.first-use-disclosure[open] > summary { margin-bottom: 0.85rem; }
+.first-use-disclosure > :not(summary) { margin-inline: 0.15rem; }
+.first-use-disclosure .first-use-starting-points,
+.first-use-disclosure .first-use-recipient,
+.first-use-disclosure .first-use-lcr-explainer,
+.first-use-disclosure .first-use-early-access { padding-bottom: 0.25rem; }

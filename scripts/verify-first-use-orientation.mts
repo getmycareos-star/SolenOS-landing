@@ -59,3 +59,12 @@ includes(productDirective, "do not introduce a blanket privacy checkbox", "Produ
 includes(productDirective, "A direct API request cannot bypass those checks", "Protected feedback writes must remain server-enforced");
 
 console.log("✓ shared first-use orientation, persisted caregiver completion, action-specific consent, early-access feedback and returning state contracts are present");
+
+
+const primaryActionIndex = orientation.indexOf("Continue to Today");
+const secondaryOptionsIndex = orientation.indexOf("<summary>Other ways to start</summary>");
+assert.ok(primaryActionIndex >= 0 && secondaryOptionsIndex > primaryActionIndex, "the first-use primary action must appear before optional starting paths");
+assert.equal((orientation.match(/<details className="first-use-disclosure">/g) ?? []).length, 4, "optional onboarding guidance must be collapsed into four progressive disclosures");
+assert.ok(orientation.includes("Nothing else is required"), "the first-use screen must explicitly reassure caregivers that one action is enough");
+assert.ok(!orientation.includes("first-use-footer"), "the primary action must not be hidden at the bottom of a long onboarding page");
+console.log("✓ first-use screen prioritizes one action and progressively reveals optional guidance");
