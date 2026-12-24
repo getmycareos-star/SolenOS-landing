@@ -43,6 +43,8 @@ function WorkspaceHomeInner() {
         <h1>Today</h1>
         <p>See what has changed, what may need your attention, and where to go next.</p>
       </header>
+      <LCRCurrentUnderstanding showNextStep viewMode="today" />
+      <TodayRecentActivity />
       <h2 className={styles.actionsHeading}>What would you like to do?</h2>
       <nav className={styles.quickActions} aria-label="Things you can do">
         <Link className={`${styles.quickAction} ${styles.quickActionPrimary}`} href="/workspace/daily-care">
@@ -58,8 +60,6 @@ function WorkspaceHomeInner() {
           <span className={styles.quickActionDescription}>Ask the Care Assistant a question about saved care information.</span>
         </Link>
       </nav>
-      <TodayRecentActivity />
-      <LCRCurrentUnderstanding showNextStep viewMode="today" />
       <UpcomingAppointmentSummary />
       {prompt && (
         <section className="today-companion-entry" aria-label="Your question for SolenOS">
