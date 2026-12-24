@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { postJSON } from "@/api/client";
+import { getJSON, postJSON } from "@/api/client";
 import styles from "./today-home.module.css";
 
 type TodayActivityItem = {
@@ -18,7 +18,48 @@ type TodayFollowUp = {
   status: string;
   review_at: string | null;
   deadline_at: string | null;
+  updated_at?: string;
 };
+
+async function loadOutstandingFollowUps(): Promise<TodayFollowUp[]> {
+  const pageSize = 100;
+  const maximumPages = 100;
+  const records: TodayFollowUp[] = [];
+  const seenIds = new Set<string>();
+  let expectedCount: number | null = null;
+
+  for (let page = 0; page < maximumPages; page += 1) {
+    const response = await getJSON(`/open-loops?limit=${pageSize}&offset=${page * pageSize}`) as {
+      items?: unknown;
+      count?: unknown;
+    };
+    if (!Array.isArray(response.items) || typeof response.count !== "number" || !Number.isInteger(response.count) || response.count < 0) {
+      throw new Error("The saved follow-ups could not be completely checked.");
+    }
+    if (expectedCount === null) expectedCount = response.count;
+    else if (response.count !== expectedCount) throw new Error("The follow-up list changed while it was loading.");
+    const rows = response.items as TodayFollowUp[];
+    if (rows.some((row) => !row || typeof row.id !== "string" || !row.id || typeof row.title !== "string" || typeof row.status !== "string")) {
+      throw new Error("The saved follow-up list contained an incomplete record.");
+    }
+    for (const row of rows) {
+      if (seenIds.has(row.id)) throw new Error("The follow-up list changed while it was loading.");
+      seenIds.add(row.id);
+      records.push(row);
+    }
+    if (records.length === expectedCount) {
+      return records
+        .filter((row) => !["closed", "cancelled"].includes(row.status))
+        .sort((a, b) => {
+          const aDue = a.deadline_at ? Date.parse(a.deadline_at) : Number.POSITIVE_INFINITY;
+          const bDue = b.deadline_at ? Date.parse(b.deadline_at) : Number.POSITIVE_INFINITY;
+          return (Number.isFinite(aDue) ? aDue : Number.POSITIVE_INFINITY) - (Number.isFinite(bDue) ? bDue : Number.POSITIVE_INFINITY);
+        });
+    }
+    if (rows.length === 0) throw new Error("The saved follow-up list could not be completely checked.");
+  }
+  throw new Error("The saved follow-up list is larger than the available page limit.");
+}
 
 type TodayActivityResponse = {
   visit_id: string;
@@ -52,6 +93,8 @@ function activityHref(item: TodayActivityItem): string {
 export function TodayRecentActivity() {
   const visitId = useRef<string | null>(null);
   const [result, setResult] = useState<TodayActivityResponse | null>(null);
+  const [outstandingFollowUps, setOutstandingFollowUps] = useState<TodayFollowUp[] | null>(null);
+  const [followUpsFailed, setFollowUpsFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [acknowledgementPending, setAcknowledgementPending] = useState(false);
@@ -70,6 +113,18 @@ export function TodayRecentActivity() {
       }
       visitId.current = crypto.randomUUID();
     }
+
+    setOutstandingFollowUps(null);
+    setFollowUpsFailed(false);
+    getJSON("/open-loops?limit=100&offset=0")
+      .then(async (firstPage) => {
+        // Re-read through the same complete, count-checked pagination contract used by Follow-ups.
+        const firstCount = (firstPage as { count?: unknown })?.count;
+        if (typeof firstCount !== "number" || !Number.isInteger(firstCount) || firstCount < 0) throw new Error("Incomplete follow-up response.");
+        const all = await loadOutstandingFollowUps();
+        if (active) setOutstandingFollowUps(all);
+      })
+      .catch(() => { if (active) setFollowUpsFailed(true); });
 
     postJSON("/workspace-activity/open", { visit_id: visitId.current })
       .then((response) => {
