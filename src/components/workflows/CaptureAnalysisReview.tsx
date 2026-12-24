@@ -91,6 +91,7 @@ export default function CaptureAnalysisReview({
   const [eventDateDraft, setEventDateDraft] = useState("");
   const [confirmReporter, setConfirmReporter] = useState(false);
   const [confirmEventDate, setConfirmEventDate] = useState(false);
+  const [editingReporter, setEditingReporter] = useState(false);
   const [attributionBusy, setAttributionBusy] = useState(false);
   const [attributionFeedback, setAttributionFeedback] = useState("");
 
@@ -108,6 +109,7 @@ export default function CaptureAnalysisReview({
         setEventDateDraft(attribution?.suggested_event_date || "");
         setConfirmReporter(false);
         setConfirmEventDate(false);
+        setEditingReporter(false);
       })
       .catch(() => {
         if (active) setError("These suggested details could not be loaded. Your original care entry is still saved.");
@@ -141,6 +143,7 @@ export default function CaptureAnalysisReview({
       setEventDateDraft(refreshed.candidates?.source_attribution?.suggested_event_date || "");
       setConfirmReporter(false);
       setConfirmEventDate(false);
+      setEditingReporter(false);
       setAttributionFeedback("Confirmed source details saved. The original wording has not been changed.");
       window.dispatchEvent(new Event("careRecordUpdated"));
     } catch {
@@ -287,18 +290,26 @@ export default function CaptureAnalysisReview({
                   aria-label="Who reported this care update"
                   value={reporterDraft}
                   maxLength={120}
-                  disabled={attributionBusy || analysis.candidates.source_attribution.reporter_confirmed === true}
+                  disabled={attributionBusy || (analysis.candidates.source_attribution.reporter_confirmed === true && !editingReporter)}
                   onChange={(event) => { setReporterDraft(event.target.value); setConfirmReporter(true); }}
                   style={{ display: "block", width: "100%", boxSizing: "border-box", marginTop: 4 }}
                   placeholder="For example, my sister or the nurse"
                 />
               </label>
-              {analysis.candidates.source_attribution.reporter_confirmed !== true ? (
+              {analysis.candidates.source_attribution.reporter_confirmed !== true || editingReporter ? (
                 <label style={{ display: "block", marginTop: 6 }}>
                   <input type="checkbox" checked={confirmReporter} disabled={attributionBusy} onChange={(event) => setConfirmReporter(event.target.checked)} />
                   Confirm this reporter detail
                 </label>
-              ) : <p role="status">Reporter detail confirmed.</p>}
+              ) : (
+                <div>
+                  <p role="status">Reporter detail confirmed.</p>
+                  <button type="button" disabled={attributionBusy} onClick={() => {
+                    setEditingReporter(true);
+                    setConfirmReporter(false);
+                  }}>Change reporter</button>
+                </div>
+              )}
               {analysis.candidates.source_attribution.event_time_phrase ? (
                 <p style={{ margin: "8px 0 4px", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
                   Timing phrase in your update: “{analysis.candidates.source_attribution.event_time_phrase}”
@@ -327,7 +338,7 @@ export default function CaptureAnalysisReview({
                     Confirm this event date
                   </label>
                 </>
-              ) : <p role="status">Event date confirmed.</p>}
+              ) : <p role="status">Event date confirmed. If this date is wrong, correct it through the Care Record correction workflow.</p>}
               {(analysis.candidates.source_attribution.reporter_confirmed !== true || analysis.candidates.source_attribution.event_time_confirmed !== true) ? (
                 <button type="button" disabled={attributionBusy || (!confirmReporter && !confirmEventDate)} onClick={() => void saveSourceAttribution()} style={{ marginTop: 10 }}>
                   {attributionBusy ? "Saving…" : "Save confirmed source details"}
