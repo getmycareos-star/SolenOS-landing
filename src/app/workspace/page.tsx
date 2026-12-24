@@ -48,12 +48,12 @@ function WorkspaceHomeInner() {
           <span className={styles.quickActionDescription}>Write down something that happened or something you noticed.</span>
         </Link>
         <Link className={styles.quickAction} href="/workspace/documents">
-          <span className="today-quick-action__title">Find a document</span>
-          <span className="today-quick-action__description">Open a letter, report or other care document.</span>
+          <span className={styles.quickActionTitle}>Find a document</span>
+          <span className={styles.quickActionDescription}>Open a letter, report or other care document.</span>
         </Link>
-        <Link className="today-quick-action" href="/workspace/companion">
-          <span className="today-quick-action__title">Ask about the care record</span>
-          <span className="today-quick-action__description">Ask the Care Assistant a question about saved care information.</span>
+        <Link className={styles.quickAction} href="/workspace/companion">
+          <span className={styles.quickActionTitle}>Ask about the care record</span>
+          <span className={styles.quickActionDescription}>Ask the Care Assistant a question about saved care information.</span>
         </Link>
       </nav>
       <LCRCurrentUnderstanding showNextStep viewMode="today" />
