@@ -52,7 +52,7 @@ assert.match(appShell, /WORKSPACE_SECONDARY_NAVIGATION\.some/, "secondary routes
 assert.match(appShell, /CARE_INFORMATION_NAVIGATION\.some/, "Care information stays active while a caregiver browses its child destinations");
 assert.match(appShell, /solenos-chat-nav-subnav[\s\S]*?aria-label="Care information sections"/, "Care information exposes its child destinations in the sidebar");
 assert.match(appShell, /solenos-mobile-bottom-nav[\s\S]*?href="\/workspace\/companion"/, "mobile bottom navigation includes the Ask destination");
-assert.match(appShell, /href="\/workspace\/daily-care"[^>]*className="solenos-mobile-add-update"/, "Add an update is a separate mobile action");
+assert.match(appShell, /solenos-mobile-bottom-nav[\s\S]*?href="\/workspace\/daily-care"/, "Add an update is a persistent mobile destination rather than a floating control");
 assert.match(appShell, /href="\/workspace\/notifications"[^>]*className=\{`solenos-notification-shortcut/, "Notifications is directly reachable from the workspace header");
 assert.match(navigationRegistry, /CARE_INFORMATION_NAVIGATION[\s\S]*?href: "\/workspace\/documents"[\s\S]*?label: "Documents"/, "Documents is nested under Care information");
 
@@ -60,7 +60,7 @@ assert.match(navigationRegistry, /CARE_INFORMATION_NAVIGATION[\s\S]*?href: "\/wo
 for (const label of ["Today", "Add an update", "Care information", "Documents", "Care Assistant", "Notifications", "More"]) {
   assert.ok(navigationRegistry.includes(`label: "${label}"`), `canonical navigation includes ${label}`);
 }
-assert.match(navigationRegistry, /CARE_INFORMATION_NAVIGATION[\s\S]*?href: "\/workspace\/open-loops"[\s\S]*?label: "Needs attention"/, "Needs attention is grouped with Care information");
+assert.match(navigationRegistry, /CARE_INFORMATION_NAVIGATION[\s\S]*?href: "\/workspace\/open-loops"[\s\S]*?label: "Follow-ups"/, "Needs attention is grouped with Care information");
 assert.match(navigationRegistry, /id: "ask-solenos"[\s\S]*?href: "\/workspace\/companion"[\s\S]*?label: "Care Assistant"/, "Care Assistant is a primary destination");
 assert.match(navigationRegistry, /WORKSPACE_SECONDARY_NAVIGATION/);
 assert.match(morePage, /WORKSPACE_SECONDARY_NAVIGATION\.map/);
@@ -69,7 +69,7 @@ for (const route of careInformationRoutes) {
   assert.ok(navigationRegistry.slice(navigationRegistry.indexOf("export const CARE_INFORMATION_NAVIGATION")).includes(route),
     `Care information owns the care destination ${route}`);
 }
-assert.ok(navigationRegistry.includes("/workspace/companion"), "Care Assistant remains a primary destination");
+assert.match(navigationRegistry, /support: \[[\s\S]*?href: "\/workspace\/companion"[\s\S]*?label: "Care Assistant"/, "Care Assistant remains available as a distinct support destination");
 assert.ok(navigationRegistry.includes("/workspace/notifications"), "Notifications remains directly accessible");
 assert.ok(navigationRegistry.slice(navigationRegistry.indexOf("export const WORKSPACE_SECONDARY_NAVIGATION")).includes("/workspace/settings"),
   "More contains application and account settings");
@@ -101,8 +101,8 @@ assert.match(styles, /@media \(max-width: 760px\)[\s\S]*?translateX\(-105%\)/,
   "mobile navigation remains a closed drawer until requested");
 assert.match(styles, /\.solenos-chat-nav-item\s*\{[^}]*min-height:\s*48px/s,
   "navigation links have comfortable touch targets");
-assert.match(workspaceExperienceStyles, /\.solenos-mobile-bottom-nav[\s\S]*?grid-template-columns:\s*repeat\(4/, "mobile navigation exposes four stable destinations");
-assert.match(workspaceExperienceStyles, /solenos-mobile-add-update[\s\S]*?safe-area-inset-bottom/, "the mobile Add an update action respects the device safe area");
+assert.match(workspaceExperienceStyles, /\.solenos-mobile-bottom-nav[\s\S]*?grid-template-columns:\s*repeat\(5/, "mobile navigation exposes four stable destinations");
+assert.match(workspaceExperienceStyles, /solenos-mobile-bottom-nav[\s\S]*?safe-area-inset-bottom/, "the mobile destination bar respects the device safe area");
 assert.match(workspaceExperienceStyles, /solenos-first-visit-mode[\s\S]*?solenos-mobile-bottom-nav/, "first-visit capture hides persistent mobile navigation");
 assert.match(workspaceExperienceStyles, /solenos-chat-nav-subnav\[hidden\]/, "collapsed Care information links are removed from layout");
 
@@ -154,12 +154,12 @@ const routeContracts = [
   ["src/app/workspace/daily-care/page.tsx", "Add an update"],
   ["src/app/workspace/care-continuity/page.tsx", "Care information"],
   ["src/app/workspace/notifications/page.tsx", "Notifications"],
-  ["src/app/workspace/open-loops/page.tsx", "Needs attention"],
+  ["src/app/workspace/open-loops/page.tsx", "Follow-ups"],
   ["src/app/workspace/timeline/page.tsx", "Care history"],
   ["src/app/workspace/documents/page.tsx", "Documents"],
   ["src/app/workspace/appointments/page.tsx", "Appointments"],
   ["src/app/workspace/reminders/page.tsx", "Reminders"],
-  ["src/app/workspace/handoffs/page.tsx", "Care handoffs"],
+  ["src/app/workspace/handoffs/page.tsx", "Handoffs"],
   ["src/components/workflows/AICompanion.tsx", "Care Assistant"],
   ["src/app/workspace/settings/page.tsx", "Settings"],
   ["src/app/workspace/more/page.tsx", "More"],
