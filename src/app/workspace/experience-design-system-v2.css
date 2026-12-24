@@ -1641,10 +1641,8 @@
    simple actions, then the compact overview of saved care information. */
 .solenos-chat-app .solenos-lcr-home .lcr-first-screen-card--attention { order: 1; }
 .solenos-chat-app .solenos-lcr-home .lcr-first-screen-card--changes { order: 2; }
-.solenos-chat-app .solenos-lcr-home .lcr-first-screen-summary > .activityPanel { order: 3; }
-.solenos-chat-app .solenos-lcr-home .lcr-first-screen-summary > .actionsHeading,
-.solenos-chat-app .solenos-lcr-home .lcr-first-screen-summary > .quickActions,
-.solenos-chat-app .solenos-lcr-home .lcr-first-screen-summary > .activityFootnote { order: 4; }
+.solenos-chat-app .solenos-lcr-home .lcr-first-screen-summary > .lcr-today-activity-slot { order: 3; }
+.solenos-chat-app .solenos-lcr-home .lcr-first-screen-summary > .lcr-today-quick-actions-slot { order: 4; }
 .solenos-chat-app .solenos-lcr-home .lcr-first-screen-card--overview { order: 5; }
 .solenos-chat-app .solenos-lcr-home :where(.lcr-first-screen-card,.lcr-progressive-disclosure,.lcr-history-details,.lcr-current-fact) {
   border-color: var(--sn-line);
