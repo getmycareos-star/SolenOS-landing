@@ -123,6 +123,12 @@ export default function CaptureAnalysisReview({
   const [editingReporter, setEditingReporter] = useState(false);
   const [attributionBusy, setAttributionBusy] = useState(false);
   const [attributionFeedback, setAttributionFeedback] = useState("");
+  const sourceEventTimePrecision = analysis?.source?.event_time_precision || "";
+  const sourceEventTimeIsKnown = Boolean(analysis?.source?.event_time)
+    && !["unknown", "legacy_unverified"].includes(sourceEventTimePrecision);
+  const eventDateCorrectionRequired = analysis?.written_to_lcr === true
+    && (!analysis?.source?.event_time || ["unknown", "legacy_unverified"].includes(sourceEventTimePrecision));
+  const eventDateLocked = sourceEventTimeIsKnown || eventDateCorrectionRequired;
 
   useEffect(() => {
     let active = true;
@@ -364,10 +370,12 @@ export default function CaptureAnalysisReview({
                   Confirm your time zone in Settings before saving an event date. SolenOS will not guess which local date you mean.
                 </p>
               ) : null}
-              {analysis.written_to_lcr === true && (!analysis.source?.event_time || ["unknown", "legacy_unverified"].includes(analysis.source.event_time_precision || "")) ? (
+              {eventDateCorrectionRequired ? (
                 <p role="status">A suggested detail has already been approved. Correct its event date through the Care Record correction workflow.</p>
+              ) : sourceEventTimeIsKnown && analysis.candidates.source_attribution.event_time_confirmed !== true ? (
+                <p role="status">An event date is already recorded. Use the Care Record correction workflow if it needs to change.</p>
               ) : null}
-              {analysis.candidates.source_attribution.event_time_confirmed !== true ? (
+              {analysis.candidates.source_attribution.event_time_confirmed !== true && !eventDateLocked ? (
                 <>
                   <label style={{ display: "block", marginTop: 8 }}>
                     Date this happened
@@ -385,8 +393,10 @@ export default function CaptureAnalysisReview({
                     Confirm this event date
                   </label>
                 </>
-              ) : <p role="status">Event date confirmed. If this date is wrong, correct it through the Care Record correction workflow.</p>}
-              {(analysis.candidates.source_attribution.reporter_confirmed !== true || analysis.candidates.source_attribution.event_time_confirmed !== true || confirmReporter || confirmEventDate) ? (
+              ) : analysis.candidates.source_attribution.event_time_confirmed === true ? (
+                <p role="status">Event date confirmed. If this date is wrong, correct it through the Care Record correction workflow.</p>
+              ) : null}
+              {(analysis.candidates.source_attribution.reporter_confirmed !== true || (!eventDateLocked && analysis.candidates.source_attribution.event_time_confirmed !== true) || confirmReporter || confirmEventDate) ? (
                 <button type="button" disabled={attributionBusy || (!confirmReporter && !confirmEventDate)} onClick={() => void saveSourceAttribution()} style={{ marginTop: 10 }}>
                   {attributionBusy ? "Saving…" : "Save confirmed source details"}
                 </button>
