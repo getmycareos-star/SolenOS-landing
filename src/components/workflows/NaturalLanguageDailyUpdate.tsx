@@ -260,6 +260,9 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
   }, []);
 
   function updateReport(value: string) {
+    setDuplicateMatches([]);
+    setDuplicateCheckReport(null);
+    setDuplicateAcknowledged(false);
     const normalizedReport = value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
     const previousSavedReport = lastSuccessfullySavedReport.current;
     if (
