@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -1088,7 +1089,7 @@ function missingInformationReasonLabel(reason?: string | null, epistemicStatus?:
   }
 }
 
-export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "complete" }: { showNextStep?: boolean; viewMode?: "today" | "complete" } = {}) {
+export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "complete", todayActivity, todayQuickActions }: { showNextStep?: boolean; viewMode?: "today" | "complete"; todayActivity?: ReactNode; todayQuickActions?: ReactNode } = {}) {
   const [personId, setPersonId] = useState("");
   const personIdRef = useRef("");
   const caregiverIdRef = useRef("");
@@ -2557,63 +2558,8 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
         </details>
       )}
       <section className="lcr-first-screen-summary" aria-label="Care at a glance">
-        <div className="lcr-first-screen-card">
-          <h3>Your care information</h3>
-          {loading ? (
-            <RecordState kind="loading" title="Loading your care information" />
-          ) : error ? (
-            <RecordState kind="error" description="We couldn’t load your care information. Please try again." onAction={() => void load(true)} />
-          ) : projection?.items.length ? (
-            <>
-              <p>
-                {projection.schema_status !== "complete" || projection.missing_required_sources.length > 0 || projection.missing_optional_sources.length > 0 || (projection.failed_sources?.length ?? 0) > 0
-                  ? "This summary uses the care information saved here so far and may be incomplete."
-                  : "These are the details currently saved. They do not replace advice from a healthcare professional."}
-                {projection.as_of ? ` Updated ${formatWhen(projection.as_of)}.` : ""}
-              </p>
-              {sourceRecoveryPanel}
-              <ul className="lcr-first-screen-list">
-                {projection.items.slice(0, 2).map((item) => (
-                  <li key={item.source_collection + ":" + item.id}>
-                    <strong>{displayCurrentCareTitle(item)}</strong>
-                    {displayCurrentCareDescription(item) && <p>{displayCurrentCareDescription(item)}</p>}
-                    {currentCareLineageNotice(item) && <p role="status" className="lcr-entry-status">{currentCareLineageNotice(item)}</p>}
-                    <small>
-                      {caregiverLabel(item.epistemic_status)} · Shared by {item.reported_by_caregiver_id === currentCaregiverId ? "you" : caregiverSafeAssistantText(item.reported_by_label) || (item.reported_by_caregiver_id ? "another caregiver" : caregiverSafeGeneratedText(item.source_label) || "not recorded")}
-                      {item.time_provenance === "server_recorded_at" || item.time_provenance === "entry_time_defaulted" || !item.occurred_at ? " · Event time not provided" : ` · Happened ${formatWhen(item.occurred_at)}`}
-                      {item.reported_at ? ` · Reported ${formatWhen(item.reported_at)}` : ""}
-                      {item.recorded_at ? ` · Saved ${formatWhen(item.recorded_at)}` : ""}
-                    </small>
-                    {documentStatementContextLabels(item).length > 0 && <small>{documentStatementContextLabels(item).join(" · ")}</small>}
-                    <a className="lcr-text-action" aria-label={`View ${displayCurrentCareTitle(item)} in Care information`} href={viewMode === "today" ? `/workspace/care-continuity#lcr-care-item-${encodeURIComponent(item.source_collection)}-${encodeURIComponent(item.id)}` : `#lcr-care-item-${encodeURIComponent(item.source_collection)}-${encodeURIComponent(item.id)}`}>View this detail</a>
-                  </li>
-                ))}
-              </ul>
-              {projection.item_count > 2 && <p className="lcr-entry-status">Showing 2 of {projection.item_count} saved care details. <Link href="/workspace/care-continuity" className="lcr-text-action">View all care information</Link>.</p>}
-            </>
-          ) : projection && (projection.missing_required_sources.length > 0 || projection.missing_optional_sources.length > 0 || (projection.failed_sources?.length ?? 0) > 0) ? (
-            <>
-              <RecordState kind="incomplete" title="Some care history could not be loaded" description="Successful records remain available. Retry the affected source below." />
-              {sourceRecoveryPanel}
-            </>
-          ) : hasConfirmedEmptyRecord ? (
-            <div className="lcr-today-empty-state">
-              <RecordState kind="first-empty" title="Your Care Record starts here" description="Keep care notes and documents together so you can understand what is happening and what has changed." />
-              <p>Start with one thing you already know or something you have noticed. You can add more whenever you are ready.</p>
-              <div className="lcr-today-empty-state__actions">
-                <Link href="/workspace/daily-care" className="solenos-care-primary-action">Add an update</Link>
-                <Link href="/workspace/documents" className="solenos-care-secondary-action">Upload a medical document</Link>
-              </div>
-            </div>
-          ) : projection ? (
-            <RecordState kind="incomplete" title="Some care information is not available yet" description="The record could not be checked completely, so SolenOS cannot confirm that it is empty." />
-          ) : (
-            <RecordState kind="unavailable" description="Your care information isn’t available right now. Please try again." onAction={() => void load(true)} />
-          )}
-        </div>
-
-        <div className="lcr-first-screen-card">
-          <h3>What matters now</h3>
+        <div className="lcr-first-screen-card lcr-first-screen-card--attention">
+          <h3>What needs attention</h3>
           {assessment && !assessment.coverage.is_complete && (
             <p className="lcr-entry-status" role="status">Some saved care information could not be reviewed. This picture may be incomplete.</p>
           )}
@@ -2770,9 +2716,8 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
           )}
           <Link href="/workspace/open-loops" className="lcr-text-action">Review needs attention <span aria-hidden="true">→</span></Link>
         </div>
-
-        <div className="lcr-first-screen-card">
-          <h3>What’s changed</h3>
+        <div className="lcr-first-screen-card lcr-first-screen-card--changes">
+          <h3>Changes in their care</h3>
           {changesError || patternsError ? (
             <RecordState kind="error" title="Recent changes could not be loaded" description="Some saved changes could not be checked. Please try again." onAction={() => void load(true)} />
           ) : changesLoading ? (
@@ -2844,8 +2789,63 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
             <RecordState kind="period-empty" title="No recent changes recorded" description="Recorded changes will appear here as the care record is updated." />
           )}
         </div>
+        {viewMode === "today" && todayActivity}
+        {viewMode === "today" && todayQuickActions}
+        <div className="lcr-first-screen-card lcr-first-screen-card--overview">
+          <h3>Care overview</h3>
+          {loading ? (
+            <RecordState kind="loading" title="Loading your care information" />
+          ) : error ? (
+            <RecordState kind="error" description="We couldn’t load your care information. Please try again." onAction={() => void load(true)} />
+          ) : projection?.items.length ? (
+            <>
+              <p>
+                {projection.schema_status !== "complete" || projection.missing_required_sources.length > 0 || projection.missing_optional_sources.length > 0 || (projection.failed_sources?.length ?? 0) > 0
+                  ? "This summary uses the care information saved here so far and may be incomplete."
+                  : "These are the details currently saved. They do not replace advice from a healthcare professional."}
+                {projection.as_of ? ` Updated ${formatWhen(projection.as_of)}.` : ""}
+              </p>
+              {sourceRecoveryPanel}
+              <ul className="lcr-first-screen-list">
+                {projection.items.slice(0, 2).map((item) => (
+                  <li key={item.source_collection + ":" + item.id}>
+                    <strong>{displayCurrentCareTitle(item)}</strong>
+                    {displayCurrentCareDescription(item) && <p>{displayCurrentCareDescription(item)}</p>}
+                    {currentCareLineageNotice(item) && <p role="status" className="lcr-entry-status">{currentCareLineageNotice(item)}</p>}
+                    <small>
+                      {caregiverLabel(item.epistemic_status)} · Shared by {item.reported_by_caregiver_id === currentCaregiverId ? "you" : caregiverSafeAssistantText(item.reported_by_label) || (item.reported_by_caregiver_id ? "another caregiver" : caregiverSafeGeneratedText(item.source_label) || "not recorded")}
+                      {item.time_provenance === "server_recorded_at" || item.time_provenance === "entry_time_defaulted" || !item.occurred_at ? " · Event time not provided" : ` · Happened ${formatWhen(item.occurred_at)}`}
+                      {item.reported_at ? ` · Reported ${formatWhen(item.reported_at)}` : ""}
+                      {item.recorded_at ? ` · Saved ${formatWhen(item.recorded_at)}` : ""}
+                    </small>
+                    {documentStatementContextLabels(item).length > 0 && <small>{documentStatementContextLabels(item).join(" · ")}</small>}
+                    <a className="lcr-text-action" aria-label={`View ${displayCurrentCareTitle(item)} in Care information`} href={viewMode === "today" ? `/workspace/care-continuity#lcr-care-item-${encodeURIComponent(item.source_collection)}-${encodeURIComponent(item.id)}` : `#lcr-care-item-${encodeURIComponent(item.source_collection)}-${encodeURIComponent(item.id)}`}>View this detail</a>
+                  </li>
+                ))}
+              </ul>
+              {projection.item_count > 2 && <p className="lcr-entry-status">Showing 2 of {projection.item_count} saved care details. <Link href="/workspace/care-continuity" className="lcr-text-action">View all care information</Link>.</p>}
+            </>
+          ) : projection && (projection.missing_required_sources.length > 0 || projection.missing_optional_sources.length > 0 || (projection.failed_sources?.length ?? 0) > 0) ? (
+            <>
+              <RecordState kind="incomplete" title="Some care history could not be loaded" description="Successful records remain available. Retry the affected source below." />
+              {sourceRecoveryPanel}
+            </>
+          ) : hasConfirmedEmptyRecord ? (
+            <div className="lcr-today-empty-state">
+              <RecordState kind="first-empty" title="Your Care Record starts here" description="Keep care notes and documents together so you can understand what is happening and what has changed." />
+              <p>Start with one thing you already know or something you have noticed. You can add more whenever you are ready.</p>
+              <div className="lcr-today-empty-state__actions">
+                <Link href="/workspace/daily-care" className="solenos-care-primary-action">Add an update</Link>
+                <Link href="/workspace/documents" className="solenos-care-secondary-action">Upload a medical document</Link>
+              </div>
+            </div>
+          ) : projection ? (
+            <RecordState kind="incomplete" title="Some care information is not available yet" description="The record could not be checked completely, so SolenOS cannot confirm that it is empty." />
+          ) : (
+            <RecordState kind="unavailable" description="Your care information isn’t available right now. Please try again." onAction={() => void load(true)} />
+          )}
+        </div>
       </section>
-
       {viewMode === "complete" && (
         <>
       <details className="lcr-history-details">
