@@ -43,11 +43,6 @@ export function processMvpSurfaceArea(input: ProcessMvpSurfaceInput): MvpSurface
   const topIds = input.response.priority_layer?.top_events ?? [];
   const priorityIds = [...new Set([...attentionIds, ...topIds])];
 
-  const unresolved = [
-    ...input.response.what_needs_clarification,
-    ...input.response.what_is_uncertain,
-  ];
-
   const ahaMoment =
     input.response.events_created.length > 0 || input.response.is_first_situation
       ? buildAhaMomentView(input.response)
