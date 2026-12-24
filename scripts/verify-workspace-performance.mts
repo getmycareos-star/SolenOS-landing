@@ -35,6 +35,9 @@ assert.doesNotMatch(workspace, /advancedPanelsOpen|setAdvancedPanelsOpen/, "open
 assert.match(workspace, /setEvidenceReviewOpen\(event\.currentTarget\.open\)/, "evidence review loading follows its own disclosure");
 assert.match(workspace, /setClaimAssessmentOpen\(event\.currentTarget\.open\)/, "claim assessment loading follows its own disclosure");
 assert.match(clarificationPage, /personIdChanged/, "the dedicated clarification route refreshes when the active care recipient changes");
+const careInformationPage = fs.readFileSync("src/app/workspace/care-continuity/page.tsx", "utf8");
+assert.match(careInformationPage, /const CareResponsibilitiesPanel = dynamic/);
+assert.match(careInformationPage, /const MedicationContinuityPanel = dynamic/);
 assert.match(workspace, /setRecordHistoryOpen\(event\.currentTarget\.open\)/, "record history loading follows its own disclosure");
 assert.match(workspace, /solenos\.workspace\.first-care-ready/, "first validated care readiness must be measurable");
 assert.match(workspace, /solenos\.journey\.landing-to-first-care/, "landing-to-care readiness must be measurable");
