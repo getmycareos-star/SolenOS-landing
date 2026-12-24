@@ -10,6 +10,9 @@ const clarificationView = fs.readFileSync("src/app/workspace/care-continuity/cla
 const followUpsView = fs.readFileSync("src/app/workspace/open-loops/page.tsx", "utf8");
 const styles = fs.readFileSync("src/app/workspace/experience-design-system-v2.css", "utf8");
 const currentUnderstanding = fs.readFileSync("src/components/mvp-workspace/LCRCurrentUnderstanding.tsx", "utf8");
+const careRecordOverview = fs.readFileSync("src/components/app-shell/CareRecordOverview.tsx", "utf8");
+const evidenceReview = fs.readFileSync("src/components/EvidenceReviewPanel.tsx", "utf8");
+const integrityPanel = fs.readFileSync("src/components/CareContinuityIntegrityPanel.tsx", "utf8");
 
 for (const id of ["current-understanding", "care-history", "changes", "clarification", "follow-ups"]) {
   assert.match(navigation, new RegExp(`id: "${id}"`), `question navigation includes ${id}`);
@@ -53,5 +56,14 @@ assert.match(currentUnderstanding, /recorded_by_caregiver_id/);
 assert.match(currentUnderstanding, /Saved by: \{item\.recorded_by_caregiver_id/);
 assert.match(currentUnderstanding, /Shared by: \{item\.reported_by_caregiver_id/);
 assert.doesNotMatch(currentUnderstanding, /reported_by_caregiver_id \? "another caregiver" : caregiverSafeGeneratedText\(item\.source_label\)/);
+
+assert.match(careRecordOverview, /Shared by: \{caregiverSafeGeneratedText\(item\.reported_by_label\)/);
+assert.match(careRecordOverview, /Saved by: \{item\.recorded_by_caregiver_id/);
+assert.match(careRecordOverview, /Source: \{caregiverSafeGeneratedText\(item\.source_label\)/);
+assert.doesNotMatch(careRecordOverview, /Shared by: \{caregiverSafeGeneratedText\(item\.source_label\)/);
+assert.match(evidenceReview, /Shared by[\s\S]{0,250}selected\.reported_by_label/);
+assert.match(evidenceReview, /Added by[\s\S]{0,250}selected\.uploaded_by_caregiver_id/);
+assert.match(integrityPanel, /Shared by: \{caregiverSafeGeneratedText\(item\.reported_by_label\)/);
+assert.match(integrityPanel, /Source: \{caregiverSafeGeneratedText\(item\.source_label\)/);
 
 console.log("LCR question-view contract passed: five shared destinations, dedicated current/history/changes/clarification/follow-up views, responsive navigation, source-preserving history, and explicit uncertainty/conflict review.");
