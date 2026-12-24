@@ -2668,11 +2668,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
           {careConflicts.length > 0 && (
             <p className="lcr-entry-status">
               <strong>Reports that do not match:</strong> {caregiverSafeAssistantText(careConflicts[0].title) || "Care reports"} · {careConflicts.length} unresolved {careConflicts.length === 1 ? "disagreement is" : "disagreements are"} recorded. SolenOS has not treated one report as the final answer.{" "}
-              {viewMode === "today" ? (
-                <Link href="/workspace/care-continuity#lcr-conflict-review">Review both reports</Link>
-              ) : (
-                <a href="#lcr-conflict-review">Review both reports</a>
-              )}
+              <Link href="/workspace/care-continuity/clarification">Review both reports</Link>
             </p>
           )}
           {otherUncertainties.length > 0 && (
@@ -2769,6 +2765,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
           ) : (
             <RecordState kind="period-empty" title="No recent changes recorded" description="Recorded changes will appear here as the care record is updated." />
           )}
+          <Link href="/workspace/care-continuity/changes" className="lcr-text-action">See all recorded changes <span aria-hidden="true">→</span></Link>
         </div>
         {viewMode === "today" && <div className="lcr-today-activity-slot">{todayActivity}</div>}
         {viewMode === "today" && <div className="lcr-today-quick-actions-slot">{todayQuickActions}</div>}
