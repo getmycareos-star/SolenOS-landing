@@ -38,7 +38,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
   const [receipt, setReceipt] = useState<SaveReceipt | null>(null);
   const [reviewAnalysisId, setReviewAnalysisId] = useState<string | null>(null);
   const [duplicateNotice, setDuplicateNotice] = useState("");
-  const [duplicateMatches, setDuplicateMatches] = useState<Array<{ event_id: string; recorded_at: string | null; match_type: string }>>([]);
+  const [duplicateMatches, setDuplicateMatches] = useState<Array<{ event_id: string; recorded_at: string | null; match_type: string; preview?: string }>>([]);
   const [duplicateCheckReport, setDuplicateCheckReport] = useState<string | null>(null);
   const [duplicateAcknowledged, setDuplicateAcknowledged] = useState(false);
   const [duplicateHistoryTruncated, setDuplicateHistoryTruncated] = useState(false);
@@ -334,7 +334,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       setError("");
       try {
         const duplicateResult = await postJSON("/daily-care/duplicate-check", { notes: report }) as {
-          matches?: Array<{ event_id: string; recorded_at: string | null; match_type: string }>;
+          matches?: Array<{ event_id: string; recorded_at: string | null; match_type: string; preview?: string }>;
           history_truncated?: boolean;
         };
         const matches = Array.isArray(duplicateResult.matches) ? duplicateResult.matches : [];
@@ -612,6 +612,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
               <li key={match.event_id}>
                 {match.match_type === "same_wording" ? "Same wording" : "Similar wording"}
                 {match.recorded_at ? ` — saved ${new Date(match.recorded_at).toLocaleString()}` : ""}
+                {match.preview ? <span style={{ display: "block", marginTop: 3, color: "var(--theme-panel-muted)", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>“{match.preview}”</span> : null}
               </li>
             ))}
           </ul>
