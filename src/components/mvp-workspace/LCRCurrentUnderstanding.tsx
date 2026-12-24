@@ -985,11 +985,14 @@ const CAREGIVER_LABELS: Record<string, string> = {
   fluctuating: "Changing over time",
   missing: "Not recorded",
   unverified: "Not confirmed",
-  uncertain: "Still unclear",
-  caregiver_reported: "Reported by a caregiver",
+  uncertain: "Not yet clear",
+  caregiver_reported: "Reported",
   reported: "Reported",
   observed: "Observed",
+  verified: "Confirmed by another saved source",
   confirmed: "Confirmed",
+  inferred: "Suggested by saved information",
+  conflicting: "Reports do not match",
   disputed: "Reports do not match",
   needs_clarification: "Needs checking",
   awaiting_confirmation: "Needs review",
@@ -997,7 +1000,8 @@ const CAREGIVER_LABELS: Record<string, string> = {
   inconclusive: "Could not be confirmed",
   accepted: "Reviewed",
   rejected: "Not supported",
-  superseded: "Replaced by a newer review",
+  corrected: "Updated after correction",
+  superseded: "Replaced by newer information",
   active: "Current",
   inactive: "No longer current",
   emergence: "First recorded",
@@ -2112,7 +2116,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
       <div className="lcr-section-heading">
         <div>
           <p className="lcr-eyebrow">YOUR CARE</p>
-          <h2 id="lcr-current-understanding-heading">{viewMode === "today" ? "What we know about their care" : "Your Care Record"}</h2>
+          <h2 id="lcr-current-understanding-heading">What we know about their care</h2>
           <p className="lcr-record-introduction">This record reflects the care information saved here. It may not include everything happening in care.</p>
         </div>
         <button type="button" className="lcr-text-action" onClick={() => void refreshWholeRecord()} disabled={loading || refreshing || assessmentLoading} aria-label="Refresh care summary">
