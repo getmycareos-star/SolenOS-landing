@@ -310,6 +310,12 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
 
   async function saveUpdate() {
     if (saving || !report.trim()) return;
+    const personId = getPersonId();
+    const caregiverId = getCaregiverId();
+    if (!personId || !caregiverId) {
+      setError("We couldn’t confirm which Care Record to use. Please reopen SolenOS and try again.");
+      return;
+    }
     const normalizedForDuplicateCheck = report.trim().replace(/\\s+/g, " ").toLocaleLowerCase();
     if (
       typeof navigator !== "undefined"
@@ -337,13 +343,6 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       }
       setSaving(false);
     }
-    const personId = getPersonId();
-    const caregiverId = getCaregiverId();
-    if (!personId || !caregiverId) {
-      setError("We couldn’t confirm which Care Record to use. Please reopen SolenOS and try again.");
-      return;
-    }
-
     const idempotencyKey = requestKey ?? crypto.randomUUID();
     pendingQueueIdempotencyKey.current = idempotencyKey;
     setRequestKey(idempotencyKey);
