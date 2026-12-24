@@ -427,7 +427,7 @@ try {
             ...(rendered.caregiverLanguageLeaks.length
               ? [{ kind: "caregiver_language_leak", terms: rendered.caregiverLanguageLeaks }]
               : []),
-            ...(routePath === "/workspace/handoffs" && rendered.handoffsHeading !== "Care handoffs"
+            ...(routePath === "/workspace/handoffs" && rendered.handoffsHeading !== "Handoffs"
               ? [{ kind: "missing_handoffs_heading", actual: rendered.handoffsHeading }]
               : []),
             ...apiFailures.map((item) => ({ kind: "api_error", ...item })),
