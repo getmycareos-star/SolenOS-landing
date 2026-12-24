@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { postJSON, getJSON, getPersonId, getCaregiverId } from '@/api/client';
+import CaptureAnalysisReview from "./CaptureAnalysisReview";
 import { useCameraPermission } from '@/lib/permissions/useCameraPermission';
 import { compressImage, dataURLtoFile } from '@/lib/imageCompression';
 import { extractAttachedDocument } from '@/components/mvp-workspace/capture/extract-attached';
@@ -78,6 +79,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
     analysisId: string | null;
     recordedAt: string | null;
   } | null>(null);
+  const [sourceAttributionReviewOpen, setSourceAttributionReviewOpen] = useState(false);
   const [changeIntelligenceStatus, setChangeIntelligenceStatus] = useState<string | null>(null);
   const [careContinuityExecution, setCareContinuityExecution] = useState<{
     stages?: Record<string, string>;
@@ -1090,6 +1092,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
           ? data.care_continuity_execution
           : null,
       );
+      setSourceAttributionReviewOpen(false);
       setQwenAnalysis({
         status: typeof data?.qwen_extraction_status === 'string' ? data.qwen_extraction_status : 'not_reported',
         processingStatus: typeof data?.qwen_processing_status === 'string'
@@ -1594,6 +1597,26 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
           <p role="status" style={{ fontSize: 'calc(12px * var(--solenos-text-scale, 1))', color: 'var(--text-secondary)', marginBottom: '8px' }}>
             These suggested details have not been added to your Care Record. Check or correct them before you use them.
           </p>
+          {qwenAnalysis.analysisId ? (
+            <div style={{ marginBottom: 12 }}>
+              <button
+                type="button"
+                onClick={() => setSourceAttributionReviewOpen((open) => !open)}
+                aria-expanded={sourceAttributionReviewOpen}
+                style={{ minHeight: 44, padding: "8px 12px" }}
+              >
+                {sourceAttributionReviewOpen ? "Close source details" : "Check who reported this and when it happened"}
+              </button>
+              {sourceAttributionReviewOpen ? (
+                <CaptureAnalysisReview
+                  analysisId={qwenAnalysis.analysisId}
+                  sourceAttributionOnly
+                  onClose={() => setSourceAttributionReviewOpen(false)}
+                  onReviewed={() => window.dispatchEvent(new Event("careRecordUpdated"))}
+                />
+              ) : null}
+            </div>
+          ) : null}
           {Array.isArray(qwenAnalysis.candidates?.observations) && qwenAnalysis.candidates.observations.length > 0 ? (
             <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
               {qwenAnalysis.candidates.observations.map((candidate: any, index: number) => {
