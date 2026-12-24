@@ -8,39 +8,68 @@ import ClarificationWorkflowPanel from "@/components/ClarificationWorkflowPanel"
 import ConflictResolutionPanel from "@/components/ConflictResolutionPanel";
 import EvidenceReviewPanel from "@/components/EvidenceReviewPanel";
 
+type CareFactForConflict = {
+  id: string;
+  title: string;
+  description?: string;
+  reported_by_label?: string | null;
+  occurred_at?: string | null;
+  reported_at?: string | null;
+  recorded_at?: string | null;
+  epistemic_status?: string | null;
+};
+
 export default function CareClarificationPage() {
   const [personId, setPersonId] = useState("");
-  const [careFacts, setCareFacts] = useState<Array<{
-    id: string; title: string; description?: string; reported_by_label?: string | null;
-    occurred_at?: string | null; reported_at?: string | null; recorded_at?: string | null;
-    epistemic_status?: string | null;
-  }>>([]);
+  const [careFacts, setCareFacts] = useState<CareFactForConflict[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
-    void ensureAnonymousSession().then((session) => {
-      if (!active) return;
-      if (!session.person?.id) throw new Error("Care record unavailable");
-      setPersonId(session.person.id);
-      void getJSON("/care-continuity/current-care?limit_per_source=50&source=assertions").then((result: unknown) => {
-        if (!active || !result || typeof result !== "object") return;
-        const projection = result as { person_id?: unknown; items?: unknown };
-        if (projection.person_id !== session.person.id || !Array.isArray(projection.items)) return;
-        const validItems = projection.items.filter((item): item is NonNullable<typeof item> & { id: string; title: string } =>
-          Boolean(item && typeof item === "object" && typeof (item as { id?: unknown }).id === "string" && typeof (item as { title?: unknown }).title === "string")
-        );
-        setCareFacts(validItems);
-      }).catch(() => {
-        if (active) setCareFacts([]);
-      });
-    }).catch(() => {
-      if (active) setError("Saved care questions could not be opened. Check your connection and try again.");
-    }).finally(() => {
-      if (active) setLoading(false);
-    });
-    return () => { active = false; };
+    let requestSequence = 0;
+    const load = async () => {
+      const request = ++requestSequence;
+      const isCurrent = () => active && request === requestSequence;
+      setLoading(true);
+      setError("");
+      setPersonId("");
+      setCareFacts([]);
+      try {
+        const session = await ensureAnonymousSession();
+        if (!isCurrent()) return;
+        if (!session.person?.id) throw new Error("Care record unavailable");
+        const currentPersonId = session.person.id;
+        setPersonId(currentPersonId);
+        try {
+          const result = await getJSON("/care-continuity/current-care?limit_per_source=50&source=assertions") as unknown;
+          if (!isCurrent() || !result || typeof result !== "object") return;
+          const projection = result as { person_id?: unknown; items?: unknown };
+          if (projection.person_id !== currentPersonId || !Array.isArray(projection.items)) {
+            throw new Error("The saved reports did not match the active care record.");
+          }
+          const validItems = projection.items.filter((item): item is CareFactForConflict => {
+            if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+            const record = item as Record<string, unknown>;
+            return typeof record.id === "string" && typeof record.title === "string";
+          });
+          setCareFacts(validItems);
+        } catch {
+          if (isCurrent()) setCareFacts([]);
+        }
+      } catch {
+        if (isCurrent()) setError("Saved care questions could not be opened. Check your connection and try again.");
+      } finally {
+        if (isCurrent()) setLoading(false);
+      }
+    };
+    void load();
+    window.addEventListener("personIdChanged", load);
+    return () => {
+      active = false;
+      requestSequence += 1;
+      window.removeEventListener("personIdChanged", load);
+    };
   }, []);
 
   return (
