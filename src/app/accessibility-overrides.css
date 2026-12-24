@@ -151,6 +151,29 @@ a, button, input, select, textarea, label, summary { -webkit-tap-highlight-color
   align-items: center;
   font-family: var(--font-solenos-sans, Arial, sans-serif);
 }
+
+/* When opened, the panel joins the header's normal flow and pushes care content
+   down instead of covering the caregiver's current view. */
+.solenos-chat-topbar:has(.solenos-display-preferences.is-open) {
+  flex-wrap: wrap;
+}
+.solenos-display-preferences.is-open {
+  flex: 1 1 100%;
+  flex-direction: column;
+  align-items: stretch;
+  order: 99;
+}
+.solenos-display-preferences.is-open .solenos-display-trigger {
+  align-self: flex-end;
+}
+.solenos-display-preferences.is-open .solenos-display-panel {
+  position: static;
+  width: 100%;
+  max-width: 100%;
+  max-height: min(45dvh, 24rem);
+  margin-top: 8px;
+  box-shadow: none;
+}
 .solenos-display-trigger {
   display: inline-flex;
   align-items: center;
