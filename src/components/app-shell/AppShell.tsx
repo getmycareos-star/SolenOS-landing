@@ -13,6 +13,7 @@ import { caregiverSafeErrorMessage } from "@/lib/caregiver-language";
 import { ensureClientInteractionSessionId } from "@/lib/care-identity/durable-care-key";
 import { clearDurableWriteQueue } from "@/lib/offline-sync/durable-write-queue";
 import { WorkspaceMoreMenu, type WorkspaceAction } from "@/components/mvp-workspace/WorkspaceMoreMenu";
+import { GlobalDisplayPreferences } from "@/components/accessibility/GlobalDisplayPreferences";
 
 const CareRecordOverview = dynamic(
   () => import("@/components/app-shell/CareRecordOverview").then((module) => module.CareRecordOverview),
@@ -544,6 +545,7 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
               <span className="solenos-notification-count" aria-hidden="true">{unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}</span>
             )}
           </Link>
+          <GlobalDisplayPreferences />
           {pathname === "/workspace" && (
             <WorkspaceMoreMenu
               onAction={(action) => void handleWorkspaceAction(action)}
