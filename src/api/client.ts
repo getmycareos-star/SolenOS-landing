@@ -153,7 +153,7 @@ function createSessionRevocationMarker(): string {
 }
 
 export type AnonymousSession = {
-  session_id?: string;
+  session_id: string;
   person: { id: string; name: string; date_of_birth: string | null };
   caregiver: { id: string; name: string; relationship: string };
   access_token?: string;
@@ -828,7 +828,7 @@ async function refreshSessionAfterUnauthorized(previousToken: string): Promise<s
         headers: { Authorization: `Bearer ${currentToken || previousToken}` },
       });
       const refreshed = await handleResponse(response) as {
-        person_id: string; caregiver_id: string; access_token?: string; expires_at: string;
+        session_id: string; person_id: string; caregiver_id: string; access_token?: string; expires_at: string;
         auth_mode?: "bearer" | "http_only_cookie";
       };
       if (refreshed.person_id !== personId || refreshed.caregiver_id !== caregiverId ||
