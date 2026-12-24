@@ -50,6 +50,9 @@ jobs:
       - name: Verify shared first-use orientation and consent contract
         run: npm run verify:first-use-orientation
 
+      - name: Verify five-question Living Care Record navigation and provenance UI
+        run: npm run verify:lcr-question-views
+
       - name: Verify production telemetry cannot fall back to process memory
         run: npm run verify:telemetry-production-fail-closed
       - name: Export frontend API call-site inventory
