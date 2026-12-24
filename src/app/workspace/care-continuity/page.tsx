@@ -89,11 +89,11 @@ function WorkspacePageInner() {
 
         <section className="care-information-directory" aria-labelledby="care-information-directory-heading">
           <div className="care-information-directory__intro">
-            <h2 id="care-information-directory-heading">Explore care information</h2>
-            <p>Each area has a different purpose. Your saved care information stays connected across these views.</p>
+            <h2 id="care-information-directory-heading">Start with a question</h2>
+            <p>Choose what you need to understand. These five views all use the same saved care record.</p>
           </div>
           <nav className="care-information-directory__grid" aria-label="Care information sections">
-            {CARE_INFORMATION_NAVIGATION.map((item) => {
+            {PRIMARY_CARE_INFORMATION_NAVIGATION.map((item) => {
               const Icon = item.icon;
               return (
                 <Link
@@ -113,6 +113,25 @@ function WorkspacePageInner() {
               );
             })}
           </nav>
+          <details className="care-information-more-tools">
+            <summary>Other care tools</summary>
+            <p>Use these when you need a specific document, appointment, reminder or handoff.</p>
+            <nav aria-label="Other care tools" className="care-information-directory__grid">
+              {CARE_INFORMATION_NAVIGATION.filter((item) => ["documents", "appointments", "reminders", "care-sharing"].includes(item.id)).map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link key={item.id} href={item.href} className="care-information-directory__link">
+                    <span className="care-information-directory__icon" aria-hidden="true"><Icon size={19} /></span>
+                    <span className="care-information-directory__copy">
+                      <strong>{item.label}</strong>
+                      <span>{item.description}</span>
+                    </span>
+                    <span className="care-information-directory__arrow" aria-hidden="true">→</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          </details>
         </section>
         <section className="lcr-current-fact lcr-companion-entry" aria-labelledby="lcr-companion-entry-heading">
           <div>
