@@ -39,6 +39,7 @@ assert.match(dailyCare, /StructuredDailyCapture/, "Daily Care retains its struct
 assert.match(structuredDailyCapture, /Who first noticed or reported this\?/);
 assert.match(structuredDailyCapture, /reporter_kind: reporterKind/);
 assert.match(structuredDailyCapture, /reporter_label: reporterLabel\.trim\(\) \|\| null/);
+assert.match(structuredDailyCapture, /setReporterKind\("unsure"\);\s*setReporterLabel\("\");/);
 assert.match(structuredDailyCapture, /The person saving this update is recorded separately/);
 assert.match(naturalLanguageCapture, /reporter_kind: reporterKind/);
 assert.match(naturalLanguageCapture, /reporter_label: reporterLabel\.trim\(\) \|\| null/);
