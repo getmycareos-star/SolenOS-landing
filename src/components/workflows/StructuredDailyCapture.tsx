@@ -2765,6 +2765,8 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
             onClick={handleSubmit}
             disabled={
               submittingMutation ||
+              submitting ||
+              structuredDuplicateMatches.length > 0 ||
               (mode === "medicine" && form.medications.length === 0) ||
               (mode === "measurement" && form.vitals.length === 0) ||
               ((mode === "something" || mode === "note") && !form.notes.trim())
@@ -2779,7 +2781,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
               cursor: submittingMutation ? 'default' : 'pointer' 
             }}
           >
-            {submittingMutation ? 'Saving…' : 'Save to care record'}
+            {submittingMutation ? 'Saving…' : submitting ? 'Checking earlier updates…' : 'Save to care record'}
           </button>
         </div>
       </div>
