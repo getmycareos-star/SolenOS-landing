@@ -185,8 +185,8 @@ export function TodayRecentActivity() {
     <section className={styles.activityPanel} aria-labelledby="today-recent-activity-title">
       <div className={styles.activityHeading}>
         <div>
-          <h2 id="today-recent-activity-title">Since your last visit</h2>
-          <p>New care updates and documents saved to this record.</p>
+          <h2 id="today-recent-activity-title">New since your last visit</h2>
+          <p>New notes and documents added to the record. Changes in care are summarized above.</p>
         </div>
       </div>
 
