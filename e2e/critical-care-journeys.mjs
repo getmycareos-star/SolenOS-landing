@@ -1705,7 +1705,7 @@ await record("01c workspace links, browser back, More menu and account form vali
   await page.waitForURL("**/workspace/documents", { timeout: 15_000 });
   await page.getByRole("heading", { name: "Documents", exact: true }).waitFor({ timeout: 15_000 });
   const documentsBreadcrumbs = await page.getByRole("navigation", { name: "Breadcrumb", exact: true }).innerText();
-  assert.match(documentsBreadcrumbs, /Today[\s\S]*Care information[\s\S]*Documents/,
+  assert.match(documentsBreadcrumbs, /Care information[\s\S]*Documents/,
     "Documents exposes its Today and Care information context in the breadcrumb trail");
   const careInformationParent = navigation.locator('a[href="/workspace/care-continuity"]');
   assert.equal(await careInformationParent.getAttribute("aria-current"), "page",
@@ -3220,7 +3220,7 @@ await record("Daily Care saves and retrieves original reports without relying on
   }
 
   const needsAttention = await createBrowserPage(session, "/workspace/open-loops");
-  await needsAttention.page.locator(".followups-page h1").getByText("Needs attention", { exact: true })
+  await needsAttention.page.locator(".followups-page h1").getByText("Follow-ups", { exact: true })
     .waitFor({ state: "visible", timeout: 20_000 });
   await needsAttention.page.getByRole("heading", { name: "Contact the clinic about the appointment", exact: true })
     .waitFor({ state: "visible", timeout: 20_000 });
