@@ -44,6 +44,7 @@ type CareEvent = {
   source_type?: string | null;
   source_label?: string | null;
   reported_by_label?: string | null;
+  reported_by_caregiver_id?: string | null;
   target_type?: string | null;
   target_id?: string | null;
   original_text?: string | null;
@@ -883,7 +884,8 @@ export default function TimelinePage() {
                             <dt>When it was saved</dt><dd>{formatDateTime(event.recorded_at)}</dd>
                             <dt>What is known</dt><dd>{caregiverStatusLabel(event.status) || caregiverInformationLabel(event.status) || "Not recorded"}</dd>
                             <dt>How the date was described</dt><dd>{caregiverStatusLabel(event.time_provenance) || "Not recorded"}</dd>
-                            <dt>{event.reported_by_label ? "Reported by" : "Added by"}</dt><dd>{caregiverSafeAssistantText(event.reported_by_label) || (event.created_by_caregiver_id ? "Caregiver" : "Not recorded")}</dd>
+                            <dt>Reported by</dt><dd>{caregiverSafeAssistantText(event.reported_by_label) || (event.reported_by_caregiver_id ? "Caregiver identity recorded" : "Not recorded")}</dd>
+                            <dt>Added by</dt><dd>{event.created_by_caregiver_id ? "Caregiver identity recorded" : "Not recorded"}</dd>
                             {event.source_label && <><dt>Source</dt><dd>{caregiverSafeAssistantText(event.source_label) || "Source not recorded"}</dd></>}
                             <dt>Type of update</dt><dd>{event.source_type === "correction" ? "Correction" : event.source_type === "evidence" ? "Document" : event.source_type === "appointment" ? "Appointment" : event.source_type === "professional" ? "Healthcare professional" : event.created_by_caregiver_id ? "Caregiver" : "Care update"}</dd>
                             {event.source_type === "correction" && event.target_id && (
