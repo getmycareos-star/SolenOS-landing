@@ -69,9 +69,31 @@ function displaySourceTime(value?: string | null, precision?: string | null, sou
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return precision === "date"
-    ? new Intl.DateTimeFormat(undefined, { timeZone: sourceTimezone || undefined, year: "numeric", month: "short", day: "numeric" }).format(date)
-    : date.toLocaleString();
+  if (precision === "date") {
+    if (!sourceTimezone) return "Date recorded (time zone unavailable)";
+    try {
+      return new Intl.DateTimeFormat(undefined, {
+        timeZone: sourceTimezone,
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      }).format(date);
+    } catch {
+      return "Date recorded (time zone unavailable)";
+    }
+  }
+  if (sourceTimezone) {
+    try {
+      return new Intl.DateTimeFormat(undefined, {
+        timeZone: sourceTimezone,
+        dateStyle: "medium",
+        timeStyle: "short",
+      }).format(date);
+    } catch {
+      return "Recorded time (time zone unavailable)";
+    }
+  }
+  return date.toLocaleString();
 }
 
 export default function CaptureAnalysisReview({
