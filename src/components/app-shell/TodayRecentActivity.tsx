@@ -158,8 +158,8 @@ export function TodayRecentActivity() {
 
           {result.follow_ups.length > 0 && (
             <div className={styles.followUpBlock}>
-              <h3>Follow-ups to check</h3>
-              <p>These items are still waiting for an update.</p>
+              <h3>A few follow-ups to check</h3>
+              <p>These items changed since your last visit and still need an update.</p>
               <ul className={styles.followUpList}>
                 {result.follow_ups.slice(0, 3).map((item) => (
                   <li key={item.id}>
@@ -168,6 +168,7 @@ export function TodayRecentActivity() {
                   </li>
                 ))}
               </ul>
+              <Link className={styles.followUpSeeAll} href="/workspace/open-loops">See all follow-ups</Link>
             </div>
           )}
 
