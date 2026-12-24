@@ -1,0 +1,14 @@
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+const css = readFileSync("src/app/landing.css", "utf8");
+const svg = readFileSync("public/images/hero-caregiving-fallback.svg", "utf8");
+const rules = [...css.matchAll(/\.editorial-landing \.el-hero-photo\s*\{/g)];
+assert.equal(rules.length, 6, "Expected one base hero rule and five responsive sizing overrides.");
+assert.match(css, /background-color:\s*#dfe2d8/);
+assert.match(css, /url\("\/images\/hero-caregiving-fallback\.svg"\)/);
+assert.match(css, /photo-1576765608866-5b51046452b5/);
+assert.match(svg, /<svg[\s>]/);
+assert.match(svg, /<title/);
+assert.match(svg, /<desc/);
+assert.ok(svg.length > 2500);
+console.log("PASS: hero source layering, local fallback asset, accessibility metadata and responsive overrides.");

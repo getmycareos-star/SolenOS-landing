@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1100" role="img" aria-labelledby="title desc">
+<title id="title">A family caregiver sharing a quiet moment with an older relative</title>
+<desc id="desc">A warm editorial illustration of an adult daughter sitting beside her older mother at home.</desc>
+<defs>
+<linearGradient id="wall" x2="1" y2="1"><stop stop-color="#e9e7dc"/><stop offset="1" stop-color="#c9d2c4"/></linearGradient>
+<linearGradient id="sofa" x2="0" y2="1"><stop stop-color="#8c9b83"/><stop offset="1" stop-color="#586b5c"/></linearGradient>
+<linearGradient id="skin" x2="0" y2="1"><stop stop-color="#dcae8c"/><stop offset="1" stop-color="#b77f65"/></linearGradient>
+<linearGradient id="dress" x2="0" y2="1"><stop stop-color="#718576"/><stop offset="1" stop-color="#455b50"/></linearGradient>
+<filter id="soft"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<rect width="1600" height="1100" fill="url(#wall)"/><circle cx="1320" cy="170" r="240" fill="#f7f1df" opacity=".62"/>
+<path d="M0 760Q360 680 690 760T1600 730V1100H0Z" fill="#d8d5c9"/>
+<g opacity=".42" filter="url(#soft)"><ellipse cx="820" cy="930" rx="520" ry="95" fill="#566255"/></g>
+<rect x="170" y="120" width="360" height="430" rx="12" fill="#f6f3e9"/><rect x="192" y="142" width="316" height="386" rx="5" fill="#b7c6b7"/>
+<path d="M350 142V528M192 335H508" stroke="#f5f0e4" stroke-width="18"/><path d="M205 515Q250 420 300 470T400 450T495 510V528H205Z" fill="#82977f" opacity=".75"/>
+<rect x="1090" y="180" width="320" height="390" rx="10" fill="#e9e3d4"/><path d="M1120 535Q1170 390 1235 440T1375 415V550H1120Z" fill="#91a18a"/>
+<path d="M0 810Q220 720 480 790L560 1100H0Z" fill="#a8b39f"/><path d="M1600 790Q1360 710 1120 790L1050 1100H1600Z" fill="#a8b39f"/>
+<path d="M300 700Q320 620 420 615H1190Q1280 620 1300 710L1350 1100H250Z" fill="url(#sofa)"/><path d="M340 735Q800 680 1260 735L1290 940Q800 1000 310 940Z" fill="#9baa91"/>
+<path d="M650 700Q650 575 740 530Q830 480 930 540Q1000 590 1000 720L1040 980H610Z" fill="#c4b9a7"/>
+<path d="M710 570Q675 470 740 385Q805 300 900 355Q980 405 955 510L930 620H725Z" fill="url(#skin)"/>
+<path d="M705 450Q690 335 795 285Q900 250 963 345Q975 385 944 425Q930 360 880 350Q820 395 750 390Z" fill="#d8d4c8"/>
+<path d="M750 470Q775 455 800 470M875 465Q900 450 922 465" stroke="#66564c" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M825 500Q850 515 875 495" stroke="#9a5f53" stroke-width="8" fill="none" stroke-linecap="round"/>
+<path d="M730 610Q830 665 960 600" stroke="#e7d8c6" stroke-width="18" fill="none"/>
+<path d="M980 720Q990 610 1080 555Q1170 505 1250 580Q1310 640 1285 790L1240 1020H940Z" fill="url(#dress)"/>
+<path d="M1035 565Q1015 455 1085 375Q1150 300 1240 350Q1310 395 1290 500L1255 620H1070Z" fill="url(#skin)"/>
+<path d="M1035 470Q1010 350 1110 295Q1230 240 1300 350Q1320 405 1280 460Q1260 365 1190 350Q1125 405 1065 400Z" fill="#51463f"/>
+<path d="M1080 480Q1105 465 1128 480M1200 475Q1222 462 1245 478" stroke="#55453e" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M1140 515Q1170 530 1198 510" stroke="#985e52" stroke-width="8" fill="none" stroke-linecap="round"/>
+<path d="M1000 700Q930 675 890 720Q850 760 815 740" stroke="#d2a183" stroke-width="42" fill="none" stroke-linecap="round"/><path d="M810 740Q780 730 765 750" stroke="#d2a183" stroke-width="32" fill="none" stroke-linecap="round"/>
+<path d="M0 0H1600V1100H0Z" fill="none" stroke="#f8f6f0" stroke-width="26" opacity=".6"/>
+</svg>

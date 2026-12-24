@@ -36,7 +36,18 @@
 .editorial-landing .el-hero h1 { font-size: clamp(2.15rem, 4.25vw, 3.7rem); margin: 1rem 0 1.3rem; max-width: 590px; }
 .editorial-landing .el-hero h1 em { color: var(--el-sage); font-weight: 400; }
 .editorial-landing .el-hero-copy > p:not(.el-kicker) { font-size: .86rem; margin: 1.1rem 0 1.35rem; }
-.editorial-landing .el-hero-photo { position: relative; min-height: 470px; background: linear-gradient(90deg, #eef0e8 0%, rgba(233,242,241,.12) 24%, transparent 45%), url("https://images.unsplash.com/photo-1576765608866-5b51046452b5?auto=format&fit=crop&w=1600&q=85") center 35%/cover no-repeat; }
+.editorial-landing .el-hero-photo {
+  position: relative;
+  min-height: 470px;
+  background-color: #dfe2d8;
+  background-image:
+    linear-gradient(90deg, #eef0e8 0%, rgba(233,242,241,.12) 24%, transparent 45%),
+    url("https://images.unsplash.com/photo-1576765608866-5b51046452b5?auto=format&fit=crop&w=1600&q=85"),
+    url("/images/hero-caregiving-fallback.svg");
+  background-position: center, center 35%, center;
+  background-size: cover, cover, cover;
+  background-repeat: no-repeat;
+}
 .editorial-landing .el-photo-caption { position: absolute; right: 1.4rem; bottom: 1.2rem; color: white; font: italic .8rem var(--font-solenos-serif, Georgia, serif); text-shadow: 0 1px 8px #333; }
 .editorial-landing .el-burden { display: grid; grid-template-columns: .88fr 1.12fr; background: var(--el-dark); color: #f7f5ef; min-height: 350px; }
 .editorial-landing .el-burden-copy { padding: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 6vw, 5rem); align-self: center; }
@@ -276,13 +287,7 @@
   font-size: clamp(1.1rem, 1.5vw, 1.3rem);
   line-height: 1.65;
 }
-.editorial-landing .el-hero-photo {
-  min-height: 610px;
-  background-color: #dfe2d8;
-  background-image: linear-gradient(0deg, rgba(23,26,24,.22), transparent 36%), url("https://images.unsplash.com/photo-1576765608866-5b51046452b5?auto=format&fit=crop&w=1600&q=85");
-  background-position: center;
-  background-size: cover;
-}
+/* Hero image source and layering are defined once in the base rule. */
 .editorial-landing .el-photo-caption {
   right: 2rem;
   bottom: 2rem;

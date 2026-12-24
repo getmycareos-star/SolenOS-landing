@@ -287,7 +287,8 @@
     "verify:product-learning-capture": "tsx scripts/verify-product-learning-capture.mts",
     "verify:medication-continuity": "tsx scripts/verify-medication-continuity.mts",
     "verify:runtime-error-reporting": "tsx scripts/verify-runtime-error-reporting.mts",
-    "verify:safety-intelligence-ui": "tsx scripts/verify-safety-intelligence-ui.mts"
+    "verify:safety-intelligence-ui": "tsx scripts/verify-safety-intelligence-ui.mts",
+    "verify:landing-hero-image": "node scripts/verify-landing-hero-image.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-polly": "^3.1100.0",
