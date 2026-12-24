@@ -248,3 +248,20 @@
     margin-top: 0.8rem;
   }
 }
+
+.followUpSeeAll {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 0.35rem;
+  color: var(--sn-forest, #31513a);
+  font-size: calc(0.86rem * var(--solenos-text-scale, 1));
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.followUpSeeAll:focus-visible {
+  outline: 3px solid var(--sn-focus, #456b4e);
+  outline-offset: 3px;
+}
