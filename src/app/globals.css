@@ -798,11 +798,10 @@ body {
 
 /* Floating action — add reality, not ask an assistant */
 .care-reality-fab {
-  position: fixed;
-  right: max(1rem, env(safe-area-inset-right));
-  bottom: max(1rem, env(safe-area-inset-bottom));
-  z-index: 40;
+  position: relative;
+  z-index: auto;
   display: inline-flex;
+  margin: 0.75rem 0;
   align-items: center;
   gap: 0.45rem;
   appearance: none;
