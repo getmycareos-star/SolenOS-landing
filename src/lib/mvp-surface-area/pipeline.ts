@@ -5,7 +5,6 @@ import {
 } from "./contract-constants";
 import { buildAhaMomentView } from "./aha-moment";
 import { buildContinuityHomeView, buildPostEntryBehavior } from "./continuity-home";
-import { recordMvpVisit } from "./store";
 import type { MvpSurfaceAreaLayer, ProcessMvpSurfaceInput, PrioritySurfaceItem } from "./types";
 
 export function resolveMvpSystemState(
@@ -115,8 +114,6 @@ export function processMvpSurfaceArea(input: ProcessMvpSurfaceInput): MvpSurface
       event_ids: [],
     });
   }
-
-  recordMvpVisit(input.caregiver_id, eventCount, unresolved);
 
   return {
     system_state: systemState,
