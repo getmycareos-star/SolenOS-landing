@@ -2789,8 +2789,8 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
             <RecordState kind="period-empty" title="No recent changes recorded" description="Recorded changes will appear here as the care record is updated." />
           )}
         </div>
-        {viewMode === "today" && todayActivity}
-        {viewMode === "today" && todayQuickActions}
+        {viewMode === "today" && <div className="lcr-today-activity-slot">{todayActivity}</div>}
+        {viewMode === "today" && <div className="lcr-today-quick-actions-slot">{todayQuickActions}</div>}
         <div className="lcr-first-screen-card lcr-first-screen-card--overview">
           <h3>Care overview</h3>
           {loading ? (
