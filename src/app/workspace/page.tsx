@@ -36,13 +36,25 @@ function WorkspaceHomeInner() {
   return (
     <div className="mobile-screen feature-page solenos-lcr-home">
       <FirstUseOrientation />
-      <header className="solenos-workspace-page-heading">
+      <header className="solenos-workspace-page-heading today-home-heading">
         <p className="solenos-home-eyebrow">TODAY</p>
         <h1>Today</h1>
-        <p>See what is happening today, what has changed and what may need your attention. Your saved care information stays connected as things change.</p>
-        <p><Link href="/workspace/care-continuity">View care information</Link></p>
-        <p><Link href="/workspace/daily-care">Add a care update</Link></p>
+        <p>See what has changed, what may need your attention, and where to go next.</p>
       </header>
+      <nav className="today-quick-actions" aria-label="Things you can do">
+        <Link className="today-quick-action today-quick-action--primary" href="/workspace/daily-care">
+          <span className="today-quick-action__title">Add a care update</span>
+          <span className="today-quick-action__description">Write down something that happened or something you noticed.</span>
+        </Link>
+        <Link className="today-quick-action" href="/workspace/documents">
+          <span className="today-quick-action__title">Find a document</span>
+          <span className="today-quick-action__description">Open a letter, report or other care document.</span>
+        </Link>
+        <Link className="today-quick-action" href="/workspace/companion">
+          <span className="today-quick-action__title">Ask about the care record</span>
+          <span className="today-quick-action__description">Ask the Care Assistant a question about saved care information.</span>
+        </Link>
+      </nav>
       <LCRCurrentUnderstanding showNextStep viewMode="today" />
       <UpcomingAppointmentSummary />
       {prompt && (
