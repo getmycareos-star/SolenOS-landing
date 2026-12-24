@@ -67,6 +67,7 @@ export default function CaptureAnalysisReview({
 }) {
   const [analysis, setAnalysis] = useState<CaptureAnalysisPayload | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [error, setError] = useState("");
   const [busyIndex, setBusyIndex] = useState<number | null>(null);
   const [drafts, setDrafts] = useState<Record<number, { subject: string; observation: string }>>({});
@@ -90,7 +91,7 @@ export default function CaptureAnalysisReview({
         if (active) setLoading(false);
       });
     return () => { active = false; };
-  }, [analysisId]);
+  }, [analysisId, loadAttempt]);
 
   async function review(index: number, decision: "accept" | "correct" | "reject") {
     const candidate = analysis?.candidates?.observations?.[index];
@@ -192,7 +193,12 @@ export default function CaptureAnalysisReview({
         These suggestions are not part of the care record until you accept them.
       </p>
       {loading ? <p role="status">Loading saved suggestions…</p> : null}
-      {error ? <p role="alert">{error}</p> : null}
+      {error ? (
+        <div role="alert">
+          <p>{error}</p>
+          <button type="button" onClick={() => setLoadAttempt((attempt) => attempt + 1)}>Try loading again</button>
+        </div>
+      ) : null}
       {analysis?.source && !loading && !error ? (
         <div style={{ background: "var(--surface-muted, var(--surface))", border: "1px solid var(--border)", borderRadius: 8, padding: 12, margin: "10px 0" }}>
           <strong>About the original update</strong>
@@ -256,7 +262,7 @@ export default function CaptureAnalysisReview({
               ) : <p>{draft.subject || "Not specified"}</p>}
             </div>
             <div style={{ marginBottom: 8 }}>
-              <strong>What was reported?</strong>
+              <strong>SolenOS understood this as</strong>
               {editingIndex === index ? (
                 <textarea
                   aria-label={`Suggested detail observation ${index + 1}`}
@@ -274,7 +280,7 @@ export default function CaptureAnalysisReview({
             </div>
             {candidate.source_quote ? (
               <blockquote style={{ margin: "8px 0", padding: "8px 12px", borderLeft: "3px solid var(--border)", color: "var(--text-secondary)", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
-                <strong>From your note</strong>
+                <strong>Original words from your update</strong>
                 <p style={{ margin: "4px 0 0" }}>{candidate.source_quote}</p>
               </blockquote>
             ) : (
