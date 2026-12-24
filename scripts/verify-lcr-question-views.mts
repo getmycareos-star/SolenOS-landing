@@ -19,6 +19,7 @@ for (const id of ["current-understanding", "care-history", "changes", "clarifica
 }
 assert.match(questionNav, /aria-label="Five views of the care record"/);
 assert.match(questionNav, /aria-current=\{active \? "page" : undefined\}/);
+assert.match(questionNav, /aria-label=\{item\.label\}/);
 assert.match(questionNav, /PRIMARY_CARE_INFORMATION_NAVIGATION\.map/);
 assert.match(questionNav, /hashchange/);
 
