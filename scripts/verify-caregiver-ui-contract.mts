@@ -322,4 +322,7 @@ assert.ok(captureReview.includes("Reported by:"), "the review must show availabl
 assert.ok(captureReview.includes("When it happened:"), "the review must distinguish event time from recording time");
 assert.ok(captureReview.includes("Added to SolenOS:"), "the review must show when the source was recorded");
 assert.ok(captureReview.includes("No separate event time was recorded"), "unknown event time must remain explicitly unknown");
+assert.ok(captureReview.includes("SolenOS understood this as"), "AI interpretation must not be labelled as the caregiver's own reported wording");
+assert.ok(captureReview.includes("Original words from your update"), "the exact caregiver source wording must remain separately visible");
+assert.ok(captureReview.includes("Try loading again"), "a failed review read must offer an in-place recovery action");
 console.log("Caregiver UI contract checks passed.");
