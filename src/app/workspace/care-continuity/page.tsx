@@ -11,7 +11,7 @@ import { LCRCurrentUnderstanding } from "@/components/mvp-workspace/LCRCurrentUn
 import CareResponsibilitiesPanel from "@/components/workflows/CareResponsibilitiesPanel";
 import { MedicationContinuityPanel } from "@/components/mvp-workspace/MedicationContinuityPanel";
 import "@/components/mvp-workspace/medication-continuity-panel.css";
-import { CARE_INFORMATION_NAVIGATION } from "@/lib/workspace-navigation";
+import { CARE_INFORMATION_NAVIGATION, PRIMARY_CARE_INFORMATION_NAVIGATION } from "@/lib/workspace-navigation";
 
 function formatLastUpdated(iso: string): string | null {
   const date = new Date(iso);
