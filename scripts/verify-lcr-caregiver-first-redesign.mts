@@ -111,7 +111,7 @@ assert.doesNotMatch(workspaceHome, /<CaregiverHandoverInbox \/>/, "the Home page
 assert.match(handoffs, /<CaregiverHandoverInbox(?:\s+key=\{scopeEpoch\})?\s*\/>/, "the handover inbox remains mounted within Care handoffs and resets with the active care scope");
 assert.doesNotMatch(workspaceMore, /HistoryDrawer/, "More does not contain care-history browsing");
 assert.match(careContinuity, /CARE_INFORMATION_NAVIGATION\.map/, "care-history and care-information destinations are discoverable together");
-assert.ok(navigation.includes('href: "/workspace/companion"') && navigation.includes('label: "Care Assistant"'), "Care Assistant remains a primary destination");
+assert.ok(navigation.includes('href: "/workspace/companion"') && navigation.includes('label: "Care Assistant"') && navigation.includes("support:"), "Care Assistant remains available as a distinct support destination");
 assert.ok(navigation.includes('href: "/workspace/daily-care"') && navigation.includes('label: "Add an update"'), "Add an update remains a primary destination");
 assert.match(currentUnderstanding, /evidenceReviewOpen \? <EvidenceReviewPanel personId={personId} \/>/, "evidence review mounts only when its own disclosure is opened");
 assert.match(currentUnderstanding, /claimAssessmentOpen \? <ClaimAssessmentPanel \/>/, "claim review mounts only when its own disclosure is opened");
