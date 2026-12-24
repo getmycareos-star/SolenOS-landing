@@ -7,7 +7,7 @@ import "./landing.css";
 export const metadata: Metadata = {
   title: "SolenOS — The care journey, remembered.",
   description:
-    "A Care Record for family caregivers. Keep care moments, changes and decisions together over time.",
+    "SolenOS helps family caregivers keep important care details together over time.",
 };
 
 const start = "/workspace?enter=1";
@@ -15,54 +15,68 @@ const start = "/workspace?enter=1";
 const careSteps = [
   {
     number: "01",
-    title: "Record a moment",
-    body: "Write down a change, concern, difficult night or detail you want to remember. Use your own words.",
+    title: "Write down what happened",
+    body: "Add a change, a concern or something you want to remember. Use your own words.",
   },
   {
     number: "02",
-    title: "Keep documents close",
-    body: "Keep appointment notes, care instructions and important documents alongside the care history.",
+    title: "Keep care documents together",
+    body: "Keep important care papers and appointment notes close to the care history.",
   },
   {
     number: "03",
-    title: "Keep the record accurate",
-    body: "Correct details when something changes. Earlier mistakes should not quietly become the accepted story.",
+    title: "Keep the details clear",
+    body: "Show who shared each detail and what still needs to be checked.",
   },
   {
     number: "04",
-    title: "See what has changed",
-    body: "Return to earlier information and review what is different, what is still unclear and what needs follow-up.",
+    title: "Look back at earlier events",
+    body: "Return to past notes and see what has changed over time.",
   },
   {
     number: "05",
-    title: "Ask about the record",
-    body: "Ask the Care Assistant about information saved in your Care Record. It should be clear when the record has no answer.",
+    title: "Find information again",
+    body: "Ask the Care Assistant about details saved in the care record. It should say when an answer is not there.",
   },
   {
     number: "06",
-    title: "Keep decisions connected",
-    body: "Keep track of what happened after a decision, including outcomes and questions that remain open.",
+    title: "Keep track of what happens next",
+    body: "Keep decisions, later events and questions that still need an answer together.",
   },
 ];
 
-const burdenLeft = [
+const burdenItems = [
   "What happened yesterday.",
   "What the doctor said last month.",
-  "When something first changed.",
+  "When a change first began.",
+  "Who noticed it.",
   "What the family decided.",
+  "What still needs an answer.",
 ];
-const burdenRight = [
-  "What is still uncertain.",
-  "What you meant to ask.",
-  "What happened afterward.",
-  "What another caregiver needs to know.",
+
+const scenarioSteps = [
+  {
+    number: "MONDAY",
+    title: "A change is noticed",
+    body: "A daughter writes that her mother seemed less steady while walking.",
+  },
+  {
+    number: "WEDNESDAY",
+    title: "A family member adds a report",
+    body: "Her brother says their mother nearly lost her balance while getting up from a chair.",
+  },
+  {
+    number: "FRIDAY",
+    title: "The family looks back",
+    body: "Before an appointment, they want to check when each event happened, who reported it and what is still unclear.",
+  },
 ];
 
 const appointmentQuestions = [
   "What has changed since the last visit?",
-  "What happened afterward?",
-  "What concerns the family?",
-  "What do you still need to ask?",
+  "When did it begin?",
+  "What did each person notice?",
+  "What questions still need an answer?",
 ];
 
 export default function LandingPage() {
@@ -72,20 +86,21 @@ export default function LandingPage() {
         <section className="el-hero">
           <div className="el-hero-copy">
             <p className="el-kicker">A CARE RECORD FOR FAMILY CAREGIVERS</p>
-            <h1>The whole care story, in one place.</h1>
+            <h1>When care changes, the details matter.</h1>
             <p>
-              Care is made up of everyday moments: a change, a conversation,
-              an appointment or a decision that matters later.
+              SolenOS helps families caring for an older loved one keep
+              important care details together: daily notes, conversations,
+              documents and decisions.
             </p>
             <p>
-              SolenOS helps families keep those moments together, so it is
-              easier to return to the details and understand what has changed.
+              So when something changes, the family has a history to look back
+              on.
             </p>
             <LandingStartLink href={start} className="el-button">
               Start your Care Record <span aria-hidden="true">↗</span>
             </LandingStartLink>
             <p className="el-early-note">
-              SolenOS is in early access. We are learning with family caregivers.
+              Early access for family caregivers.
             </p>
           </div>
           <div
@@ -100,18 +115,31 @@ export default function LandingPage() {
         <section className="el-burden">
           <div className="el-burden-copy">
             <p className="el-kicker">THE PART NO ONE SEES</p>
-            <h2>Caregiving means carrying a lot of details.</h2>
+            <h2>You should not have to remember everything about someone's care.</h2>
             <p className="el-italic">
-              The hard part is remembering how those details fit together.
+              The hard part is remembering how all the details fit together.
+            </p>
+            <p>
+              A change happens on Monday. A doctor says something on
+              Wednesday. A family member notices something else over the
+              weekend. Weeks later, you may need to remember it all.
             </p>
             <div className="el-two-lists">
-              <ul>{burdenLeft.map((item) => <li key={item}>{item}</li>)}</ul>
-              <ul>{burdenRight.map((item) => <li key={item}>{item}</li>)}</ul>
+              <ul>
+                {burdenItems.slice(0, 3).map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <ul>
+                {burdenItems.slice(3).map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
             </div>
             <p className="el-burden-close">
-              You are not just keeping track of events.
+              Caring for someone is already hard.
               <br />
-              <strong>You are trying to hold a care story together.</strong>
+              <strong>Keeping the details together should be easier.</strong>
             </p>
           </div>
           <div
@@ -124,10 +152,10 @@ export default function LandingPage() {
         <section className="el-how" id="what-solenos-helps">
           <div className="el-how-heading">
             <p className="el-kicker">HOW SOLENOS HELPS</p>
-            <h2>A clearer history of care, built over time.</h2>
+            <h2>One place to keep the care history together.</h2>
             <p>
-              Keep daily notes, documents, changes and decisions connected
-              instead of scattered across messages and memory.
+              SolenOS is being built to help families keep daily notes,
+              documents, changes and decisions in one care record.
             </p>
           </div>
           <div className="el-how-grid">
@@ -145,7 +173,7 @@ export default function LandingPage() {
             aria-label="An older couple reviewing important papers together at home"
           />
           <p className="el-how-caption">
-            The details stay connected as the care journey continues.
+            Important details should not get lost as care goes on.
           </p>
         </section>
 
@@ -153,45 +181,90 @@ export default function LandingPage() {
           <p className="el-kicker">HONEST ABOUT THE DETAILS</p>
           <h2>A care record should be clear about what is known.</h2>
           <p className="el-truth-intro">
-            Not every report is confirmed. Not every question has an answer.
-            SolenOS is designed to keep those differences visible.
+            Not every report is confirmed. Some details are unclear. Some
+            questions have no answer yet. SolenOS is being built to keep these
+            differences clear.
           </p>
           <div className="el-truth-grid">
-            <article><h3>Known</h3><p>Information that has been recorded and confirmed.</p></article>
-            <article><h3>Uncertain</h3><p>Something has been reported but needs clarification.</p></article>
-            <article><h3>Missing</h3><p>A detail that has not been provided or recorded.</p></article>
-            <article><h3>Needs follow-up</h3><p>A question or matter that still needs attention.</p></article>
+            <article>
+              <h3>Recorded</h3>
+              <p>A detail someone has added to the care record.</p>
+            </article>
+            <article>
+              <h3>Reported</h3>
+              <p>Something a person says they saw or heard.</p>
+            </article>
+            <article>
+              <h3>Unclear</h3>
+              <p>A detail that still needs to be checked.</p>
+            </article>
+            <article>
+              <h3>Needs follow-up</h3>
+              <p>A question or task that is not yet settled.</p>
+            </article>
           </div>
           <p className="el-truth-close">
-            SolenOS should help families understand the record without filling
-            gaps with guesses.
+            SolenOS should not fill missing details with guesses.
           </p>
           <p className="el-disclaimer">
-            SolenOS does not diagnose, prescribe treatment or replace healthcare professionals.
+            SolenOS does not diagnose or prescribe treatment. It does not
+            replace a doctor or other healthcare worker.
+          </p>
+        </section>
+
+        <section className="el-how" aria-labelledby="care-example-title">
+          <div className="el-how-heading">
+            <p className="el-kicker">A FAMILY CARE EXAMPLE</p>
+            <h2 id="care-example-title">A small change today can matter later.</h2>
+            <p>
+              Imagine a daughter helping to care for her mother, who has
+              dementia. These are the kinds of details a family may need to
+              remember.
+            </p>
+          </div>
+          <div className="el-how-grid">
+            {scenarioSteps.map((step) => (
+              <article className="el-how-card" key={step.number}>
+                <span className="el-how-number">{step.number}</span>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </article>
+            ))}
+          </div>
+          <p className="el-truth-close">
+            The reports should stay separate and show who shared them. They
+            should not be turned into a medical conclusion. The family can
+            discuss them with a healthcare worker.
+          </p>
+          <p className="el-disclaimer">
+            This is an example, not a claim that every part of this process is
+            available in the current early-access product.
           </p>
         </section>
 
         <section className="el-handoff">
           <div className="el-handoff-copy">
             <p className="el-kicker">CARE IS SHARED</p>
-            <h2>When someone else steps in, the story can come with them.</h2>
+            <h2>When care is shared, important details should not get lost.</h2>
             <p>
-              A sister takes your mother to an appointment. Another family
-              member covers the weekend. They need to know what has changed,
-              what has already happened and what still needs an answer.
+              One family member goes to an appointment. Another helps over the
+              weekend. Someone else notices a change at home.
             </p>
             <p className="el-green">
-              SolenOS helps keep important care information together for the
-              people involved.
+              SolenOS is being built to help families keep the care history
+              together, so people can look back at the information that has
+              been recorded.
             </p>
           </div>
-          <div className="el-process" aria-label="How care moments connect">
-            {["Moment", "Change", "Decision", "Outcome", "Next step"].map((label, index) => (
-              <div className="el-process-step" key={label}>
-                <span>{["◷", "↔", "✓", "♡", "→"][index]}</span>
-                <small>{label}</small>
-              </div>
-            ))}
+          <div className="el-process" aria-label="Care events over time">
+            {["Moment", "Change", "Decision", "Outcome", "Next step"].map(
+              (label, index) => (
+                <div className="el-process-step" key={label}>
+                  <span>{["◷", "↔", "✓", "♡", "→"][index]}</span>
+                  <small>{label}</small>
+                </div>
+              ),
+            )}
           </div>
         </section>
 
@@ -203,27 +276,29 @@ export default function LandingPage() {
           />
           <div className="el-appointment-copy">
             <p className="el-kicker">BEFORE AN APPOINTMENT</p>
-            <h2>Bring the details and questions that matter.</h2>
+            <h2>Bring the details and questions you want to discuss.</h2>
             <p>
-              It is easy to forget a question or an important detail during
-              an appointment. Return to the care history and prepare what
-              you want to discuss.
+              It can be hard to remember everything during an appointment.
+              Looking back at the care history may help you prepare.
             </p>
-            <ul>{appointmentQuestions.map((item) => <li key={item}>{item}</li>)}</ul>
+            <ul>
+              {appointmentQuestions.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
           </div>
           <div className="el-dementia-copy">
             <p className="el-kicker">WHERE WE STARTED</p>
-            <h2>Built with the realities of dementia care in mind.</h2>
+            <h2>Starting with the needs of families affected by dementia.</h2>
             <p>
-              Dementia can bring changing needs, difficult decisions and
-              responsibilities shared across a family. We started here because
-              the need to keep care information connected over time is especially clear.
+              Dementia can bring changes, hard choices and care shared across
+              a family. This is where SolenOS started.
             </p>
           </div>
           <div className="el-dementia-note">
             <p>
-              The need does not stop with dementia. Every family caring for
-              someone over time deserves a reliable way to keep the history.
+              The need goes beyond dementia. Every family caring for someone
+              over time can need a clear record of what has happened.
             </p>
           </div>
         </section>
@@ -236,34 +311,36 @@ export default function LandingPage() {
           />
           <div className="el-companion-copy">
             <p className="el-kicker">THE CARE ASSISTANT</p>
-            <h2>Ask about what has been recorded.</h2>
+            <h2>Help should come from the care record, not from guesses.</h2>
             <p>
-              The Care Assistant helps you find relevant details
-              in the care record, including information you may not remember
-              exactly.
+              The SolenOS Care Assistant is being built to help families find
+              and understand details they have saved in the care record.
             </p>
             <p>
-              If the record does not contain an answer, it should say so.
-              It is not a doctor and does not replace professional advice.
+              If the record does not have an answer, it should say so. It is
+              not a doctor and does not replace medical advice.
             </p>
           </div>
           <div className="el-companion-principle">
-            <h2>Useful support starts with an honest record.</h2>
+            <h2>An honest answer is better than a made-up one.</h2>
             <p>
-              SolenOS does not diagnose or prescribe. It helps organise the
-              information families have recorded.
+              SolenOS helps organise care information. It does not diagnose or
+              prescribe treatment.
             </p>
           </div>
         </section>
 
         <section className="el-early-access">
           <p className="el-kicker">EARLY ACCESS</p>
-          <h2>Help shape a better way to keep the care story.</h2>
+          <h2>Help us build something that works for family caregivers.</h2>
           <p>
-            We are working with family caregivers to test and improve SolenOS.
-            Some features are still being developed, and the experience will
-            improve as we learn what families actually need.
+            We are testing SolenOS and learning from families. Some parts are
+            still being built. We want to hear what helps, what is confusing
+            and what needs to change.
           </p>
+          <LandingStartLink href={start} className="el-button">
+            Start your Care Record <span aria-hidden="true">↗</span>
+          </LandingStartLink>
         </section>
 
         <section className="el-final-cta">
@@ -276,7 +353,7 @@ export default function LandingPage() {
             <LandingStartLink href={start} className="el-button">
               Start your Care Record <span aria-hidden="true">↗</span>
             </LandingStartLink>
-            <p className="el-tagline">One Care Record for family caregivers.</p>
+            <p className="el-tagline">One care record for family caregivers.</p>
           </div>
           <aside>
             <strong>David Abuchi</strong>
@@ -299,7 +376,7 @@ export default function LandingPage() {
         </section>
 
         <section className="el-more-links" aria-label="Explore SolenOS">
-          <Link href="/how-it-works">The SolenOS approach</Link>
+          <Link href="/how-it-works">How SolenOS works</Link>
           <Link href="/privacy">Privacy</Link>
         </section>
       </div>
