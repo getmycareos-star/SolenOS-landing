@@ -153,7 +153,7 @@ function createSessionRevocationMarker(): string {
 }
 
 export type AnonymousSession = {
-  session_id: string;
+  session_id?: string;
   person: { id: string; name: string; date_of_birth: string | null };
   caregiver: { id: string; name: string; relationship: string };
   access_token?: string;
@@ -596,7 +596,10 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
     window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
   }
   window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, created.expires_at);
-  if (cookieIssued) await verifyHttpOnlyCookieSession({ session_id: created.session_id, person_id: created.person.id, caregiver_id: created.caregiver.id });
+  if (cookieIssued) {
+    if (!created.session_id) throw new Error("SolenOS could not verify the server-issued browser session ID. No bearer fallback is permitted.");
+    await verifyHttpOnlyCookieSession({ session_id: created.session_id, person_id: created.person.id, caregiver_id: created.caregiver.id });
+  }
   completeExplicitSessionBootstrap(revocationMarkerAtStart);
   setCareIdentity(created.person.id, created.caregiver.id);
   return {
@@ -828,7 +831,7 @@ async function refreshSessionAfterUnauthorized(previousToken: string): Promise<s
         headers: { Authorization: `Bearer ${currentToken || previousToken}` },
       });
       const refreshed = await handleResponse(response) as {
-        session_id: string; person_id: string; caregiver_id: string; access_token?: string; expires_at: string;
+        session_id?: string; person_id: string; caregiver_id: string; access_token?: string; expires_at: string;
         auth_mode?: "bearer" | "http_only_cookie";
       };
       if (refreshed.person_id !== personId || refreshed.caregiver_id !== caregiverId ||
@@ -842,6 +845,7 @@ async function refreshSessionAfterUnauthorized(previousToken: string): Promise<s
         window.localStorage.removeItem(ANONYMOUS_TOKEN_KEY);
         window.localStorage.setItem(ANONYMOUS_COOKIE_MODE_KEY, "1");
         window.localStorage.setItem(ANONYMOUS_EXPIRY_KEY, refreshed.expires_at);
+        if (!refreshed.session_id) throw new Error("SolenOS could not verify the refreshed browser session ID. No bearer fallback is permitted.");
         await verifyHttpOnlyCookieSession({ session_id: refreshed.session_id, person_id: refreshed.person_id, caregiver_id: refreshed.caregiver_id });
         return COOKIE_AUTH_SENTINEL;
       }
