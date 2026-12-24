@@ -281,8 +281,13 @@ export default function CaptureAnalysisReview({
             Added to SolenOS: {displaySourceTime(analysis.source.recorded_at) || "Time unavailable"}
           </p>
           {analysis.candidates?.source_attribution && (
-            <div style={{ borderTop: "1px solid var(--border)", marginTop: 10, paddingTop: 10 }}>
-              <strong>Check who reported this and when it happened</strong>
+            <details style={{ borderTop: "1px solid var(--border)", marginTop: 10, paddingTop: 10 }}>
+              <summary style={{ cursor: "pointer", fontWeight: 600 }}>
+                {analysis.candidates.source_attribution.reporter_suggestion || analysis.candidates.source_attribution.event_time_phrase
+                  ? "Check suggested source details"
+                  : "Add or correct source details (optional)"}
+              </summary>
+              <div style={{ paddingTop: 8 }}>
               {analysis.candidates.source_attribution.reporter_source_phrase ? (
                 <p style={{ margin: "6px 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
                   Original wording: “{analysis.candidates.source_attribution.reporter_source_phrase}”
@@ -349,7 +354,8 @@ export default function CaptureAnalysisReview({
                 </button>
               ) : null}
               {attributionFeedback ? <p role="status">{attributionFeedback}</p> : null}
-            </div>
+              </div>
+            </details>
           )}
         </div>
       ) : null}
