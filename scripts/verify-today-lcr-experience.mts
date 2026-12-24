@@ -40,7 +40,7 @@ assert.match(recentActivity, /Follow-ups still open/, "Today must show the full 
 assert.match(recentActivity, /outstandingFollowUps\.slice\(0, 3\)/, "Today must keep the follow-up preview deliberately short");
 assert.match(recentActivity, /outstandingFollowUps !== null && outstandingFollowUps\.length === 0/, "Today may show an empty follow-up state only after the complete saved list loads");
 assert.match(recentActivity, /followUpsFailed/, "a failed follow-up read must remain visible instead of looking like an empty list");
-assert.match(recentActivity, /result\.follow_ups\.slice/, "the visit-delta feed remains a separate backend contract and is not substituted for all unresolved follow-ups");
+assert.doesNotMatch(recentActivity, /result\.follow_ups\.slice/, "a last-visit delta must not be substituted for the complete unresolved follow-up list");
 assert.match(recentActivity, /Care update corrected/, "completed corrections must remain visible in recent activity");
 assert.match(home, /<LCRCurrentUnderstanding showNextStep viewMode="today" \/>/, "Today must render the authoritative care understanding in compact mode");
 assert.match(understanding, /viewMode\?: "today" \| "complete"/, "the LCR component must distinguish the compact Home view from the complete record");
