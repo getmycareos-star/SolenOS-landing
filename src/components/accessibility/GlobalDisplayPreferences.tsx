@@ -111,7 +111,7 @@ export function GlobalDisplayPreferences() {
   }
 
   return (
-    <div ref={containerRef} className="solenos-display-preferences">
+    <div ref={containerRef} className={`solenos-display-preferences${open ? " is-open" : ""}`}>
       <button
         ref={triggerRef}
         type="button"
