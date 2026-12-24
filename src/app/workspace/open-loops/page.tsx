@@ -1137,7 +1137,7 @@ export default function FollowUpsPage() {
       <Link href="/workspace/care-continuity" className="followups-back"><ArrowLeft size={17} /> Care information</Link>
       <p className="followups-kicker">YOUR FOLLOW-UPS</p>
       <div className="followups-title-row">
-        <div><h1>Needs attention</h1><p>These are care matters that remain unresolved. Some may need more information; others may need a decision or action.</p></div>
+        <div><h1>Follow-ups</h1><p>These are care matters that remain unresolved. Some may need more information; others may need a decision or action.</p></div>
         <button type="button" className="followups-refresh" onClick={() => { setLoading(loops.length === 0 && !assessment); void refresh().catch(() => setError("Follow-ups could not be refreshed. Your previously saved information remains visible.")).finally(() => setLoading(false)); }} disabled={loading} aria-label="Refresh Needs attention"><RefreshCw size={17} /></button>
       </div>
     </header>
