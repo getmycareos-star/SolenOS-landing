@@ -2713,6 +2713,51 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
         </section>
         )}
         
+        {structuredDuplicateNotice ? (
+          <p role="status" style={{ margin: "12px 0", color: "var(--text-secondary)", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
+            {structuredDuplicateNotice}
+          </p>
+        ) : null}
+        {structuredDuplicateMatches.length > 0 ? (
+          <section aria-label="Possible earlier Daily Care updates" style={{
+            marginTop: 16,
+            padding: 14,
+            border: "1px solid var(--border)",
+            borderRadius: 10,
+            background: "var(--surface)",
+          }}>
+            <strong>We found possible earlier matches</strong>
+            <p style={{ margin: "6px 0", color: "var(--text-secondary)", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
+              Check whether an earlier update describes this same occurrence. Your new entry has not been saved yet.
+            </p>
+            {structuredDuplicateHistoryTruncated ? (
+              <p role="status" style={{ color: "var(--text-secondary)", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
+                This check covered the 150 most recent updates from the last 90 days. Older updates may not be included.
+              </p>
+            ) : null}
+            <ul style={{ margin: "8px 0 12px", paddingLeft: 18 }}>
+              {structuredDuplicateMatches.map((match) => (
+                <li key={match.event_id} style={{ marginBottom: 8, fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
+                  {match.match_type === "same_wording" ? "Same wording" : "Similar wording"}
+                  {match.recorded_at ? ` — saved ${new Date(match.recorded_at).toLocaleString()}` : ""}
+                  {match.preview ? <span style={{ display: "block", marginTop: 3, color: "var(--text-secondary)" }}>“{match.preview}”</span> : null}
+                </li>
+              ))}
+            </ul>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              <button type="button" disabled={submitting || submittingMutation} onClick={() => {
+                setStructuredDuplicateMatches([]);
+                setStructuredDuplicateHistoryTruncated(false);
+                setStructuredDuplicateCheckReport(null);
+              }}>
+                Review my wording
+              </button>
+              <button type="button" disabled={submitting || submittingMutation} onClick={(event) => void handleSubmit(event, true)}>
+                Save as a new occurrence
+              </button>
+            </div>
+          </section>
+        ) : null}
         {/* Submit button */}
         <div style={{ marginTop: '24px', textAlign: 'center' }}>
           <button
