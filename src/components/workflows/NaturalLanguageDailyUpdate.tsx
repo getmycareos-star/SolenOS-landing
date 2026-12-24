@@ -235,6 +235,8 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
           setPendingLocal(false);
           setRequestKey(null);
           setReport("");
+          setReporterKind("unsure");
+          setReporterLabel("");
           setDuplicateMatches([]);
           setDuplicateHistoryTruncated(false);
           setDuplicateCheckReport(null);
@@ -537,6 +539,8 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
         });
       }
       setReport("");
+          setReporterKind("unsure");
+          setReporterLabel("");
       setDuplicateMatches([]);
       setDuplicateHistoryTruncated(false);
       setDuplicateCheckReport(null);
@@ -677,6 +681,8 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
               setPendingCount((count) => Math.max(0, count - 1));
               setRequestKey(null);
               setReport("");
+          setReporterKind("unsure");
+          setReporterLabel("");
               setError("");
             });
           }}
