@@ -238,7 +238,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
           setDuplicateCheckReport(null);
           setDuplicateAcknowledged(false);
           setDuplicateNotice("");
-          setSyncNotice("Your original update has reached SolenOS. Any additional details still need review before they become part of your Care Record.");
+          setSyncNotice("Your original update has reached SolenOS. A historical duplicate check could not run while you were offline, so check Care history if you are unsure whether this is a new occurrence. Any additional details still need review before they become part of your Care Record.");
           window.dispatchEvent(new Event("careRecordUpdated"));
         } else if (result.synced > 0) {
           setSyncNotice("A queued item has reached SolenOS. Any required review or processing may still be outstanding.");
