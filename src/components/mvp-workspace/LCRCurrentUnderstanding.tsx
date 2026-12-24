@@ -17,8 +17,6 @@ const DementiaObservationPanel = dynamic(() => import("@/components/mvp-workspac
 const SafetyIncidentPanel = dynamic(() => import("@/components/mvp-workspace/SafetyIncidentPanel"), { ssr: false, loading: () => <p role="status">Loading safety information…</p> });
 const EvidenceReviewPanel = dynamic(() => import("@/components/EvidenceReviewPanel"), { ssr: false, loading: () => <RecordState kind="loading" title="Loading your care information" /> });
 const ClaimAssessmentPanel = dynamic(() => import("@/components/ClaimAssessmentPanel"), { ssr: false, loading: () => <RecordState kind="loading" title="Loading your care information" /> });
-const ConflictResolutionPanel = dynamic(() => import("@/components/ConflictResolutionPanel"), { ssr: false, loading: () => <p role="status">Loading conflict review…</p> });
-const ClarificationWorkflowPanel = dynamic(() => import("@/components/ClarificationWorkflowPanel"), { ssr: false, loading: () => <p role="status">Loading information that may need checking…</p> });
 const PersonVoicePanel = dynamic(() => import("@/components/mvp-workspace/PersonVoicePanel"), { ssr: false, loading: () => <p role="status">Loading Person’s Voice…</p> });
 
 let workspaceLoadSequence = 0;
@@ -1117,27 +1115,17 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
   const [sourceRetrying, setSourceRetrying] = useState<string | null>(null);
   const [evidenceReviewOpen, setEvidenceReviewOpen] = useState(false);
   const [claimAssessmentOpen, setClaimAssessmentOpen] = useState(false);
-  const [conflictReviewOpen, setConflictReviewOpen] = useState(false);
   const [recordHistoryOpen, setRecordHistoryOpen] = useState(false);
   const [dementiaProfileOpen, setDementiaProfileOpen] = useState(false);
   const evidenceReviewDetailsRef = useRef<HTMLDetailsElement | null>(null);
   const claimAssessmentDetailsRef = useRef<HTMLDetailsElement | null>(null);
-  const conflictReviewDetailsRef = useRef<HTMLDetailsElement | null>(null);
   const recordHistoryDetailsRef = useRef<HTMLDetailsElement | null>(null);
-  const [clarificationOpen, setClarificationOpen] = useState(false);
-  const clarificationDetailsRef = useRef<HTMLDetailsElement | null>(null);
-  const openClarification = useCallback(() => {
-    if (clarificationDetailsRef.current) clarificationDetailsRef.current.open = true;
-    setClarificationOpen(true);
-  }, []);
   useEffect(() => {
     // Preserve native disclosures opened before React finishes hydrating.
     // Without this sync, a fast first click can leave a visible section empty.
     if (evidenceReviewDetailsRef.current?.open) setEvidenceReviewOpen(true);
     if (claimAssessmentDetailsRef.current?.open) setClaimAssessmentOpen(true);
-    if (conflictReviewDetailsRef.current?.open) setConflictReviewOpen(true);
     if (recordHistoryDetailsRef.current?.open) setRecordHistoryOpen(true);
-    if (clarificationDetailsRef.current?.open) setClarificationOpen(true);
   }, []);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -3251,16 +3239,9 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                 {careAttention.needs_clarification.length > 0 && (
                   <div role="status">
                     <p>Some details may need checking. SolenOS brings related questions together so you do not have to look in several places.</p>
-                    <button
-                      type="button"
-                      className="lcr-text-action"
-                      onClick={() => {
-                        openClarification();
-                        document.getElementById("lcr-clarification-workflow")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                      }}
-                    >
+                    <Link href="/workspace/care-continuity/clarification" className="lcr-text-action">
                       See questions to clarify
-                    </button>
+                    </Link>
                   </div>
                 )}
                 <small>This summary uses the information currently saved. Missing information may change what SolenOS can show. A pattern does not prove what caused a change.</small>
@@ -3862,14 +3843,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                   ) : immediateCareDecisions.length > 0 ? (
                     <Link href="/workspace/open-loops" className="solenos-care-primary-action">Review Needs attention</Link>
                   ) : clarificationCareDecisions.length > 0 || watchMissingInformation.length > 0 || watchUncertainties.length > 0 ? (
-                    viewMode === "today" ? (
-                      <Link href="/workspace/care-continuity#lcr-clarification-workflow" className="solenos-care-primary-action">Review details to check</Link>
-                    ) : (
-                      <button type="button" className="solenos-care-primary-action" onClick={() => {
-                        openClarification();
-                        document.getElementById("lcr-clarification-workflow")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                      }}>Review details to check</button>
-                    )
+                    <Link href="/workspace/care-continuity/clarification" className="solenos-care-primary-action">Review details to check</Link>
                   ) : importantCareDecisions.length > 0 || watchChanges.length > 0 ? (
                     <Link href="/workspace/timeline" className="solenos-care-primary-action">View Care history</Link>
                   ) : (
@@ -3880,12 +3854,11 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
             )}
       {viewMode === "complete" && (
         <>
-      <div id="lcr-clarification-workflow">
-        <details ref={clarificationDetailsRef} className="lcr-history-details" onToggle={(event) => setClarificationOpen(event.currentTarget.open)}>
-          <summary>Questions to clarify care</summary>
-          {clarificationOpen ? <ClarificationWorkflowPanel personId={personId} /> : null}
-        </details>
-      </div>
+      <section id="lcr-clarification-workflow" className="lcr-current-fact" aria-labelledby="lcr-clarification-link-heading">
+        <h3 id="lcr-clarification-link-heading">Details that still need checking</h3>
+        <p>Review missing information, questions and reports that do not match. Original accounts remain available for comparison.</p>
+        <Link href="/workspace/care-continuity/clarification" className="lcr-text-action">Open questions and conflicting reports <span aria-hidden="true">→</span></Link>
+      </section>
 
       <details className="lcr-advanced-integrity">
         <summary>Sources of care information</summary>
@@ -3898,10 +3871,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
           <summary>Check a care detail against the original information</summary>
           {claimAssessmentOpen ? <ClaimAssessmentPanel /> : null}
         </details>
-        <details id="lcr-conflict-review" ref={conflictReviewDetailsRef} className="lcr-history-details" onToggle={(event) => setConflictReviewOpen(event.currentTarget.open)}>
-          <summary>When reports do not match</summary>
-          {conflictReviewOpen ? <ConflictResolutionPanel personId={personId} /> : null}
-        </details>
+        <p className="lcr-footer-note">To compare reports that do not match or review an unresolved question, open <Link href="/workspace/care-continuity/clarification">Needs clarification</Link>.</p>
         <details ref={recordHistoryDetailsRef} className="lcr-history-details" onToggle={(event) => setRecordHistoryOpen(event.currentTarget.open)}>
           <summary>Care information and history</summary>
           {recordHistoryOpen ? <CareContinuityIntegrityPanel personId={personId} /> : null}
