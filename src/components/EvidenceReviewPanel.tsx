@@ -155,6 +155,7 @@ const reviewStatusLabel = (value: string) => ({
   ai_companion: 'Care Assistant',
   companion: 'Care Assistant',
   caregiver: 'Caregiver',
+  caregiver_identity_recorded: 'Caregiver identity recorded',
   family_caregiver: 'Family caregiver',
   care_professional: 'Healthcare professional',
   undetermined: 'Not sure',
