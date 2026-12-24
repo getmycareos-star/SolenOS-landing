@@ -36,7 +36,7 @@ assert.match(workspaceLayout, /<WorkspaceProvider>[\s\S]*?<WorkspaceShellContent
   "the workspace shell remains mounted inside the provider that owns session and care-scope state");
 assert.match(shell, /<AppShell\b[\s\S]*?\{children\}[\s\S]*?<\/AppShell>/,
   "the application shell presents workspace navigation without an additional onboarding wall");
-assert.match(appShell, /<GlobalDisplayPreferences\\s*\\/>/,
+assert.match(appShell, /<GlobalDisplayPreferences\s*\/>/,
   "global display preferences remain mounted in the workspace");
 assert.match(breadcrumbs, /solenos-workspace-breadcrumb-current/);
 assert.match(breadcrumbs, /isHome \? " is-home" : ""/);
