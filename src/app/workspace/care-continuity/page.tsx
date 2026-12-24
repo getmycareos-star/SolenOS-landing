@@ -133,6 +133,8 @@ function WorkspacePageInner() {
             </nav>
           </details>
         </section>
+        <LCRCurrentUnderstanding />
+
         <section className="lcr-current-fact lcr-companion-entry" aria-labelledby="lcr-companion-entry-heading">
           <div>
             <h2 id="lcr-companion-entry-heading">Need to add something?</h2>
@@ -143,7 +145,6 @@ function WorkspacePageInner() {
           </button>
         </section>
 
-        <LCRCurrentUnderstanding />
         <CareResponsibilitiesPanel />
         <MedicationContinuityPanel />
 
