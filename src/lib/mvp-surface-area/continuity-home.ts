@@ -12,7 +12,6 @@ import type {
   PrioritySurfaceItem,
   SinceLastVisitDelta,
 } from "./types";
-import { getLastMvpVisit } from "./store";
 
 /** Caregiver-facing event label — always original words, never schema type — entity. */
 function eventLabel(event: CanonicalCareEvent): string {
@@ -49,33 +48,21 @@ function dedupeIds(ids: string[]): string[] {
  * Never invent "new" by falling back to last-N events.
  */
 function buildSinceLastVisit(
-  caregiverId: string,
   events: CanonicalCareEvent[],
   currentUnresolved: string[],
   attentionEventIds: string[],
 ): SinceLastVisitDelta {
-  const prior = getLastMvpVisit(caregiverId);
-  const priorCount = Math.max(0, prior.prior_event_count);
-  const newEvents =
-    events.length > priorCount ? events.slice(priorCount) : [];
-  const newEventIds = dedupeIds(newEvents.map((e) => e.id));
-
-  const resolved = prior.prior_unresolved
-    .filter((q) => !currentUnresolved.includes(q))
-    .map((q) => toCaregiverFacingLine(q))
-    .filter((line): line is string => Boolean(line));
-
-  const newSet = new Set(newEventIds);
-  const riskIds = dedupeIds(attentionEventIds).filter((id) => !newSet.has(id)).slice(0, 5);
-
+  // This pure projection has no durable visit boundary. The real Today page
+  // receives its activity from the authenticated PostgreSQL endpoint instead.
+  // Do not guess "new" from event counts or process memory.
+  void events;
+  void currentUnresolved;
+  void attentionEventIds;
   return {
-    new_events: newEventIds,
-    updated_events: events
-      .filter((e) => e.status === "superseded" || e.integrity.superseded_by_id !== null)
-      .slice(-5)
-      .map((e) => e.id),
-    resolved_uncertainties: dedupeCaregiverFacingLines(resolved, 5),
-    newly_emerged_risks: riskIds,
+    new_events: [],
+    updated_events: [],
+    resolved_uncertainties: [],
+    newly_emerged_risks: [],
   };
 }
 
@@ -103,7 +90,6 @@ export function buildContinuityHomeView(input: {
     input.pending_follow_ups ?? input.response.what_needs_clarification;
 
   const sinceLastVisit = buildSinceLastVisit(
-    input.caregiver_id,
     events,
     unresolvedRaw,
     input.attention_event_ids,
