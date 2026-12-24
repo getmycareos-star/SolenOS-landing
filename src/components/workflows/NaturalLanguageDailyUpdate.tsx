@@ -41,6 +41,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
   const [duplicateMatches, setDuplicateMatches] = useState<Array<{ event_id: string; recorded_at: string | null; match_type: string }>>([]);
   const [duplicateCheckReport, setDuplicateCheckReport] = useState<string | null>(null);
   const [duplicateAcknowledged, setDuplicateAcknowledged] = useState(false);
+  const [duplicateHistoryTruncated, setDuplicateHistoryTruncated] = useState(false);
   const [pendingLocal, setPendingLocal] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
   const [attentionCount, setAttentionCount] = useState(0);
@@ -261,6 +262,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
 
   function updateReport(value: string) {
     setDuplicateMatches([]);
+    setDuplicateHistoryTruncated(false);
     setDuplicateCheckReport(null);
     setDuplicateAcknowledged(false);
     const normalizedReport = value.trim().replace(/\s+/g, " ").toLocaleLowerCase();
@@ -328,8 +330,11 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       try {
         const duplicateResult = await postJSON("/daily-care/duplicate-check", { notes: report }) as {
           matches?: Array<{ event_id: string; recorded_at: string | null; match_type: string }>;
+          history_truncated?: boolean;
         };
         const matches = Array.isArray(duplicateResult.matches) ? duplicateResult.matches : [];
+        const historyTruncated = duplicateResult.history_truncated === true;
+        setDuplicateHistoryTruncated(historyTruncated);
         setDuplicateCheckReport(normalizedForDuplicateCheck);
         if (matches.length) {
           setDuplicateMatches(matches);
@@ -337,6 +342,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
           return;
         }
       } catch {
+        setDuplicateHistoryTruncated(false);
         // Do not block a caregiver from saving or securely queueing an update
         // because the optional historical duplicate check is unavailable.
         setDuplicateCheckReport(normalizedForDuplicateCheck);
@@ -574,6 +580,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       </p>
       <label htmlFor="natural-daily-update-report" style={{ fontWeight: 650 }}>Your update</label>
       {duplicateNotice && <p role="status" style={{ margin: 0, color: "var(--theme-warning-fg, var(--theme-panel-muted))" }}>{duplicateNotice}</p>}
+      {duplicateHistoryTruncated && <p role="status" style={{ margin: 0, color: "var(--theme-panel-muted)", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>This check covered only the 150 most recent updates from the last 90 days. Older updates may not be included.</p>}
       <textarea id="natural-daily-update-report" value={report} onChange={(event) => updateReport(event.target.value)}
         maxLength={12000} rows={4}
         placeholder="For example: Slept poorly last night and seemed more unsettled this morning."
@@ -607,6 +614,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
           </button>
           <button type="button" disabled={saving} onClick={() => {
             setDuplicateMatches([]);
+            setDuplicateHistoryTruncated(false);
             setDuplicateCheckReport(null);
             setDuplicateAcknowledged(false);
           }} style={{ marginLeft: 8 }}>
