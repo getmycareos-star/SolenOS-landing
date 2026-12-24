@@ -80,6 +80,16 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
     recordedAt: string | null;
   } | null>(null);
   const [sourceAttributionReviewOpen, setSourceAttributionReviewOpen] = useState(false);
+  const [structuredDuplicateMatches, setStructuredDuplicateMatches] = useState<Array<{
+    event_id: string;
+    recorded_at: string | null;
+    match_type: string;
+    preview?: string;
+  }>>([]);
+  const [structuredDuplicateHistoryTruncated, setStructuredDuplicateHistoryTruncated] = useState(false);
+  const [structuredDuplicateCheckReport, setStructuredDuplicateCheckReport] = useState<string | null>(null);
+  const [structuredDuplicateNotice, setStructuredDuplicateNotice] = useState("");
+
   const [changeIntelligenceStatus, setChangeIntelligenceStatus] = useState<string | null>(null);
   const [careContinuityExecution, setCareContinuityExecution] = useState<{
     stages?: Record<string, string>;
@@ -1093,6 +1103,10 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
           : null,
       );
       setSourceAttributionReviewOpen(false);
+      setStructuredDuplicateMatches([]);
+      setStructuredDuplicateHistoryTruncated(false);
+      setStructuredDuplicateCheckReport(null);
+      setStructuredDuplicateNotice("");
       setQwenAnalysis({
         status: typeof data?.qwen_extraction_status === 'string' ? data.qwen_extraction_status : 'not_reported',
         processingStatus: typeof data?.qwen_processing_status === 'string'
@@ -1193,6 +1207,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
       
       setSaveError(error);
       setSaved(false);
+      if (!localQueued) setStructuredDuplicateCheckReport(null);
       // The inline save-error state provides a clear retry path without exposing service details.
     },
     onSettled: () => {
