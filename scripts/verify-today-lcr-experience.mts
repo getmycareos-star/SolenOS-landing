@@ -34,6 +34,7 @@ assert.match(recentActivity, /Some document updates are not shown because your a
 assert.match(recentActivity, /There are more updates than shown here/, "truncated activity must not be presented as a complete list");
 assert.match(recentActivity, /typeof data\.activity_complete !== "boolean"/, "the activity panel must reject an incomplete backend contract");
 assert.match(recentActivity, /typeof data\.documents_visible !== "boolean"/, "document visibility must be explicit before an empty activity state is shown");
+assert.match(recentActivity, /typeof data\.requires_acknowledgement !== "boolean"/, "the frontend must require the visit acknowledgement contract");
 assert.match(recentActivity, /A few follow-ups to check/, "changed unresolved follow-ups must be presented separately from new activity");
 assert.match(recentActivity, /Care update corrected/, "completed corrections must remain visible in recent activity");
 assert.match(home, /<LCRCurrentUnderstanding showNextStep viewMode="today" \/>/, "Today must render the authoritative care understanding in compact mode");
