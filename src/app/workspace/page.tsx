@@ -45,7 +45,7 @@ function WorkspaceHomeInner() {
       </header>
       <LCRCurrentUnderstanding showNextStep viewMode="today" />
       <p className={styles.activityFootnote}>
-        <Link href="/workspace/care-continuity" className={styles.activityItemLink}>View care information</Link>
+        <Link href="/workspace/care-continuity">View care information</Link>
       </p>
       <TodayRecentActivity />
       <h2 className={styles.actionsHeading}>What would you like to do?</h2>
