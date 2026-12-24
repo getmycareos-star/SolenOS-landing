@@ -2687,20 +2687,9 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
               <p>
                 {clarificationCareDecisions.length} {clarificationCareDecisions.length === 1 ? "care detail needs" : "care details need"} a closer look before they can be relied on.
               </p>
-              {viewMode === "today" ? (
-                <Link href="/workspace/care-continuity#lcr-clarification-workflow" className="lcr-text-action">
-                  Review questions
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  className="lcr-text-action"
-                  onClick={openClarification}
-                  aria-controls="lcr-clarification-workflow"
-                >
-                  Review questions
-                </button>
-              )}
+              <Link href="/workspace/care-continuity/clarification" className="lcr-text-action">
+                Review questions
+              </Link>
             </section>
           )}
           <Link href="/workspace/open-loops" className="lcr-text-action">Review needs attention <span aria-hidden="true">→</span></Link>
