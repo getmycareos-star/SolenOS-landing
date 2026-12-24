@@ -1597,7 +1597,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
           <p role="status" style={{ fontSize: 'calc(12px * var(--solenos-text-scale, 1))', color: 'var(--text-secondary)', marginBottom: '8px' }}>
             These suggested details have not been added to your Care Record. Check or correct them before you use them.
           </p>
-          {qwenAnalysis.analysisId ? (
+          {qwenAnalysis.analysisId && !["queued", "processing"].includes(qwenAnalysis.processingStatus) ? (
             <div style={{ marginBottom: 12 }}>
               <button
                 type="button"
@@ -1609,7 +1609,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
               </button>
               {sourceAttributionReviewOpen ? (
                 <CaptureAnalysisReview
-                  key={`${qwenAnalysis.analysisId}:${qwenAnalysis.status}`}
+                  key={qwenAnalysis.analysisId}
                   analysisId={qwenAnalysis.analysisId}
                   sourceAttributionOnly
                   onClose={() => setSourceAttributionReviewOpen(false)}
