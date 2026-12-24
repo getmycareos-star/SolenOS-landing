@@ -2625,34 +2625,36 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
           ) : immediateCareDecisions.length > 0 ? (
             <>
               <ul className="lcr-first-screen-list">
-                {immediateCareDecisions.slice(0, 2).map((decision) => (
+                {immediateCareDecisions.slice(0, 1).map((decision) => (
                   <li key={decision.id || decision.source + ":" + decision.record_id}>
                     <strong>{caregiverSafeGeneratedText(decision.title) || "Care follow-up"}</strong>
-                    <p>{caregiverSafeGeneratedText(decision.reason || decision.priority_basis?.join("; ")) || "This was marked for attention in the latest review."}</p>
-                    {decision.attention_level && <small>{ATTENTION_LEVEL_LABELS[decision.attention_level] || "Needs review"}{decision.attention_category ? ` · ${ATTENTION_CATEGORY_LABELS[decision.attention_category] || "Care area"}` : " · Care area not yet clear"}</small>}
+                    <p>{caregiverSafeGeneratedText(decision.reason || decision.priority_basis?.join("; ")) || "This item was marked for attention in the saved care review."}</p>
+                    {decision.attention_level && <small>{ATTENTION_LEVEL_LABELS[decision.attention_level] || "Needs review"}{decision.attention_category ? " · " + (ATTENTION_CATEGORY_LABELS[decision.attention_category] || "Care area") : " · Care area not yet clear"}</small>}
                     {decision.due_at && <small>Due {formatWhen(decision.due_at)}</small>}
                     {decision.records?.length ? (
-                      <details>
-                        <summary>See the notes and documents behind this</summary>
+                      <div aria-label="Supporting care information">
+                        <strong>Supporting information</strong>
                         {decision.records.map((record) => {
                           const href = careRecordHref(record);
                           const title = caregiverSafeAssistantText(record.title) || "Saved care record";
                           return (
                             <p key={record.source + ":" + record.record_id}>
-                              {href ? <Link href={href}>{title}</Link> : title} · Happened {formatWhen(record.occurred_at)} · Saved {formatWhen(record.recorded_at)}
+                              {href ? <Link href={href}>{title}</Link> : "Supporting record link is unavailable"} · Happened {formatWhen(record.occurred_at)} · Saved {formatWhen(record.recorded_at)}
                             </p>
                           );
                         })}
-                      </details>
-                    ) : null}
+                      </div>
+                    ) : (
+                      <p role="status">A supporting care record could not be linked to this item. Review the full Care Record before relying on it.</p>
+                    )}
                   </li>
                 ))}
               </ul>
-              {immediateCareDecisions.length > 2 && <p className="lcr-entry-status">{immediateCareDecisions.length - 2} more items may need attention. Open Needs attention to review them.</p>}
+              {immediateCareDecisions.length > 1 && <p className="lcr-entry-status">There are {immediateCareDecisions.length - 1} other items to review. <Link href="/workspace/open-loops">See all needs attention</Link>.</p>}
             </>
           ) : needsAttentionNow.length > 0 ? (
             <ul className="lcr-first-screen-list">
-              {needsAttentionNow.slice(0, 2).map((item) => (
+              {needsAttentionNow.slice(0, 1).map((item) => (
                 <li key={item.source + ":" + item.id}>
                   <strong>{caregiverSourceText(item.title) || "Care follow-up"}</strong>
                   <p>{caregiverSourceText(item.description || item.request_text) || "This was marked for attention in the latest review."}</p>
@@ -2664,7 +2666,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
             <>
               <p>Nothing in the information reviewed is marked for immediate attention. These saved changes and follow-ups are important to review.</p>
               <ul className="lcr-first-screen-list">
-                {importantCareDecisions.slice(0, 2).map((decision) => (
+                {importantCareDecisions.slice(0, 1).map((decision) => (
                   <li key={decision.id || decision.source + ":" + decision.record_id}>
                     <strong>{caregiverSafeGeneratedText(decision.title) || "Care information to review"}</strong>
                     <p>{caregiverSafeGeneratedText(decision.reason || decision.priority_basis?.join("; ")) || "The saved information indicates this may need review."}</p>
@@ -2687,7 +2689,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                   </li>
                 ))}
               </ul>
-              {importantCareDecisions.length > 2 && <p className="lcr-entry-status">{importantCareDecisions.length - 2} more items are recorded for review.</p>}
+              {importantCareDecisions.length > 1 && <p className="lcr-entry-status">There are {importantCareDecisions.length - 1} other items to review. <Link href="/workspace/open-loops">See all follow-ups</Link>.</p>}
               {clarificationCareDecisions.length > 0 && (
                 <p className="lcr-entry-status">{clarificationCareDecisions.length} {clarificationCareDecisions.length === 1 ? "detail still needs" : "details still need"} clarification.</p>
               )}
