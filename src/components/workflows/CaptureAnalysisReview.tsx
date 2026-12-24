@@ -49,6 +49,7 @@ type CaptureAnalysisPayload = {
   candidates?: { observations?: CaptureCandidate[]; source_attribution?: {
     reporter_suggestion?: string | null;
     reporter_source_phrase?: string | null;
+    reporter_ambiguity_note?: string | null;
     reporter_requires_confirmation?: boolean;
     reporter_confirmed?: boolean;
     event_time_phrase?: string | null;
@@ -274,7 +275,7 @@ export default function CaptureAnalysisReview({
           </p>
           <p style={{ margin: "4px 0 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
             When it happened: {displaySourceTime(analysis.source.event_time, analysis.source.event_time_precision, analysis.source.event_time_timezone)
-              ? `${displaySourceTime(analysis.source.event_time, analysis.source.event_time_precision)}${analysis.source.event_time_precision === "exact" ? "" : ` (recorded precision: ${analysis.source.event_time_precision || "not confirmed"})`}`
+              ? `${displaySourceTime(analysis.source.event_time, analysis.source.event_time_precision, analysis.source.event_time_timezone)}${analysis.source.event_time_precision === "exact" ? "" : ` (recorded precision: ${analysis.source.event_time_precision || "not confirmed"})`}`
               : "No separate event time was recorded. Check the original wording for timing."}
           </p>
           <p style={{ margin: "4px 0 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
@@ -291,6 +292,11 @@ export default function CaptureAnalysisReview({
               {analysis.candidates.source_attribution.reporter_source_phrase ? (
                 <p style={{ margin: "6px 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
                   Original wording: “{analysis.candidates.source_attribution.reporter_source_phrase}”
+                </p>
+              ) : null}
+              {analysis.candidates.source_attribution.reporter_ambiguity_note ? (
+                <p role="status" style={{ margin: "6px 0", color: "var(--text-secondary)", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
+                  {analysis.candidates.source_attribution.reporter_ambiguity_note}
                 </p>
               ) : null}
               <label style={{ display: "block", marginTop: 8 }}>
