@@ -44,25 +44,25 @@
 .solenos-launch .living-archive-loading__arch--outer {
   stroke-dasharray: 110;
   stroke-dashoffset: 110;
-  animation: solenos-launch-draw 700ms cubic-bezier(0.35, 0, 0.2, 1) 70ms forwards;
+  animation: solenos-launch-draw 500ms cubic-bezier(0.35, 0, 0.2, 1) 70ms forwards;
 }
 
 .solenos-launch .living-archive-loading__arch--inner {
   stroke-dasharray: 80;
   stroke-dashoffset: 80;
-  animation: solenos-launch-draw 620ms cubic-bezier(0.35, 0, 0.2, 1) 190ms forwards;
+  animation: solenos-launch-draw 460ms cubic-bezier(0.35, 0, 0.2, 1) 150ms forwards;
 }
 
 .solenos-launch .living-archive-loading__spine {
   stroke-dasharray: 75;
   stroke-dashoffset: 75;
-  animation: solenos-launch-draw 520ms cubic-bezier(0.35, 0, 0.2, 1) 350ms forwards;
+  animation: solenos-launch-draw 380ms cubic-bezier(0.35, 0, 0.2, 1) 230ms forwards;
 }
 
 .solenos-launch__wordmark {
   opacity: 0;
   transform: translateY(5px);
-  animation: solenos-launch-identity-in 420ms ease-out 570ms forwards;
+  animation: solenos-launch-identity-in 360ms ease-out 620ms forwards;
 }
 
 .solenos-launch__tagline {
@@ -75,7 +75,7 @@
   line-height: 1.5;
   opacity: 0;
   transform: translateY(4px);
-  animation: solenos-launch-identity-in 400ms ease-out 720ms forwards;
+  animation: solenos-launch-identity-in 320ms ease-out 780ms forwards;
 }
 
 @keyframes solenos-launch-draw {
