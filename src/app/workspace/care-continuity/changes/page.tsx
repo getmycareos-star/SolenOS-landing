@@ -13,6 +13,7 @@ export default function CareChangesPage() {
   const [personId, setPersonId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [loadVersion, setLoadVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -42,7 +43,7 @@ export default function CareChangesPage() {
       requestSequence += 1;
       window.removeEventListener("personIdChanged", loadScopedPerson);
     };
-  }, []);
+  }, [loadVersion]);
 
   return (
     <div className="mobile-screen lcr-screen">
@@ -55,7 +56,7 @@ export default function CareChangesPage() {
       </header>
       <CareInformationQuestionNav activeId="changes" />
       {loading ? <RecordState kind="loading" title="Loading saved care changes" /> : error ? (
-        <RecordState kind="error" description={error} />
+        <RecordState kind="error" description={error} onAction={() => setLoadVersion((version) => version + 1)} />
       ) : personId ? (
         <div className="lcr-question-view">
           <section className="lcr-question-view__section" aria-labelledby="change-baseline-heading">
