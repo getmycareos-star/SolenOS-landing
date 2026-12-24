@@ -30,6 +30,7 @@ type TodayActivityResponse = {
   activity_complete: boolean;
   activity_truncated: boolean;
   documents_visible: boolean;
+  requires_acknowledgement: boolean;
 };
 
 function displayDate(value: string | null): string {
@@ -53,6 +54,7 @@ export function TodayRecentActivity() {
   const [result, setResult] = useState<TodayActivityResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [acknowledgementPending, setAcknowledgementPending] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
@@ -81,12 +83,26 @@ export function TodayRecentActivity() {
           typeof data.first_visit !== "boolean" ||
           typeof data.activity_complete !== "boolean" ||
           typeof data.activity_truncated !== "boolean" ||
-          typeof data.documents_visible !== "boolean"
+          typeof data.documents_visible !== "boolean" ||
+          typeof data.requires_acknowledgement !== "boolean"
         ) {
           throw new Error("The recent activity response was incomplete.");
         }
         setResult(data);
         setFailed(false);
+        setAcknowledgementPending(false);
+        if (data.requires_acknowledgement && visitId.current) {
+          postJSON("/workspace-activity/acknowledge", { visit_id: visitId.current })
+            .then((acknowledgement) => {
+              if (!active) return;
+              setAcknowledgementPending(
+                !acknowledgement || acknowledgement.acknowledged !== true,
+              );
+            })
+            .catch(() => {
+              if (active) setAcknowledgementPending(true);
+            });
+        }
       })
       .catch(() => {
         if (!active) return;
@@ -180,6 +196,11 @@ export function TodayRecentActivity() {
           {!result.documents_visible && (
             <p className={styles.activityFootnote}>
               Some document updates are not shown because your access is limited.
+            </p>
+          )}
+          {acknowledgementPending && (
+            <p className={styles.activityFootnote} role="status">
+              These updates may appear again until SolenOS confirms you have seen them.
             </p>
           )}
         </>
