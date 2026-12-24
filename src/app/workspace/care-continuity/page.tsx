@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
@@ -8,8 +9,14 @@ import { Button } from "@/components/ui/Button";
 import { BrandLoading } from "@/components/brand";
 import { useWorkspace } from "@/lib/workspace-context";
 import { LCRCurrentUnderstanding } from "@/components/mvp-workspace/LCRCurrentUnderstanding";
-import CareResponsibilitiesPanel from "@/components/workflows/CareResponsibilitiesPanel";
-import { MedicationContinuityPanel } from "@/components/mvp-workspace/MedicationContinuityPanel";
+const CareResponsibilitiesPanel = dynamic(
+  () => import("@/components/workflows/CareResponsibilitiesPanel"),
+  { ssr: false, loading: () => <p role="status">Loading care responsibilities…</p> },
+);
+const MedicationContinuityPanel = dynamic(
+  () => import("@/components/mvp-workspace/MedicationContinuityPanel").then((module) => module.MedicationContinuityPanel),
+  { ssr: false, loading: () => <p role="status">Loading medication history…</p> },
+);
 import "@/components/mvp-workspace/medication-continuity-panel.css";
 import { CARE_INFORMATION_NAVIGATION } from "@/lib/workspace-navigation";
 import CareInformationQuestionNav from "@/components/mvp-workspace/CareInformationQuestionNav";
