@@ -144,10 +144,11 @@ a, button, input, select, textarea, label, summary { -webkit-tap-highlight-color
   outline-offset: 3px;
 }
 .solenos-display-preferences {
-  position: fixed;
-  z-index: 2000;
-  inset-inline-end: max(12px, env(safe-area-inset-right));
-  inset-block-end: max(88px, calc(env(safe-area-inset-bottom) + 76px));
+  position: relative;
+  z-index: 40;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
   font-family: var(--font-solenos-sans, Arial, sans-serif);
 }
 .solenos-display-trigger {
@@ -168,11 +169,16 @@ a, button, input, select, textarea, label, summary { -webkit-tap-highlight-color
 }
 .solenos-display-panel {
   position: absolute;
+  z-index: 50;
   inset-inline-end: 0;
-  inset-block-end: calc(100% + 10px);
-  width: min(22rem, calc(100vw - 24px));
+  inset-block-start: calc(100% + 8px);
+  width: min(22rem, calc(100vw - 1.5rem));
+  max-width: calc(100vw - 1.5rem);
   max-height: min(70dvh, 34rem);
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
   padding: 16px;
   border: 1px solid #cbd5ce;
   border-radius: 14px;
@@ -261,17 +267,10 @@ a, button, input, select, textarea, label, summary { -webkit-tap-highlight-color
   color:#ffffff;
   border-color:#167d78;
 }
-:root[data-solenos-theme="dark"] .solenos-display-preferences { inset-block-end:max(88px,calc(env(safe-area-inset-bottom) + 76px)); }
 @media (max-width: 640px) {
-  .solenos-display-preferences {
-    inset-inline-end:max(12px,env(safe-area-inset-right));
-    inset-block-end:max(84px,calc(env(safe-area-inset-bottom) + 72px));
-  }
-}
-@media (max-width: 360px) {
-  .solenos-display-trigger { min-width:48px; padding-inline:12px; }
+  .solenos-display-trigger { min-width:44px; width:44px; padding-inline:8px; gap:0; }
   .solenos-display-trigger span:last-child { display:none; }
-  .solenos-display-panel { width:calc(100vw - 24px); }
+  .solenos-display-panel { width:min(22rem, calc(100vw - 1.5rem)); }
 }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
