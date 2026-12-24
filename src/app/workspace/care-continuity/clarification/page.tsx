@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { ensureAnonymousSession, getJSON } from "@/api/client";
 import { RecordState } from "@/components/ui/RecordState";
 import CareInformationQuestionNav from "@/components/mvp-workspace/CareInformationQuestionNav";
 import ClarificationWorkflowPanel from "@/components/ClarificationWorkflowPanel";
 import ConflictResolutionPanel from "@/components/ConflictResolutionPanel";
-import EvidenceReviewPanel from "@/components/EvidenceReviewPanel";
+const EvidenceReviewPanel = dynamic(
+  () => import("@/components/EvidenceReviewPanel"),
+  { ssr: false, loading: () => <p role="status">Loading original notes and documents…</p> },
+);
 
 type CareFactForConflict = {
   id: string;
@@ -25,6 +29,7 @@ export default function CareClarificationPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [loadVersion, setLoadVersion] = useState(0);
+  const [evidenceOpen, setEvidenceOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -97,10 +102,13 @@ export default function CareClarificationPage() {
             <p>Different reports are shown together. Choosing a review status does not erase either original account.</p>
             <ConflictResolutionPanel personId={personId} careFacts={careFacts} />
           </section>
-          <details className="lcr-question-view__section lcr-question-view__details">
+          <details
+            className="lcr-question-view__section lcr-question-view__details"
+            onToggle={(event) => setEvidenceOpen(event.currentTarget.open)}
+          >
             <summary>Open the original notes and documents</summary>
             <p>Check the source material behind a care detail, including who shared it and when it was recorded.</p>
-            <EvidenceReviewPanel personId={personId} />
+            {evidenceOpen ? <EvidenceReviewPanel personId={personId} /> : null}
           </details>
         </div>
       ) : <RecordState kind="unavailable" title="Care record unavailable" />}
