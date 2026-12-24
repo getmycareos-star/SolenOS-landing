@@ -313,4 +313,13 @@ assert.match(lcrCurrent, /postJSON\([\s\S]*?care-continuity\/situation-understan
 assert.match(lcrCurrent, /The latest care summary could not be refreshed\. The last saved view is shown and may be out of date\./);
 assert.ok(notificationCenter.includes('getJSON("/notifications?limit=100&offset=0")') || notificationCenter.includes('"/notifications?limit=100&offset=0"'), "notification delivery state must be read from the existing notification feed");
 assert.ok(notificationCenter.includes('"failed"') && notificationCenter.includes("failed_count"), "failed push delivery must remain distinguishable from accepted delivery");
+assert.ok(naturalDailyUpdate.includes("CaptureAnalysisReview"), "natural-language capture must open the persisted interpretation review without navigating to Care history");
+assert.ok(naturalDailyUpdate.includes("response.qwen_analysis_id"), "the save receipt must retain the persisted analysis identifier");
+assert.ok(naturalDailyUpdate.includes("completedAnalysisId"), "the background job completion must connect the saved analysis to the inline review");
+assert.ok(naturalDailyUpdate.includes("This looks like an update you just saved"), "same-session duplicate candidates must be visible without blocking a genuinely new occurrence");
+assert.ok(captureReview.includes("AI suggestion"), "AI-generated interpretation must be visibly distinguished from the caregiver source report");
+assert.ok(captureReview.includes("Reported by:"), "the review must show available reporter attribution");
+assert.ok(captureReview.includes("When it happened:"), "the review must distinguish event time from recording time");
+assert.ok(captureReview.includes("Added to SolenOS:"), "the review must show when the source was recorded");
+assert.ok(captureReview.includes("No separate event time was recorded"), "unknown event time must remain explicitly unknown");
 console.log("Caregiver UI contract checks passed.");
