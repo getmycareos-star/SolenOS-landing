@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import CareInformationQuestionNav from "@/components/mvp-workspace/CareInformationQuestionNav";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, AlertCircle, Clock3, FileText, MessageCircle, RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
 import { ApiResponseError, ensureAnonymousSession, getCaregiverId, getPersonId, getJSON, postJSON, putJSON } from "@/api/client";
@@ -1140,6 +1141,7 @@ export default function FollowUpsPage() {
         <button type="button" className="followups-refresh" onClick={() => { setLoading(loops.length === 0 && !assessment); void refresh().catch(() => setError("Follow-ups could not be refreshed. Your previously saved information remains visible.")).finally(() => setLoading(false)); }} disabled={loading} aria-label="Refresh Needs attention"><RefreshCw size={17} /></button>
       </div>
     </header>
+    <CareInformationQuestionNav activeId="follow-ups" />
     {error && <p className="followups-alert" role="alert">{error}</p>}
     {notice && <p className="followups-notice" role="status">{notice}</p>}
     {attentionWarning && <p className="followups-limitation" role="note">{attentionWarning}</p>}
