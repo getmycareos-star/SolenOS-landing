@@ -28,6 +28,10 @@ assert.match(historyView, /CareInformationQuestionNav activeId="care-history"/);
 assert.match(historyView, /daily-care\/intelligence\/history/);
 assert.match(historyView, /occurred_at/);
 assert.match(historyView, /recorded_at/);
+assert.match(historyView, /<dt>Reported by<\/dt>/);
+assert.match(historyView, /<dt>Added by<\/dt>/);
+assert.match(historyView, /event\.reported_by_caregiver_id/);
+assert.match(historyView, /event\.created_by_caregiver_id/);
 assert.match(historyView, /source_type === "correction"/);
 
 assert.match(changesView, /CareInformationQuestionNav activeId="changes"/);
