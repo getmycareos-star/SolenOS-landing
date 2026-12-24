@@ -5,6 +5,7 @@ import { Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { BrandLoading } from "@/components/brand";
 import Link from "next/link";
+import styles from "./today-home.module.css";
 import { LCRCurrentUnderstanding } from "@/components/mvp-workspace/LCRCurrentUnderstanding";
 import { UpcomingAppointmentSummary } from "@/components/app-shell/UpcomingAppointmentSummary";
 import { FirstUseOrientation } from "@/components/onboarding/FirstUseOrientation";
@@ -36,17 +37,17 @@ function WorkspaceHomeInner() {
   return (
     <div className="mobile-screen feature-page solenos-lcr-home">
       <FirstUseOrientation />
-      <header className="solenos-workspace-page-heading today-home-heading">
+      <header className={`solenos-workspace-page-heading ${styles.heading}`}>
         <p className="solenos-home-eyebrow">TODAY</p>
         <h1>Today</h1>
         <p>See what has changed, what may need your attention, and where to go next.</p>
       </header>
-      <nav className="today-quick-actions" aria-label="Things you can do">
-        <Link className="today-quick-action today-quick-action--primary" href="/workspace/daily-care">
-          <span className="today-quick-action__title">Add a care update</span>
-          <span className="today-quick-action__description">Write down something that happened or something you noticed.</span>
+      <nav className={styles.quickActions} aria-label="Things you can do">
+        <Link className={`${styles.quickAction} ${styles.quickActionPrimary}`} href="/workspace/daily-care">
+          <span className={styles.quickActionTitle}>Add a care update</span>
+          <span className={styles.quickActionDescription}>Write down something that happened or something you noticed.</span>
         </Link>
-        <Link className="today-quick-action" href="/workspace/documents">
+        <Link className={styles.quickAction} href="/workspace/documents">
           <span className="today-quick-action__title">Find a document</span>
           <span className="today-quick-action__description">Open a letter, report or other care document.</span>
         </Link>
