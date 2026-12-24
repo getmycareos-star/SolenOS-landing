@@ -347,7 +347,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
           return;
         }
         if (historyTruncated) {
-          setDuplicateNotice("The duplicate check covered the 150 most recent updates from the last 90 days. Older updates may not be included.");
+          setDuplicateNotice("No possible match was found in the 150 most recent updates from the last 90 days. Older updates may not be included.");
         } else {
           setDuplicateNotice("");
         }
