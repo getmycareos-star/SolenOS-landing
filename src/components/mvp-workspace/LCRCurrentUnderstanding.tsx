@@ -71,6 +71,7 @@ type CurrentCareItem = {
   correction_lineage_status?: string | null;
   interpretation_limit?: string | null;
   reported_by_caregiver_id?: string | null;
+  reported_by_label?: string | null;
   related_record_type?: string | null;
   related_record_id?: string | null;
   source_context?: {
@@ -2111,7 +2112,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
       <div className="lcr-section-heading">
         <div>
           <p className="lcr-eyebrow">YOUR CARE</p>
-          <h2 id="lcr-current-understanding-heading">{viewMode === "today" ? "Current care picture" : "Your Care Record"}</h2>
+          <h2 id="lcr-current-understanding-heading">{viewMode === "today" ? "What we know about their care" : "Your Care Record"}</h2>
           <p className="lcr-record-introduction">This record reflects the care information saved here. It may not include everything happening in care.</p>
         </div>
         <button type="button" className="lcr-text-action" onClick={() => void refreshWholeRecord()} disabled={loading || refreshing || assessmentLoading} aria-label="Refresh care summary">
@@ -2574,7 +2575,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                     {displayCurrentCareDescription(item) && <p>{displayCurrentCareDescription(item)}</p>}
                     {currentCareLineageNotice(item) && <p role="status" className="lcr-entry-status">{currentCareLineageNotice(item)}</p>}
                     <small>
-                      {caregiverLabel(item.epistemic_status)} · Shared by {item.reported_by_caregiver_id ? (item.reported_by_caregiver_id === currentCaregiverId ? "you" : "another caregiver") : caregiverSafeGeneratedText(item.source_label) || "Not recorded"}
+                      {caregiverLabel(item.epistemic_status)} · Shared by {item.reported_by_caregiver_id === currentCaregiverId ? "you" : caregiverSafeAssistantText(item.reported_by_label) || (item.reported_by_caregiver_id ? "another caregiver" : caregiverSafeGeneratedText(item.source_label) || "not recorded")}
                       {item.time_provenance === "server_recorded_at" || item.time_provenance === "entry_time_defaulted" || !item.occurred_at ? " · Event time not provided" : ` · Happened ${formatWhen(item.occurred_at)}`}
                       {item.reported_at ? ` · Reported ${formatWhen(item.reported_at)}` : ""}
                       {item.recorded_at ? ` · Saved ${formatWhen(item.recorded_at)}` : ""}
@@ -3666,7 +3667,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                       <summary>Care details</summary>
                       <p>{caregiverLabel(item.kind)} · {item.status === "recorded" ? "Saved" : caregiverStatusLabel(item.status) || "Status not available"}</p>
 
-                      <small>Shared by: {item.reported_by_caregiver_id ? (item.reported_by_caregiver_id === currentCaregiverId ? "You" : "Another caregiver") : caregiverSafeGeneratedText(item.source_label) || "Not recorded"}</small>
+                      <small>Shared by: {item.reported_by_caregiver_id === currentCaregiverId ? "You" : caregiverSafeAssistantText(item.reported_by_label) || (item.reported_by_caregiver_id ? "Another caregiver" : caregiverSafeGeneratedText(item.source_label) || "Not recorded")}</small>
                       {documentStatementContextLabels(item).length > 0 && <small>{documentStatementContextLabels(item).join(" · ")}</small>}
                       <small>{item.time_provenance === "server_recorded_at" || item.time_provenance === "entry_time_defaulted" || !item.occurred_at ? "Event time not provided · " : `Happened: ${formatWhen(item.occurred_at)} · `}{item.reported_at ? `Caregiver shared: ${formatWhen(item.reported_at)} · ` : ""}Saved to the care record: {formatWhen(item.recorded_at || item.occurred_at)}</small>
                       {item.evidence_ids?.length > 0 ? (
@@ -3697,7 +3698,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                             <li key={observation.id}>
                               <strong>{caregiverFieldLabel(observation.attribute) || caregiverLabel(observation.attribute || observation.observation_kind)}</strong>
                               {observation.subject_label && <small>About: {caregiverSafeAssistantText(observation.subject_label) || "Person receiving care"}</small>}
-                              {(observation.observer_caregiver_id || observation.observer_label) && <small>Shared by: {observation.observer_caregiver_id ? (observation.observer_caregiver_id === currentCaregiverId ? "You" : "Another caregiver") : caregiverSafeAssistantText(observation.observer_label) || "Not recorded"}</small>}
+                              {(observation.observer_caregiver_id || observation.observer_label) && <small>Shared by: {observation.observer_caregiver_id === currentCaregiverId ? "You" : caregiverSafeAssistantText(observation.observer_label) || (observation.observer_caregiver_id ? "Another caregiver" : "Not recorded")}</small>}
                               {observation.observation_method && <small>How it was recorded: {caregiverLabel(observation.observation_method)}</small>}
                               {typeof observation.context === "string" && caregiverSourceText(observation.context) && <p>Context: {caregiverSourceText(observation.context)}</p>}
                               {displayCurrentCareObservationValue(observation.attribute, observation.value_text) && <p>{displayCurrentCareObservationValue(observation.attribute, observation.value_text)}</p>}
