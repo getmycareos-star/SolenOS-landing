@@ -316,6 +316,7 @@ assert.ok(notificationCenter.includes('"failed"') && notificationCenter.includes
 assert.ok(naturalDailyUpdate.includes("CaptureAnalysisReview"), "natural-language capture must open the persisted interpretation review without navigating to Care history");
 assert.ok(naturalDailyUpdate.includes("response.qwen_analysis_id"), "the save receipt must retain the persisted analysis identifier");
 assert.ok(naturalDailyUpdate.includes("completedAnalysisId"), "the background job completion must connect the saved analysis to the inline review");
+assert.ok(naturalDailyUpdate.includes("could not provide separate details to review"), "completed extraction without a reviewable analysis must not imply that review is available");
 assert.ok(naturalDailyUpdate.includes("This looks like an update you just saved"), "same-session duplicate candidates must be visible without blocking a genuinely new occurrence");
 assert.ok(captureReview.includes("AI suggestion"), "AI-generated interpretation must be visibly distinguished from the caregiver source report");
 assert.ok(captureReview.includes("Reporter named in saved details:"), "the review must show available reporter attribution");
