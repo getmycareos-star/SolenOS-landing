@@ -3917,3 +3917,45 @@ html.solenos-first-visit-mode .solenos-chat-app .solenos-chat-main {
     font-size: calc(11px * var(--solenos-text-scale, 1));
   }
 }
+
+
+.solenos-chat-app .lcr-question-view {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+.solenos-chat-app .lcr-question-view__section {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--sn-line);
+  border-radius: var(--sn-radius-lg);
+  background: var(--sn-surface);
+}
+.solenos-chat-app .lcr-question-view__section > h2 {
+  margin: 0 0 7px;
+  color: var(--sn-ink);
+  font-size: calc(17px * var(--solenos-text-scale, 1));
+  line-height: 1.35;
+}
+.solenos-chat-app .lcr-question-view__section > p {
+  margin: 0 0 12px;
+  color: var(--sn-muted);
+  font-size: calc(13px * var(--solenos-text-scale, 1));
+  line-height: 1.65;
+}
+.solenos-chat-app .lcr-question-view__details > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--sn-ink);
+  font-weight: 650;
+}
+.solenos-chat-app .lcr-question-view__details[open] > summary {
+  margin-bottom: 10px;
+}
+@media (max-width: 560px) {
+  .solenos-chat-app .lcr-question-view__section {
+    padding: 12px;
+  }
+}
