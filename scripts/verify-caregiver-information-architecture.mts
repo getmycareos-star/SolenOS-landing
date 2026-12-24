@@ -40,6 +40,8 @@ const conflictReview = read("src/components/ConflictResolutionPanel.tsx");
 const claimReview = read("src/components/ClaimAssessmentPanel.tsx");
 const currentUnderstanding = read("src/components/mvp-workspace/LCRCurrentUnderstanding.tsx");
 const caregiverLanguage = read("src/lib/caregiver-language.ts");
+const clarificationPage = read("src/app/workspace/care-continuity/clarification/page.tsx");
+const questionNav = read("src/components/mvp-workspace/CareInformationQuestionNav.tsx");
 const more = read("src/app/workspace/more/page.tsx");
 const legacyRecord = read("src/app/workspace/record/page.tsx");
 const legacyContinuity = read("src/app/workspace/continuity/page.tsx");
@@ -178,8 +180,7 @@ for (const [source, expected, label] of [
 ] as const) {
   assert.ok(source.includes(expected), `${label} page title matches its navigation label`);
 }
-assert.ok(careInformation.includes("CARE_INFORMATION_NAVIGATION.map"), "Care information exposes its child destinations");
-assert.ok(careInformation.includes("PRIMARY_CARE_INFORMATION_NAVIGATION.map"), "Care information presents the five caregiver questions as its primary destinations");
+assert.ok(careInformation.includes('<CareInformationQuestionNav activeId="current-understanding" />') && questionNav.includes("PRIMARY_CARE_INFORMATION_NAVIGATION.map"), "Care information presents the five caregiver questions through one shared navigation component");
 assert.ok(careInformation.includes('CARE_INFORMATION_NAVIGATION.filter((item) => ["documents", "appointments", "reminders", "care-sharing"].includes(item.id))'), "specific care tools remain available separately without competing with the five primary questions");
 const primaryNavigation = navigation.slice(navigation.indexOf("export const PRIMARY_CARE_INFORMATION_NAVIGATION"), navigation.indexOf("/** Care-related destinations"));
 for (const question of ["What do we know?", "What happened?", "What has changed?", "What are we unsure about?", "What needs following up?"]) {
@@ -234,6 +235,10 @@ assert.ok(settings.includes('categoryForSection') && settings.includes('"setting
 assert.ok(settings.includes('label: "Personal"') && settings.includes('label: "Notifications"') && settings.includes('label: "Access"') && settings.includes('label: "Privacy & help"'), "Settings exposes four concise caregiver categories");
 assert.ok(freshnessReview.includes("SolenOS manages these schedules") && freshnessReview.includes('href="/workspace/settings#settings-help"') && freshnessReview.includes('href="/workspace/documents"'), "missing freshness policies explain the managed boundary and provide real help and source-review paths");
 assert.ok(!freshnessReview.includes("createFreshnessPolicy") && !freshnessReview.includes("freshnessDomain") && !freshnessReview.includes("Save review schedule"), "caregivers cannot author internal freshness policies from Care Continuity");
+assert.ok(clarificationPage.includes('current-care?limit_per_source=50&source=assertions') && clarificationPage.includes("careFacts={careFacts}"), "the clarification view loads saved source reports for conflict review");
+assert.ok(conflictReview.includes("source_assertion_ids") && conflictReview.includes("Reports that do not match"), "conflict review displays linked source reports separately when available");
+assert.ok(conflictReview.includes("Neither is treated as correct just because it is newer or appears more often"), "conflict review never chooses a winner by date or frequency");
+assert.ok(conflictReview.includes("individual reports are not available in the current care summary"), "missing linked report details are disclosed instead of fabricated");
 assert.ok(conflictReview.includes("No notes or documents are saved yet") && conflictReview.includes('href="/workspace/documents"'), "Conflict review explains missing evidence and links to the real document intake");
 assert.ok(claimReview.includes("No saved notes or documents are available to support this review") && claimReview.includes("There is no other saved care detail to connect yet") && claimReview.includes("Refresh saved care details"), "Claim review explains missing evidence and provides a refresh path for newly added related care details");
 assert.ok(freshnessReview.includes("freshnessPolicyLabel") && freshnessReview.includes("Treat as historical after"), "Freshness policy choices display the saved policy domain and review boundaries");
