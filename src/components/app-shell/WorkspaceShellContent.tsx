@@ -94,8 +94,8 @@ function CareContextBar() {
 
 /**
  * Visual workspace composition only. Session bootstrap and care-record loading
- * remain owned by WorkspaceProvider; display preferences and navigation
- * accessibility are mounted alongside, rather than inside, the page content.
+ * remain owned by WorkspaceProvider; navigation accessibility is mounted
+ * alongside the shell, while display preferences live in the application top bar.
  */
 export function WorkspaceShellContent({ children }: { children: ReactNode }) {
   return (
