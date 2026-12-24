@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ensureAnonymousSession } from "@/api/client";
+import { ensureAnonymousSession, getJSON } from "@/api/client";
 import { RecordState } from "@/components/ui/RecordState";
 import CareInformationQuestionNav from "@/components/mvp-workspace/CareInformationQuestionNav";
 import ClarificationWorkflowPanel from "@/components/ClarificationWorkflowPanel";
@@ -10,6 +10,11 @@ import EvidenceReviewPanel from "@/components/EvidenceReviewPanel";
 
 export default function CareClarificationPage() {
   const [personId, setPersonId] = useState("");
+  const [careFacts, setCareFacts] = useState<Array<{
+    id: string; title: string; description?: string; reported_by_label?: string | null;
+    occurred_at?: string | null; reported_at?: string | null; recorded_at?: string | null;
+    epistemic_status?: string | null;
+  }>>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -19,6 +24,17 @@ export default function CareClarificationPage() {
       if (!active) return;
       if (!session.person?.id) throw new Error("Care record unavailable");
       setPersonId(session.person.id);
+      void getJSON("/care-continuity/current-care?limit_per_source=50&source=assertions").then((result: unknown) => {
+        if (!active || !result || typeof result !== "object") return;
+        const projection = result as { person_id?: unknown; items?: unknown };
+        if (projection.person_id !== session.person.id || !Array.isArray(projection.items)) return;
+        const validItems = projection.items.filter((item): item is NonNullable<typeof item> & { id: string; title: string } =>
+          Boolean(item && typeof item === "object" && typeof (item as { id?: unknown }).id === "string" && typeof (item as { title?: unknown }).title === "string")
+        );
+        setCareFacts(validItems);
+      }).catch(() => {
+        if (active) setCareFacts([]);
+      });
     }).catch(() => {
       if (active) setError("Saved care questions could not be opened. Check your connection and try again.");
     }).finally(() => {
@@ -49,7 +65,7 @@ export default function CareClarificationPage() {
           <section className="lcr-question-view__section" aria-labelledby="conflicting-reports-heading">
             <h2 id="conflicting-reports-heading">Reports that do not match</h2>
             <p>Different reports are shown together. Choosing a review status does not erase either original account.</p>
-            <ConflictResolutionPanel personId={personId} />
+            <ConflictResolutionPanel personId={personId} careFacts={careFacts} />
           </section>
           <details className="lcr-question-view__section lcr-question-view__details">
             <summary>Open the original notes and documents</summary>
