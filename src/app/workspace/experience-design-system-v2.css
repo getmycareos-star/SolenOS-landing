@@ -3836,3 +3836,84 @@ html.solenos-first-visit-mode .solenos-chat-app .solenos-chat-main {
     padding: 13px;
   }
 }
+
+
+/* Shared question navigation keeps all five LCR views reachable from every view. */
+.solenos-chat-app .lcr-question-nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0 22px;
+}
+.solenos-chat-app .lcr-question-nav__link {
+  display: flex;
+  min-width: 0;
+  min-height: 64px;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--sn-line);
+  border-radius: var(--sn-radius-md);
+  background: var(--sn-surface);
+  color: var(--sn-ink);
+  text-decoration: none;
+  transition: border-color var(--sn-motion), background var(--sn-motion);
+}
+.solenos-chat-app .lcr-question-nav__link:hover {
+  border-color: var(--sn-sage-strong);
+  background: var(--sn-surface-hover);
+}
+.solenos-chat-app .lcr-question-nav__link:focus-visible {
+  outline: 3px solid var(--sn-focus);
+  outline-offset: 2px;
+}
+.solenos-chat-app .lcr-question-nav__link.is-active {
+  border-color: var(--sn-sage-strong);
+  background: var(--sn-surface-soft);
+  box-shadow: inset 0 0 0 1px var(--sn-sage-strong);
+}
+.solenos-chat-app .lcr-question-nav__icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--sn-surface-soft);
+  color: var(--sn-forest);
+}
+.solenos-chat-app .lcr-question-nav__copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.solenos-chat-app .lcr-question-nav__copy strong {
+  font-size: calc(12px * var(--solenos-text-scale, 1));
+  line-height: 1.3;
+}
+.solenos-chat-app .lcr-question-nav__copy small {
+  color: var(--sn-muted);
+  font-size: calc(10px * var(--solenos-text-scale, 1));
+  line-height: 1.35;
+}
+@media (max-width: 900px) {
+  .solenos-chat-app .lcr-question-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .solenos-chat-app .lcr-question-nav__link {
+    min-height: 58px;
+  }
+  .solenos-chat-app .lcr-question-nav__copy small {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .solenos-chat-app .lcr-question-nav__link {
+    gap: 6px;
+    padding: 8px;
+  }
+  .solenos-chat-app .lcr-question-nav__copy strong {
+    font-size: calc(11px * var(--solenos-text-scale, 1));
+  }
+}
