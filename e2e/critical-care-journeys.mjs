@@ -1259,16 +1259,16 @@ await record("01b mobile navigation leads to Care information and Needs attentio
   await page.getByRole("heading", { name: "Add an update", exact: true }).waitFor({ timeout: 20_000 });
   const mobileNav = page.locator(".solenos-mobile-bottom-nav");
   await mobileNav.waitFor({ state: "visible", timeout: 10_000 });
-  await mobileNav.getByRole("link", { name: "Care", exact: true }).click();
+  await mobileNav.getByRole("link", { name: "Care info", exact: true }).click();
   await page.waitForURL("**/workspace/care-continuity", { timeout: 15_000 });
   await page.getByRole("heading", { name: "Care information", exact: true }).waitFor({ timeout: 15_000 });
-  const needsAttentionLink = page.getByRole("link", { name: "Needs attention", exact: true });
+  const needsAttentionLink = page.getByRole("link", { name: "Follow-ups", exact: true });
   await needsAttentionLink.waitFor({ state: "visible", timeout: 10_000 });
   assert.equal(await needsAttentionLink.getAttribute("aria-describedby"), "care-information-follow-ups-description",
     "Care information links must expose their descriptions separately from their concise accessible names");
   await needsAttentionLink.click();
   await page.waitForURL("**/workspace/open-loops", { timeout: 15_000 });
-  await page.locator(".followups-page h1").getByText("Needs attention", { exact: true })
+  await page.locator(".followups-page h1").getByText("Follow-ups", { exact: true })
     .waitFor({ state: "visible", timeout: 15_000 });
   assert.deepEqual(pageErrors, [], `mobile navigation must not throw: ${JSON.stringify(pageErrors)}`);
   assert.deepEqual(consoleErrors, [], `mobile navigation must not log console errors: ${JSON.stringify(consoleErrors)}`);
@@ -1697,7 +1697,7 @@ await record("01c workspace links, browser back, More menu and account form vali
   await careInformationExpand.click();
   const careInformationLinks = navigation.locator("#solenos-care-information-subnav");
   await careInformationLinks.getByRole("link", { name: "Documents", exact: true }).waitFor({ state: "visible", timeout: 5_000 });
-  for (const label of ["Care history", "Documents", "Appointments", "Needs attention", "Reminders", "Care handoffs"]) {
+  for (const label of ["Care history", "Documents", "Appointments", "Follow-ups", "Reminders", "Handoffs"]) {
     await careInformationLinks.getByRole("link", { name: label, exact: true }).waitFor({ state: "visible", timeout: 5_000 });
   }
 
