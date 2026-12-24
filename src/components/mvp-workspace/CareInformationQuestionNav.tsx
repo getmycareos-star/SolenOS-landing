@@ -33,6 +33,7 @@ export default function CareInformationQuestionNav({ activeId }: { activeId: Que
             key={item.id}
             href={item.href}
             className={`lcr-question-nav__link${active ? " is-active" : ""}`}
+            aria-label={item.label}
             aria-current={active ? "page" : undefined}
           >
             <span className="lcr-question-nav__icon" aria-hidden="true"><Icon size={16} /></span>
