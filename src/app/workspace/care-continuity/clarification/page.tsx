@@ -31,6 +31,7 @@ export default function CareClarificationPage() {
     const loadScopedPerson = async () => {
       const requestId = ++requestSequence;
       setPersonId("");
+      setCareFacts([]);
       setLoading(true);
       setError("");
       try {
@@ -38,8 +39,24 @@ export default function CareClarificationPage() {
         if (!active || requestId !== requestSequence) return;
         if (!session.person?.id) throw new Error("Care record unavailable");
         setPersonId(session.person.id);
+        try {
+          const result = await getJSON("/care-continuity/current-care?limit_per_source=50&source=assertions") as unknown;
+          if (!active || requestId !== requestSequence) return;
+          if (result && typeof result === "object") {
+            const projection = result as { person_id?: unknown; items?: unknown };
+            if (projection.person_id === session.person.id && Array.isArray(projection.items)) {
+              const validItems = projection.items.filter((item): item is NonNullable<typeof item> & { id: string; title: string } =>
+                Boolean(item && typeof item === "object" && typeof (item as { id?: unknown }).id === "string" && typeof (item as { title?: unknown }).title === "string")
+              );
+              setCareFacts(validItems);
+            }
+          }
+        } catch {
+          if (active && requestId === requestSequence) setCareFacts([]);
+        }
       } catch {
         if (active && requestId === requestSequence) {
+          setCareFacts([]);
           setError("Saved care questions could not be opened. Check your connection and try again.");
         }
       } finally {
