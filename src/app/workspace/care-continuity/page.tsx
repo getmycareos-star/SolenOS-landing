@@ -31,6 +31,7 @@ function WorkspacePageInner() {
   const [isArchived, setIsArchived] = useState(false);
   const [archiveStateLoaded, setArchiveStateLoaded] = useState(false);
   const [archiveRestoreError, setArchiveRestoreError] = useState("");
+  const [additionalCareDetailsOpen, setAdditionalCareDetailsOpen] = useState(false);
   useEffect(() => {
     try {
       setIsArchived(window.localStorage.getItem("solenos_workspace_archived") === "1");
@@ -122,12 +123,21 @@ function WorkspacePageInner() {
           </button>
         </section>
 
-        <CareResponsibilitiesPanel />
-        <MedicationContinuityPanel />
-
-
-
-
+        <section className="care-information-directory" aria-label="Additional care details">
+          <details
+            className="care-information-more-tools"
+            onToggle={(event) => setAdditionalCareDetailsOpen(event.currentTarget.open)}
+          >
+            <summary>More care details</summary>
+            <p>Open these when you need the detailed care responsibilities or medication history. They are kept separate from the main care picture to make the first view easier to scan.</p>
+            {additionalCareDetailsOpen ? (
+              <>
+                <CareResponsibilitiesPanel />
+                <MedicationContinuityPanel />
+              </>
+            ) : null}
+          </details>
+        </section>
       </div>
     </div>
   );
