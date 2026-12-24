@@ -105,8 +105,8 @@ assert.match(understanding, /Reports that do not match:/, "unresolved disagreeme
 
 assert.match(understanding, /const watchUncertainties = \(assessment\?\.uncertainties_and_conflicts \?\? \[\]\)\.filter\(isUnresolvedCareInformation\)/, "resolved disagreements must not remain in the current uncertainty summary");
 assert.match(understanding, /const watchMissingInformation = \(assessment\?\.missing_information \?\? \[\]\)\.filter\(isUnresolvedCareInformation\)/, "resolved or otherwise closed details must not remain in the missing-information summary");assert.match(understanding, /Sol enOS has not treated one report as the final answer|SolenOS has not treated one report as the final answer/, "Today must not silently select one conflicting report");
-assert.match(understanding, /href="\\/workspace\\/care-continuity\\/clarification"/, "the current care summary opens the dedicated clarification view");
-assert.match(clarificationView, /<ConflictResolutionPanel personId=\\{personId\\} careFacts=\\{careFacts\\} \\/>/, "the dedicated clarification view owns the conflict-review workflow");
+assert.match(understanding, /href="\/workspace\/care-continuity\/clarification"/, "the current care summary opens the dedicated clarification view");
+assert.match(clarificationView, /<ConflictResolutionPanel personId=\{personId\} careFacts=\{careFacts\} \/>/, "the dedicated clarification view owns the conflict-review workflow");
 assert.match(understanding, /id=\{`lcr-care-item-/, "complete-record care details must expose stable evidence anchors");
 assert.match(understanding, /viewMode === "today" \? `\/workspace\/care-continuity#lcr-care-item-/, "Today evidence links must open the matching complete-record item");
 assert.match(understanding, /aria-label=\{\`View \$\{displayCurrentCareTitle\(item\)\} in Care information\`\}/, "repeated evidence links must remain distinguishable to screen-reader users");
