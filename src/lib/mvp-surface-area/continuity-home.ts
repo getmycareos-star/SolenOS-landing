@@ -32,17 +32,6 @@ function sanitizeOpenAsks(raw: string[], max = 1): string[] {
     .slice(0, max);
 }
 
-function dedupeIds(ids: string[]): string[] {
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const id of ids) {
-    if (!id || seen.has(id)) continue;
-    seen.add(id);
-    out.push(id);
-  }
-  return out;
-}
-
 /**
  * True delta since last visit only.
  * Never invent "new" by falling back to last-N events.
