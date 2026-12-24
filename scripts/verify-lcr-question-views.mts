@@ -54,6 +54,8 @@ assert.match(clarificationView, /CareInformationQuestionNav activeId="clarificat
 assert.match(clarificationView, /ClarificationWorkflowPanel personId=\{personId\}/);
 assert.match(clarificationView, /ConflictResolutionPanel personId=\{personId\}/);
 assert.match(clarificationView, /EvidenceReviewPanel personId=\{personId\}/);
+assert.match(clarificationView, /const EvidenceReviewPanel = dynamic/);
+assert.match(clarificationView, /evidenceOpen \? <EvidenceReviewPanel personId=\{personId\} \/>/);
 assert.match(clarificationView, /personIdChanged/);
 assert.match(clarificationView, /onAction=\{\(\) => setLoadVersion/);
 assert.match(clarificationView, /keeps competing accounts visible/);
