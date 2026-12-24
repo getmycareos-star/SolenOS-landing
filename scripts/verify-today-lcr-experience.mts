@@ -11,6 +11,7 @@ const homeStyles = read("src/app/workspace/today-home.module.css");
 const recentActivity = read("src/components/app-shell/TodayRecentActivity.tsx");
 
 assert.match(home, /<h1>Today<\/h1>/, "the primary caregiver landing page must be Today");
+assert.match(home, /What would you like to do\?/, "the three main actions must be introduced in ordinary caregiver language");
 assert.match(home, /<Link className=\{\x60\$\{styles\.quickAction\} \$\{styles\.quickActionPrimary\}\x60\} href="\/workspace\/daily-care">/, "Today must make adding a care update the clearest starting action");
 assert.match(home, /<Link className=\{styles\.quickAction\} href="\/workspace\/documents">/, "Today must offer a direct way to find a document");
 assert.match(home, /<Link className=\{styles\.quickAction\} href="\/workspace\/companion">/, "Today must offer a direct way to ask about saved care information");
