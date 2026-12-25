@@ -112,6 +112,13 @@ export const PRIMARY_CARE_INFORMATION_NAVIGATION: WorkspaceNavigationItem[] = [
 /** Care-related destinations are grouped under Care information, not More. */
 export const CARE_INFORMATION_NAVIGATION: WorkspaceNavigationItem[] = [
   {
+    id: "living-care-record",
+    href: "/workspace/care-continuity",
+    label: "Living Care Record",
+    description: "The current care picture and the information saved over time",
+    icon: Home,
+  },
+  {
     id: "documents",
     href: "/workspace/documents",
     label: "Documents",
