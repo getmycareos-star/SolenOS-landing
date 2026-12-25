@@ -19,6 +19,8 @@ type CareItem = {
   uploaded_by_caregiver_id?: string | null;
   reported_by_caregiver_id?: string | null;
   reported_by_label?: string | null;
+  observer_caregiver_id?: string | null;
+  observer_label?: string | null;
   recorded_at?: string | null;
   occurred_at?: string | null;
   time_provenance?: string | null;
@@ -180,7 +182,7 @@ export function CareRecordOverview() {
                       <span className="care-record-overview__status">{plainStatus(item.epistemic_status || item.status)}</span>
                     </div>
                     {caregiverSourceText(item.description) && <p className="care-record-overview__description">{caregiverSourceText(item.description)}</p>}
-                    <p className="care-record-overview__meta">Shared by: {caregiverSafeGeneratedText(item.reported_by_label) || (item.reported_by_caregiver_id ? "Caregiver identity recorded" : "Not recorded")} · Saved by: {item.recorded_by_caregiver_id ? "Caregiver identity recorded" : "Not recorded"}{item.uploaded_by_caregiver_id && item.recorded_by_caregiver_id && item.uploaded_by_caregiver_id !== item.recorded_by_caregiver_id ? " · Document uploaded by a different caregiver" : ""} · Source: {caregiverSafeGeneratedText(item.source_label) || "Not specified"} · Happened: {happenedWhen(item)} · Saved: {when(item.recorded_at)}</p>
+                    <p className="care-record-overview__meta">Reported by: {caregiverSafeGeneratedText(item.reported_by_label) || (item.reported_by_caregiver_id ? "Caregiver identity recorded" : "Not recorded")}{item.observer_label || item.observer_caregiver_id ? ` · First noticed by: ${caregiverSafeGeneratedText(item.observer_label) || (item.observer_caregiver_id ? "Caregiver identity recorded" : "Not recorded")}` : ""} · Saved by: {item.recorded_by_caregiver_id ? "Caregiver identity recorded" : "Not recorded"}{item.uploaded_by_caregiver_id && item.recorded_by_caregiver_id && item.uploaded_by_caregiver_id !== item.recorded_by_caregiver_id ? " · Document uploaded by a different caregiver" : ""} · Source: {caregiverSafeGeneratedText(item.source_label) || "Not specified"} · Happened: {happenedWhen(item)} · Saved: {when(item.recorded_at)}</p>
                   </article>
                 ))}
               </div>
