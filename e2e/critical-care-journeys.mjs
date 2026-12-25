@@ -1288,6 +1288,8 @@ await record("01b-desktop collapsed sidebar reveals Care information children in
   await page.getByRole("heading", { name: "Care Record", exact: true }).waitFor({ timeout: 20_000 });
   await page.getByRole("button", { name: "Collapse navigation", exact: true }).click();
   await page.waitForFunction(() => document.querySelector(".solenos-chat-app")?.classList.contains("is-sidebar-collapsed") === true);
+  assert.equal(await page.locator("#solenos-care-information-subnav").isVisible(), false,
+    "the compact sidebar must not let nested Care information labels overflow its narrow rail");
   await page.getByRole("button", { name: "Collapse Care information sections", exact: true }).click();
   await page.waitForFunction(() => document.querySelector(".solenos-chat-app")?.classList.contains("is-sidebar-collapsed") === false);
   await page.locator("#solenos-care-information-subnav").getByRole("link", { name: "Documents", exact: true }).waitFor({ state: "visible", timeout: 10_000 });
