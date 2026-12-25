@@ -27,6 +27,8 @@ type AppointmentBrief = {
   appointment_context_status?: {
     code?: string;
     has_appointment_information?: boolean;
+    dependency_review_required?: boolean;
+    withheld_appointment_count?: number;
   };
   appointment_related_open_loops?: Array<{
     source_id: string;
