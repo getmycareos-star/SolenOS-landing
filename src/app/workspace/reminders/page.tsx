@@ -421,6 +421,7 @@ export default function CareRemindersPage() {
         <Button type="submit" variant="primary" disabled={saving || !title.trim() || !dueAt || assignableMembersLoadState !== "available" || reminderAssignableMembers.length === 0}>
           {saving ? "Saving…" : "Save reminder"}
         </Button>
+        {saving ? <RecordState kind="saving" title="Saving reminder" description="SolenOS is saving this reminder. Wait for confirmation before trying again." /> : null}
       </form>
 
       {error ? <RecordState kind="error" description={error} onAction={() => {
@@ -446,7 +447,7 @@ export default function CareRemindersPage() {
             }
           });
       }} /> : null}
-      {notice ? <p className="care-reminder-notice" role="status">{notice}</p> : null}
+      {notice ? <RecordState kind="success" title="Reminder updated" description={notice} /> : null}
 
       <section className="care-reminders-list" aria-labelledby="care-reminders-list-title">
         <ContextualHelp label="What happens when I snooze a reminder?"><p>Snoozing moves the due time one hour later. The reminder stays open; it is not marked complete. SolenOS shows in-app reminders here. Email alerts are not sent.</p></ContextualHelp>
