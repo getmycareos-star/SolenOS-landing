@@ -2984,7 +2984,7 @@ await record("05 Living Care Record projection and evidence", async () => {
 // 6. Companion: must return model-generated output grounded in this care record.
 await record("Daily Care saves and retrieves original reports without relying on live AI", async () => {
   const daily = await createBrowserPage(session, "/workspace/daily-care");
-  const saveFreeTextUpdate = async (text, afterSaved) => {
+  const saveFreeTextUpdate = async (text, afterSaved, reporter = { kind: "unsure", label: "" }) => {
     console.log(`Daily Care Scenario 01: opening capture for: ${text}`);
     const happenedButton = daily.page.getByRole("button", { name: /^Describe an update/ });
     await happenedButton.waitFor({ state: "visible", timeout: 15_000 });
@@ -2992,6 +2992,10 @@ await record("Daily Care saves and retrieves original reports without relying on
     const originalWords = daily.page.locator("#natural-daily-update-report");
     await originalWords.waitFor({ state: "visible", timeout: 15_000 });
     await originalWords.fill(text);
+    await daily.page.locator("#natural-daily-update-reporter").selectOption(reporter.kind);
+    if (reporter.label) {
+      await daily.page.getByLabel("Reporter name or description (optional)").fill(reporter.label);
+    }
     const saveStartedAt = Date.now();
     const saveResponsePromise = daily.page.waitForResponse((response) =>
       new URL(response.url()).pathname.endsWith("/api/v1/daily-care/entries")
@@ -3002,6 +3006,20 @@ await record("Daily Care saves and retrieves original reports without relying on
     const savePayload = await saveResponse.json();
     assert.equal(saveResponse.status(), 200, JSON.stringify(savePayload));
     assert.equal(savePayload.success, true, JSON.stringify(savePayload));
+    const submittedCapture = saveResponse.request().postDataJSON();
+    assert.equal(submittedCapture.reporter_kind, reporter.kind);
+    assert.equal(submittedCapture.reporter_label, reporter.label || null);
+    if (reporter.kind === "family_member") {
+      const currentCare = await request("/api/v1/care-continuity/current-care?limit_per_source=50", { token: identity.token });
+      assert.equal(currentCare.status, 200, JSON.stringify(currentCare.payload));
+      const savedItem = currentCare.payload.items.find((item) => item.id === savePayload.id);
+      assert.ok(savedItem, "the saved Daily Care event must appear in the current-care projection");
+      assert.equal(savedItem.reported_by_label, reporter.label);
+      assert.equal(savedItem.reported_by_caregiver_id, null,
+        "a named family member must not be mapped to the authenticated recorder's caregiver identity");
+      assert.equal(savedItem.recorded_by_caregiver_id, identity.caregiverId,
+        "the authenticated caregiver remains recorded as the person who saved the entry");
+    }
     assert.ok(Date.now() - saveStartedAt < 10_000,
       "the caregiver save must return before background Qwen extraction completes");
     assert.equal(savePayload.qwen_extraction_status, "queued");
@@ -3060,9 +3078,13 @@ await record("Daily Care saves and retrieves original reports without relying on
   assert.ok(openLoopIdsBefore.includes(appointmentFollowUpId), "the pre-existing clinic follow-up must be in the record before the day begins");
   const dailyCaptureJobs = [];
   for (const [index, report] of scenarioReports.entries()) {
-    const saved = await saveFreeTextUpdate(report, index === 2 ? async () => {
-      await daily.page.getByText(/The existing reviewed medication record lists: Metformin — 500 mg/i).waitFor({ timeout: 15_000 });
-    } : undefined);
+    const saved = await saveFreeTextUpdate(
+      report,
+      index === 2 ? async () => {
+        await daily.page.getByText(/The existing reviewed medication record lists: Metformin — 500 mg/i).waitFor({ timeout: 15_000 });
+      } : undefined,
+      index === 0 ? { kind: "family_member", label: "Sister" } : { kind: "unsure", label: "" },
+    );
     dailyCaptureJobs.push({ ...saved, sourceReport: report });
   }
 
