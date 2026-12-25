@@ -66,15 +66,15 @@ const COPY: Record<RecordStateKind, RecordStateCopy> = {
   },
   success: {
     title: "Your changes have been saved",
-    description: "The saved information is now available in this care record.",
+    description: "SolenOS confirmed this change. Check the item below for the saved details.",
   },
   partial: {
     title: "Only some information is available",
     description: "This view may be missing details. Review the limits below before relying on it.",
   },
   offline: {
-    title: "SolenOS cannot reach the care record",
-    description: "We cannot confirm that new changes have reached the saved care record. Reconnect and try again before assuming they were saved.",
+    title: "Connection unavailable",
+    description: "SolenOS could not reach the service. We cannot confirm whether this action was saved. Check the item before trying again so you do not create a duplicate.",
     actionLabel: "Try again",
   },
   stale: {
@@ -111,6 +111,7 @@ export function RecordState({
       aria-labelledby={titleId}
       aria-live={isError ? "assertive" : "polite"}
       aria-busy={kind === "loading" || kind === "saving"}
+      aria-atomic="true"
       className={`record-state record-state--${kind}`}
     >
       <strong id={titleId} className="record-state-title">{title || copy.title}</strong>
