@@ -203,8 +203,10 @@ assert.ok(!history.includes(': typeof row.recorded_at === "string" ? row.recorde
 
 assert.ok(history.includes("updateHistoryUrl") && history.includes('params.get("filter")') && history.includes('params.get("q")'), "Care history preserves its search and filters when a caregiver opens a source and returns");
 assert.ok(history.includes('id: "appointments", label: "Appointments"') && history.includes('filter === "appointments"') && history.includes('return "Appointment"'), "Care history has a separate Appointments filter");
-assert.ok(history.includes("reported_by_label?: string | null") && history.includes("lcrFields.observer_label") && history.includes("Reported by"), "Care history shows a saved reporter name when the source provides one and does not confuse the source label with the reporter");
-assert.ok(history.includes("Added by") && history.includes("<dt>Source</dt>"), "Care history keeps the person who entered an item separate from its source");
+assert.ok(history.includes("reported_by_label?: string | null") && history.includes("observer_label?: string | null") && history.includes("First noticed by") && history.includes("Reported by"), "Care history keeps the original reporter and first observer as distinct people");
+assert.ok(history.includes("Saved by") && history.includes("recorded_by_caregiver_id"), "Care history identifies the recorder separately from the reporter and observer");
+assert.ok(!history.includes("row.observer_label,") && !history.includes("lcrFields.observer_label,") , "observer attribution must not be silently substituted for reporter attribution");
+assert.ok(history.includes("Saved by") && history.includes("<dt>Source</dt>"), "Care history keeps the recorder separate from the source");
 assert.ok(history.includes("Open original file"), "document-backed history entries expose a direct source link");
 assert.ok(history.includes('event.source_type === "evidence"') && history.includes("encodeURIComponent(event.id)"), "document drill-down uses the exact evidence event identity rather than an unrelated evidence list entry");
 assert.ok(history.includes("HistoryDrawer") && history.includes("Browse all saved records"), "Care history retains the full source-aware history explorer as a secondary view");
