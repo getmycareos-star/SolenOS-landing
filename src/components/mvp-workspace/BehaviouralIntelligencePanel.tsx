@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, Info, RefreshCw } from "lucide-react";
 import { getPersonId } from "@/api/client";
 import { getBehaviouralIntelligence, type BehaviouralIntelligence } from "@/api/change-intelligence";
+import { caregiverSafeAssistantText } from "@/lib/caregiver-language";
 
 const CATEGORY_LABELS: Record<string, string> = {
   agitation: "Agitation",
@@ -235,7 +236,7 @@ export function BehaviouralIntelligencePanel({ personId }: { personId: string })
                   </small>
                 )}
                 <small>{reporterCount(item.distinct_reporter_count ?? 0)} · {reportCount(item.distinct_source_count ?? item.source_record_ids?.length ?? item.evidence_ids.length, "saved report")}. These reports are not a medical confirmation.</small>
-                <small>{item.source_references.map((source) => source.observer_label).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(", ") || "The report does not say who noticed this"}</small>
+                <small>{item.source_references.map((source) => caregiverSafeAssistantText(source.observer_label) || (source.observer_caregiver_id ? "Caregiver identity recorded" : "")).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(", ") || "The report does not say who noticed this"}</small>
                 <p className="behavioural-intelligence-caveat">{plainLanguage(item.recorded_frequency_context?.interpretation) || "These are saved report counts, not a measure of how often this happens."}</p>
               </article>
             )) : <p>The saved reports do not yet show a repeated pattern. This does not mean that no changes have happened.</p>}
