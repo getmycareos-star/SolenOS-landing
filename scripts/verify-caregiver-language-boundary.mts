@@ -347,6 +347,8 @@ assert.match(evidenceReview, /item\.detailTruncated/,
 assert.match(evidenceReview, /Showing the first 500 characters of this saved detail/,
   "caregivers must be told when a historical source excerpt is partial");
 assert.match(evidenceReview, /First noticed by: \{item\.observer_label\}/, "evidence review identifies the observer without calling them the person who shared the record");
+assert.doesNotMatch(evidenceReview, /Who shared this information/, "observer attribution must not be mislabeled as a sharing event");
+assert.match(evidenceReview, /Uploaded by/, "the document uploader is identified as uploader rather than conflated with the reporter");
 assert.match(dementiaProfile, /First noticed by /, "dementia care profile identifies the observer separately from the reporter");
 assert.doesNotMatch(dementiaProfile, /Reported by " \+ candidate\.observer_label/, "observer identity must not be presented as reporter identity");
 assert.match(safetyIncident, /Reported by: \{reportedByName\} · First noticed by: \{observerName\} · Saved by: \{recorderName\}/, "safety history keeps reporter, observer and recorder distinct");
