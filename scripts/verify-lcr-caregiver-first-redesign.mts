@@ -87,6 +87,12 @@ assert.doesNotMatch(careContinuity, /Additional care details are saved\./, "time
 assert.doesNotMatch(careContinuity, /situation\.openQuestions\.map/, "care questions are not duplicated under every timeline thread");
 assert.doesNotMatch(careContinuity, /Winner selected: no|Supporting information:/, "raw conflict evidence counts and audit flags are not shown in the default timeline");
 assert.doesNotMatch(careContinuity, /PersistedCareOrientation|ChangeIntelligencePanel/, "duplicate overview and standalone observation-coverage editor are not mounted on Care Continuity");
+
+assert.match(currentUnderstanding, /Reported by \{item\.reported_by_caregiver_id/, "the LCR labels the original reporter separately from the caregiver who saved the record");
+assert.match(currentUnderstanding, /First noticed or reported by: \{observation\.observer_caregiver_id/, "extracted observations identify the original observer or reporter without calling them the uploader");
+assert.match(currentUnderstanding, /Saved by: \{item\.recorded_by_caregiver_id/, "the LCR separately identifies the authenticated recorder");
+assert.doesNotMatch(currentUnderstanding, /Shared by: \{observation\.observer_caregiver_id/, "observer attribution must not be mislabeled as document sharing");
+
 assert.match(currentUnderstanding, /lcr-first-screen-summary/, "workspace opens with a concise three-part care orientation");
 assert.match(currentUnderstanding, /Your care information/, "first screen explains the recorded care picture");
 assert.match(currentUnderstanding, /What matters now/, "first screen surfaces supported care priorities");
