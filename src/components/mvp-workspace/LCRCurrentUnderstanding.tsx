@@ -74,6 +74,8 @@ type CurrentCareItem = {
   uploaded_by_caregiver_id?: string | null;
   reported_by_caregiver_id?: string | null;
   reported_by_label?: string | null;
+  observer_caregiver_id?: string | null;
+  observer_label?: string | null;
   related_record_type?: string | null;
   related_record_id?: string | null;
   source_context?: {
@@ -2788,7 +2790,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                     {displayCurrentCareDescription(item) && <p>{displayCurrentCareDescription(item)}</p>}
                     {currentCareLineageNotice(item) && <p role="status" className="lcr-entry-status">{currentCareLineageNotice(item)}</p>}
                     <small>
-                      {caregiverLabel(item.epistemic_status)} · Reported by {item.reported_by_caregiver_id === currentCaregiverId ? "you" : caregiverSafeAssistantText(item.reported_by_label) || (item.reported_by_caregiver_id ? "another caregiver" : "not recorded")} · Saved by {item.recorded_by_caregiver_id === currentCaregiverId ? "you" : item.recorded_by_caregiver_id ? "another caregiver" : "not recorded"}{item.uploaded_by_caregiver_id && item.recorded_by_caregiver_id && item.uploaded_by_caregiver_id !== item.recorded_by_caregiver_id ? ` · Document uploaded by ${item.uploaded_by_caregiver_id === currentCaregiverId ? "you" : "another caregiver"}` : ""}
+                      {caregiverLabel(item.epistemic_status)} · Reported by {item.reported_by_caregiver_id === currentCaregiverId ? "you" : caregiverSafeAssistantText(item.reported_by_label) || (item.reported_by_caregiver_id ? "another caregiver" : "not recorded")} · Saved by {item.recorded_by_caregiver_id === currentCaregiverId ? "you" : item.recorded_by_caregiver_id ? "another caregiver" : "not recorded"}{item.observer_label || item.observer_caregiver_id ? ` · First noticed by ${item.observer_caregiver_id === currentCaregiverId ? "you" : caregiverSafeAssistantText(item.observer_label) || (item.observer_caregiver_id ? "another caregiver" : "not recorded")}` : ""}{item.uploaded_by_caregiver_id && item.recorded_by_caregiver_id && item.uploaded_by_caregiver_id !== item.recorded_by_caregiver_id ? ` · Document uploaded by ${item.uploaded_by_caregiver_id === currentCaregiverId ? "you" : "another caregiver"}` : ""}
                       {item.time_provenance === "server_recorded_at" || item.time_provenance === "entry_time_defaulted" || !item.occurred_at ? " · Event time not provided" : ` · Happened ${formatWhen(item.occurred_at)}`}
                       {item.reported_at ? ` · Reported ${formatWhen(item.reported_at)}` : ""}
                       {item.recorded_at ? ` · Saved ${formatWhen(item.recorded_at)}` : ""}
@@ -3640,6 +3642,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                       <p>{caregiverLabel(item.kind)} · {item.status === "recorded" ? "Saved" : caregiverStatusLabel(item.status) || "Status not available"}</p>
 
                       <small>Reported by: {item.reported_by_caregiver_id === currentCaregiverId ? "You" : caregiverSafeAssistantText(item.reported_by_label) || (item.reported_by_caregiver_id ? "Another caregiver" : "Not recorded")}</small>
+                      {item.observer_label || item.observer_caregiver_id ? <small>First noticed by: {item.observer_caregiver_id === currentCaregiverId ? "You" : caregiverSafeAssistantText(item.observer_label) || (item.observer_caregiver_id ? "Another caregiver" : "Not recorded")}</small> : null}
                       <small>Saved by: {item.recorded_by_caregiver_id === currentCaregiverId ? "You" : item.recorded_by_caregiver_id ? "Another caregiver" : "Not recorded"}</small>
                       {documentStatementContextLabels(item).length > 0 && <small>{documentStatementContextLabels(item).join(" · ")}</small>}
                       <small>{item.time_provenance === "server_recorded_at" || item.time_provenance === "entry_time_defaulted" || !item.occurred_at ? "Event time not provided · " : `Happened: ${formatWhen(item.occurred_at)} · `}{item.reported_at ? `Caregiver shared: ${formatWhen(item.reported_at)} · ` : ""}Saved to the care record: {formatWhen(item.recorded_at || item.occurred_at)}</small>
