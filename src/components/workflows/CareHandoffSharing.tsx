@@ -224,6 +224,7 @@ function handoffPurposeLabel(value: string): string {
 }
 
 function readableStatus(value: string): string {
+  if (value === "independence_conflict") return "Reports about the source disagree — needs checking";
   return caregiverStatusLabel(value) ?? "Not available";
 }
 
