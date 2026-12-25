@@ -1261,7 +1261,7 @@ await record("01b mobile navigation leads to Care information and Needs attentio
   await mobileNav.waitFor({ state: "visible", timeout: 10_000 });
   await mobileNav.getByRole("link", { name: "Care info", exact: true }).click();
   await page.waitForURL("**/workspace/care-continuity", { timeout: 15_000 });
-  await page.getByRole("heading", { name: "Care information", exact: true }).waitFor({ timeout: 15_000 });
+  await page.getByRole("heading", { name: "Living Care Record", exact: true }).waitFor({ timeout: 15_000 });
   const needsAttentionLink = page.getByRole("link", { name: "Follow-ups", exact: true });
   await needsAttentionLink.waitFor({ state: "visible", timeout: 10_000 });
   assert.equal(await needsAttentionLink.getAttribute("aria-describedby"), "care-information-follow-ups-description",
