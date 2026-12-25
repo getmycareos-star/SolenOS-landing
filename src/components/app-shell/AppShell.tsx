@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Bell, ChevronDown, FileText, Home, Menu, MessageCircle, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Settings, X } from "lucide-react";
-import { CARE_INFORMATION_NAVIGATION, WORKSPACE_NAVIGATION, WORKSPACE_SECONDARY_NAVIGATION } from "@/lib/workspace-navigation";
+import { CARE_INFORMATION_NAVIGATION, PRIMARY_CARE_INFORMATION_NAVIGATION, WORKSPACE_NAVIGATION, WORKSPACE_SECONDARY_NAVIGATION } from "@/lib/workspace-navigation";
 import { SolenosWordmark } from "@/components/brand";
 const ShareCareSummaryPanel = dynamic(() => import("@/components/mvp-workspace/share/ShareCareSummaryPanel").then((module) => module.ShareCareSummaryPanel), { ssr: false });
 import { ensureAnonymousSession, getAnonymousAccessToken, getJSON, markAnonymousSessionRevokedLocally, revokeAnonymousSession } from "@/api/client";
@@ -79,7 +79,7 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
   const [unreadNotificationCount, setUnreadNotificationCount] = useState<number | null>(null);
 
   useEffect(() => {
-    const isCareInformationRoute = pathname === "/workspace/care-continuity" || CARE_INFORMATION_NAVIGATION.some((item) => pathname === item.href || pathname.startsWith(item.href + "/"));
+    const isCareInformationRoute = pathname === "/workspace/care-continuity" || [...CARE_INFORMATION_NAVIGATION, ...PRIMARY_CARE_INFORMATION_NAVIGATION].some((item) => { const route = item.href.split("#")[0]; return pathname === route || pathname.startsWith(route + "/"); });
     setCareInformationExpanded(isCareInformationRoute);
   }, [pathname]);
 
@@ -374,9 +374,10 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
   const active = (href: string) => {
     if (href === "/workspace") return pathname === href;
     if (href === "/workspace/care-continuity") {
-      return pathname === href || CARE_INFORMATION_NAVIGATION.some((item) =>
-        pathname === item.href || pathname.startsWith(item.href + "/"),
-      );
+      return pathname === href || [...CARE_INFORMATION_NAVIGATION, ...PRIMARY_CARE_INFORMATION_NAVIGATION].some((item) => {
+        const route = item.href.split("#")[0];
+        return pathname === route || pathname.startsWith(route + "/");
+      });
     }
     if (href === "/workspace/more") {
       return pathname === href || WORKSPACE_SECONDARY_NAVIGATION.some((item) =>
