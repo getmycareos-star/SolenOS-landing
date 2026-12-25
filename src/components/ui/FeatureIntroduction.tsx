@@ -21,7 +21,17 @@ export function FeatureIntroduction({ title, purpose, actionLabel, actionHref, h
         <p>{purpose}</p>
         {help ? <ContextualHelp className="feature-introduction-help" label="More about this">{help}</ContextualHelp> : null}
       </div>
-      <Link className="feature-introduction-action" href={actionHref}>{actionLabel}</Link>
+      <Link
+        className="feature-introduction-action"
+        href={actionHref}
+        onClick={() => {
+          if (!actionHref.startsWith("#")) return;
+          const targetId = actionHref.slice(1);
+          window.requestAnimationFrame(() => {
+            document.getElementById(targetId)?.focus({ preventScroll: true });
+          });
+        }}
+      >{actionLabel}</Link>
     </section>
   );
 }
