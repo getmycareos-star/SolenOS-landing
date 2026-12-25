@@ -2603,7 +2603,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                   </li>
                 ))}
               </ul>
-              {linkedImmediateCareDecisions.length > 1 && <p className="lcr-entry-status">There are {linkedImmediateCareDecisions.length - 1} other linked items to review. <Link href="/workspace/open-loops">See all needs attention</Link>.</p>}
+              {linkedImmediateCareDecisions.length > 1 && <p className="lcr-entry-status">There are {linkedImmediateCareDecisions.length - 1} other linked items to review. <Link href="/workspace/open-loops">See all Follow-ups</Link>.</p>}
             </>
           ) : unlinkedImmediateCareCount > 0 ? (
             <p role="status">A saved care review flagged {unlinkedImmediateCareCount} item{unlinkedImmediateCareCount === 1 ? "" : "s"}, but the supporting care record could not be opened. SolenOS has not presented {unlinkedImmediateCareCount === 1 ? "it" : "them"} as a confirmed priority. <Link href="/workspace/care-continuity">Review the Care Record</Link>.</p>
@@ -2691,7 +2691,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
               </Link>
             </section>
           )}
-          <Link href="/workspace/open-loops" className="lcr-text-action">Review needs attention <span aria-hidden="true">→</span></Link>
+          <Link href="/workspace/open-loops" className="lcr-text-action">Review Follow-ups <span aria-hidden="true">→</span></Link>
         </div>
         <div className="lcr-first-screen-card lcr-first-screen-card--changes">
           <h3>Changes in their care</h3>
@@ -3275,7 +3275,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
             <div className="lcr-current-fact" aria-labelledby="lcr-attention-watch-heading">
               <h4 id="lcr-attention-watch-heading">Changes to watch</h4>
               <p>These are changes or things that are still unclear in the saved care history. They are not automatically tasks. You can review outstanding items on the Follow-ups page.</p>
-              <Link href="/workspace/open-loops" className="lcr-text-action">See needs attention <span aria-hidden="true">→</span></Link>
+              <Link href="/workspace/open-loops" className="lcr-text-action">See Follow-ups <span aria-hidden="true">→</span></Link>
               {(changesError || patternsError) && <RecordState kind="error" title="Some care changes could not be loaded" description="This view may be incomplete. Your saved information remains visible." onAction={() => void load(true)} />}
               {watchChanges.length === 0 && watchUncertainties.length === 0 && watchPriorityCandidates.length === 0 && watchMissingInformation.length === 0 && watchOpenLoops.length === 0 && activeWatchPatterns.length === 0 && baselineItems.length === 0 && pendingBaselineReviewItems.length === 0 ? (
                 (changesError || patternsError) ? null : <RecordState kind="period-empty" title="No recent changes recorded" description="Recorded changes will appear here as information is added." />
@@ -3831,7 +3831,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                   ) : !assessment ? (
                     <Link href="/workspace/care-continuity" className="solenos-care-primary-action">Review care information</Link>
                   ) : immediateCareDecisions.length > 0 ? (
-                    <Link href="/workspace/open-loops" className="solenos-care-primary-action">Review Needs attention</Link>
+                    <Link href="/workspace/open-loops" className="solenos-care-primary-action">Review Follow-ups</Link>
                   ) : clarificationCareDecisions.length > 0 || watchMissingInformation.length > 0 || watchUncertainties.length > 0 ? (
                     <Link href="/workspace/care-continuity/clarification" className="solenos-care-primary-action">Review details to check</Link>
                   ) : importantCareDecisions.length > 0 || watchChanges.length > 0 ? (
