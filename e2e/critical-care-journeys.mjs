@@ -257,7 +257,7 @@ await record("00b seven feature introductions lead to their real primary workflo
     const { context, page, pageErrors } = await createBrowserPage(
       session,
       journey.path,
-      { width: 390, height: 844 },
+      { width: 360, height: 780 },
     );
     try {
       await page.getByRole("heading", { name: journey.heading, exact: true })
@@ -268,7 +268,13 @@ await record("00b seven feature introductions lead to their real primary workflo
         journey.path + " primary action must point to its declared workflow");
       const destination = page.locator("#" + journey.target);
       await destination.waitFor({ state: "visible", timeout: 30_000 });
-      await action.click();
+      await page.evaluate(() => {
+        document.documentElement.dataset.solenosTheme = "dark";
+        document.documentElement.style.setProperty("--solenos-text-scale", "1.25");
+      });
+      await verifyMobile(page);
+      await action.focus();
+      await page.keyboard.press("Enter");
       await page.waitForFunction((id) => {
         const element = document.getElementById(id);
         if (!element || window.location.hash !== "#" + id) return false;
