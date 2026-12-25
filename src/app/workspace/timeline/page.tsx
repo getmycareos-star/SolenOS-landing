@@ -47,6 +47,8 @@ type CareEvent = {
   source_label?: string | null;
   reported_by_label?: string | null;
   reported_by_caregiver_id?: string | null;
+  observer_label?: string | null;
+  observer_caregiver_id?: string | null;
   target_type?: string | null;
   target_id?: string | null;
   original_text?: string | null;
@@ -159,15 +161,16 @@ function mapHistoryRecord(value: unknown, personId: string): CareEvent | null {
       : typeof lcrFields.uploaded_by_caregiver_id === "string" ? lcrFields.uploaded_by_caregiver_id : null,
     source_type: sourceType,
     source_label: typeof row.source_label === "string" ? row.source_label : null,
-    reported_by_label: [
-      row.reported_by_label,
-      row.observer_label,
-      lcrFields.reported_by_label,
-      lcrFields.observer_label,
-    ].find((value): value is string => typeof value === "string" && value.trim().length > 0) ?? null,
+    reported_by_label: [row.reported_by_label, lcrFields.reported_by_label]
+      .find((value): value is string => typeof value === "string" && value.trim().length > 0) ?? null,
     reported_by_caregiver_id: typeof row.reported_by_caregiver_id === "string"
       ? row.reported_by_caregiver_id
       : typeof lcrFields.reported_by_caregiver_id === "string" ? lcrFields.reported_by_caregiver_id : null,
+    observer_label: [row.observer_label, lcrFields.observer_label]
+      .find((value): value is string => typeof value === "string" && value.trim().length > 0) ?? null,
+    observer_caregiver_id: typeof row.observer_caregiver_id === "string"
+      ? row.observer_caregiver_id
+      : typeof lcrFields.observer_caregiver_id === "string" ? lcrFields.observer_caregiver_id : null,
     target_type: typeof row.target_type === "string" ? row.target_type : null,
     target_id: typeof row.target_id === "string" ? row.target_id : null,
     original_text: originalText,
@@ -897,7 +900,8 @@ export default function TimelinePage() {
                             <dt>What is known</dt><dd>{caregiverStatusLabel(event.status) || caregiverInformationLabel(event.status) || "Not recorded"}</dd>
                             <dt>How the date was described</dt><dd>{caregiverStatusLabel(event.time_provenance) || "Not recorded"}</dd>
                             <dt>Reported by</dt><dd>{event.reported_by_caregiver_id === currentCaregiverId ? "You" : caregiverSafeAssistantText(event.reported_by_label) || (event.reported_by_caregiver_id ? "Another caregiver" : "Not recorded")}</dd>
-                            <dt>Added by</dt><dd>{event.created_by_caregiver_id === currentCaregiverId ? "You" : event.created_by_caregiver_id ? "Another caregiver" : "Not recorded"}</dd>
+                            {(event.observer_label || event.observer_caregiver_id) && <><dt>First noticed by</dt><dd>{event.observer_caregiver_id === currentCaregiverId ? "You" : caregiverSafeAssistantText(event.observer_label) || (event.observer_caregiver_id ? "Another caregiver" : "Not recorded")}</dd></>}
+                            <dt>Saved by</dt><dd>{event.recorded_by_caregiver_id === currentCaregiverId ? "You" : event.recorded_by_caregiver_id ? "Another caregiver" : "Not recorded"}</dd>
                             {event.uploaded_by_caregiver_id && event.created_by_caregiver_id && event.uploaded_by_caregiver_id !== event.created_by_caregiver_id && (
                               <><dt>Document uploaded by</dt><dd>{event.uploaded_by_caregiver_id === currentCaregiverId ? "You" : "Another caregiver"}</dd></>
                             )}
