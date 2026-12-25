@@ -356,6 +356,7 @@ export default function TimelinePage() {
   const [events, setEvents] = useState<CareEvent[]>([]);
   const initialHistoryLoadRef = useRef(false);
   const [personId, setPersonId] = useState<string | null>(null);
+  const [currentCaregiverId, setCurrentCaregiverId] = useState<string | null>(null);
   const historyRequestSequenceRef = useRef(0);
   const historyScopeSequenceRef = useRef(0);
   const [changeHistoryOpen, setChangeHistoryOpen] = useState(false);
@@ -414,6 +415,7 @@ export default function TimelinePage() {
       }
       if (!isCurrentRequest() || session.person.id !== getPersonId() || session.caregiver.id !== getCaregiverId()) return;
       setPersonId(session.person.id);
+      setCurrentCaregiverId(session.caregiver.id);
       const searchParam = searchTerm.trim() ? `&query=${encodeURIComponent(searchTerm.trim())}` : "";
       const result = await getJSON(`/daily-care/intelligence/history?limit=200&offset=0${searchParam}`) as {
         records?: unknown;
@@ -894,10 +896,10 @@ export default function TimelinePage() {
                             <dt>When it was saved</dt><dd>{formatDateTime(event.recorded_at)}</dd>
                             <dt>What is known</dt><dd>{caregiverStatusLabel(event.status) || caregiverInformationLabel(event.status) || "Not recorded"}</dd>
                             <dt>How the date was described</dt><dd>{caregiverStatusLabel(event.time_provenance) || "Not recorded"}</dd>
-                            <dt>Reported by</dt><dd>{caregiverSafeAssistantText(event.reported_by_label) || (event.reported_by_caregiver_id ? "Caregiver identity recorded" : "Not recorded")}</dd>
-                            <dt>Added by</dt><dd>{event.created_by_caregiver_id ? "Caregiver identity recorded" : "Not recorded"}</dd>
+                            <dt>Reported by</dt><dd>{event.reported_by_caregiver_id === currentCaregiverId ? "You" : caregiverSafeAssistantText(event.reported_by_label) || (event.reported_by_caregiver_id ? "Another caregiver" : "Not recorded")}</dd>
+                            <dt>Added by</dt><dd>{event.created_by_caregiver_id === currentCaregiverId ? "You" : event.created_by_caregiver_id ? "Another caregiver" : "Not recorded"}</dd>
                             {event.uploaded_by_caregiver_id && event.created_by_caregiver_id && event.uploaded_by_caregiver_id !== event.created_by_caregiver_id && (
-                              <><dt>Document uploaded by</dt><dd>Caregiver identity recorded</dd></>
+                              <><dt>Document uploaded by</dt><dd>{event.uploaded_by_caregiver_id === currentCaregiverId ? "You" : "Another caregiver"}</dd></>
                             )}
                             {event.source_label && <><dt>Source</dt><dd>{caregiverSafeAssistantText(event.source_label) || "Source not recorded"}</dd></>}
                             <dt>Type of update</dt><dd>{event.source_type === "correction" ? "Correction" : event.source_type === "evidence" ? "Document" : event.source_type === "appointment" ? "Appointment" : event.source_type === "professional" ? "Healthcare professional" : event.created_by_caregiver_id ? "Caregiver" : "Care update"}</dd>
