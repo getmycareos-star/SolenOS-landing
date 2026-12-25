@@ -492,6 +492,8 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
                           if (sidebarCollapsed) {
                             setSidebarCollapsed(false);
                             try { window.localStorage.setItem("solenos_sidebar_collapsed", "0"); } catch { /* Optional preference only. */ }
+                            setCareInformationExpanded(true);
+                            return;
                           }
                           setCareInformationExpanded((expanded) => !expanded);
                         }}
