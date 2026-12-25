@@ -11,7 +11,7 @@ type Assertion = {
   source_label: string
   reported_by_label?: string | null
   reported_by_caregiver_id?: string | null
-  created_by_caregiver_id?: string | null
+  recorded_by_caregiver_id?: string | null
   source_text?: string | null
   evidence_ids: string[]
   epistemic_state: string
@@ -267,7 +267,7 @@ export default function CareContinuityIntegrityPanel({
               <span style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>{fresh ? simpleRecordLabel(fresh.status) : 'Not checked'}</span>
             </div>
             <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", color: 'var(--text-secondary)', margin: '5px 0' }}>
-              Shared by: {caregiverSafeGeneratedText(item.reported_by_label) || (item.reported_by_caregiver_id ? 'Caregiver identity recorded' : 'Not recorded')} · Saved by: {item.created_by_caregiver_id ? 'Caregiver identity recorded' : 'Not recorded'} · Source: {caregiverSafeGeneratedText(item.source_label) || 'Not specified'} · {simpleRecordLabel(item.assertion_kind)} · {caregiverInformationLabel(item.epistemic_state || 'reported') || 'Not yet confirmed'} · Has this been checked? {simpleRecordLabel(item.assertion_status)}
+              Shared by: {caregiverSafeGeneratedText(item.reported_by_label) || (item.reported_by_caregiver_id ? 'Caregiver identity recorded' : 'Not recorded')} · Saved by: {item.recorded_by_caregiver_id ? 'Caregiver identity recorded' : 'Not recorded'} · Source: {caregiverSafeGeneratedText(item.source_label) || 'Not specified'} · {simpleRecordLabel(item.assertion_kind)} · {caregiverInformationLabel(item.epistemic_state || 'reported') || 'Not yet confirmed'} · Has this been checked? {simpleRecordLabel(item.assertion_status)}
             </p>
             {fresh && <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", margin: '5px 0' }}>{caregiverSafeGeneratedText(fresh.explanation) || 'No further explanation is available.'}</p>}
             <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: 'var(--text-secondary)', margin: '5px 0' }}>
