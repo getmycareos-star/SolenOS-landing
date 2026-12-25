@@ -36,6 +36,7 @@ import DocumentIntelligenceReview from "@/components/DocumentIntelligenceReview"
 import { LivingArchiveMark } from "@/components/brand";
 import { caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText } from "@/lib/caregiver-language";
 import { RecordState } from "@/components/ui/RecordState";
+import { FeatureIntroduction } from "@/components/ui/FeatureIntroduction";
 import { sendQueuedCareWrite } from "@/lib/offline-sync/send-queued-care-write";
 import { useCaregiverAdaptationPolicy } from "@/lib/adaptation-engine/use-adaptation-policy";
 import {
@@ -1091,13 +1092,16 @@ export default function DocumentsPage() {
 
   return (
     <div className="mobile-screen documents-page">
-      <header className="mobile-page-head documents-page-head">
-        {historyReturnTo && <Link href={historyReturnTo} className="documents-return-context">Back to Care history</Link>}
-        <h1>Documents</h1>
-        <p>One reliable place for care letters, discharge papers, prescriptions, appointment notes and other important files.</p>
-      </header>
+      {historyReturnTo && <Link href={historyReturnTo} className="documents-return-context">Back to Care history</Link>}
+      <FeatureIntroduction
+        title="Documents"
+        purpose="Keep important care documents together so you can find them and understand what they say."
+        actionLabel="Add a document"
+        actionHref="#documents-upload-actions"
+        help={<p>Add hospital discharge summaries, prescription lists, appointment letters, test reports or care instructions. SolenOS keeps the original file; extracted details may need your review and are not medically verified.</p>}
+      />
       <CareResponsibilitiesPanel />
-      <section className="documents-upload-actions" aria-label="Add care files and photos">
+      <section id="documents-upload-actions" className="documents-upload-actions" aria-label="Add care files and photos">
         <input ref={uploadInputRef} type="file" multiple accept="image/*,application/pdf,text/*,.doc,.docx,.rtf,.odt,.eml,.msg,.csv,.json,.xml,.yaml,.yml" className="documents-file-input" onChange={(event) => { const files = Array.from(event.currentTarget.files || []); event.currentTarget.value = ""; if (!consumeFileSelectionScope()) { setUploadMessage({ kind: "error", text: "The active care record changed while you were choosing a file. Choose the file again for the current person." }); return; } setIntakeMode("upload"); void handleFiles(files, [], null, "upload"); }} />
         <input ref={snapInputRef} type="file" accept="image/*" capture="environment" className="documents-file-input" onChange={(event) => { const files = Array.from(event.currentTarget.files || []); event.currentTarget.value = ""; if (!consumeFileSelectionScope()) { setUploadMessage({ kind: "error", text: "The active care record changed while you were taking a photo. Choose the photo again for the current person." }); return; } setRecoveryPageNumbers([]); setRecoverySourceEvidenceId(null); setIntakeMode("capture"); void handleFiles(files, [], null, "snap"); }} />
         <button type="button" onClick={() => openDocumentFilePicker(uploadInputRef.current)} disabled={uploading || loading} className="documents-upload-action"><Upload size={17} />Upload files</button>
