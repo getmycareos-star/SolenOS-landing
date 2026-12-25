@@ -27,6 +27,10 @@ for (const label of ["Prepare a care summary to share", "Family caregiver", "Hea
 }
 assert.match(sharingComponent, /postJSON\("\/handoff-drafts\/prepare"/,
   "handoff preparation must be performed by the backend from the dedicated workspace");
+assert.match(sharingComponent, /dependency_review_status === "review_required"/,
+  "appointment choices awaiting correction review must be visibly marked");
+assert.match(sharingComponent, /Some saved care details are temporarily left out because a correction is awaiting review/,
+  "handoff review must explain when correction-invalidated sources were withheld");
 assert.match(sharingComponent, /X-Request-ID/,
   "draft preparation must reuse a stable request ID across retries");
 assert.match(sharingComponent, /retrieval_complete/,
