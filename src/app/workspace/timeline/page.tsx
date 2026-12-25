@@ -140,8 +140,7 @@ function mapHistoryRecord(value: unknown, personId: string): CareEvent | null {
     occurred_at: typeof row.occurred_at === "string" ? row.occurred_at
       : typeof row.event_time === "string" ? row.event_time
         : typeof row.observed_at === "string" ? row.observed_at
-          : typeof row.scheduled_at === "string" ? row.scheduled_at
-            : typeof row.uploaded_at === "string" ? row.uploaded_at : null,
+          : typeof row.scheduled_at === "string" ? row.scheduled_at : null,
     recorded_at: typeof row.recorded_at === "string" ? row.recorded_at
       : typeof row.uploaded_at === "string" ? row.uploaded_at
         : typeof row.created_at === "string" ? row.created_at : null,
