@@ -15,6 +15,7 @@ import {
 
 import { Button, type ButtonVariant } from "@/components/ui/Button";
 import { FeatureIntroduction } from "@/components/ui/FeatureIntroduction";
+import { ContextualHelp } from "@/components/ui/ContextualHelp";
 import { useToast } from "@/components/ui/Toast";
 import { caregiverSafeErrorMessage, caregiverSafeGeneratedText, caregiverStatusLabel } from "@/lib/caregiver-language";
 import { useWorkspace } from "@/lib/workspace-context";
@@ -972,10 +973,10 @@ function ProductCard() {
 
 export default function WorkspaceSettingsPage() {
   const { entryReady } = useWorkspace();
-  const [activeCategory, setActiveCategory] = useState<"personal" | "notifications" | "access" | "privacy">("personal");
+  const [activeCategory, setActiveCategory] = useState<"appearance" | "personal" | "notifications" | "access" | "privacy">("personal");
   useEffect(() => {
     const categoryForSection: Record<string, typeof activeCategory> = {
-      "settings-profile": "personal", "settings-caregiver-preferences": "personal",
+      "settings-appearance": "appearance", "settings-profile": "personal", "settings-caregiver-preferences": "personal",
       "settings-notifications": "notifications", "settings-account": "access",
       "settings-caregivers": "access", "settings-security": "access",
       "settings-privacy": "privacy", "settings-help": "privacy",
@@ -992,6 +993,7 @@ export default function WorkspaceSettingsPage() {
     return () => window.removeEventListener("hashchange", openLinkedSection);
   }, []);
   const categories = [
+    { id: "appearance" as const, label: "Appearance", description: "Theme and text size on this device" },
     { id: "personal" as const, label: "Personal", description: "Care recipient and caregiver details" },
     { id: "notifications" as const, label: "Notifications", description: "Care updates and reminder settings" },
     { id: "access" as const, label: "Access", description: "Sign-in, caregivers and devices" },
@@ -999,7 +1001,7 @@ export default function WorkspaceSettingsPage() {
   ];
   return (
     <div className="mobile-screen">
-      <FeatureIntroduction title="Settings" purpose="Choose how SolenOS works and communicates with you. These preferences do not change the care information your family has saved." actionLabel="Change a preference" actionHref="#settings-panel" help={<p>Use Personal for your details and display preferences, Notifications for reminders and updates, Access for caregivers and devices, and Privacy & help for data and support information.</p>} />
+      <FeatureIntroduction title="Settings" purpose="Choose how SolenOS works and communicates with you. These preferences do not change the care information your family has saved." actionLabel="Change a preference" actionHref="#settings-panel" help={<p>Use Appearance for theme and text size, Personal for care and caregiver details, Notifications for reminders and updates, Access for caregivers and devices, and Privacy & help for data and support information.</p>} />
       <div className="mobile-settings settings-page-grid" style={{ display: "grid", gap: "0.85rem" }}>
         <nav aria-label="Settings categories" role="tablist" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "0.5rem" }}>
           {categories.map((category, index) => <button
@@ -1034,6 +1036,14 @@ export default function WorkspaceSettingsPage() {
               <p className="mobile-settings-hint">Getting your care information ready. You can choose a Settings category while this loads.</p>
             </section>
           ) : <>
+          {activeCategory === "appearance" && <section className="mobile-settings-card" id="settings-appearance">
+            <h2 className="mobile-settings-card-title">How SolenOS looks</h2>
+            <p className="mobile-settings-hint">Change the colour theme or make text larger using Display in the workspace header. These choices affect how this device shows SolenOS; they do not change your family’s Care Record.</p>
+            <ContextualHelp label="Where are these choices saved?">
+              <p>Theme and text-size choices are saved in this device’s browser. If the browser cannot save them, they apply only until this session ends. They are not shared with other caregivers or devices.</p>
+            </ContextualHelp>
+            <Link href="#solenos-display-trigger" className="settings-section-summary-action">Go to Display controls</Link>
+          </section>}
           {activeCategory === "personal" && <div style={{ display: "grid", gap: "0.85rem" }}><div id="settings-profile"><ProfileCard /></div><div id="settings-caregiver-preferences"><CaregiverPreferencesCard /></div><div id="settings-caregiver-adaptation"><CaregiverAdaptationCard /></div></div>}
           {activeCategory === "notifications" && <section className="mobile-settings-card" id="settings-notifications"><h2 className="mobile-settings-card-title">Notifications</h2><p className="mobile-settings-hint">Manage care reminders, quiet hours and updates from your care record.</p><Link href="/workspace/notifications" className="settings-section-summary-action">Open notifications</Link></section>}
           {activeCategory === "access" && <div style={{ display: "grid", gap: "0.85rem" }}><div id="settings-account"><AccountCard onSignedOut={() => setActiveCategory("access")} /></div><div id="settings-caregivers"><CaregiverAccessPanel enabled /></div><div id="settings-security"><IdentityDeviceRecoveryPanel /></div></div>}
