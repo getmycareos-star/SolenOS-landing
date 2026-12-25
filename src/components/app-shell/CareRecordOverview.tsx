@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
-import { ensureAnonymousSession, getJSON, getPersonId } from "@/api/client";
+import { ensureAnonymousSession, getCaregiverId, getJSON, getPersonId } from "@/api/client";
 import { caregiverInformationLabel, caregiverSourceText, caregiverSafeChangeText, caregiverSafeGeneratedText, caregiverSituationStateLabel, caregiverStatusLabel } from "@/lib/caregiver-language";
 import { RecordState } from "@/components/ui/RecordState";
 
@@ -68,33 +68,43 @@ export function CareRecordOverview() {
   const [hasLoaded, setHasLoaded] = useState(false);
   const hasLoadedRef = useRef(false);
   const loadedPersonIdRef = useRef<string | null>(null);
+  const loadedCaregiverIdRef = useRef<string | null>(null);
+  const requestSequenceRef = useRef(0);
 
   const load = useCallback(async (manual = false) => {
+    const requestSequence = ++requestSequenceRef.current;
     const storedPersonId = getPersonId();
-    if (loadedPersonIdRef.current && loadedPersonIdRef.current !== storedPersonId) {
+    const storedCaregiverId = getCaregiverId();
+    if (loadedPersonIdRef.current && (loadedPersonIdRef.current !== storedPersonId || loadedCaregiverIdRef.current !== storedCaregiverId)) {
       setItems([]);
       setChanges([]);
       hasLoadedRef.current = false;
       setHasLoaded(false);
       loadedPersonIdRef.current = null;
+      loadedCaregiverIdRef.current = null;
     }
     if (manual) setRefreshing(true);
     else if (!hasLoadedRef.current) setLoading(true);
     setError(null);
     setErrorKind("error");
     setHistoryNote(null);
+    let isCurrentScope = () => requestSequence === requestSequenceRef.current;
     try {
       const session = await ensureAnonymousSession();
       const personId = session.person?.id;
-      if (!personId) {
+      const caregiverId = session.caregiver?.id;
+      if (!personId || !caregiverId) {
         setItems([]);
         setChanges([]);
         hasLoadedRef.current = false;
         setHasLoaded(false);
         loadedPersonIdRef.current = null;
+        loadedCaregiverIdRef.current = null;
         throw new Error("The care record could not be opened.");
       }
-      if (loadedPersonIdRef.current && loadedPersonIdRef.current !== personId) {
+      isCurrentScope = () => requestSequence === requestSequenceRef.current && getPersonId() === personId && getCaregiverId() === caregiverId;
+      if (!isCurrentScope()) return;
+      if (loadedPersonIdRef.current && (loadedPersonIdRef.current !== personId || loadedCaregiverIdRef.current !== caregiverId)) {
         setItems([]);
         setChanges([]);
         hasLoadedRef.current = false;
@@ -102,11 +112,13 @@ export function CareRecordOverview() {
         setLoading(true);
       }
       loadedPersonIdRef.current = personId;
+      loadedCaregiverIdRef.current = caregiverId;
       const response = await getJSON("/care-continuity/current-care?limit_per_source=12") as {
         person_id?: string;
         items?: CareItem[];
         read_only?: boolean;
       };
+      if (!isCurrentScope()) return;
       if (response.person_id !== personId || !Array.isArray(response.items)) {
         throw new Error("The saved care information could not be verified for this session.");
       }
@@ -116,12 +128,14 @@ export function CareRecordOverview() {
       setHistoryLoading(true);
       try {
         const history = await getJSON("/change/changes/" + encodeURIComponent(personId));
+        if (!isCurrentScope()) return;
         if (!Array.isArray(history)) throw new Error("History was unavailable.");
         setChanges(history as ChangeItem[]);
       } catch {
-        setHistoryNote("The saved change history could not be loaded. Other saved information is still shown.");
+        if (isCurrentScope()) setHistoryNote("The saved change history could not be loaded. Other saved information is still shown.");
       }
     } catch (cause) {
+      if (!isCurrentScope()) return;
       const message = cause instanceof Error ? cause.message : "";
       const responseStatus =
         cause && typeof cause === "object" && "status" in cause &&
@@ -139,18 +153,41 @@ export function CareRecordOverview() {
         hasLoadedRef.current = false;
         setHasLoaded(false);
         loadedPersonIdRef.current = null;
+        loadedCaregiverIdRef.current = null;
       }
       setError(accessDenied
         ? "You may not have access to this care information. Check your account and try again."
         : "We couldn’t load your saved care information. Please try again.");
     } finally {
-      setHistoryLoading(false);
-      setLoading(false);
-      setRefreshing(false);
+      if (requestSequence === requestSequenceRef.current) {
+        setHistoryLoading(false);
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+
+  useEffect(() => {
+    const refreshAfterScopeChange = () => {
+      requestSequenceRef.current += 1;
+      loadedPersonIdRef.current = null;
+      loadedCaregiverIdRef.current = null;
+      hasLoadedRef.current = false;
+      setItems([]);
+      setChanges([]);
+      setHasLoaded(false);
+      setLoading(true);
+      setRefreshing(false);
+      setHistoryLoading(false);
+      setHistoryNote(null);
+      setError(null);
+      void load();
+    };
+    window.addEventListener("personIdChanged", refreshAfterScopeChange);
+    return () => window.removeEventListener("personIdChanged", refreshAfterScopeChange);
+  }, [load]);
 
   return (
     <section className="care-record-overview" aria-labelledby="care-record-overview-title">
