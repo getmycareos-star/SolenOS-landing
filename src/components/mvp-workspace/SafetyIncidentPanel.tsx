@@ -653,9 +653,16 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                     </p>
                     {finding.records.slice(-3).map((record, index) => {
                       const reporterId = record.observer_caregiver_id;
-                      const reporterName = caregivers.find((caregiver) => caregiver.id === reporterId)?.name
-                        || record.observer_label
-                        || "Not recorded";
+                      const reporterName = reporterId === currentCaregiverId
+                        ? "You"
+                        : caregivers.find((caregiver) => caregiver.id === reporterId)?.name
+                          || record.observer_label
+                          || "Not recorded";
+                      const recorderId = record.created_by_caregiver_id;
+                      const recorderName = recorderId === currentCaregiverId
+                        ? "You"
+                        : caregivers.find((caregiver) => caregiver.id === recorderId)?.name
+                          || (recorderId ? "Another caregiver" : "Not recorded");
                       const sourceReportTimes = (record.source_report_times || [])
                         .map((source) => source.reported_at)
                         .filter((value): value is string => Boolean(value));
@@ -672,7 +679,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                               {record.event_subtypes.map((kind) => kind === "near_fall" ? "Near-fall" : kind === "fall" ? "Fall" : kind.replaceAll("_", " ")).join(" · ")}
                             </p>
                           ) : null}
-                          <p className="mt-1 text-[var(--muted)]">Reported by: {reporterName} · Event: {formatWhen(record.occurred_at)} · Reported: {reportTimeLabel} · Saved: {formatWhen(record.recorded_at)}</p>
+                          <p className="mt-1 text-[var(--muted)]">Reported by: {reporterName} · Added by: {recorderName} · Event: {formatWhen(record.occurred_at)} · Reported: {reportTimeLabel} · Saved: {formatWhen(record.recorded_at)}</p>
                         </div>
                       );
                     })}
