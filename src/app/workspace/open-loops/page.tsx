@@ -1153,8 +1153,9 @@ export default function FollowUpsPage() {
     {notice && <p className="followups-notice" role="status">{notice}</p>}
     {attentionWarning && <p className="followups-limitation" role="note">{attentionWarning}</p>}
     {assessmentIsBounded && <p className="followups-limitation" role="note">Some saved care information is missing or has not been checked. There may still be something that needs attention, even if it is not shown here.</p>}
+    <section id="followups-needs-attention" aria-label="Care matters and follow-ups">
     {loading ? <section className="followups-empty" aria-live="polite">Checking saved care information…</section> : error && loops.length === 0 && !assessment ? <section className="followups-empty"><AlertCircle size={22} /><h2>Saved care information is unavailable</h2><p>We can’t tell what still needs attention until your Care Record loads.</p></section> : <>
-      <section id="followups-needs-attention" className="followups-section">
+      <section className="followups-section">
         <div className="followups-section-heading"><div><h2>Needs attention now</h2><p>The latest review marked these matters for attention now. Check the saved details and timing; this is not a diagnosis.</p></div><span>{categorized.needsAttentionNow.length}</span></div>
         {categorized.needsAttentionNow.map((item) => <AttentionCard key={decisionKey(item)} item={item} loops={loops} onUpdate={shareUpdate} onAction={recordAction} onReviewDependency={reviewDependency} onHistory={loadHistory} onCreate={createFollowUp} busy={busyId === item.record_id || busyId === item.source + ":" + item.record_id} history={loops.find((loop) => loop.id === item.record_id) ? historyById[item.record_id || ""] : undefined} occurrences={loops.find((loop) => loop.id === item.record_id) ? occurrencesById[item.record_id || ""] : undefined} />)}
         {categorized.needsAttentionNow.length === 0 && <p className="followups-empty-inline">{assessment?.care_attention ? "The latest review did not mark any matters for attention now. The information may still be incomplete." : "We couldn’t check what needs attention just now. Your saved follow-ups are still shown below."}</p>}
@@ -1199,6 +1200,7 @@ export default function FollowUpsPage() {
         {loops.filter((loop) => loop.status === "cancelled").length === 0 && <p className="followups-empty-inline">No follow-ups have been stopped.</p>}
       </section>
     </>}
+    </section>
 
   </div>;
 }
