@@ -91,6 +91,7 @@ assert.doesNotMatch(careContinuity, /PersistedCareOrientation|ChangeIntelligence
 assert.match(currentUnderstanding, /Reported by \{item\.reported_by_caregiver_id/, "the LCR labels the original reporter separately from the caregiver who saved the record");
 assert.match(currentUnderstanding, /First noticed or reported by: \{observation\.observer_caregiver_id/, "extracted observations identify the original observer or reporter without calling them the uploader");
 assert.match(currentUnderstanding, /Saved by: \{item\.recorded_by_caregiver_id/, "the LCR separately identifies the authenticated recorder");
+assert.doesNotMatch(currentUnderstanding, /Shared by \\{(?:item|source)\\.reported_by_label/, "reporter attribution must not be presented as a generic share event");
 assert.doesNotMatch(currentUnderstanding, /Shared by: \{observation\.observer_caregiver_id/, "observer attribution must not be mislabeled as document sharing");
 
 assert.match(currentUnderstanding, /lcr-first-screen-summary/, "workspace opens with a concise three-part care orientation");
