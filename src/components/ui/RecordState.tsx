@@ -8,7 +8,12 @@ export type RecordStateKind =
   | "error"
   | "forbidden"
   | "unavailable"
-  | "incomplete"\n  | "saving"\n  | "success"\n  | "partial"\n  | "offline"\n  | "stale";
+  | "incomplete"
+  | "saving"
+  | "success"
+  | "partial"
+  | "offline"
+  | "stale";
 
 type RecordStateCopy = {
   title: string;
@@ -55,6 +60,28 @@ const COPY: Record<RecordStateKind, RecordStateCopy> = {
     description: "Review these details before relying on them.",
     actionLabel: "Review information",
   },
+  saving: {
+    title: "Saving your changes",
+    description: "Please wait. Keep this page open until SolenOS confirms the save.",
+  },
+  success: {
+    title: "Your changes have been saved",
+    description: "The saved information is now available in this care record.",
+  },
+  partial: {
+    title: "Only some information is available",
+    description: "This view may be missing details. Review the limits below before relying on it.",
+  },
+  offline: {
+    title: "SolenOS cannot reach the care record",
+    description: "We cannot confirm that new changes have reached the saved care record. Reconnect and try again before assuming they were saved.",
+    actionLabel: "Try again",
+  },
+  stale: {
+    title: "This information may be out of date",
+    description: "Refresh the care record before relying on these details.",
+    actionLabel: "Refresh information",
+  },
 };
 
 export function RecordState({
@@ -75,14 +102,15 @@ export function RecordState({
   const titleId = useId();
   const copy = COPY[kind];
   const label = actionLabel || copy.actionLabel;
-  const isError = kind === "error" || kind === "forbidden" || kind === "unavailable" || kind === "offline";\n  const isStatus = kind === "loading" || kind === "saving" || kind === "success";
+  const isError = kind === "error" || kind === "forbidden" || kind === "unavailable" || kind === "offline";
+  const isStatus = kind === "loading" || kind === "saving" || kind === "success";
 
   return (
     <section
-      role={isError ? "alert" : kind === "loading" ? "status" : "region"}
+      role={isError ? "alert" : isStatus ? "status" : "region"}
       aria-labelledby={titleId}
       aria-live={isError ? "assertive" : "polite"}
-      aria-busy={kind === "loading"}
+      aria-busy={kind === "loading" || kind === "saving"}
       className={`record-state record-state--${kind}`}
     >
       <strong id={titleId} className="record-state-title">{title || copy.title}</strong>
