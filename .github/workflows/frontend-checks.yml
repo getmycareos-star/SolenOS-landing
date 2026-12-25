@@ -56,6 +56,8 @@ jobs:
       - name: Verify privacy-safe browser crash reporting
         run: npm run verify:runtime-error-reporting
 
+      - name: Verify Phase 5 cross-feature caregiver usability contract
+        run: npm run verify:phase5-caregiver-usability
       - name: Verify caregiver adaptation policy and safety invariants
         run: npm run verify:adaptation-engine
       - name: Verify durable caregiver care-profile state
