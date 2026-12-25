@@ -1,0 +1,62 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const read = (path) => fs.readFileSync(path, "utf8");
+const feature = {
+  documents: read("src/app/workspace/documents/page.tsx"),
+  appointments: read("src/app/workspace/appointments/page.tsx"),
+  handoffs: read("src/app/workspace/handoffs/page.tsx"),
+  openLoops: read("src/app/workspace/open-loops/page.tsx"),
+  reminders: read("src/app/workspace/reminders/page.tsx"),
+  companion: read("src/app/workspace/companion/page.tsx"),
+  settings: read("src/app/workspace/settings/page.tsx"),
+};
+const handoffWorkflow = read("src/components/workflows/CareHandoffSharing.tsx");
+const companionWorkflow = read("src/components/workflows/AICompanion.tsx");
+const appointmentWorkflow = read("src/components/workflows/AppointmentWorkspace.tsx");
+const introduction = read("src/components/ui/FeatureIntroduction.tsx");
+const contextualHelp = read("src/components/ui/ContextualHelp.tsx");
+const recordState = read("src/components/ui/RecordState.tsx");
+const designSystem = read("src/app/workspace/experience-design-system-v2.css");
+
+function requireText(source, pattern, message) {
+  assert.ok(pattern.test(source), message);
+}
+
+for (const [key, source] of Object.entries(feature)) {
+  requireText(source, /<FeatureIntroduction\b/, key + " must use the shared feature orientation");
+  requireText(source, /purpose="[^"]{24,}"/, key + " must explain its purpose in plain language");
+  requireText(source, /actionLabel="[^"]+"/, key + " must expose a primary action");
+  requireText(source, /actionHref="#[^"]+"/, key + " primary action must target a workflow anchor");
+}
+
+requireText(feature.documents, /id="documents-upload-actions"/, "Documents action must reach the real upload controls");
+requireText(feature.documents, /hospital discharge summaries.*prescription lists.*appointment letters.*test reports.*care instructions/i, "Documents must explain familiar document examples");
+requireText(feature.documents, /original file.*not medically verified/i, "Documents must distinguish original files from unverified extraction");
+requireText(feature.appointments, /id="appointment-workspace"/, "Appointments action must reach the appointment workspace");
+requireText(appointmentWorkflow, /\['prepare', 'Before'\].*\['during', 'During'\].*\['after', 'After'\]/s, "Appointment workflow must preserve Before, During and After stages");
+requireText(appointmentWorkflow, /retrieval_status\?\.status === 'partial'/, "Appointment preparation must disclose partial retrieval");
+requireText(feature.handoffs, /actionHref="#prepare-handoff-heading"/, "Handoffs action must target the preparation workflow");
+requireText(handoffWorkflow, /id="prepare-handoff-heading"/, "Handoffs target must exist in the real workflow");
+requireText(handoffWorkflow, /reviewConfirmed.*selectedRecipients/s, "Handoff sharing must retain explicit review and recipient selection");
+requireText(feature.openLoops, /id="followups-needs-attention"/, "Open Loops action must target the unresolved matters list");
+requireText(feature.openLoops, /Previous updates|history/i, "Open Loops must preserve access to history");
+requireText(feature.reminders, /id="care-reminder-form"/, "Reminders action must target the real creation form");
+requireText(feature.reminders, /ContextualHelp/, "Reminders must provide point-of-need help");
+requireText(feature.reminders, /Email alerts are not sent/, "Reminders must not imply email delivery");
+requireText(feature.companion, /actionHref="#companion-message-input"/, "Companion action must target the question input");
+requireText(companionWorkflow, /id="companion-message-input"/, "Companion question input must exist");
+requireText(companionWorkflow, /What this answer is based on|What care information was checked|Saved information behind this answer/, "Companion must expose answer evidence or coverage");
+requireText(feature.settings, /actionHref="#settings-panel"/, "Settings action must target the preferences panel");
+requireText(feature.settings, /Personal.*Notifications.*Access.*Privacy & help/s, "Settings must explain its everyday preference categories");
+
+requireText(introduction, /useId\(\)/, "Feature headings must use unique accessible IDs");
+requireText(introduction, /aria-labelledby=\{titleId\}/, "Feature introduction must associate its heading semantically");
+requireText(contextualHelp, /<details[\s\S]*<summary>/, "Contextual help must use native disclosure semantics");
+for (const state of ["loading", "error", "forbidden", "unavailable", "saving", "success", "partial", "offline", "stale"]) {
+  requireText(recordState, new RegExp('"' + state + '"'), "Shared RecordState must distinguish " + state);
+}
+requireText(designSystem, /@media \(max-width: 640px\)[\s\S]*feature-introduction/, "Feature orientation must have a mobile layout");
+requireText(designSystem, /feature-introduction-action:focus-visible/, "Primary action must have a visible keyboard focus state");
+
+console.log("PASS: Phase 5 caregiver orientation, workflow targets, evidence boundaries, operation states and responsive/accessibility contracts.");
