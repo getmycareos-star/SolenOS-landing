@@ -18,6 +18,7 @@ const introduction = read("src/components/ui/FeatureIntroduction.tsx");
 const contextualHelp = read("src/components/ui/ContextualHelp.tsx");
 const recordState = read("src/components/ui/RecordState.tsx");
 const designSystem = read("src/app/workspace/experience-design-system-v2.css");
+const browserJourneys = read("e2e/critical-care-journeys.mjs");
 
 function requireText(source, pattern, message) {
   assert.ok(pattern.test(source), message);
@@ -52,6 +53,19 @@ requireText(companionWorkflow, /What this answer is based on|What care informati
 requireText(feature.settings, /actionHref="#settings-panel"/, "Settings action must target the preferences panel");
 requireText(feature.settings, /Personal.*Notifications.*Access.*Privacy & help/s, "Settings must explain its everyday preference categories");
 requireText(feature.settings, /id="settings-appearance"/, "Settings must explain the Appearance category");
+requireText(browserJourneys, /00b seven feature introductions lead to their real primary workflows on mobile/, "Phase 5 must be exercised in a real mobile browser journey");
+for (const [route, action, target] of [
+  ["/workspace/documents", "Add a document", "documents-upload-actions"],
+  ["/workspace/appointments", "Prepare for an appointment", "appointment-workspace"],
+  ["/workspace/handoffs", "Prepare a care summary", "prepare-handoff-heading"],
+  ["/workspace/open-loops", "Review open matters", "followups-needs-attention"],
+  ["/workspace/reminders", "Add a reminder", "care-reminder-form"],
+  ["/workspace/companion", "Ask a question", "companion-message-input"],
+  ["/workspace/settings", "Change a preference", "settings-panel"],
+]) {
+  requireText(browserJourneys, new RegExp('path: "' + route.replaceAll("/", "\\\\/") + '".*action: "' + action.replace(/[.*+?^${}()|[\]\\]/g, "\\\\requireText(feature.settings, /id="settings-appearance"/, "Settings must explain the Appearance category");") + '".*target: "' + target + '"'), route + " must have a mobile browser action-to-workflow assertion");
+}
+
 requireText(read("src/components/accessibility/GlobalDisplayPreferences.tsx"), /id="solenos-display-trigger"/, "Appearance settings must link to the existing global display controls rather than duplicate them");
 
 requireText(introduction, /useId\(\)/, "Feature headings must use unique accessible IDs");
