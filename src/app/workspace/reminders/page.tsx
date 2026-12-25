@@ -405,7 +405,7 @@ export default function CareRemindersPage() {
           </select>
         </label>
         <label>
-          <span>Context (optional)</span>
+          <span>Why does this matter? (optional)</span>
           <textarea
             value={note}
             onChange={(event) => setNote(event.target.value)}
