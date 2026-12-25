@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react";
 import Link from "next/link";
+import { ContextualHelp } from "@/components/ui/ContextualHelp";
 
 type FeatureIntroductionProps = {
   title: string;
@@ -18,7 +19,7 @@ export function FeatureIntroduction({ title, purpose, actionLabel, actionHref, h
       <div className="feature-introduction-copy">
         <h1 id={titleId}>{title}</h1>
         <p>{purpose}</p>
-        {help ? <div className="feature-introduction-help">{help}</div> : null}
+        {help ? <ContextualHelp className="feature-introduction-help" label="More about this">{help}</ContextualHelp> : null}
       </div>
       <Link className="feature-introduction-action" href={actionHref}>{actionLabel}</Link>
     </section>
