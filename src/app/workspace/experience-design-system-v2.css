@@ -4119,3 +4119,20 @@
   padding: 7px 0 2px;
 }
 .solenos-chat-app .contextual-help-content p { margin: 0; }
+
+
+/* Documents: upload is the default path; camera and scanning remain secondary. */
+.solenos-chat-app .solenos-chat-main .documents-upload-actions > button:first-of-type {
+  border-color: var(--sn-forest);
+  background: var(--sn-forest);
+  color: #fff;
+}
+.solenos-chat-app .solenos-chat-main .documents-upload-actions > button:not(:first-of-type) {
+  border-color: var(--sn-line);
+  background: var(--sn-surface);
+  color: var(--sn-ink);
+}
+.solenos-chat-app .solenos-chat-main .documents-upload-actions > button:not(:first-of-type):hover {
+  border-color: var(--sn-sage-strong);
+  background: var(--sn-surface-soft);
+}
