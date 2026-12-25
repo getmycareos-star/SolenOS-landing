@@ -21,7 +21,7 @@ export default function AppointmentsPage() {
       <FeatureIntroduction
         title="Appointments"
         purpose="Keep everything you need before, during and after an appointment together."
-        actionLabel="Open appointment workspace"
+        actionLabel="Prepare for an appointment"
         actionHref="#appointment-workspace"
         help={<p>Before: gather questions and relevant information. During: record what happened and who provided the information. After: save instructions and follow-up questions. Preparation may be incomplete if some saved information cannot be retrieved.</p>}
       />
