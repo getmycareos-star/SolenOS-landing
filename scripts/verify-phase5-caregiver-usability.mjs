@@ -39,6 +39,8 @@ requireText(appointmentWorkflow, /retrieval_status\?\.status === 'partial'/, "Ap
 requireText(feature.handoffs, /actionHref="#prepare-handoff-heading"/, "Handoffs action must target the preparation workflow");
 requireText(handoffWorkflow, /id="prepare-handoff-heading"/, "Handoffs target must exist in the real workflow");
 assert.ok(handoffWorkflow.includes("reviewConfirmed") && handoffWorkflow.includes("selectedRecipients") && handoffWorkflow.includes("shareReviewedFamilyHandoff"), "Handoff sharing must retain explicit review and recipient selection");
+requireText(feature.openLoops, /title="Things that still need attention"/, "Open Loops must use the caregiver-facing name in its page heading");
+requireText(feature.appointments, /actionLabel="Prepare for an appointment"/, "Appointments must name the caregiver’s next step");
 requireText(feature.openLoops, /id="followups-needs-attention"/, "Open Loops action must target the unresolved matters list");
 requireText(feature.openLoops, /Previous updates|history/i, "Open Loops must preserve access to history");
 requireText(feature.reminders, /id="care-reminder-form"/, "Reminders action must target the real creation form");
