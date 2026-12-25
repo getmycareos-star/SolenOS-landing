@@ -155,7 +155,8 @@ export function UpcomingAppointmentSummary() {
     .sort((left, right) => priorityRank(left.priority) - priorityRank(right.priority) || left.source_id.localeCompare(right.source_id));
   const retrievalStatus = brief?.lcr_retrieval_status?.status;
   const appointmentContextCode = brief?.appointment_context_status?.code;
-  const appointmentContextIncomplete = (retrievalStatus !== undefined && retrievalStatus !== "complete")
+  const appointmentContextIncomplete = brief?.appointment_context_status?.dependency_review_required === true
+    || (retrievalStatus !== undefined && retrievalStatus !== "complete")
     || ["retrieval_failed", "retrieval_partial", "source_unavailable", "incomplete", "appointment_needs_review"].includes(String(appointmentContextCode ?? ""));
   const appointmentHasTime = Boolean(appointment?.scheduled_at && /T\d{2}:\d{2}/.test(appointment.scheduled_at));
   const appointmentTime = appointmentHasTime ? timestamp(appointment?.scheduled_at) : null;
