@@ -806,6 +806,12 @@ type CurrentCareProjection = {
   };
   source_coverage?: Record<string, {
     status?: string;
+    dependency_review?: {
+      status?: string;
+      withheld_record_count?: number;
+      person_wide_barrier?: boolean;
+      checked?: boolean;
+    };
     returned_count?: number;
     candidate_count?: number;
     has_more?: boolean;
@@ -1847,6 +1853,16 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
   const actionForSuggestion = (item: (typeof openLoopItems)[number]) =>
     registeredActions.find((action) => action.suggestion_id === suggestionReference(item));
   const sourceCoverage = projection?.source_coverage;
+  const correctionReviewSources = Object.entries(sourceCoverage ?? {}).filter(([, coverage]) =>
+    coverage.dependency_review?.checked === true && coverage.dependency_review.status === "review_required"
+  );
+  const correctionReviewWithheldCount = correctionReviewSources.reduce(
+    (total, [, coverage]) => total + Math.max(0, Number(coverage.dependency_review?.withheld_record_count ?? 0)),
+    0,
+  );
+  const hasPersonWideCorrectionBarrier = correctionReviewSources.some(
+    ([, coverage]) => coverage.dependency_review?.person_wide_barrier === true,
+  );
   const requestedSources = projection?.requested_sources ?? [];
   const hasCompleteSourceCoverage = Boolean(
     sourceCoverage &&
@@ -2114,6 +2130,21 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
           <RefreshCw size={16} aria-hidden="true" /> {refreshing || assessmentLoading ? "Refreshing…" : "Refresh care summary"}
         </button>
       </div>
+
+      {correctionReviewSources.length > 0 && (
+        <div className="lcr-entry-status" role="status" data-testid="correction-review-summary">
+          <strong>Some saved care details are temporarily left out of the current view.</strong>
+          <p>
+            {hasPersonWideCorrectionBarrier
+              ? "A correction could affect several parts of the care record, so SolenOS is holding back dependent summaries until their sources can be checked."
+              : correctionReviewWithheldCount > 0
+                ? `${correctionReviewWithheldCount} saved care detail${correctionReviewWithheldCount === 1 ? " is" : "s are"} being held back because information they depend on was corrected.`
+                : "Some care information is being held back while its supporting information is reviewed."}
+            {" "}The original history is retained. The current view will update when the review is complete.
+          </p>
+          <small>{correctionReviewSources.map(([name]) => historySourceLabel(name)).join(" · ")}</small>
+        </div>
+      )}
 
       {viewMode === "complete" && projection?.person_understanding && (
         <details className="lcr-history-details" data-testid="person-understanding-summary">
