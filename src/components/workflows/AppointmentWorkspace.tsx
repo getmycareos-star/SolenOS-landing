@@ -1142,7 +1142,7 @@ export default function AppointmentWorkspace() {
   )
 
   return (
-    <section className="appointment-workspace guided-appointment" aria-labelledby="appointment-workspace-title">
+    <section className="appointment-workspace guided-appointment" aria-labelledby="appointment-workspace-title" aria-busy={loading || saving}>
       <div className="appointment-heading">
         <div className="appointment-heading-icon" aria-hidden="true"><CalendarDays size={21} /></div>
         <div className="appointment-heading-copy">
