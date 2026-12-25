@@ -4018,13 +4018,14 @@
   border-radius: var(--sn-radius-md);
   background: var(--sn-surface);
   color: var(--sn-ink);
+  font-size: calc(1rem * var(--solenos-text-scale, 1));
   box-shadow: var(--sn-shadow-soft);
 }
 .solenos-chat-app .feature-introduction-copy { min-width: 0; }
 .solenos-chat-app .feature-introduction h1 {
   margin: 0;
   color: var(--sn-forest);
-  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  font-size: clamp(1.05em, 2vw, 1.3em);
   line-height: 1.3;
   letter-spacing: -.015em;
 }
@@ -4032,14 +4033,14 @@
   max-width: 68ch;
   margin: 5px 0 0;
   color: var(--sn-muted);
-  font-size: .9rem;
+  font-size: .9em;
   line-height: 1.5;
 }
 .solenos-chat-app .feature-introduction-help {
   max-width: 76ch;
   margin-top: 7px;
   color: var(--sn-muted);
-  font-size: .8rem;
+  font-size: .8em;
   line-height: 1.45;
 }
 .solenos-chat-app .feature-introduction-help p { margin: 0; }
@@ -4054,7 +4055,7 @@
   border-radius: 10px;
   background: var(--sn-forest);
   color: #fff;
-  font-size: .875rem;
+  font-size: .875em;
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
@@ -4075,14 +4076,14 @@
     margin-bottom: 10px;
     padding: 11px 12px;
   }
-  .solenos-chat-app .feature-introduction h1 { font-size: 1rem; }
-  .solenos-chat-app .feature-introduction-copy > p { font-size: .82rem; }
-  .solenos-chat-app .feature-introduction-help { font-size: .74rem; }
+  .solenos-chat-app .feature-introduction h1 { font-size: 1em; }
+  .solenos-chat-app .feature-introduction-copy > p { font-size: .82em; }
+  .solenos-chat-app .feature-introduction-help { font-size: .74em; }
   .solenos-chat-app .feature-introduction-action {
     min-height: 42px;
     max-width: 42%;
     padding: 8px 10px;
-    font-size: .78rem;
+    font-size: .78em;
   }
 }
 @media (max-width: 380px) {
