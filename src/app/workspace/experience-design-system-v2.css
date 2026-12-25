@@ -3962,7 +3962,7 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .solenos-chat-app .solenos-mobile-bottom-nav a {
-    font-size: calc(8px * var(--solenos-text-scale, 1));
+    font-size: calc(9px * var(--solenos-text-scale, 1));
     gap: 2px;
     line-height: 1.05;
     white-space: normal;
