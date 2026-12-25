@@ -562,7 +562,7 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
                 title={label}
                   aria-label={label}
                   className={`solenos-chat-nav-item${active(href) ? " is-active" : ""}`}
-                aria-current={active(href) ? "page" : undefined}
+                aria-current={pathname === href ? "page" : id === "more" && active(href) ? "location" : undefined}
                 onMouseEnter={() => router.prefetch(href)}
                 onFocus={() => router.prefetch(href)}
                 onTouchStart={() => router.prefetch(href)}
@@ -659,13 +659,13 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
           <Link href="/workspace/daily-care" aria-label="Add an update" aria-current={active("/workspace/daily-care") ? "page" : undefined} className={active("/workspace/daily-care") ? "is-active" : ""}>
             <Plus size={19} aria-hidden="true" /><span>Add an update</span>
           </Link>
-          <Link href="/workspace/care-continuity" aria-label="Care information" aria-current={active("/workspace/care-continuity") ? "page" : undefined} className={active("/workspace/care-continuity") ? "is-active" : ""}>
+          <Link href="/workspace/care-continuity" aria-label="Care information" aria-current={pathname === "/workspace/care-continuity" ? "page" : active("/workspace/care-continuity") ? "location" : undefined} className={active("/workspace/care-continuity") ? "is-active" : ""}>
             <FileText size={19} aria-hidden="true" /><span>Care information</span>
           </Link>
           <Link href="/workspace/companion" aria-label="Care Assistant" aria-current={active("/workspace/companion") ? "page" : undefined} className={active("/workspace/companion") ? "is-active" : ""}>
             <MessageCircle size={19} aria-hidden="true" /><span>Care Assistant</span>
           </Link>
-          <Link href="/workspace/more" aria-current={active("/workspace/more") ? "page" : undefined} className={active("/workspace/more") ? "is-active" : ""}>
+          <Link href="/workspace/more" aria-current={pathname === "/workspace/more" ? "page" : active("/workspace/more") ? "location" : undefined} className={active("/workspace/more") ? "is-active" : ""}>
             <MoreHorizontal size={19} aria-hidden="true" /><span>More</span>
           </Link>
         </nav>
