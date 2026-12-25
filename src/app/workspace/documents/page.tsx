@@ -37,6 +37,7 @@ import { LivingArchiveMark } from "@/components/brand";
 import { caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText } from "@/lib/caregiver-language";
 import { RecordState } from "@/components/ui/RecordState";
 import { FeatureIntroduction } from "@/components/ui/FeatureIntroduction";
+import { ContextualHelp } from "@/components/ui/ContextualHelp";
 import { sendQueuedCareWrite } from "@/lib/offline-sync/send-queued-care-write";
 import { useCaregiverAdaptationPolicy } from "@/lib/adaptation-engine/use-adaptation-policy";
 import {
@@ -1110,6 +1111,9 @@ export default function DocumentsPage() {
       </section>
 
       <DocumentIntelligenceReview key={documentSessionEpochRef.current} refreshToken={documentIntelligenceRefresh} documents={documents.filter((doc) => doc.evidence.type === "document").map(({ id, title }) => ({ id, title }))} onAddClearerPages={(evidenceId, pages) => { setRecoverySourceEvidenceId(evidenceId); setRecoveryPageNumbers(pages); setCapturedPages([]); setCameraError(null); setCameraFacingMode("environment"); setIntakeMode("scan"); setCameraOpen(true); }} />
+      <ContextualHelp label="What happens after upload?">
+        <p>SolenOS keeps the original file and reads the text separately. Some pages may be unclear or unreadable. Suggested details stay separate until you review and approve them; processing does not mean a healthcare professional verified the document.</p>
+      </ContextualHelp>
 
       <section className="documents-library" aria-label="Saved documents and photos">
         <div className="documents-library-heading">
