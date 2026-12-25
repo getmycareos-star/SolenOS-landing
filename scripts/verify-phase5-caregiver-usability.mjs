@@ -49,6 +49,8 @@ requireText(companionWorkflow, /id="companion-message-input"/, "Companion questi
 requireText(companionWorkflow, /What this answer is based on|What care information was checked|Saved information behind this answer/, "Companion must expose answer evidence or coverage");
 requireText(feature.settings, /actionHref="#settings-panel"/, "Settings action must target the preferences panel");
 requireText(feature.settings, /Personal.*Notifications.*Access.*Privacy & help/s, "Settings must explain its everyday preference categories");
+requireText(feature.settings, /id="settings-appearance"/, "Settings must explain the Appearance category");
+requireText(read("src/components/accessibility/GlobalDisplayPreferences.tsx"), /id="solenos-display-trigger"/, "Appearance settings must link to the existing global display controls rather than duplicate them");
 
 requireText(introduction, /useId\(\)/, "Feature headings must use unique accessible IDs");
 requireText(introduction, /aria-labelledby=\{titleId\}/, "Feature introduction must associate its heading semantically");
