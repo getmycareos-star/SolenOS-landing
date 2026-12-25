@@ -73,6 +73,15 @@ requireText(read("src/components/accessibility/GlobalDisplayPreferences.tsx"), /
 
 requireText(introduction, /useId\(\)/, "Feature headings must use unique accessible IDs");
 requireText(introduction, /aria-labelledby=\{titleId\}/, "Feature introduction must associate its heading semantically");
+requireText(introduction, /window\.requestAnimationFrame\(\(\) => \{\s*document\.getElementById\(targetId\)\?\.focus\(\{ preventScroll: true \}\);/, "Primary actions must move keyboard focus to the workflow they open");
+requireText(feature.documents, /id="documents-upload-actions" tabIndex=\{-1\}/, "Documents action target must accept programmatic focus");
+requireText(feature.appointments, /id="appointment-workspace" tabIndex=\{-1\}/, "Appointments action target must accept programmatic focus");
+requireText(handoffWorkflow, /id="prepare-handoff-heading" tabIndex=\{-1\}/, "Handoffs action target must accept programmatic focus");
+requireText(feature.openLoops, /id="followups-needs-attention" tabIndex=\{-1\}/, "Open Loops action target must accept programmatic focus");
+requireText(feature.reminders, /id="care-reminder-form" tabIndex=\{-1\}/, "Reminders action target must accept programmatic focus");
+requireText(feature.companion, /id="companion-message-input"/, "Companion action target must be a focusable message input");
+requireText(feature.settings, /id="settings-panel" tabIndex=\{-1\}/, "Settings action target must accept programmatic focus");
+
 requireText(introduction, /<ContextualHelp className="feature-introduction-help"/, "Extra feature guidance must stay collapsed until the caregiver requests it");
 requireText(contextualHelp, /<details[\s\S]*<summary>/, "Contextual help must use native disclosure semantics");
 requireText(feature.documents, /ContextualHelp/, "Documents must explain extraction and review at the point of need");
