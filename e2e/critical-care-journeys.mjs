@@ -1738,6 +1738,9 @@ await record("01c workspace links, browser back, More menu and account form vali
     return host?.classList.contains("is-sidebar-open") === true &&
       Boolean(rect && rect.left >= -1 && rect.right > 0);
   }, undefined, { timeout: 5_000 });
+  await navigation.locator("#solenos-care-information-subnav")
+    .getByRole("link", { name: "Documents", exact: true })
+    .waitFor({ state: "visible", timeout: 5_000 });
   const moreNavigationLink = navigation.locator('a[href="/workspace/more"]');
   const moreNavigationState = await moreNavigationLink.evaluate((element) => {
     const rect = element.getBoundingClientRect();
