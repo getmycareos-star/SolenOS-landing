@@ -56,6 +56,7 @@ requireText(read("src/components/accessibility/GlobalDisplayPreferences.tsx"), /
 
 requireText(introduction, /useId\(\)/, "Feature headings must use unique accessible IDs");
 requireText(introduction, /aria-labelledby=\{titleId\}/, "Feature introduction must associate its heading semantically");
+requireText(introduction, /<ContextualHelp className="feature-introduction-help"/, "Extra feature guidance must stay collapsed until the caregiver requests it");
 requireText(contextualHelp, /<details[\s\S]*<summary>/, "Contextual help must use native disclosure semantics");
 requireText(feature.documents, /ContextualHelp/, "Documents must explain extraction and review at the point of need");
 requireText(appointmentWorkflow, /ContextualHelp/, "Appointments must explain the visit stages at the point of need");
