@@ -247,7 +247,7 @@ await record("00b seven feature introductions lead to their real primary workflo
     { path: "/workspace/documents", heading: "Documents", action: "Add a document", target: "documents-upload-actions" },
     { path: "/workspace/appointments", heading: "Appointments", action: "Prepare for an appointment", target: "appointment-workspace" },
     { path: "/workspace/handoffs", heading: "Handoffs", action: "Prepare a care summary", target: "prepare-handoff-heading" },
-    { path: "/workspace/open-loops", heading: "Things that still need attention", action: "Review what needs attention", target: "followups-needs-attention" },
+    { path: "/workspace/open-loops", heading: "Things that still need attention", action: "Review open matters", target: "followups-needs-attention" },
     { path: "/workspace/reminders", heading: "Reminders", action: "Add a reminder", target: "care-reminder-form" },
     { path: "/workspace/companion", heading: "Care Assistant", action: "Ask a question", target: "companion-message-input" },
     { path: "/workspace/settings", heading: "Settings", action: "Change a preference", target: "settings-panel" },
