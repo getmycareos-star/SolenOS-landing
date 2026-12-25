@@ -49,6 +49,7 @@ assert.match(appShell, /id="solenos-main-content" tabIndex=\{-1\}/, "the skip li
 assert.match(appShell, /if \(href === "\/workspace"\) return pathname === href/, "Home must not match every nested route");
 assert.match(appShell, /WORKSPACE_SECONDARY_NAVIGATION\.some/, "secondary routes keep More active");
 assert.match(appShell, /CARE_INFORMATION_NAVIGATION\.some/, "Care information stays active while a caregiver browses its child destinations");
+assert.match(appShell, /PRIMARY_CARE_INFORMATION_NAVIGATION/, "Care information remains active on the Changes and Clarification views nested under the record");
 assert.match(appShell, /solenos-chat-nav-subnav[\s\S]*?aria-label="Care information sections"/, "Care information exposes its child destinations in the sidebar");
 assert.match(appShell, /const link = isCareInformation \? \([\s\S]*?<Link[\s\S]*?href=\{href\}/, "Care information is a working primary destination, not only a disclosure control");
 assert.match(appShell, /className="solenos-chat-nav-expand"[\s\S]*?aria-expanded=\{careInformationExpanded\}/, "the Care information child list has its own accessible disclosure button");
