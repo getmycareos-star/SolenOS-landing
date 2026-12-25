@@ -50,6 +50,7 @@ type SafetyFinding = {
     observer_label?: string | null;
     observer_caregiver_id?: string | null;
     created_by_caregiver_id?: string | null;
+    recorded_by_caregiver_id?: string | null;
     evidence_ids?: string[];
     reported_at?: string | null;
     source_report_times?: Array<{ evidence_id: string; reported_at?: string | null }>;
