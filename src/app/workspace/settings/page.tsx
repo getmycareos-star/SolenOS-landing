@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { Button, type ButtonVariant } from "@/components/ui/Button";
+import { FeatureIntroduction } from "@/components/ui/FeatureIntroduction";
 import { useToast } from "@/components/ui/Toast";
 import { caregiverSafeErrorMessage, caregiverSafeGeneratedText, caregiverStatusLabel } from "@/lib/caregiver-language";
 import { useWorkspace } from "@/lib/workspace-context";
@@ -998,7 +999,7 @@ export default function WorkspaceSettingsPage() {
   ];
   return (
     <div className="mobile-screen">
-      <div className="mobile-page-head settings-page-heading"><span className="settings-eyebrow">YOUR CARE SPACE</span><h1>Settings</h1><p>Choose what you want to manage. Your care information stays in your Care Record.</p></div>
+      <FeatureIntroduction title="Settings" purpose="Choose how SolenOS works and communicates with you. These preferences do not change the care information your family has saved." actionLabel="Change a preference" actionHref="#settings-panel" help={<p>Use Personal for your details and display preferences, Notifications for reminders and updates, Access for caregivers and devices, and Privacy & help for data and support information.</p>} />
       <div className="mobile-settings settings-page-grid" style={{ display: "grid", gap: "0.85rem" }}>
         <nav aria-label="Settings categories" role="tablist" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "0.5rem" }}>
           {categories.map((category, index) => <button
