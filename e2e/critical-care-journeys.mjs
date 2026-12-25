@@ -1722,6 +1722,14 @@ await record("01c workspace links, browser back, More menu and account form vali
   await navigation.getByRole("link", { name: "Care information", exact: true }).click();
   await page.waitForURL("**/workspace/care-continuity", { timeout: 15_000 });
   await page.getByRole("heading", { name: "Care Record", exact: true }).waitFor({ timeout: 15_000 });
+  await page.getByRole("link", { name: "What has changed?", exact: true }).click();
+  await page.waitForURL("**/workspace/care-continuity/changes", { timeout: 15_000 });
+  assert.ok((await navigation.getByRole("link", { name: "Care information", exact: true }).getAttribute("class"))?.includes("is-active"),
+    "Care information remains active on the Changes view");
+  await page.getByRole("link", { name: "What are we unsure about?", exact: true }).click();
+  await page.waitForURL("**/workspace/care-continuity/clarification", { timeout: 15_000 });
+  assert.ok((await navigation.getByRole("link", { name: "Care information", exact: true }).getAttribute("class"))?.includes("is-active"),
+    "Care information remains active on the Clarification view");
 
   await page.getByRole("button", { name: "Open navigation", exact: true }).click();
   await page.waitForFunction(() => {
