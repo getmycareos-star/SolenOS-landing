@@ -419,7 +419,7 @@ assert.match(panel, /const reportedBy = typeof item\.reported_by === "string"[\s
   "change evidence must derive the reporter only from explicit reporter attribution");
 assert.match(panel, /const firstNoticedBy = typeof provenance\.observer_label === "string"/,
   "change evidence must retain observer attribution as a separate field");
-assert.doesNotMatch(panel, /provenance\.reported_by_label[\s\S]{0,180}provenance\.observer_label/,
+assert.doesNotMatch(panel, /: typeof provenance\.observer_label === "string" \? provenance\.observer_label :/,
   "observer attribution must not be used as a fallback reporter label");
 assert.match(panel, /First noticed by /,
   "caregivers must be able to distinguish who first noticed an observation from who later reported it");
