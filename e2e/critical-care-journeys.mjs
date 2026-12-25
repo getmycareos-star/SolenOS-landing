@@ -1283,6 +1283,18 @@ await record("01b mobile navigation leads to Care information and Needs attentio
   await context.close();
 });
 
+await record("01b-desktop collapsed sidebar reveals Care information children in one action", async () => {
+  const { context, page, pageErrors } = await createBrowserPage(session, "/workspace/care-continuity", { width: 1440, height: 900 });
+  await page.getByRole("heading", { name: "Care Record", exact: true }).waitFor({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Collapse navigation", exact: true }).click();
+  await page.waitForFunction(() => document.querySelector(".solenos-chat-app")?.classList.contains("is-sidebar-collapsed") === true);
+  await page.getByRole("button", { name: "Collapse Care information sections", exact: true }).click();
+  await page.waitForFunction(() => document.querySelector(".solenos-chat-app")?.classList.contains("is-sidebar-collapsed") === false);
+  await page.locator("#solenos-care-information-subnav").getByRole("link", { name: "Documents", exact: true }).waitFor({ state: "visible", timeout: 10_000 });
+  assert.deepEqual(pageErrors, [], "expanding the collapsed Care information navigation must not produce browser errors");
+  await context.close();
+});
+
 await record("01c workspace links, browser back, More menu and account form validation", async () => {
   const { context, page, observed } = await createBrowserPage(
     shareSession,
