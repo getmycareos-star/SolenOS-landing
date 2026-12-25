@@ -49,6 +49,8 @@ type SafetyFinding = {
     source_passage?: string | null;
     observer_label?: string | null;
     observer_caregiver_id?: string | null;
+    reported_by_label?: string | null;
+    reported_by_caregiver_id?: string | null;
     created_by_caregiver_id?: string | null;
     recorded_by_caregiver_id?: string | null;
     evidence_ids?: string[];
@@ -653,12 +655,18 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                       {finding.caregiver_review_required ? " · Caregiver review needed" : ""}
                     </p>
                     {finding.records.slice(-3).map((record, index) => {
-                      const reporterId = record.observer_caregiver_id;
-                      const reporterName = reporterId === currentCaregiverId
+                      const observerId = record.observer_caregiver_id;
+                      const observerName = observerId === currentCaregiverId
                         ? "You"
-                        : caregivers.find((caregiver) => caregiver.id === reporterId)?.name
+                        : caregivers.find((caregiver) => caregiver.id === observerId)?.name
                           || record.observer_label
-                          || "Not recorded";
+                          || (observerId ? "Another caregiver" : "Not recorded");
+                      const reportedById = record.reported_by_caregiver_id;
+                      const reportedByName = reportedById === currentCaregiverId
+                        ? "You"
+                        : caregivers.find((caregiver) => caregiver.id === reportedById)?.name
+                          || record.reported_by_label
+                          || (reportedById ? "Another caregiver" : "Not recorded");
                       const recorderId = record.recorded_by_caregiver_id || record.created_by_caregiver_id;
                       const recorderName = recorderId === currentCaregiverId
                         ? "You"
@@ -680,7 +688,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                               {record.event_subtypes.map((kind) => kind === "near_fall" ? "Near-fall" : kind === "fall" ? "Fall" : kind.replaceAll("_", " ")).join(" · ")}
                             </p>
                           ) : null}
-                          <p className="mt-1 text-[var(--muted)]">Reported by: {reporterName} · Added by: {recorderName} · Event: {formatWhen(record.occurred_at)} · Reported: {reportTimeLabel} · Saved: {formatWhen(record.recorded_at)}</p>
+                          <p className="mt-1 text-[var(--muted)]">Reported by: {reportedByName} · First noticed by: {observerName} · Saved by: {recorderName} · Event: {formatWhen(record.occurred_at)} · Reported: {reportTimeLabel} · Saved: {formatWhen(record.recorded_at)}</p>
                         </div>
                       );
                     })}
@@ -845,7 +853,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 <div>
                   <p className="text-xs font-medium text-[var(--muted)]">{CATEGORIES.find(([value]) => value === incident.category)?.[1] || "Safety concern"}</p>
                   <p className="mt-1 text-sm font-medium text-[var(--text)]">{incident.summary}</p>
-                  <p className="mt-1 text-xs text-[var(--muted)]">Reported by: {incident.reported_by_caregiver_id === currentCaregiverId ? "You" : incident.reported_by_label || (incident.reported_by_caregiver_id ? "Another caregiver" : "Not recorded")} · Added by: {incident.created_by_caregiver_id === currentCaregiverId ? "You" : incident.created_by_label || caregivers.find((item) => item.id === incident.created_by_caregiver_id)?.name || "Not recorded"} · Event: {formatWhen(incident.event_occurred_at)} · Saved: {formatWhen(incident.created_at)} · Last updated: {formatWhen(incident.updated_at)}</p>
+                  <p className="mt-1 text-xs text-[var(--muted)]">Reported by: {incident.reported_by_caregiver_id === currentCaregiverId ? "You" : incident.reported_by_label || (incident.reported_by_caregiver_id ? "Another caregiver" : "Not recorded")} · Saved by: {incident.created_by_caregiver_id === currentCaregiverId ? "You" : incident.created_by_label || caregivers.find((item) => item.id === incident.created_by_caregiver_id)?.name || "Not recorded"} · Event: {formatWhen(incident.event_occurred_at)} · Saved: {formatWhen(incident.created_at)} · Last updated: {formatWhen(incident.updated_at)}</p>
                 </div>
                 <span className="rounded-full border border-[var(--border)] px-2 py-1 text-xs text-[var(--text)]">{STATUS_LABELS[incident.status] || incident.status}</span>
               </div>
