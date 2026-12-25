@@ -5,8 +5,14 @@ import dynamic from "next/dynamic";
 import { ensureAnonymousSession, getJSON } from "@/api/client";
 import { RecordState } from "@/components/ui/RecordState";
 import CareInformationQuestionNav from "@/components/mvp-workspace/CareInformationQuestionNav";
-import ClarificationWorkflowPanel from "@/components/ClarificationWorkflowPanel";
-import ConflictResolutionPanel from "@/components/ConflictResolutionPanel";
+const ClarificationWorkflowPanel = dynamic(
+  () => import("@/components/ClarificationWorkflowPanel"),
+  { ssr: false, loading: () => <p role="status">Loading care questions…</p> },
+);
+const ConflictResolutionPanel = dynamic(
+  () => import("@/components/ConflictResolutionPanel"),
+  { ssr: false, loading: () => <p role="status">Loading reports to compare…</p> },
+);
 const EvidenceReviewPanel = dynamic(
   () => import("@/components/EvidenceReviewPanel"),
   { ssr: false, loading: () => <p role="status">Loading original notes and documents…</p> },
