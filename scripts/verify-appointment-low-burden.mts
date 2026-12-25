@@ -201,3 +201,4 @@ assert.ok(component.includes("brief.appointment_context_status?.dependency_revie
 assert.ok(component.includes("temporarily left out of this visit summary until the appointment details have been reviewed"), 'the caregiver must understand why the appointment is not included');
 
 assert.ok(upcomingAppointmentSummary.includes('brief?.appointment_context_status?.dependency_review_required === true'), 'the home appointment summary must treat correction-withheld appointments as incomplete');
+assert.ok(upcomingAppointmentSummary.includes('Appointment details are temporarily withheld while a care-record correction is reviewed.'), 'the home summary must distinguish a correction review from a failed source check');
