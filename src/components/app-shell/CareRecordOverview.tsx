@@ -176,7 +176,8 @@ export function CareRecordOverview() {
           setHasLoaded(false);
           loadedPersonIdRef.current = null;
           loadedCaregiverIdRef.current = null;
-          setError(null);
+          setErrorKind("forbidden");
+          setError("We couldn’t confirm whose care information this is. Please try again.");
           setHistoryNote(null);
         }
         setHistoryLoading(false);
