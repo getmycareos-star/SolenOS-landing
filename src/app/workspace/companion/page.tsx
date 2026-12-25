@@ -5,6 +5,7 @@ import { Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { BrandLoading } from "@/components/brand";
 import { recordProductUsageEvent } from "@/api/client";
+import { FeatureIntroduction } from "@/components/ui/FeatureIntroduction";
 
 const Companion = dynamic(() => import("@/components/workflows/AICompanion"), {
   ssr: false,
@@ -35,7 +36,7 @@ function WorkspaceHomeInner() {
         .solenos-companion-home {
           display: flex;
           width: 100%;
-          height: calc(100dvh - 120px);
+          height: calc(100dvh - 186px);
           min-height: 420px;
           max-width: none;
           padding: 14px clamp(10px, 2.2vw, 28px) 18px;
@@ -72,11 +73,11 @@ function WorkspaceHomeInner() {
         }
         @media (max-width: 600px) {
           .solenos-companion-home {
-            height: calc(100dvh - 104px);
+            height: calc(100dvh - 164px);
             min-height: 360px;
             padding: 8px 8px 12px;
           }
-          .solenos-companion-home .companion-shell { gap: 8px; }
+          .solenos-companion-home .companion-feature-introduction { align-items: flex-start; padding: 9px 10px; }\n          .solenos-companion-home .feature-introduction-help { display: none; }\n          .solenos-companion-home .feature-introduction h1 { font-size: 14px; }\n          .solenos-companion-home .feature-introduction-copy > p { font-size: 11px; }\n          .solenos-companion-home .feature-introduction-action { min-height: 40px; padding: 7px 9px; }\n          .solenos-companion-home .companion-shell { gap: 8px; }
           .solenos-companion-home .companion-conversation { border-radius: 13px; }
         }
         @media (max-height: 560px) {
