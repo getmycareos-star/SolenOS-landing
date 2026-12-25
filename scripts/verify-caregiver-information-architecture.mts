@@ -161,6 +161,8 @@ assert.ok(shell.includes("solenos-chat-nav-subnav") && shell.includes("aria-expa
 assert.ok(shell.includes("solenos-mobile-bottom-nav") && shell.includes("href=\"/workspace/daily-care\"") && shell.includes("href=\"/workspace/companion\""), "mobile navigation exposes Today, Add an update, Care information, Care Assistant and More");
 assert.ok(!shell.includes("solenos-mobile-add-update"), "Add an update is not rendered as a floating control over care content");
 assert.ok(shell.includes("solenos-notification-shortcut"), "Notifications remains directly accessible from the workspace header");
+assert.ok(shell.includes("solenos-settings-shortcut") && shell.includes('href="/workspace/settings"'), "Settings remains directly accessible from the persistent workspace header");
+assert.ok(shell.includes("solenos-chat-nav-support") && navigation.includes("support:"), "Care Assistant is outside the three primary care destinations but remains directly reachable");
 assert.ok(shell.includes('getJSON("/notifications/unread-count")') && shell.includes("unreadNotificationCount"), "the header notification indicator reads the authenticated unread count");
 assert.ok(shell.includes("solenos:notifications-updated") && notificationCenter.includes('new Event("solenos:notifications-updated")'), "marking a notification read refreshes the global unread indicator");
 
