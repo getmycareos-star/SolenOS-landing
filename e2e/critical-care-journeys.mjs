@@ -1755,6 +1755,8 @@ await record("01c workspace links, browser back, More menu and account form vali
   await navigation.getByRole("link", { name: "Care information", exact: true }).click();
   await page.waitForURL("**/workspace/care-continuity", { timeout: 15_000 });
   await page.getByRole("heading", { name: "Care Record", exact: true }).waitFor({ timeout: 15_000 });
+  assert.equal(await page.getByRole("navigation", { name: "Breadcrumb", exact: true }).count(), 0,
+    "the Care Record root must not display a breadcrumb that points back to itself");
   await page.getByRole("link", { name: "What has changed?", exact: true }).click();
   await page.waitForURL("**/workspace/care-continuity/changes", { timeout: 15_000 });
   assert.ok((await navigation.locator('a[href="/workspace/care-continuity"]').getAttribute("class"))?.includes("is-active"),
