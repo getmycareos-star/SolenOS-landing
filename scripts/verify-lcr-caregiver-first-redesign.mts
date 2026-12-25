@@ -43,6 +43,8 @@ assert.match(structuredDailyCapture, /setReporterKind\("unsure"\);\s*setReporter
 assert.match(structuredDailyCapture, /The person saving this update is recorded separately/);
 assert.match(naturalLanguageCapture, /reporter_kind: reporterKind/);
 assert.match(naturalLanguageCapture, /reporter_label: reporterLabel\.trim\(\) \|\| null/);
+assert.match(naturalLanguageCapture, /setReporterKind\(event\.target\.value as typeof reporterKind\); setReporterLabel\(""\); setRequestKey\(null\)/);
+assert.match(naturalLanguageCapture, /setReporterLabel\(event\.target\.value\.slice\(0, 120\)\); setRequestKey\(null\)/);
 
 assert.match(dailyCare, /useState<CaptureMode \| null>\(null\)/, "Add an update presents contribution choices before opening a specialised form");
 assert.match(dailyCare, /<NaturalLanguageDailyUpdate \/>/, "the main update entry uses the existing natural-language capture");
