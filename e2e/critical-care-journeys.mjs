@@ -3588,6 +3588,8 @@ await record("Daily Care structured capture validates units and medication outco
     buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=", "base64"),
   });
   await structured.page.getByRole("img", { name: "Medication preview" }).waitFor({ timeout: 10_000 });
+  await structured.page.locator("#daily-capture-reporter-kind").selectOption("healthcare_professional");
+  await structured.page.getByLabel("Reporter name or description (optional)").fill("Clinic nurse");
   await structured.context.setOffline(true);
   await structured.page.getByRole("button", { name: "Add medicine with photo", exact: true }).click();
   await structured.page.getByRole("status")
@@ -3645,6 +3647,13 @@ await record("Daily Care structured capture validates units and medication outco
   assert.ok(linkedMedicationEvent, "the medication entry must be saved as a Daily Care event after reconnect");
   assert.ok(linkedMedicationEvent.evidence_ids.includes(medicationPhotoEvidenceId),
     "the saved Daily Care event must retain the original medicine photo evidence link");
+  const structuredCurrentCare = await request("/api/v1/care-continuity/current-care?limit_per_source=50", { token: identity.token });
+  assert.equal(structuredCurrentCare.status, 200, JSON.stringify(structuredCurrentCare.payload));
+  const structuredCurrentItem = structuredCurrentCare.payload.items.find((item) => item.id === medicationEventSyncPayload.id);
+  assert.ok(structuredCurrentItem, "the offline-synced structured entry must appear in the current-care projection");
+  assert.equal(structuredCurrentItem.reported_by_label, "Clinic nurse");
+  assert.equal(structuredCurrentItem.reported_by_caregiver_id, null);
+  assert.equal(structuredCurrentItem.recorded_by_caregiver_id, identity.caregiverId);
   await structured.context.close();
 });
 
