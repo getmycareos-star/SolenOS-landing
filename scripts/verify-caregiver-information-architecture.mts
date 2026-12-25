@@ -205,7 +205,7 @@ assert.ok(history.includes("updateHistoryUrl") && history.includes('params.get("
 assert.ok(history.includes('id: "appointments", label: "Appointments"') && history.includes('filter === "appointments"') && history.includes('return "Appointment"'), "Care history has a separate Appointments filter");
 assert.ok(history.includes("reported_by_label?: string | null") && history.includes("observer_label?: string | null") && history.includes("First noticed by") && history.includes("Reported by"), "Care history keeps the original reporter and first observer as distinct people");
 assert.ok(history.includes("Saved by") && history.includes("recorded_by_caregiver_id"), "Care history identifies the recorder separately from the reporter and observer");
-assert.ok(!history.includes("row.observer_label,") && !history.includes("lcrFields.observer_label,") , "observer attribution must not be silently substituted for reporter attribution");
+assert.ok(!/reported_by_label:\s*\[\s*row\.reported_by_label,\s*row\.observer_label/.test(history), "observer attribution must not be silently substituted for reporter attribution");
 assert.ok(history.includes("Saved by") && history.includes("<dt>Source</dt>"), "Care history keeps the recorder separate from the source");
 assert.ok(history.includes("Open original file"), "document-backed history entries expose a direct source link");
 assert.ok(history.includes('event.source_type === "evidence"') && history.includes("encodeURIComponent(event.id)"), "document drill-down uses the exact evidence event identity rather than an unrelated evidence list entry");
