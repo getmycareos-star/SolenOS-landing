@@ -1153,7 +1153,7 @@ export default function FollowUpsPage() {
     {notice && <p className="followups-notice" role="status">{notice}</p>}
     {attentionWarning && <p className="followups-limitation" role="note">{attentionWarning}</p>}
     {assessmentIsBounded && <p className="followups-limitation" role="note">Some saved care information is missing or has not been checked. There may still be something that needs attention, even if it is not shown here.</p>}
-    <section id="followups-needs-attention" aria-label="Care matters and follow-ups">
+    <section id="followups-needs-attention" tabIndex={-1} aria-label="Care matters and follow-ups">
     {loading ? <section className="followups-empty" aria-live="polite">Checking saved care information…</section> : error && loops.length === 0 && !assessment ? <section className="followups-empty"><AlertCircle size={22} /><h2>Saved care information is unavailable</h2><p>We can’t tell what still needs attention until your Care Record loads.</p></section> : <>
       <section className="followups-section">
         <div className="followups-section-heading"><div><h2>Needs attention now</h2><p>The latest review marked these matters for attention now. Check the saved details and timing; this is not a diagnosis.</p></div><span>{categorized.needsAttentionNow.length}</span></div>
