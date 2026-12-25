@@ -2571,7 +2571,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
           ) : !assessment ? (
             <RecordState kind="incomplete" title="Care priorities haven’t been reviewed yet" description="Review the saved care information to see what may need attention." onAction={() => void refreshWholeRecord()} />
           ) : hasConfirmedEmptyRecord ? (
-            <RecordState kind="first-empty" title="No care information to review yet" description="The record is empty, so SolenOS cannot identify what needs attention. Add information as it becomes available." />
+            <RecordState kind="first-empty" title="No care information to review yet" description="There is not enough saved information here to identify care priorities. This does not mean there are no care needs. Add an update or document when you are ready." />
           ) : assessment.coverage.records_examined === 0 ? (
             <RecordState kind="incomplete" title="Care priorities could not be checked" description="The available review did not examine enough saved information to say what needs attention. Check the available Care Record and try again." onAction={() => void refreshWholeRecord()} />
           ) : linkedImmediateCareDecisions.length > 0 ? (
@@ -3617,7 +3617,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
             ) : (
               <div className="lcr-empty-state">
                 <h3>Your Care Record does not have any care information yet.</h3>
-                <p>This is where updates and documents come together over time. Start with one detail you want to remember. You do not need to complete a full history first.</p>
+                <p>This is where updates and documents come together over time. Nothing has been saved here yet, but that does not mean there are no care needs. Start with one detail you want to remember; you do not need to complete a full history first.</p>
                 <nav aria-label="Ways to start your Care Record" className="lcr-empty-actions">
                   <Link className="lcr-text-action" href="/workspace/daily-care">Add a care update</Link>
                   <Link className="lcr-text-action" href="/workspace/documents">Upload a document</Link>
