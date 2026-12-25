@@ -1087,9 +1087,12 @@ await record("01a dementia profile review window and observation persistence are
   const safetyConcernSummary = `UI safety concern ${randomUUID()}`;
   await page.getByLabel("What happened or what felt unsafe?").selectOption("supervision_or_left_alone");
   await page.getByLabel("Describe what happened").fill(safetyConcernSummary);
+  await page.locator("#safety-incident-reporter-kind").selectOption("family_member");
+  await page.getByLabel("Reporter name or description (optional)").fill("Aunt Mary");
   await page.getByRole("button", { name: "Save safety concern" }).click();
   const safetyIncidentCard = page.locator("article").filter({ hasText: safetyConcernSummary });
   await safetyIncidentCard.waitFor({ state: "visible", timeout: 20_000 });
+  await safetyIncidentCard.getByText(/Reported by: Aunt Mary · Added by: You/).waitFor({ timeout: 15_000 });
   await safetyIncidentCard.getByRole("button", { name: "Add supervision review" }).click();
   await page.getByLabel("Supervision needed").selectOption("continuous_presence");
   await page.getByLabel("Was someone available?").selectOption("gap");
