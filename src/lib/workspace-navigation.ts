@@ -126,18 +126,18 @@ export const CARE_INFORMATION_NAVIGATION: WorkspaceNavigationItem[] = [
     icon: FileText,
   },
   {
-    id: "care-history",
-    href: "/workspace/timeline",
-    label: "Care history",
-    description: "Earlier updates, changes and corrections",
-    icon: History,
-  },
-  {
     id: "appointments",
     href: "/workspace/appointments",
     label: "Appointments",
     description: "Prepare for visits and keep appointment details together",
     icon: CalendarDays,
+  },
+  {
+    id: "care-sharing",
+    href: "/workspace/handoffs",
+    label: "Handoffs",
+    description: "Prepare and review care summaries shared with others",
+    icon: Handshake,
   },
   {
     id: "follow-ups",
@@ -147,18 +147,18 @@ export const CARE_INFORMATION_NAVIGATION: WorkspaceNavigationItem[] = [
     icon: Clock3,
   },
   {
+    id: "care-history",
+    href: "/workspace/timeline",
+    label: "Care history",
+    description: "Earlier updates, changes and corrections",
+    icon: History,
+  },
+  {
     id: "reminders",
     href: "/workspace/reminders",
     label: "Reminders",
     description: "Manage reminders you have saved",
     icon: Clock3,
-  },
-  {
-    id: "care-sharing",
-    href: "/workspace/handoffs",
-    label: "Handoffs",
-    description: "Prepare and review care summaries shared with others",
-    icon: Handshake,
   },
 ];
 
