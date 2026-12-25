@@ -6,6 +6,7 @@ import { ArrowLeft, Check, Clock3, Plus, X } from "lucide-react";
 import { ensureAnonymousSession, getJSON, patchJSON, postJSON } from "@/api/client";
 import { Button } from "@/components/ui/Button";
 import { RecordState } from "@/components/ui/RecordState";
+import { FeatureIntroduction } from "@/components/ui/FeatureIntroduction";
 import { caregiverSourceText } from "@/lib/caregiver-language";
 
 type ReminderStatus = "open" | "completed" | "cancelled";
@@ -362,14 +363,16 @@ export default function CareRemindersPage() {
           <ArrowLeft size={18} aria-hidden /> Back to Care information
         </Link>
         <p className="care-reminders-eyebrow"><Clock3 size={15} aria-hidden /> REMINDERS</p>
-        <h1>Reminders</h1>
-        <p>Save a reminder here so you can come back to it when it is due.</p>
-        <p className="care-reminders-delivery">
-          SolenOS can show a notification here when a reminder is due. Email alerts are not sent.
-        </p>
       </div>
+      <FeatureIntroduction
+        title="Reminders"
+        purpose="Keep track of important care tasks and when they need attention."
+        actionLabel="Add a reminder"
+        actionHref="#care-reminder-form"
+        help={<p>Include what needs attention, why it matters, when it is due and who is responsible if assigned. A saved reminder appears here; it does not mean an email or phone notification was delivered.</p>}
+      />
 
-      <form className="care-reminder-form" onSubmit={createReminder}>
+      <form id="care-reminder-form" className="care-reminder-form" onSubmit={createReminder}>
         <h2><Plus size={18} aria-hidden /> Add a reminder</h2>
         <label>
           <span>What needs following up?</span>
