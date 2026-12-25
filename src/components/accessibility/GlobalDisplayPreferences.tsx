@@ -114,6 +114,7 @@ export function GlobalDisplayPreferences() {
     <div ref={containerRef} className={`solenos-display-preferences${open ? " is-open" : ""}`}>
       <button
         ref={triggerRef}
+        id="solenos-display-trigger"
         type="button"
         className="solenos-display-trigger"
         aria-expanded={open}
