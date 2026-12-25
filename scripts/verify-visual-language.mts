@@ -34,6 +34,8 @@ assert(css.includes(".care-card-understanding"));
 assert(css.includes(".care-card-note"));
 assert(css.includes(".care-card-unknowns"));
 assert(css.includes(".care-reality-fab"));
+assert.match(css, /\.care-reality-fab\s*\{[^}]*position:\s*relative/s, "the legacy care action remains in document flow");
+assert.doesNotMatch(css, /\.care-reality-fab\s*\{[^}]*position:\s*fixed/s, "care information cannot be covered by a fixed floating action");
 assert(!css.includes("chat-bubble") && !css.includes("message-bubble"));
 console.log("✓ CSS care cards + FAB present; no chat-bubble classes");
 
