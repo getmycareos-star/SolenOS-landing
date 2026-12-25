@@ -1286,6 +1286,7 @@ await record("01b mobile navigation leads to Care information and Needs attentio
 await record("01b-desktop collapsed sidebar reveals Care information children in one action", async () => {
   const { context, page, pageErrors } = await createBrowserPage(session, "/workspace/care-continuity", { width: 1440, height: 900 });
   await page.getByRole("heading", { name: "Care Record", exact: true }).waitFor({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Collapse Care information sections", exact: true }).waitFor({ state: "visible", timeout: 5_000 });
   await page.getByRole("button", { name: "Collapse navigation", exact: true }).click();
   await page.waitForFunction(() => document.querySelector(".solenos-chat-app")?.classList.contains("is-sidebar-collapsed") === true);
   assert.equal(await page.locator("#solenos-care-information-subnav").isVisible(), false,
@@ -1305,6 +1306,7 @@ await record("01b-mobile saved desktop collapse preference does not block drawer
   await page.getByRole("button", { name: "Open navigation", exact: true }).click();
   const submenu = page.locator("#solenos-care-information-subnav");
   await submenu.getByRole("link", { name: "Documents", exact: true }).waitFor({ state: "visible", timeout: 10_000 });
+  await page.getByRole("button", { name: "Collapse Care information sections", exact: true }).waitFor({ state: "visible", timeout: 5_000 });
   await page.getByRole("button", { name: "Collapse Care information sections", exact: true }).click();
   await submenu.waitFor({ state: "hidden", timeout: 5_000 });
   assert.equal(await page.evaluate(() => window.localStorage.getItem("solenos_sidebar_collapsed")), "1",
