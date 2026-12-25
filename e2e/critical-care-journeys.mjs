@@ -3302,7 +3302,7 @@ await record("Daily Care saves and retrieves original reports without relying on
   }
 
   const needsAttention = await createBrowserPage(session, "/workspace/open-loops");
-  await needsAttention.page.locator(".followups-page h1").getByText("Follow-ups", { exact: true })
+  await needsAttention.page.locator(".followups-page h1").getByText("Things that still need attention", { exact: true })
     .waitFor({ state: "visible", timeout: 20_000 });
   await needsAttention.page.getByRole("heading", { name: "Contact the clinic about the appointment", exact: true })
     .waitFor({ state: "visible", timeout: 20_000 });
