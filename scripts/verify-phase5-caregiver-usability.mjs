@@ -63,7 +63,9 @@ for (const [route, action, target] of [
   ["/workspace/companion", "Ask a question", "companion-message-input"],
   ["/workspace/settings", "Change a preference", "settings-panel"],
 ]) {
-  requireText(browserJourneys, new RegExp('path: "' + route.replaceAll("/", "\\\\/") + '".*action: "' + action.replace(/[.*+?^${}()|[\]\\]/g, "\\\\requireText(feature.settings, /id="settings-appearance"/, "Settings must explain the Appearance category");") + '".*target: "' + target + '"'), route + " must have a mobile browser action-to-workflow assertion");
+  const browserEntry = browserJourneys.split("\n").find((line) => line.includes('path: "' + route + '"'));
+  assert.ok(browserEntry && browserEntry.includes('action: "' + action + '"') && browserEntry.includes('target: "' + target + '"'),
+    route + " must have a mobile browser action-to-workflow assertion");
 }
 
 requireText(read("src/components/accessibility/GlobalDisplayPreferences.tsx"), /id="solenos-display-trigger"/, "Appearance settings must link to the existing global display controls rather than duplicate them");
