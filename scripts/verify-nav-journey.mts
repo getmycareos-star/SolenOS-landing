@@ -40,7 +40,6 @@ const styles = fs.readFileSync(path.join(root, "src/app/globals.css"), "utf8");
 const workspaceExperienceStyles = fs.readFileSync(path.join(root, "src/app/workspace/experience-design-system-v2.css"), "utf8");
 
 assert.match(appShell, /WORKSPACE_NAVIGATION\.care\.map/);
-assert.doesNotMatch(appShell, /WORKSPACE_NAVIGATION\.support\.map/);
 assert.match(appShell, /WORKSPACE_NAVIGATION\.settings\.map/);
 assert.doesNotMatch(appShell, /(?:^|\n)\s*const NAVIGATION\s*=|(?:^|[^A-Z_])NAVIGATION\.map/);
 assert.doesNotMatch(layout, /WORKSPACE_NAV\s*=|navItems=/);
@@ -51,8 +50,13 @@ assert.match(appShell, /if \(href === "\/workspace"\) return pathname === href/,
 assert.match(appShell, /WORKSPACE_SECONDARY_NAVIGATION\.some/, "secondary routes keep More active");
 assert.match(appShell, /CARE_INFORMATION_NAVIGATION\.some/, "Care information stays active while a caregiver browses its child destinations");
 assert.match(appShell, /solenos-chat-nav-subnav[\s\S]*?aria-label="Care information sections"/, "Care information exposes its child destinations in the sidebar");
+assert.match(appShell, /const link = isCareInformation \? \([\s\S]*?<Link[\s\S]*?href=\{href\}/, "Care information is a working primary destination, not only a disclosure control");
+assert.match(appShell, /className="solenos-chat-nav-expand"[\s\S]*?aria-expanded=\{careInformationExpanded\}/, "the Care information child list has its own accessible disclosure button");
+assert.match(appShell, /setCareInformationExpanded\(isCareInformationRoute\)/, "the sidebar opens the Care information section automatically on its routes");
 assert.match(appShell, /solenos-mobile-bottom-nav[\s\S]*?href="\/workspace\/companion"/, "mobile bottom navigation includes the Ask destination");
 assert.match(appShell, /solenos-mobile-bottom-nav[\s\S]*?href="\/workspace\/daily-care"/, "Add an update is a persistent mobile destination rather than a floating control");
+assert.match(appShell, /<span>Add an update<\/span>[\s\S]*?<span>Care information<\/span>[\s\S]*?<span>Care Assistant<\/span>/, "mobile navigation uses the same visible destination names as the desktop navigation");
+assert.match(workspaceExperienceStyles, /solenos-mobile-bottom-nav a > span[\s\S]*?overflow-wrap:\s*anywhere/, "long canonical mobile labels wrap instead of being clipped");
 assert.match(appShell, /href="\/workspace\/notifications"[^>]*className=\{`solenos-notification-shortcut/, "Notifications is directly reachable from the workspace header");
 assert.match(appShell, /href="\/workspace\/settings"[\s\S]*?solenos-settings-shortcut/, "Settings is directly reachable from every workspace route");
 assert.match(appShell, /solenos-chat-nav-support[\s\S]*?WORKSPACE_NAVIGATION\.support\.map/, "Care Assistant is separated from the three primary care destinations");
@@ -127,7 +131,7 @@ const workspaceHome = fs.readFileSync(path.join(root, "src/app/workspace/page.ts
 assert.match(workspaceLayout, /<WorkspaceProvider>[\s\S]*?<WorkspaceShellContent>\{children\}<\/WorkspaceShellContent>[\s\S]*?<\/WorkspaceProvider>/);
 assert.ok(workspaceHome.includes("<h1>Today</h1>"), "the canonical workspace entry page is titled Today");
 assert.ok(workspaceHome.includes('<LCRCurrentUnderstanding showNextStep viewMode="today" />'), "Today uses the concise authoritative LCR projection and contextual next step");
-assert.match(workspaceHome, /View care information/, "Today links to the canonical Care information destination");
+assert.match(workspaceHome, /View all care information/, "Today links to the canonical Care information destination");
 assert.doesNotMatch(workspaceHome, /FirstVisitWorkspaceRouter/, "first-time and returning caregivers share the same Today route");
 assert.match(workspaceContext, /ensureAnonymousSession\(\)/, "caregiver workspace bootstraps a server-issued session before entry");
 assert.match(navigationA11y, /event\.key === "Escape"/, "Escape closes the mobile drawer");
@@ -157,7 +161,7 @@ assert.match(workspaceStyles, /overflow-y: auto/);
 const routeContracts = [
   ["src/app/workspace/page.tsx", "Today"],
   ["src/app/workspace/daily-care/page.tsx", "Add an update"],
-  ["src/app/workspace/care-continuity/page.tsx", "Living Care Record"],
+  ["src/app/workspace/care-continuity/page.tsx", "Care Record"],
   ["src/app/workspace/notifications/page.tsx", "Notifications"],
   ["src/app/workspace/open-loops/page.tsx", "Follow-ups"],
   ["src/app/workspace/timeline/page.tsx", "Care history"],
