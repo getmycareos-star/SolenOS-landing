@@ -191,7 +191,9 @@ export function UpcomingAppointmentSummary() {
         <>
           {appointmentContextIncomplete && (
             <p className="solenos-upcoming-appointment__notice" role="status">
-              Some care-record sources could not be checked. The appointment information below may be incomplete.
+              {brief?.appointment_context_status?.dependency_review_required
+                ? "Appointment details are temporarily withheld while a care-record correction is reviewed. This does not mean the visit was cancelled."
+                : "Some care-record sources could not be checked. The appointment information below may be incomplete."}
             </p>
           )}
           {appointment ? (
