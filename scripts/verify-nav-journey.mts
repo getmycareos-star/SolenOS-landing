@@ -155,7 +155,7 @@ assert.match(workspaceStyles, /overflow-y: auto/);
 const routeContracts = [
   ["src/app/workspace/page.tsx", "Today"],
   ["src/app/workspace/daily-care/page.tsx", "Add an update"],
-  ["src/app/workspace/care-continuity/page.tsx", "Care information"],
+  ["src/app/workspace/care-continuity/page.tsx", "Living Care Record"],
   ["src/app/workspace/notifications/page.tsx", "Notifications"],
   ["src/app/workspace/open-loops/page.tsx", "Follow-ups"],
   ["src/app/workspace/timeline/page.tsx", "Care history"],
