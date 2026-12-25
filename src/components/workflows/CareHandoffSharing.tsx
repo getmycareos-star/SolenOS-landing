@@ -918,7 +918,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
   }
 
   return (
-    <div className="companion-handoff-sharing" style={{ marginTop: 14, display: "grid", gap: 12, minWidth: 0, width: "100%" }}>
+    <div className="companion-handoff-sharing" aria-busy={loading || preparing || busy} style={{ marginTop: 14, display: "grid", gap: 12, minWidth: 0, width: "100%" }}>
       <section style={{ ...panel, marginTop: 0 }} aria-labelledby="prepare-handoff-heading">
         <h4 id="prepare-handoff-heading" tabIndex={-1} style={{ marginTop: 0 }}>Prepare a care summary to share</h4>
         <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.55, color: "#667267" }}>
