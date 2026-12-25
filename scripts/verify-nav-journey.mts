@@ -37,6 +37,7 @@ const appShell = fs.readFileSync(path.join(root, "src/components/app-shell/AppSh
 const navigationRegistry = fs.readFileSync(path.join(root, "src/lib/workspace-navigation.ts"), "utf8");
 const morePage = fs.readFileSync(path.join(root, "src/app/workspace/more/page.tsx"), "utf8");
 const styles = fs.readFileSync(path.join(root, "src/app/globals.css"), "utf8");
+const navigationAccessibilityStyles = fs.readFileSync(path.join(root, "src/app/workspace/navigation-accessibility.css"), "utf8");
 const workspaceExperienceStyles = fs.readFileSync(path.join(root, "src/app/workspace/experience-design-system-v2.css"), "utf8");
 
 assert.match(appShell, /WORKSPACE_NAVIGATION\.care\.map/);
