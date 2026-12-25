@@ -164,7 +164,7 @@ try {
   const careInformationExpand = page.getByRole("button", { name: "Expand Care information sections", exact: true });
   await careInformationExpand.click();
   const careInformationLink = page.locator("#solenos-navigation")
-    .getByRole("link", { name: "Living Care Record", exact: true });
+    .getByRole("link", { name: "Care Record", exact: true });
   await careInformationLink.click();
   await page.waitForURL(/\/workspace\/care-continuity(?:\?|$)/);
   await page.locator(".care-information-more-tools > summary").first().click();
@@ -173,7 +173,7 @@ try {
   assert.equal(await documentsLink.getAttribute("aria-describedby"), "care-information-documents-description",
     "Documents navigation must retain its explanatory accessible description");
   try {
-    await page.getByRole("heading", { name: "Living Care Record", exact: true })
+    await page.getByRole("heading", { name: "Care Record", exact: true })
       .waitFor({ state: "visible", timeout: 30_000 });
     await documentsLink.waitFor({ state: "visible", timeout: 10_000 });
   } catch (error) {
