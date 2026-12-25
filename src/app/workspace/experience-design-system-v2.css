@@ -108,6 +108,7 @@
   min-width: 0;
 }
 .solenos-chat-app .solenos-chat-nav-parent-row > .solenos-chat-nav-item { flex: 1 1 auto; min-width: 0; }
+.solenos-chat-app .solenos-chat-nav-parent-row > button.solenos-chat-nav-item { width: 100%; border: 0; text-align: left; font: inherit; cursor: pointer; appearance: none; }
 .solenos-chat-app .solenos-chat-nav-expand {
   display: inline-grid;
   width: 32px;
