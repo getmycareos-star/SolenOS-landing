@@ -77,6 +77,7 @@ type DraftPayload = {
   review_status?: string;
   revision_number?: number;
   source_freshness?: { status: string; stale_source_count?: number; unknown_source_count?: number };
+  dependency_reassessment_status?: "review_required" | "no_pending_reassessment" | "not_checked" | string;
   generation?: { status: string; provider?: string | null; model?: string | null; interpretation_limit?: string | null; sources_considered?: number; sources_available?: number; sections: Array<{ section: string; text: string; summary?: string; supporting_quote?: string; source_ref: string; epistemic_status?: string; record_status?: string; event_at?: string | null; recorded_at?: string | null; stale_warning?: boolean; semantic_entailment_status?: string; source_attribution?: HandoffSourceAttribution | null }> };
   caregiver_notes?: Array<{ text: string; attribution: string }>;
   audience?: "family" | "professional";
@@ -760,6 +761,10 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
   }
 
   async function shareReviewedFamilyHandoff() {
+    if (draft?.dependency_reassessment_status === "review_required") {
+      setError("A care detail used in this summary was corrected. Prepare a new summary before sharing.");
+      return;
+    }
     if (sourceFreshness?.status !== "current") {
       setError("This summary may be out of date or could not be checked. Prepare a new draft before sharing.");
       return;
@@ -1050,6 +1055,12 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
         </section>
       )}
 
+      {draft?.dependency_reassessment_status === "review_required" && (
+        <section role="alert" aria-label="Summary needs to be updated" style={{ ...panel, marginTop: 0, background: "#fff5f2", borderColor: "#d9aaa0" }}>
+          <strong>This saved summary needs to be updated</strong>
+          <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5, margin: "6px 0 0" }}>A care detail used in this summary was corrected. The saved summary may no longer be accurate. Prepare a new summary from the updated Care Record before sharing it.</p>
+        </section>
+      )}
       {draft && (
         <section role="status" aria-label="Care information included and missing" style={{ ...panel, marginTop: 0, background: "#fbf8ef", borderColor: "#d8c9a5" }}>
           {draft.selected_appointment && <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5, margin: "6px 0" }}><b>Appointment:</b> {draft.selected_appointment.title} · {formatDate(draft.selected_appointment.scheduled_at)}{draft.selected_appointment.provider ? " · " + draft.selected_appointment.provider : ""}</p>}
@@ -1231,7 +1242,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
             <input type="checkbox" checked={reviewConfirmed} disabled={busy} onChange={event => setReviewConfirmed(event.target.checked)} />
             <span>I checked each detail against the saved note or document, including its date and what is still unclear. I understand that SolenOS does not independently verify every summary statement.</span>
           </label>
-          <button type="button" style={button} disabled={busy || loading || consentRequired || directoryError || !["generated", "source_only_fallback"].includes(draft.generation_status ?? "") || draft.validation_status !== "exact_quote_reference_validation_passed" || sourceFreshness?.status !== "current" || (draft.retrieval_complete === false && !incompleteSourcesAcknowledged) || !reviewConfirmed || editedSections.length === 0 || [...new Set(editedSections.map(item => item.source_ref))].some(ref => !reviewedSourceRefs.includes(ref)) || selectedRecipients.length === 0 || selectedScope.length === 0 || !summaryText.trim()} onClick={() => void shareReviewedFamilyHandoff()}>
+          <button type="button" style={button} disabled={busy || loading || consentRequired || directoryError || !["generated", "source_only_fallback"].includes(draft.generation_status ?? "") || draft.validation_status !== "exact_quote_reference_validation_passed" || sourceFreshness?.status !== "current" || draft.dependency_reassessment_status === "review_required" || (draft.retrieval_complete === false && !incompleteSourcesAcknowledged) || !reviewConfirmed || editedSections.length === 0 || [...new Set(editedSections.map(item => item.source_ref))].some(ref => !reviewedSourceRefs.includes(ref)) || selectedRecipients.length === 0 || selectedScope.length === 0 || !summaryText.trim()} onClick={() => void shareReviewedFamilyHandoff()}>
             <Share2 size={15} style={{ verticalAlign: "middle", marginRight: 6 }} />{busy ? "Sharing…" : "Share with selected caregivers"}
           </button>
         </section>
