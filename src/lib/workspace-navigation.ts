@@ -114,7 +114,7 @@ export const CARE_INFORMATION_NAVIGATION: WorkspaceNavigationItem[] = [
   {
     id: "living-care-record",
     href: "/workspace/care-continuity",
-    label: "Living Care Record",
+    label: "Care Record",
     description: "The current care picture and the information saved over time",
     icon: Home,
   },
