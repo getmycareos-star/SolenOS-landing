@@ -169,10 +169,16 @@ export function TodayRecentActivity() {
       });
 
     const refreshForPersonChange = () => {
-      // A new person/caregiver scope gets a new visit identity and a fresh read.
+      // Clear previous-person activity before starting the next scoped read.
       visitId.current = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
         ? crypto.randomUUID()
         : null;
+      setResult(null);
+      setOutstandingFollowUps(null);
+      setFollowUpsFailed(false);
+      setLoading(true);
+      setFailed(false);
+      setAcknowledgementPending(false);
       setRetryCount((value) => value + 1);
     };
     window.addEventListener("personIdChanged", refreshForPersonChange);
