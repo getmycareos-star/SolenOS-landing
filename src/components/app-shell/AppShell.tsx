@@ -426,7 +426,31 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
             <div className="solenos-chat-nav-group" role="group" aria-labelledby="solenos-nav-care-heading">
               <p id="solenos-nav-care-heading" className="solenos-chat-nav-heading">CARE</p>
               {WORKSPACE_NAVIGATION.care.map(({ id, href, label, description, icon: Icon }) => {
-                const link = (
+                const isCareInformation = id === "care-information";
+                const link = isCareInformation ? (
+                  <button
+                    key={id}
+                    type="button"
+                    title={label}
+                    aria-label={careInformationExpanded ? "Collapse Care information sections" : "Expand Care information sections"}
+                    aria-expanded={careInformationExpanded}
+                    aria-controls="solenos-care-information-subnav"
+                    className={`solenos-chat-nav-item${active(href) ? " is-active" : ""}`}
+                    onClick={() => {
+                      if (sidebarCollapsed) {
+                        setSidebarCollapsed(false);
+                        try { window.localStorage.setItem("solenos_sidebar_collapsed", "0"); } catch { /* Optional preference only. */ }
+                      }
+                      setCareInformationExpanded((expanded) => !expanded);
+                    }}
+                  >
+                    <span className="solenos-chat-nav-icon"><Icon size={19} strokeWidth={1.8} /></span>
+                    <span className="solenos-chat-nav-copy">
+                      <span className="solenos-chat-nav-label">{label}</span>
+                      <span className="solenos-chat-nav-description">{description}</span>
+                    </span>
+                  </button>
+                ) : (
                   <Link
                     key={id}
                     href={href}
@@ -450,23 +474,11 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
                 if (id !== "care-information") return link;
                 return (
                   <div className="solenos-chat-nav-nested-group" key={id}>
-                    <div className="solenos-chat-nav-parent-row">
-                      {link}
-                      <button
-                        type="button"
-                        className="solenos-chat-nav-expand"
-                        aria-label={careInformationExpanded ? "Collapse Care information sections" : "Expand Care information sections"}
-                        aria-expanded={careInformationExpanded}
-                        aria-controls="solenos-care-information-subnav"
-                        onClick={() => { if (sidebarCollapsed) { setSidebarCollapsed(false); try { window.localStorage.setItem("solenos_sidebar_collapsed", "0"); } catch { /* Optional preference only. */ } } setCareInformationExpanded((expanded) => !expanded); }}
-                      >
-                        <span aria-hidden="true">{careInformationExpanded ? "−" : "+"}</span>
-                      </button>
-                    </div>
+                    <div className="solenos-chat-nav-parent-row">{link}</div>
                     <div id="solenos-care-information-subnav" className="solenos-chat-nav-subnav" role="group" aria-label="Care information sections" hidden={!careInformationExpanded}>
                       {CARE_INFORMATION_NAVIGATION.map((child) => {
                         const ChildIcon = child.icon;
-                        const childActive = active(child.href);
+                        const childActive = child.href === "/workspace/care-continuity" ? pathname === child.href : active(child.href);
                         return (
                           <Link
                             key={child.id}
