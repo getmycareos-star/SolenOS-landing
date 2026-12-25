@@ -66,11 +66,11 @@ export default function DailyCarePage() {
         <Button
           variant="secondary"
           className="daily-care-back-button"
-          aria-label="Back to Home"
+          aria-label="Back to Today"
           onClick={() => router.push("/workspace")}
         >
           <ArrowLeft size={18} aria-hidden />
-          <span>Home</span>
+          <span>Today</span>
         </Button>
         <div>
           <p className="daily-care-eyebrow"><CalendarDays size={15} aria-hidden /> ADD AN UPDATE</p>
