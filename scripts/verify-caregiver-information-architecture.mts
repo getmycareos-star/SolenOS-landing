@@ -147,7 +147,7 @@ assert.ok(moreDestinations.includes('href: "/workspace/settings"'));
 for (const route of ["/workspace/timeline", "/workspace/documents", "/workspace/appointments", "/workspace/open-loops", "/workspace/reminders", "/workspace/handoffs", "/workspace/companion"]) {
   assert.ok(!moreDestinations.includes(`href: "${route}"`), `More does not own ${route}`);
 }
-assert.ok(shell.includes("CARE_INFORMATION_NAVIGATION.some"), "the Care information parent remains active on its child routes");
+assert.ok(shell.includes("PRIMARY_CARE_INFORMATION_NAVIGATION"), "the Care information parent remains active on its child routes");
 assert.ok(workspaceLayout.includes("<WorkspaceProvider>") && workspaceLayout.includes("<WorkspaceShellContent>"), "every workspace route shares the authenticated workspace provider and shell");
 assert.ok(workspaceLayout.includes("<WorkspaceProvider>") && workspaceLayout.includes("<WorkspaceShellContent>{children}</WorkspaceShellContent>"), "the workspace layout mounts the application shell inside the shared session and care-scope provider without adding an onboarding wall");
 assert.ok(workspaceContext.includes("ensureAnonymousSession()") && workspaceContext.includes('getJSON('), "workspace bootstrap uses the server-issued caregiver session and authorized record read");
