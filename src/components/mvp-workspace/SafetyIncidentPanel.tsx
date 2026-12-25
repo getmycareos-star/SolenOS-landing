@@ -658,7 +658,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                         : caregivers.find((caregiver) => caregiver.id === reporterId)?.name
                           || record.observer_label
                           || "Not recorded";
-                      const recorderId = record.created_by_caregiver_id;
+                      const recorderId = record.recorded_by_caregiver_id || record.created_by_caregiver_id;
                       const recorderName = recorderId === currentCaregiverId
                         ? "You"
                         : caregivers.find((caregiver) => caregiver.id === recorderId)?.name
