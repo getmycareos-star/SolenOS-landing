@@ -956,7 +956,6 @@ const CAREGIVER_LABELS: Record<string, string> = {
   unknown: "Not yet known",
   not_assessed: "Not checked yet",
   not_recorded: "Not recorded",
-  inferred: "Possible explanation",
   onset: "First reported",
   cessation: "No longer reported",
   increase: "Increase recorded",
@@ -1541,10 +1540,8 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
         setEvidenceIntegrityErrors({});
         setEvidenceReviewOpen(false);
         setClaimAssessmentOpen(false);
-        setConflictReviewOpen(false);
         setRecordHistoryOpen(false);
         setDementiaProfileOpen(false);
-        setClarificationOpen(false);
         personIdRef.current = "";
         caregiverIdRef.current = "";
         setError(accessMessage);
