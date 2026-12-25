@@ -36,6 +36,7 @@ const notifications = fs.readFileSync(path.join(root, "src/app/workspace/notific
 const assistPanel = fs.readFileSync(path.join(root, "src/components/qwen/QwenAssistPanel.tsx"), "utf8");
 const qwenPanel = fs.readFileSync(path.join(root, "src/components/qwen/QwenAssistPanel.tsx"), "utf8");
 const workspaceComposer = fs.readFileSync(path.join(root, "src/components/mvp-workspace/CognitiveWorkspace.tsx"), "utf8");
+const lcrCurrentUnderstanding = fs.readFileSync(path.join(root, "src/components/mvp-workspace/LCRCurrentUnderstanding.tsx"), "utf8");
 
 // Errors must be event-driven, dismissible through correction/reset, and not stale.
 assert.match(companion, /\{requestError && \(messages\.length > 0 \|\| pendingTurnId\.current !== null\) && <div className="companion-error" role="alert"/, "a retryable message error must only appear after a conversation message or pending turn exists");
@@ -348,5 +349,9 @@ assert.ok(naturalDailyUpdate.includes("history_truncated"), "duplicate checking 
 assert.ok(naturalDailyUpdate.includes("historical duplicate check could not run while you were offline"), "offline queue delivery must disclose that historical duplicate checking was skipped");
 assert.ok(naturalDailyUpdate.includes("150 most recent updates"), "caregivers must be told when older updates were outside the duplicate scan");
 assert.ok(naturalDailyUpdate.includes("setDuplicateHistoryTruncated(false)"), "duplicate coverage warnings must clear when wording changes or a save succeeds");
+
+assert.match(lcrCurrentUnderstanding, /data-testid="correction-review-summary"/, "the Care Record must explain when dependent details are withheld after a correction");
+assert.match(lcrCurrentUnderstanding, /person_wide_barrier/, "the Care Record must distinguish a person-wide correction barrier from a single withheld detail");
+assert.match(lcrCurrentUnderstanding, /The original history is retained/, "the Care Record must explain that correction invalidation preserves history");
 
 console.log("Caregiver UI contract checks passed.");
