@@ -892,6 +892,9 @@ export default function TimelinePage() {
                             <dt>How the date was described</dt><dd>{caregiverStatusLabel(event.time_provenance) || "Not recorded"}</dd>
                             <dt>Reported by</dt><dd>{caregiverSafeAssistantText(event.reported_by_label) || (event.reported_by_caregiver_id ? "Caregiver identity recorded" : "Not recorded")}</dd>
                             <dt>Added by</dt><dd>{event.created_by_caregiver_id ? "Caregiver identity recorded" : "Not recorded"}</dd>
+                            {event.uploaded_by_caregiver_id && event.created_by_caregiver_id && event.uploaded_by_caregiver_id !== event.created_by_caregiver_id && (
+                              <><dt>Document uploaded by</dt><dd>Caregiver identity recorded</dd></>
+                            )}
                             {event.source_label && <><dt>Source</dt><dd>{caregiverSafeAssistantText(event.source_label) || "Source not recorded"}</dd></>}
                             <dt>Type of update</dt><dd>{event.source_type === "correction" ? "Correction" : event.source_type === "evidence" ? "Document" : event.source_type === "appointment" ? "Appointment" : event.source_type === "professional" ? "Healthcare professional" : event.created_by_caregiver_id ? "Caregiver" : "Care update"}</dd>
                             {event.source_type === "correction" && event.target_id && (
