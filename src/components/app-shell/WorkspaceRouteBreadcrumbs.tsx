@@ -40,6 +40,8 @@ export function WorkspaceRouteBreadcrumbs() {
         ...(current ? [{ href: current.href, label: current.label }] : []),
       ].filter((item, index, all) => index === 0 || item.href !== all[index - 1]?.href);
 
+  if (trail.length === 0) return null;
+
   return (
     <nav className={`solenos-workspace-breadcrumbs${isHome ? " is-home" : ""}`} aria-label="Breadcrumb">
       <ol>
