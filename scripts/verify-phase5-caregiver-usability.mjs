@@ -36,6 +36,7 @@ requireText(feature.documents, /hospital discharge summaries.*prescription lists
 requireText(feature.documents, /original file.*not medically verified/i, "Documents must distinguish original files from unverified extraction");
 requireText(feature.appointments, /id="appointment-workspace"/, "Appointments action must reach the appointment workspace");
 requireText(appointmentWorkflow, /\['prepare', 'Before'\].*\['during', 'During'\].*\['after', 'After'\]/s, "Appointment workflow must preserve Before, During and After stages");
+requireText(appointmentWorkflow, /const \[open, setOpen\] = useState\(true\)/, "Appointment support must be expanded on entry so the primary action opens a usable workflow");
 requireText(appointmentWorkflow, /retrieval_status\?\.status === 'partial'/, "Appointment preparation must disclose partial retrieval");
 requireText(feature.handoffs, /actionHref="#prepare-handoff-heading"/, "Handoffs action must target the preparation workflow");
 requireText(handoffWorkflow, /id="prepare-handoff-heading"/, "Handoffs target must exist in the real workflow");
