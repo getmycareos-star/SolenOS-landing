@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import AppointmentWorkspace from "@/components/workflows/AppointmentWorkspace";
 import CareResponsibilitiesPanel from "@/components/workflows/CareResponsibilitiesPanel";
 import { recordProductUsageEvent } from "@/api/client";
+import { FeatureIntroduction } from "@/components/ui/FeatureIntroduction";
 
 export default function AppointmentsPage() {
   useEffect(() => { recordProductUsageEvent("workflow_started", "appointments", { entry_point: "workspace_appointments" }); }, []);
@@ -17,13 +18,15 @@ export default function AppointmentsPage() {
 
   return (
     <section className="mobile-screen appointments-page">
-      <header className="mobile-page-head">
-        <p className="appointments-eyebrow">KEEP THE IMPORTANT DETAILS CLOSE</p>
-        <h1>Appointments</h1>
-        <p>Prepare for a visit, keep notes from it together, and remember the questions or next steps that matter.</p>
-      </header>
+      <FeatureIntroduction
+        title="Appointments"
+        purpose="Keep everything you need before, during and after an appointment together."
+        actionLabel="Open appointment workspace"
+        actionHref="#appointment-workspace"
+        help={<p>Before: gather questions and relevant information. During: record what happened and who provided the information. After: save instructions and follow-up questions. Preparation may be incomplete if some saved information cannot be retrieved.</p>}
+      />
       <CareResponsibilitiesPanel />
-      <AppointmentWorkspace key={scopeEpoch} />
+      <div id="appointment-workspace"><AppointmentWorkspace key={scopeEpoch} /></div>
     </section>
   );
 }
