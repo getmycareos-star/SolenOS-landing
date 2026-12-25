@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { CARE_INFORMATION_NAVIGATION, PRIMARY_CARE_INFORMATION_NAVIGATION, WORKSPACE_NAVIGATION, WORKSPACE_SECONDARY_NAVIGATION } from "@/lib/workspace-navigation";
 
 const items = [
-  ...WORKSPACE_NAVIGATION.care,
+  ...WORKSPACE_NAVIGATION.care.filter((item) => item.id !== "care-information"),
   ...WORKSPACE_NAVIGATION.support,
   ...WORKSPACE_NAVIGATION.settings,
   ...PRIMARY_CARE_INFORMATION_NAVIGATION,
@@ -21,7 +21,8 @@ export function WorkspaceRouteBreadcrumbs() {
 
   const isHome = !current || current.href === "/workspace";
   const isCareInformationChild = [...CARE_INFORMATION_NAVIGATION, ...PRIMARY_CARE_INFORMATION_NAVIGATION].some(
-    (item) => pathname === item.href || pathname.startsWith(item.href.split("#")[0] + "/"),
+    (item) => item.href !== "/workspace/care-continuity" &&
+      (pathname === item.href || pathname.startsWith(item.href.split("#")[0] + "/")),
   );
   const isMoreChild = WORKSPACE_SECONDARY_NAVIGATION.some(
     (item) => pathname === item.href || pathname.startsWith(item.href + "/"),
