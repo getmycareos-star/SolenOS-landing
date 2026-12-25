@@ -55,6 +55,9 @@ assert.match(changesView, /PersonalBaselineMonitoringPanel/);
 assert.match(changesView, /BehaviouralIntelligencePanel/);
 assert.match(changesView, /ChangeIntelligencePanel/);
 assert.match(changesView, /CareChangeHistoryPanel/);
+assert.match(changesView, /const PersonalBaselineMonitoringPanel = dynamic/);
+assert.match(changesView, /const BehaviouralIntelligencePanel = dynamic/);
+assert.match(changesView, /const ChangeIntelligencePanel = dynamic/);
 assert.match(changesView, /personIdChanged/);
 assert.match(changesView, /onAction=\{\(\) => setLoadVersion/);
 assert.match(changesView, /does not by itself prove why it happened/);
@@ -63,6 +66,8 @@ assert.match(clarificationView, /CareInformationQuestionNav activeId="clarificat
 assert.match(clarificationView, /ClarificationWorkflowPanel personId=\{personId\}/);
 assert.match(clarificationView, /ConflictResolutionPanel personId=\{personId\}/);
 assert.match(clarificationView, /EvidenceReviewPanel personId=\{personId\}/);
+assert.match(clarificationView, /const ClarificationWorkflowPanel = dynamic/);
+assert.match(clarificationView, /const ConflictResolutionPanel = dynamic/);
 assert.match(clarificationView, /const EvidenceReviewPanel = dynamic/);
 assert.match(clarificationView, /evidenceOpen \? <EvidenceReviewPanel personId=\{personId\} \/>/);
 assert.match(clarificationView, /personIdChanged/);
