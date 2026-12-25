@@ -43,6 +43,7 @@ function WorkspaceHomeInner() {
       <style jsx global>{`
         .solenos-companion-home {
           display: flex;
+          flex-direction: column;
           width: 100%;
           height: calc(100dvh - 186px);
           min-height: 420px;
