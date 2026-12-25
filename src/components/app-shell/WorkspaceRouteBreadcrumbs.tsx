@@ -27,14 +27,16 @@ export function WorkspaceRouteBreadcrumbs() {
   const isMoreChild = WORKSPACE_SECONDARY_NAVIGATION.some(
     (item) => pathname === item.href || pathname.startsWith(item.href + "/"),
   );
+  const isTodayChild = ["/workspace/notifications", "/workspace/companion", "/workspace/more"].includes(pathname);
 
   // Show a breadcrumb only when the route has a real parent. A universal
   // Today > Current page trail adds noise and makes unrelated routes look nested.
-  const trail = isHome || (!isCareInformationChild && !isMoreChild)
+  const trail = isHome || (!isCareInformationChild && !isMoreChild && !isTodayChild)
     ? []
     : [
         ...(isCareInformationChild ? [{ href: "/workspace/care-continuity", label: "Care information" }] : []),
         ...(isMoreChild ? [{ href: "/workspace/more", label: "More" }] : []),
+        ...(isTodayChild ? [{ href: "/workspace", label: "Today" }] : []),
         ...(current ? [{ href: current.href, label: current.label }] : []),
       ].filter((item, index, all) => index === 0 || item.href !== all[index - 1]?.href);
 
