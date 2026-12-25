@@ -1266,7 +1266,7 @@ await record("01a dementia profile review window and observation persistence are
   await context.close();
 });
 
-await record("01b mobile navigation leads to Care information and Needs attention", async () => {
+await record("01b mobile navigation leads to Care information and Follow-ups", async () => {
   const { context, page, pageErrors, consoleErrors, failedRequests } = await createBrowserPage(
     session,
     "/workspace/daily-care",
@@ -1287,8 +1287,10 @@ await record("01b mobile navigation leads to Care information and Needs attentio
     "Care information links must expose their descriptions separately from their concise accessible names");
   await needsAttentionLink.click();
   await page.waitForURL("**/workspace/open-loops", { timeout: 15_000 });
-  await page.locator(".followups-page h1").getByText("Things that still need attention", { exact: true })
+  await page.locator(".followups-page h1").getByText("Follow-ups", { exact: true })
     .waitFor({ state: "visible", timeout: 15_000 });
+  assert.equal(await mobileNav.getByRole("link", { name: "Care information", exact: true }).getAttribute("aria-current"), "location",
+    "mobile navigation announces Care information as the current location on Follow-ups");
   assert.deepEqual(pageErrors, [], `mobile navigation must not throw: ${JSON.stringify(pageErrors)}`);
   assert.deepEqual(consoleErrors, [], `mobile navigation must not log console errors: ${JSON.stringify(consoleErrors)}`);
   assert.deepEqual(failedRequests, [], `mobile navigation must not fail requests: ${JSON.stringify(failedRequests)}`);
