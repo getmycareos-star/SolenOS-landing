@@ -273,7 +273,7 @@ await record("00b seven feature introductions lead to their real primary workflo
         const element = document.getElementById(id);
         if (!element || window.location.hash !== "#" + id) return false;
         const bounds = element.getBoundingClientRect();
-        return bounds.bottom > 0 && bounds.top < window.innerHeight;
+        return bounds.bottom > 0 && bounds.top < window.innerHeight && document.activeElement === element;
       }, journey.target, { timeout: 10_000 });
       await verifyMobile(page);
       assert.deepEqual(pageErrors, [], journey.path + " must not produce browser runtime errors");
