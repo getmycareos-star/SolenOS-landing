@@ -1297,6 +1297,23 @@ await record("01b-desktop collapsed sidebar reveals Care information children in
   await context.close();
 });
 
+await record("01b-mobile saved desktop collapse preference does not block drawer navigation", async () => {
+  const { context, page, pageErrors } = await createBrowserPage(session, "/workspace/care-continuity", { width: 390, height: 844 });
+  await page.evaluate(() => window.localStorage.setItem("solenos_sidebar_collapsed", "1"));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.getByRole("heading", { name: "Care Record", exact: true }).waitFor({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Open navigation", exact: true }).click();
+  const submenu = page.locator("#solenos-care-information-subnav");
+  await submenu.getByRole("link", { name: "Documents", exact: true }).waitFor({ state: "visible", timeout: 10_000 });
+  await page.getByRole("button", { name: "Collapse Care information sections", exact: true }).click();
+  await submenu.waitFor({ state: "hidden", timeout: 5_000 });
+  assert.equal(await page.evaluate(() => window.localStorage.getItem("solenos_sidebar_collapsed")), "1",
+    "mobile disclosure must not overwrite the saved desktop sidebar preference");
+  assert.equal(await page.locator(".solenos-chat-app").evaluate((element) => element.classList.contains("is-sidebar-collapsed")), true);
+  assert.deepEqual(pageErrors, [], "mobile drawer must remain usable with a saved collapsed desktop sidebar");
+  await context.close();
+});
+
 await record("01c workspace links, browser back, More menu and account form validation", async () => {
   const { context, page, observed } = await createBrowserPage(
     shareSession,
