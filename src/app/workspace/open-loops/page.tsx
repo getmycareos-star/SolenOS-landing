@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, AlertCircle, Clock3, FileText, MessageCircle, RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
 import { ApiResponseError, ensureAnonymousSession, getCaregiverId, getPersonId, getJSON, postJSON, putJSON } from "@/api/client";
 import { caregiverInformationAreaLabel, caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText, caregiverStatusLabel } from "@/lib/caregiver-language";
+import { FeatureIntroduction } from "@/components/ui/FeatureIntroduction";
 import { useCaregiverAdaptationPolicy } from "@/lib/adaptation-engine/use-adaptation-policy";
 
 type OpenLoop = {
@@ -1135,9 +1136,15 @@ export default function FollowUpsPage() {
   return <div className="mobile-screen followups-page">
     <header className="followups-header">
       <Link href="/workspace/care-continuity" className="followups-back"><ArrowLeft size={17} /> Care information</Link>
-      <p className="followups-kicker">YOUR FOLLOW-UPS</p>
+      <FeatureIntroduction
+        title="Things that still need attention"
+        purpose="See what is unresolved, why it remains open and what has already changed."
+        actionLabel="Review open matters"
+        actionHref="#followups-needs-attention"
+        help={<p>Updates and next steps do not automatically resolve a matter. Only an explicit resolution changes its status, and previous updates remain part of its history.</p>}
+      />
       <div className="followups-title-row">
-        <div><h1>Follow-ups</h1><p>These are care matters that remain unresolved. Some may need more information; others may need a decision or action.</p></div>
+        <p className="followups-kicker">YOUR FOLLOW-UPS</p>
         <button type="button" className="followups-refresh" onClick={() => { setLoading(loops.length === 0 && !assessment); void refresh().catch(() => setError("Follow-ups could not be refreshed. Your previously saved information remains visible.")).finally(() => setLoading(false)); }} disabled={loading} aria-label="Refresh Needs attention"><RefreshCw size={17} /></button>
       </div>
     </header>
