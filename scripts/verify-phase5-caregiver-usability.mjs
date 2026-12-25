@@ -38,7 +38,7 @@ requireText(appointmentWorkflow, /\['prepare', 'Before'\].*\['during', 'During'\
 requireText(appointmentWorkflow, /retrieval_status\?\.status === 'partial'/, "Appointment preparation must disclose partial retrieval");
 requireText(feature.handoffs, /actionHref="#prepare-handoff-heading"/, "Handoffs action must target the preparation workflow");
 requireText(handoffWorkflow, /id="prepare-handoff-heading"/, "Handoffs target must exist in the real workflow");
-requireText(handoffWorkflow, /reviewConfirmed.*selectedRecipients/s, "Handoff sharing must retain explicit review and recipient selection");
+assert.ok(handoffWorkflow.includes("reviewConfirmed") && handoffWorkflow.includes("selectedRecipients") && handoffWorkflow.includes("shareReviewedFamilyHandoff"), "Handoff sharing must retain explicit review and recipient selection");
 requireText(feature.openLoops, /id="followups-needs-attention"/, "Open Loops action must target the unresolved matters list");
 requireText(feature.openLoops, /Previous updates|history/i, "Open Loops must preserve access to history");
 requireText(feature.reminders, /id="care-reminder-form"/, "Reminders action must target the real creation form");
