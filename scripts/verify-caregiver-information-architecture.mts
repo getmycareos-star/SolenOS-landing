@@ -208,6 +208,7 @@ assert.ok(history.includes('id: "appointments", label: "Appointments"') && histo
 assert.ok(history.includes("reported_by_label?: string | null") && history.includes("observer_label?: string | null") && history.includes("First noticed by") && history.includes("Reported by"), "Care history keeps the original reporter and first observer as distinct people");
 assert.ok(history.includes("Saved by") && history.includes("recorded_by_caregiver_id"), "Care history identifies the recorder separately from the reporter and observer");
 assert.ok(careRecordOverview.includes("Reported by:") && careRecordOverview.includes("First noticed by:") && careRecordOverview.includes("Saved by:"), "the secondary Care Record overview preserves reporter, observer and recorder as separate roles");
+assert.ok(careRecordOverview.includes('window.addEventListener("personIdChanged"') && careRecordOverview.includes("requestSequenceRef.current += 1") && careRecordOverview.includes("getCaregiverId() === caregiverId"), "the secondary Care Record overview clears and rejects stale responses when caregiver or recipient identity changes");
 assert.ok(!/reported_by_label:\s*\[\s*row\.reported_by_label,\s*row\.observer_label/.test(history), "observer attribution must not be silently substituted for reporter attribution");
 assert.ok(history.includes("Saved by") && history.includes("<dt>Source</dt>"), "Care history keeps the recorder separate from the source");
 assert.ok(history.includes("Open original file"), "document-backed history entries expose a direct source link");
