@@ -4069,6 +4069,10 @@
 .solenos-chat-app :where(#documents-upload-actions, #appointment-workspace, #prepare-handoff-heading, #followups-needs-attention, #care-reminder-form, #settings-panel, #companion-message-input, #solenos-display-trigger) {
   scroll-margin-top: 96px;
 }
+.solenos-chat-app :where(#documents-upload-actions, #appointment-workspace, #prepare-handoff-heading, #followups-needs-attention, #care-reminder-form, #settings-panel, #companion-message-input):focus {
+  outline: 3px solid var(--sn-focus);
+  outline-offset: 3px;
+}
 @media (max-width: 640px) {
   .solenos-chat-app .feature-introduction {
     align-items: flex-start;
