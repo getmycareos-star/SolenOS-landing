@@ -8,7 +8,7 @@ export type RecordStateKind =
   | "error"
   | "forbidden"
   | "unavailable"
-  | "incomplete";
+  | "incomplete"\n  | "saving"\n  | "success"\n  | "partial"\n  | "offline"\n  | "stale";
 
 type RecordStateCopy = {
   title: string;
@@ -75,7 +75,7 @@ export function RecordState({
   const titleId = useId();
   const copy = COPY[kind];
   const label = actionLabel || copy.actionLabel;
-  const isError = kind === "error" || kind === "forbidden" || kind === "unavailable";
+  const isError = kind === "error" || kind === "forbidden" || kind === "unavailable" || kind === "offline";\n  const isStatus = kind === "loading" || kind === "saving" || kind === "success";
 
   return (
     <section
