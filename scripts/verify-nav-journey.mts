@@ -103,7 +103,7 @@ assert.match(styles, /\.solenos-chat-nav-item\s*\{[^}]*min-height:\s*48px/s,
   "navigation links have comfortable touch targets");
 assert.match(workspaceExperienceStyles, /\.solenos-mobile-bottom-nav[\s\S]*?grid-template-columns:\s*repeat\(5/, "mobile navigation exposes four stable destinations");
 assert.match(workspaceExperienceStyles, /solenos-mobile-bottom-nav[\s\S]*?safe-area-inset-bottom/, "the mobile destination bar respects the device safe area");
-assert.match(workspaceExperienceStyles, /solenos-first-visit-mode[\s\S]*?solenos-mobile-bottom-nav/, "first-visit capture hides persistent mobile navigation");
+assert.doesNotMatch(workspaceExperienceStyles + workspaceStyles, /solenos-first-visit-mode[^}]*solenos-mobile-bottom-nav[^}]*display:\s*none|solenos-first-visit-mode[^}]*solenos-chat-topbar[^}]*display:\s*none/, "first-use orientation keeps primary navigation, notifications and settings available");
 assert.match(workspaceExperienceStyles, /solenos-chat-nav-subnav\[hidden\]/, "collapsed Care information links are removed from layout");
 
 
