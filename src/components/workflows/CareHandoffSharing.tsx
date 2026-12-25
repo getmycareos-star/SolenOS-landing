@@ -85,7 +85,7 @@ type DraftPayload = {
   window: { days: number; from: string; to: string };
   sections: Array<{ title: string; items: DraftItem[] }>;
   template_sections?: Array<{ title: string; coverage_status: string; required_fields: string[]; coverage_note: string }>;
-  source_statuses: Record<string, { status: string; reason?: string; label?: string; count: number; returned_count?: number; has_more?: boolean; retrieval_complete?: boolean }>;
+  source_statuses: Record<string, { status: string; reason?: string; label?: string; count: number; returned_count?: number; has_more?: boolean; retrieval_complete?: boolean; dependency_review_status?: string; withheld_record_count?: number }>;
   retrieval_complete?: boolean;
   partial_sources?: Array<{ source: string; returned_count: number }>;
   source_references: Array<{ source_id: string; source_table: string; source_attribution?: HandoffSourceAttribution | null }>;
@@ -1071,6 +1071,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
           {draft.selected_appointment && <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5, margin: "6px 0" }}><b>Appointment:</b> {draft.selected_appointment.title} · {formatDate(draft.selected_appointment.scheduled_at)}{draft.selected_appointment.provider ? " · " + draft.selected_appointment.provider : ""}</p>}
           <strong style={{ fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>Check what information is missing</strong>
           {draft.retrieval_complete === false && <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5, margin: "6px 0" }}>This summary does not include everything saved in your Care Record. Check the missing items before relying on or sharing it.</p>}
+          {Object.values(draft.source_statuses ?? {}).some(source => source.dependency_review_status === "review_required") && <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5, margin: "6px 0" }}>Some saved care details are temporarily left out because a correction is awaiting review. Check the Care Record before relying on or sharing this summary.</p>}
           {draft.partial_sources?.map(item => <p key={item.source} style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.45, margin: "4px 0" }}>{readableSection(item.source)}: at least {item.returned_count} saved details were included. There may be more.</p>)}
           {draft.template_sections?.filter(item => /medication/i.test(item.title)).map(item => <p key={item.title} style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.45, margin: "4px 0" }}>{caregiverSafeGeneratedText(item.coverage_note) || "Some medicine details could not be checked."}</p>)}
           {draft.limitations?.map((item, index) => <p key={item.source + index} style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.45, margin: "4px 0" }}>
