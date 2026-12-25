@@ -200,6 +200,7 @@ assert.ok(history.includes('import { RecordState }') && history.includes('kind="
 assert.ok(history.includes("return !safeDate(event.occurred_at)"), "a missing or invalid event timestamp is never silently replaced with the time the record was saved");
 assert.ok(history.includes('addEventListener("personIdChanged", clearPreviousCareRecipient)') && history.includes("historyRequestSequenceRef") && history.includes("historyScopeSequenceRef"), "Care history clears prior-recipient events and invalidates in-flight reads and corrections on a scope change");
 assert.ok(!history.includes(': typeof row.recorded_at === "string" ? row.recorded_at : null,'), "the timeline mapping keeps event time separate from record time");
+assert.ok(!history.includes(': typeof row.scheduled_at === "string" ? row.scheduled_at\n            : typeof row.uploaded_at === "string" ? row.uploaded_at : null,'), "a document upload timestamp must never be substituted for the time a care event happened");
 
 assert.ok(history.includes("updateHistoryUrl") && history.includes('params.get("filter")') && history.includes('params.get("q")'), "Care history preserves its search and filters when a caregiver opens a source and returns");
 assert.ok(history.includes('id: "appointments", label: "Appointments"') && history.includes('filter === "appointments"') && history.includes('return "Appointment"'), "Care history has a separate Appointments filter");
