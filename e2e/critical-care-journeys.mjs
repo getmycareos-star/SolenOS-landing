@@ -1744,7 +1744,7 @@ await record("01c workspace links, browser back, More menu and account form vali
   const documentsBreadcrumbs = await page.getByRole("navigation", { name: "Breadcrumb", exact: true }).innerText();
   assert.match(documentsBreadcrumbs, /Care information[\s\S]*Documents/,
     "Documents exposes its Care information parent in the breadcrumb trail");
-  const careInformationParent = navigation.getByRole("link", { name: "Care information", exact: true });
+  const careInformationParent = navigation.locator('a[href="/workspace/care-continuity"]');
   assert.ok((await careInformationParent.getAttribute("class"))?.includes("is-active"),
     "Care information stays selected while a nested care destination is open");
 
@@ -1755,7 +1755,7 @@ await record("01c workspace links, browser back, More menu and account form vali
   await page.getByRole("heading", { name: "Care Record", exact: true }).waitFor({ timeout: 15_000 });
   await page.getByRole("link", { name: "What has changed?", exact: true }).click();
   await page.waitForURL("**/workspace/care-continuity/changes", { timeout: 15_000 });
-  assert.ok((await navigation.getByRole("link", { name: "Care information", exact: true }).getAttribute("class"))?.includes("is-active"),
+  assert.ok((await navigation.locator('a[href="/workspace/care-continuity"]').getAttribute("class"))?.includes("is-active"),
     "Care information remains active on the Changes view");
   await page.getByRole("link", { name: "What are we unsure about?", exact: true }).click();
   await page.waitForURL("**/workspace/care-continuity/clarification", { timeout: 15_000 });
