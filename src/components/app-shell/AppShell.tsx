@@ -121,11 +121,6 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
   }, [pathname]);
 
   useEffect(() => {
-    const isCareInformationRoute = pathname === "/workspace/care-continuity" || CARE_INFORMATION_NAVIGATION.some((item) => pathname === item.href || pathname.startsWith(item.href + "/"));
-    if (isCareInformationRoute) setCareInformationExpanded(true);
-  }, [pathname]);
-
-  useEffect(() => {
     try {
       setSidebarCollapsed(window.localStorage.getItem("solenos_sidebar_collapsed") === "1");
     } catch {
