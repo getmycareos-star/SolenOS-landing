@@ -1274,7 +1274,7 @@ await record("01b mobile navigation leads to Care information and Needs attentio
     "Care information links must expose their descriptions separately from their concise accessible names");
   await needsAttentionLink.click();
   await page.waitForURL("**/workspace/open-loops", { timeout: 15_000 });
-  await page.locator(".followups-page h1").getByText("Follow-ups", { exact: true })
+  await page.locator(".followups-page h1").getByText("Things that still need attention", { exact: true })
     .waitFor({ state: "visible", timeout: 15_000 });
   assert.deepEqual(pageErrors, [], `mobile navigation must not throw: ${JSON.stringify(pageErrors)}`);
   assert.deepEqual(consoleErrors, [], `mobile navigation must not log console errors: ${JSON.stringify(consoleErrors)}`);
