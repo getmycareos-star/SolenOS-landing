@@ -245,7 +245,7 @@ await record("00b seven feature introductions lead to their real primary workflo
 
   const journeys = [
     { path: "/workspace/documents", heading: "Documents", action: "Add a document", target: "documents-upload-actions", control: ".documents-upload-action" },
-    { path: "/workspace/appointments", heading: "Appointments", action: "Prepare for an appointment", target: "appointment-workspace", control: ".appointment-primary" },
+    { path: "/workspace/appointments", heading: "Appointments", action: "Prepare for an appointment", target: "appointment-workspace", control: ".appointment-primary[aria-expanded=true]" },
     { path: "/workspace/handoffs", heading: "Handoffs", action: "Prepare a care summary", target: "prepare-handoff-heading", control: "form button[type=button]" },
     { path: "/workspace/open-loops", heading: "Things that still need attention", action: "Review open matters", target: "followups-needs-attention", control: "#followups-needs-attention h2" },
     { path: "/workspace/reminders", heading: "Reminders", action: "Add a reminder", target: "care-reminder-form", control: "#care-reminder-form button[type=submit]" },
