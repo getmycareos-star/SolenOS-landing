@@ -415,11 +415,11 @@ assert(
   "the latest caregiver-reported safety status must be visible without opening the decision history",
 );
 
-assert.match(changePanel, /const reportedBy = typeof item\.reported_by === "string"[\s\S]*?provenance\.reported_by_label/,
+assert.match(panel, /const reportedBy = typeof item\.reported_by === "string"[\s\S]*?provenance\.reported_by_label/,
   "change evidence must derive the reporter only from explicit reporter attribution");
-assert.match(changePanel, /const firstNoticedBy = typeof provenance\.observer_label === "string"/,
+assert.match(panel, /const firstNoticedBy = typeof provenance\.observer_label === "string"/,
   "change evidence must retain observer attribution as a separate field");
-assert.doesNotMatch(changePanel, /provenance\.reported_by_label[\s\S]{0,180}provenance\.observer_label/,
+assert.doesNotMatch(panel, /provenance\.reported_by_label[\s\S]{0,180}provenance\.observer_label/,
   "observer attribution must not be used as a fallback reporter label");
-assert.match(changePanel, /First noticed by /,
+assert.match(panel, /First noticed by /,
   "caregivers must be able to distinguish who first noticed an observation from who later reported it");
