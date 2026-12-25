@@ -232,7 +232,7 @@ export function CareRecordOverview() {
             <h3 className="care-record-overview__section-title">What is saved</h3>
             <p className="care-record-overview__section-note">These are saved care details. A report is not automatically a confirmed fact.</p>
             {items.length === 0 ? (
-              <RecordState kind="first-empty" title="No care information recorded yet" description="Add a care update to begin building this record." onAction={() => router.push("/workspace/daily-care")} />
+              <RecordState kind="first-empty" title="No care information recorded yet" description="Nothing is saved in this view yet. That does not mean there are no care needs; add an update or check Documents and Appointments." onAction={() => router.push("/workspace/daily-care")} />
             ) : (
               <div className="care-record-overview__items">
                 {items.map((item) => (
@@ -253,7 +253,7 @@ export function CareRecordOverview() {
             <h3 className="care-record-overview__section-title">Changes in care over time</h3>
             {historyLoading ? <RecordState kind="loading" title="Loading change history" /> : historyNote ? <RecordState kind="error" title="Change history could not be loaded" description={historyNote} /> : null}
             {!historyLoading && !historyNote && changes.length === 0 ? (
-              <RecordState kind="period-empty" title="No changes recorded" description="Recorded changes will appear here when they are available." />
+              <RecordState kind="period-empty" title="No changes recorded" description="No change entries are saved here yet. This does not mean nothing has changed; it only means no change is recorded in this view." />
             ) : (
               <div className="care-record-overview__changes">
                 {changes.map((change) => (
