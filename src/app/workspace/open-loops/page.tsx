@@ -1137,7 +1137,7 @@ export default function FollowUpsPage() {
     <header className="followups-header">
       <Link href="/workspace/care-continuity" className="followups-back"><ArrowLeft size={17} /> Care information</Link>
       <FeatureIntroduction
-        title="Follow-ups"
+        title="Things that still need attention"
         purpose="See what is unresolved, why it remains open and what has already changed."
         actionLabel="Review open matters"
         actionHref="#followups-needs-attention"
