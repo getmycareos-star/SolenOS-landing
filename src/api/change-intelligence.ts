@@ -411,7 +411,7 @@ export type BehaviouralIntelligence = {
     interpretation: string;
     evidence_ids: string[];
     source_record_ids?: string[];
-    source_references: Array<{ observer_label?: string | null; occurred_at?: string | null; epistemic_status?: string | null; source_record_id?: string | null; source_record_type?: string | null }>;
+    source_references: Array<{ observer_label?: string | null; observer_caregiver_id?: string | null; occurred_at?: string | null; epistemic_status?: string | null; source_record_id?: string | null; source_record_type?: string | null }>;
     recorded_frequency_context?: { current_14_day_observation_count?: number; previous_14_day_observation_count?: number; interpretation?: string };
     limitations?: string[];
   }>;
