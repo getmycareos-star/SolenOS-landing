@@ -173,6 +173,10 @@ assert.ok(component.includes("status: typeof item.status === 'string' ? item.sta
 
 assert.ok(component.includes('These notes are from before a later change to the Care Record'), 'stale appointment notes must be visibly historical');
 assert.ok(component.includes('We could not confirm whether these notes still reflect the latest information'), 'unknown appointment freshness must not be presented as current');
+const staleWarningIndex = component.indexOf('A change to the Care Record or linked appointment may affect these notes');
+const outcomePanelIndex = component.indexOf("outcome?.status === 'ready_for_review'");
+assert.ok(staleWarningIndex >= 0 && outcomePanelIndex > staleWarningIndex, 'a stale appointment workspace warning must be visible before the caregiver opens outcome review');
+assert.ok(component.includes('aria-live="polite"'), 'appointment freshness changes must be announced to assistive technology');
 
 assert.ok(component.includes("getJSON('/appointment-workspaces/' + encodeURIComponent(recordId)) as Promise<WorkspaceRecord>"), 'refreshing appointment information must recheck workspace freshness, not only the outcome draft');
 assert.ok(component.includes("if (recordResult.status === 'fulfilled') setRecord(recordResult.value)"), 'freshness refresh results must update the visible workspace record');
