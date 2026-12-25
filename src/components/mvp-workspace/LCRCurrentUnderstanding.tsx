@@ -2726,7 +2726,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                       <strong>{caregiverStatusLabel(source.type) || "Care information"}</strong>
                       <p>{caregiverReadableCaptureText(source.source_text) || "Original wording is not available."}</p>
                       <small>{caregiverInformationLabel(source.evidence_kind || source.epistemic_status || "reported") || "Reported information"}</small>
-                      {source.reported_by_label && <small>Shared by {caregiverSafeAssistantText(source.reported_by_label) || "a caregiver"}</small>}
+                      {source.reported_by_label && <small>Reported by {caregiverSafeAssistantText(source.reported_by_label) || "a caregiver"}</small>}
                       <small>{eventTimeLabel(source.occurred_at, source.time_provenance)} · Saved {formatWhen(source.ingested_at || source.uploaded_at)}</small>
                     </article>
                   ))}
@@ -3678,7 +3678,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                               {observation.observation_method && <small>How it was recorded: {caregiverLabel(observation.observation_method)}</small>}
                               {typeof observation.context === "string" && caregiverSourceText(observation.context) && <p>Context: {caregiverSourceText(observation.context)}</p>}
                               {displayCurrentCareObservationValue(observation.attribute, observation.value_text) && <p>{displayCurrentCareObservationValue(observation.attribute, observation.value_text)}</p>}
-                              <small>Happened: {formatWhen(observation.observed_at)} · Shared: {formatWhen(observation.reported_at)} · Saved: {formatWhen(observation.recorded_at)}</small>
+                              <small>Happened: {formatWhen(observation.observed_at)} · Reported: {formatWhen(observation.reported_at)} · Saved: {formatWhen(observation.recorded_at)}</small>
                               {observation.source_passage && (
                                 <details>
                                   <summary>Read the original note</summary>
