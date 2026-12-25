@@ -804,7 +804,7 @@ assert.doesNotMatch(howItWorksPage, /Ask SolenOS|AI Companion|Companion/,
 assert.doesNotMatch(policySettings, /Ask SolenOS conversations/,
   "privacy settings must use the same Care Assistant name as navigation");
 
-assert.match(workspaceNav, /id: "living-care-record"[\s\S]*?label: "Living Care Record"/, "the Care information group names its saved record destination explicitly");
+assert.match(workspaceNav, /id: "living-care-record"[\s\S]*?label: "Care Record"/, "the Care information group names its saved record destination explicitly");
 assert.doesNotMatch(workspaceNav, /label: "AI Companion"/);
 assert.match(informationStatus, /Known/);
 assert.match(informationStatus, /Not sure yet/);
