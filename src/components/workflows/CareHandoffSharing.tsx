@@ -8,6 +8,7 @@ import { useCaregiverAdaptationPolicy } from "@/lib/adaptation-engine/use-adapta
 import Link from "next/link";
 import { caregiverReadableCaptureText, caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText, caregiverStatusLabel } from "@/lib/caregiver-language";
 import { RecordState } from "@/components/ui/RecordState";
+import { ContextualHelp } from "@/components/ui/ContextualHelp";
 
 type HandoffDraftPurpose = "family_transition" | "return_to_care" | "professional_appointment" | "hospital_discharge" | "period_summary";
 
@@ -914,6 +915,9 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
         <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.55, color: "#667267" }}>
           SolenOS gathers the saved care information for the selected handoff. Review the draft before sharing. Missing or uncertain information stays clearly identified.
         </p>
+        <ContextualHelp label="What happens before anything is shared?">
+          <p>Preparing a draft does not send it. Check the selected audience and time period, review the included information and its sources, acknowledge anything missing, choose recipients and confirm sharing. SolenOS only reports a share after the sharing action is confirmed.</p>
+        </ContextualHelp>
         <form onSubmit={event => { event.preventDefault(); void prepareHandoffDraft(); }} style={{ display: "grid", gap: 10 }}>
           <label style={{ display: "grid", gap: 5, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
             Who is this summary for?
