@@ -144,7 +144,8 @@ assert.match(breadcrumbs, /Care information/, "nested care routes use the caregi
 
 assert.match(breadcrumbs, /aria-label="Breadcrumb"/);
 assert.match(breadcrumbs, /aria-current="page"/);
-assert.doesNotMatch(breadcrumbs, /href: "\/workspace", label: "Today"/, "unrelated routes do not receive a redundant Today breadcrumb");
+assert.match(breadcrumbs, /isTodayChild/, "support and utility routes receive a direct Today parent");
+assert.match(breadcrumbs, /isTodayChild \? \[\{ href: "\/workspace", label: "Today" \}\]/, "Today appears only where it is the actual parent destination");
 assert.match(breadcrumbs, /aria-label=\{`Back to \$\{item\.label\}`}\>[\s\S]*?Back to \$\{item\.label\}/,
   "breadcrumb links must use the resolved route from the shared navigation registry");
 assert.match(workspaceStyles, /:focus-visible/);
