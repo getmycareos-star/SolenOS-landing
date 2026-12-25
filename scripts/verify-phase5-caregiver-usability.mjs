@@ -95,6 +95,13 @@ requireText(handoffWorkflow, /ContextualHelp/, "Handoffs must explain draft revi
 for (const state of ["loading", "error", "forbidden", "unavailable", "saving", "success", "partial", "offline", "stale"]) {
   requireText(recordState, new RegExp('"' + state + '"'), "Shared RecordState must distinguish " + state);
 }
+requireText(feature.documents, /id="documents-upload-actions"[^>]*aria-busy=\{uploading\}/, "Document upload activity must be exposed to assistive technology");
+requireText(appointmentWorkflow, /aria-busy=\{loading \|\| saving\}/, "Appointment loading and save activity must be exposed to assistive technology");
+requireText(handoffWorkflow, /aria-busy=\{loading \|\| preparing \|\| busy\}/, "Handoff preparation and sharing activity must be exposed to assistive technology");
+requireText(feature.openLoops, /id="followups-needs-attention"[^>]*aria-busy=\{loading \|\| Boolean\(busyId\)\}/, "Open Loops loading and update activity must be exposed to assistive technology");
+requireText(feature.reminders, /id="care-reminder-form"[^>]*aria-busy=\{saving\}/, "Reminder creation activity must be exposed to assistive technology");
+requireText(companionWorkflow, /aria-busy=\{loading \|\| loadingOlderMessages \|\| loadingConversationHistory\}/, "Companion response and history loading activity must be exposed to assistive technology");
+
 requireText(designSystem, /@media \(max-width: 640px\)[\s\S]*feature-introduction/, "Feature orientation must have a mobile layout");
 requireText(designSystem, /feature-introduction-action:focus-visible/, "Primary action must have a visible keyboard focus state");
 requireText(designSystem, /:where\(#documents-upload-actions, #appointment-workspace, #prepare-handoff-heading, #followups-needs-attention, #care-reminder-form, #settings-panel, #companion-message-input\):focus/, "The destination must retain a visible focus indicator after primary-action navigation");
