@@ -13,6 +13,7 @@ const currentUnderstanding = fs.readFileSync("src/components/mvp-workspace/LCRCu
 const careRecordOverview = fs.readFileSync("src/components/app-shell/CareRecordOverview.tsx", "utf8");
 const evidenceReview = fs.readFileSync("src/components/EvidenceReviewPanel.tsx", "utf8");
 const integrityPanel = fs.readFileSync("src/components/CareContinuityIntegrityPanel.tsx", "utf8");
+const safetyIncident = fs.readFileSync("src/components/mvp-workspace/SafetyIncidentPanel.tsx", "utf8");
 
 for (const id of ["current-understanding", "care-history", "changes", "clarification", "follow-ups"]) {
   assert.match(navigation, new RegExp(`id: "${id}"`), `question navigation includes ${id}`);
@@ -94,5 +95,9 @@ assert.match(integrityPanel, /Shared by: \{caregiverSafeGeneratedText\(item\.rep
 assert.match(integrityPanel, /Source: \{caregiverSafeGeneratedText\(item\.source_label\)/);
 assert.match(integrityPanel, /recorded_by_caregiver_id/);
 assert.match(integrityPanel, /Saved by: \{item\.recorded_by_caregiver_id/);
+assert.match(safetyIncident, /reporter_kind: reporterKind/);
+assert.match(safetyIncident, /Reported by: \{incident\.reported_by_caregiver_id/);
+assert.doesNotMatch(safetyIncident, /record\.observer_caregiver_id \|\| record\.created_by_caregiver_id/);
+
 
 console.log("LCR question-view contract passed: five shared destinations, dedicated current/history/changes/clarification/follow-up views, responsive navigation, source-preserving history, and explicit uncertainty/conflict review.");
