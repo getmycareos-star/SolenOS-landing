@@ -632,13 +632,13 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
           <Link href="/workspace" aria-current={active("/workspace") ? "page" : undefined} className={active("/workspace") ? "is-active" : ""}>
             <Home size={19} aria-hidden="true" /><span>Today</span>
           </Link>
-          <Link href="/workspace/daily-care" aria-current={active("/workspace/daily-care") ? "page" : undefined} className={active("/workspace/daily-care") ? "is-active" : ""}>
+          <Link href="/workspace/daily-care" aria-label="Add an update" aria-current={active("/workspace/daily-care") ? "page" : undefined} className={active("/workspace/daily-care") ? "is-active" : ""}>
             <Plus size={19} aria-hidden="true" /><span>Add update</span>
           </Link>
-          <Link href="/workspace/care-continuity" aria-current={active("/workspace/care-continuity") ? "page" : undefined} className={active("/workspace/care-continuity") ? "is-active" : ""}>
+          <Link href="/workspace/care-continuity" aria-label="Care information" aria-current={active("/workspace/care-continuity") ? "page" : undefined} className={active("/workspace/care-continuity") ? "is-active" : ""}>
             <FileText size={19} aria-hidden="true" /><span>Care info</span>
           </Link>
-          <Link href="/workspace/companion" aria-current={active("/workspace/companion") ? "page" : undefined} className={active("/workspace/companion") ? "is-active" : ""}>
+          <Link href="/workspace/companion" aria-label="Care Assistant" aria-current={active("/workspace/companion") ? "page" : undefined} className={active("/workspace/companion") ? "is-active" : ""}>
             <MessageCircle size={19} aria-hidden="true" /><span>Assistant</span>
           </Link>
           <Link href="/workspace/more" aria-current={active("/workspace/more") ? "page" : undefined} className={active("/workspace/more") ? "is-active" : ""}>
