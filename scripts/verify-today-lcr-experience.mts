@@ -48,6 +48,7 @@ assert.match(recentActivity, /typeof data\.activity_complete !== "boolean"/, "th
 assert.match(recentActivity, /typeof data\.documents_visible !== "boolean"/, "document visibility must be explicit before an empty activity state is shown");
 assert.match(recentActivity, /typeof data\.requires_acknowledgement !== "boolean"/, "the frontend must require the visit acknowledgement contract");
 assert.match(recentActivity, /Follow-ups to review/, "Today must show the full unresolved follow-up list separately from last-visit activity");
+assert.match(recentActivity, /refreshForPersonChange[\s\S]*?setResult\(null\)[\s\S]*?setOutstandingFollowUps\(null\)[\s\S]*?setLoading\(true\)/, "Today clears the previous recipient’s activity and follow-ups before loading the next care scope");
 assert.match(recentActivity, /dependency_review_required === true/, "completed follow-ups that need dependency review must remain visible on Today");
 assert.match(recentActivity, /This completed step needs another check/, "a completed follow-up awaiting dependency review must not be presented as an ordinary open task");
 assert.match(recentActivity, /outstandingFollowUps\.slice\(0, 3\)/, "Today must keep the follow-up preview deliberately short");
