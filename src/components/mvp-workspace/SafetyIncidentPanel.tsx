@@ -142,6 +142,9 @@ type SafetyIncident = {
   created_at?: string | null;
   created_by_caregiver_id?: string | null;
   created_by_label?: string | null;
+  recorded_by_caregiver_id?: string | null;
+  reported_by_caregiver_id?: string | null;
+  reported_by_label?: string | null;
   status: IncidentStatus;
   event_occurred_at?: string | null;
   event_time_precision?: string;
@@ -216,6 +219,8 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
   const [summary, setSummary] = useState("");
   const [eventDate, setEventDate] = useState("");
   const [eventPrecision, setEventPrecision] = useState<"unknown" | "date_only">("unknown");
+  const [reporterKind, setReporterKind] = useState<"self" | "family_member" | "healthcare_professional" | "other" | "unsure">("unsure");
+  const [reporterLabel, setReporterLabel] = useState("");
   const [reviewFor, setReviewFor] = useState<string | null>(null);
   const [supersedesReviewId, setSupersedesReviewId] = useState<string | null>(null);
   const [supervisionNeed, setSupervisionNeed] = useState("unknown");
@@ -327,11 +332,15 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
         summary: summary.trim(),
         event_occurred_at: eventPrecision === "date_only" && eventDate ? eventDate : null,
         event_time_precision: eventPrecision === "date_only" && eventDate ? "date_only" : "unknown",
+        reporter_kind: reporterKind,
+        reporter_label: reporterLabel.trim() || null,
         evidence_ids: [],
       });
       setSummary("");
       setEventDate("");
       setEventPrecision("unknown");
+      setReporterKind("unsure");
+      setReporterLabel("");
       setNotice("Safety concern saved to this Care Record.");
       await load();
     } catch (caught) {
@@ -580,6 +589,35 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
           </label>
           <p className="self-end text-xs text-[var(--muted)]">Leave the date blank if you do not know it. The date you save this is not substituted for the event date.</p>
         </div>
+        <section aria-labelledby="safety-incident-reporter-heading" className="grid gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3">
+          <h4 id="safety-incident-reporter-heading" className="text-sm font-semibold text-[var(--text)]">Who first noticed or reported this?</h4>
+          <label htmlFor="safety-incident-reporter-kind" className="text-sm text-[var(--text)]">Choose the original reporter, if known</label>
+          <select
+            id="safety-incident-reporter-kind"
+            value={reporterKind}
+            onChange={(event) => { setReporterKind(event.target.value as typeof reporterKind); setReporterLabel(""); }}
+            disabled={busy}
+            className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
+          >
+            <option value="unsure">I’m not sure / I’m passing this on</option>
+            <option value="self">I noticed this myself</option>
+            <option value="family_member">Another family member</option>
+            <option value="healthcare_professional">A healthcare professional</option>
+            <option value="other">Someone else</option>
+          </select>
+          {reporterKind !== "self" && reporterKind !== "unsure" ? (
+            <input
+              aria-label="Reporter name or description (optional)"
+              value={reporterLabel}
+              onChange={(event) => setReporterLabel(event.target.value.slice(0, 120))}
+              maxLength={120}
+              placeholder="Name or description (optional)"
+              disabled={busy}
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
+            />
+          ) : null}
+          <p className="text-xs leading-relaxed text-[var(--muted)]">The person saving this safety concern is recorded separately from the person who first noticed or reported it.</p>
+        </section>
         <div>
           <button type="button" onClick={() => void createIncident()} disabled={busy || !summary.trim()} className="rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
             {busy ? "Saving…" : "Save safety concern"}
@@ -614,7 +652,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                       {finding.caregiver_review_required ? " · Caregiver review needed" : ""}
                     </p>
                     {finding.records.slice(-3).map((record, index) => {
-                      const reporterId = record.observer_caregiver_id || record.created_by_caregiver_id;
+                      const reporterId = record.observer_caregiver_id;
                       const reporterName = caregivers.find((caregiver) => caregiver.id === reporterId)?.name
                         || record.observer_label
                         || "Not recorded";
@@ -799,7 +837,7 @@ export default function SafetyIncidentPanel({ personId }: { personId: string }) 
                 <div>
                   <p className="text-xs font-medium text-[var(--muted)]">{CATEGORIES.find(([value]) => value === incident.category)?.[1] || "Safety concern"}</p>
                   <p className="mt-1 text-sm font-medium text-[var(--text)]">{incident.summary}</p>
-                  <p className="mt-1 text-xs text-[var(--muted)]">Reported by: {incident.created_by_label || caregivers.find((item) => item.id === incident.created_by_caregiver_id)?.name || "Caregiver"} · Event: {formatWhen(incident.event_occurred_at)} · Reported: {formatWhen(incident.created_at)} · Last updated: {formatWhen(incident.updated_at)}</p>
+                  <p className="mt-1 text-xs text-[var(--muted)]">Reported by: {incident.reported_by_caregiver_id === currentCaregiverId ? "You" : incident.reported_by_label || (incident.reported_by_caregiver_id ? "Another caregiver" : "Not recorded")} · Added by: {incident.created_by_caregiver_id === currentCaregiverId ? "You" : incident.created_by_label || caregivers.find((item) => item.id === incident.created_by_caregiver_id)?.name || "Not recorded"} · Event: {formatWhen(incident.event_occurred_at)} · Saved: {formatWhen(incident.created_at)} · Last updated: {formatWhen(incident.updated_at)}</p>
                 </div>
                 <span className="rounded-full border border-[var(--border)] px-2 py-1 text-xs text-[var(--text)]">{STATUS_LABELS[incident.status] || incident.status}</span>
               </div>
