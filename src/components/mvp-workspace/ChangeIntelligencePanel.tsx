@@ -731,17 +731,17 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
                         const excerpt = typeof item.source_excerpt === "string"
                           ? item.source_excerpt
                           : typeof item.source_text_excerpt === "string" ? item.source_text_excerpt : "";
-                        const reportedBy = typeof item.reported_by === "string" && item.reported_by.trim()
+                        const reportedBy = caregiverSafeGeneratedText(typeof item.reported_by === "string" && item.reported_by.trim()
                           ? item.reported_by
                           : typeof provenance.reported_by_label === "string" && provenance.reported_by_label.trim()
                             ? provenance.reported_by_label
-                            : typeof provenance.reported_by_caregiver_id === "string" ? "Caregiver identity recorded" : "";
-                        const firstNoticedBy = typeof provenance.observer_label === "string" && provenance.observer_label.trim()
+                            : typeof provenance.reported_by_caregiver_id === "string" ? "Caregiver identity recorded" : "");
+                        const firstNoticedBy = caregiverSafeGeneratedText(typeof provenance.observer_label === "string" && provenance.observer_label.trim()
                           ? provenance.observer_label
-                          : typeof provenance.observer_caregiver_id === "string" ? "Caregiver identity recorded" : "";
-                        const savedBy = typeof provenance.recorded_by_label === "string" && provenance.recorded_by_label.trim()
+                          : typeof provenance.observer_caregiver_id === "string" ? "Caregiver identity recorded" : "");
+                        const savedBy = caregiverSafeGeneratedText(typeof provenance.recorded_by_label === "string" && provenance.recorded_by_label.trim()
                           ? provenance.recorded_by_label
-                          : typeof provenance.recorded_by_caregiver_id === "string" ? "Caregiver identity recorded" : "";
+                          : typeof provenance.recorded_by_caregiver_id === "string" ? "Caregiver identity recorded" : "");
                         const occurredAt = typeof item.occurred_at === "string" ? item.occurred_at : "";
                         const sourceType = typeof item.record_type === "string" ? item.record_type : String(item.source_type ?? "care record");
                         return (
