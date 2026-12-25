@@ -225,6 +225,64 @@ async function record(name, work) {
   process.stdout.write(`PASS ${name}\n`);
 }
 
+await record("00b seven feature introductions lead to their real primary workflows on mobile", async () => {
+  const session = await newSession("phase five feature orientation");
+  const consent = await request("/api/v1/consent", {
+    method: "POST",
+    token: session.access_token,
+    body: {
+      person_id: session.person.id,
+      caregiver_id: session.caregiver.id,
+      medical_disclaimer_acknowledged: true,
+      privacy_model_acknowledged: true,
+      multi_caregiver_acknowledged: true,
+      no_advertising_acknowledged: true,
+      data_improvement_consent: false,
+      accepted_terms_version: "2026-10",
+    },
+  });
+  assert.equal(consent.status, 200, JSON.stringify(consent.payload));
+
+  const journeys = [
+    { path: "/workspace/documents", heading: "Documents", action: "Add a document", target: "documents-upload-actions" },
+    { path: "/workspace/appointments", heading: "Appointments", action: "Prepare for an appointment", target: "appointment-workspace" },
+    { path: "/workspace/handoffs", heading: "Handoffs", action: "Prepare a care summary", target: "prepare-handoff-heading" },
+    { path: "/workspace/open-loops", heading: "Things that still need attention", action: "Review what needs attention", target: "followups-needs-attention" },
+    { path: "/workspace/reminders", heading: "Reminders", action: "Add a reminder", target: "care-reminder-form" },
+    { path: "/workspace/companion", heading: "Care Assistant", action: "Ask a question", target: "companion-message-input" },
+    { path: "/workspace/settings", heading: "Settings", action: "Change a preference", target: "settings-panel" },
+  ];
+
+  for (const journey of journeys) {
+    const { context, page, pageErrors } = await createBrowserPage(
+      session,
+      journey.path,
+      { width: 390, height: 844 },
+    );
+    try {
+      await page.getByRole("heading", { name: journey.heading, exact: true })
+        .first().waitFor({ state: "visible", timeout: 30_000 });
+      const action = page.getByRole("link", { name: journey.action, exact: true });
+      await action.waitFor({ state: "visible", timeout: 15_000 });
+      assert.equal(await action.getAttribute("href"), "#" + journey.target,
+        journey.path + " primary action must point to its declared workflow");
+      const destination = page.locator("#" + journey.target);
+      await destination.waitFor({ state: "visible", timeout: 30_000 });
+      await action.click();
+      await page.waitForFunction((id) => {
+        const element = document.getElementById(id);
+        if (!element || window.location.hash !== "#" + id) return false;
+        const bounds = element.getBoundingClientRect();
+        return bounds.bottom > 0 && bounds.top < window.innerHeight;
+      }, journey.target, { timeout: 10_000 });
+      await verifyMobile(page);
+      assert.deepEqual(pageErrors, [], journey.path + " must not produce browser runtime errors");
+    } finally {
+      await context.close();
+    }
+  }
+});
+
 // Exercise concurrent real PostgreSQL-backed reads at the same time a caregiver
 // dashboard can fan out to its independent panels. This catches connection-pool
 // exhaustion that single-route smoke tests cannot reveal.
