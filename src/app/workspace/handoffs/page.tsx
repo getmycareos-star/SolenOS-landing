@@ -49,7 +49,7 @@ export default function HandoffsPage() {
   };
 
   return (
-    <section className="mobile-screen workspace-handoffs-page" aria-labelledby="care-handoffs-title">
+    <section className="mobile-screen workspace-handoffs-page" aria-label="Care handoffs">
       <FeatureIntroduction
         title="Handoffs"
         purpose="Help another caregiver understand what has happened and what still needs attention."
