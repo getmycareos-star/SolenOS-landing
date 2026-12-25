@@ -223,7 +223,7 @@ export default function CareRemindersPage() {
       if (!isCurrentScope(requestPersonId, requestCaregiverId, requestScopeSequence)) return;
       setTitle("");
       setNote("");
-      setNotice("Reminder saved. It will appear in this list, and an in-app notification will be added when it is due.");
+      setNotice("Reminder saved. It will appear in this list. SolenOS can show an in-app notification here when it is due; email alerts are not sent.");
       try {
         await refresh(requestPersonId);
       } catch {
@@ -447,7 +447,7 @@ export default function CareRemindersPage() {
             }
           });
       }} /> : null}
-      {notice ? <RecordState kind="success" title="Reminder updated" description={notice} /> : null}
+      {notice ? <RecordState kind="success" title="Reminder change saved" description={notice} /> : null}
 
       <section className="care-reminders-list" aria-labelledby="care-reminders-list-title">
         <ContextualHelp label="What happens when I snooze a reminder?"><p>Snoozing moves the due time one hour later. The reminder stays open; it is not marked complete. SolenOS shows in-app reminders here. Email alerts are not sent.</p></ContextualHelp>
