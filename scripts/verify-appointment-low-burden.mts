@@ -5,6 +5,7 @@ const component = readFileSync('src/components/workflows/AppointmentWorkspace.ts
 const appointmentsPage = readFileSync('src/app/workspace/appointments/page.tsx', 'utf8')
 const companion = readFileSync('src/components/workflows/AICompanion.tsx', 'utf8')
 const appointmentCoverage = readFileSync('src/components/workflows/AppointmentCoveragePanel.tsx', 'utf8')
+const upcomingAppointmentSummary = readFileSync('src/components/app-shell/UpcomingAppointmentSummary.tsx', 'utf8')
 
 // Preparation is generated from the existing care record; no appointment form is required.
 assert.ok(component.includes('Your visit summary'))
@@ -198,3 +199,5 @@ assert.ok(appointmentCoverage.includes('appointment creator is not assumed to be
 
 assert.ok(component.includes("brief.appointment_context_status?.dependency_review_required === true"), 'appointments withheld after a correction must be clearly explained even when other follow-ups are present');
 assert.ok(component.includes("temporarily left out of this visit summary until the appointment details have been reviewed"), 'the caregiver must understand why the appointment is not included');
+
+assert.ok(upcomingAppointmentSummary.includes('brief?.appointment_context_status?.dependency_review_required === true'), 'the home appointment summary must treat correction-withheld appointments as incomplete');
