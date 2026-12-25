@@ -63,6 +63,8 @@ assert.match(appShell, /<span>Add an update<\/span>[\s\S]*?<span>Care informatio
 assert.match(workspaceExperienceStyles, /solenos-mobile-bottom-nav a > span[\s\S]*?overflow-wrap:\s*anywhere/, "long canonical mobile labels wrap instead of being clipped");
 assert.match(appShell, /href="\/workspace\/notifications"[^>]*className=\{`solenos-notification-shortcut/, "Notifications is directly reachable from the workspace header");
 assert.match(appShell, /href="\/workspace\/settings"[\s\S]*?solenos-settings-shortcut/, "Settings is directly reachable from every workspace route");
+assert.match(appShell, /aria-current=\{pathname === href \? "page" : active\(href\) \? "location" : undefined\}/, "More is announced as the current location when one of its child settings pages is open");
+assert.match(appShell, /aria-current=\{pathname === "\/workspace\/care-continuity" \? "page" : active\("\/workspace\/care-continuity"\) \? "location" : undefined\}/, "Care information is announced as the current location on nested care views");
 assert.match(appShell, /solenos-chat-nav-support[\s\S]*?WORKSPACE_NAVIGATION\.support\.map/, "Care Assistant is separated from the three primary care destinations");
 assert.match(navigationRegistry, /care: \[[\s\S]*?id: "home"[\s\S]*?id: "add-update"[\s\S]*?id: "care-information"[\s\S]*?\],\s*support:/, "the primary care navigation contains exactly Today, Add an update and Care information");
 assert.match(navigationRegistry, /CARE_INFORMATION_NAVIGATION[\s\S]*?href: "\/workspace\/documents"[\s\S]*?label: "Documents"/, "Documents is nested under Care information");
