@@ -92,5 +92,7 @@ assert.match(evidenceReview, /Shared by[\s\S]{0,250}selected\.reported_by_label/
 assert.match(evidenceReview, /Added by[\s\S]{0,250}selected\.uploaded_by_caregiver_id/);
 assert.match(integrityPanel, /Shared by: \{caregiverSafeGeneratedText\(item\.reported_by_label\)/);
 assert.match(integrityPanel, /Source: \{caregiverSafeGeneratedText\(item\.source_label\)/);
+assert.match(integrityPanel, /recorded_by_caregiver_id/);
+assert.match(integrityPanel, /Saved by: \{item\.recorded_by_caregiver_id/);
 
 console.log("LCR question-view contract passed: five shared destinations, dedicated current/history/changes/clarification/follow-up views, responsive navigation, source-preserving history, and explicit uncertainty/conflict review.");
