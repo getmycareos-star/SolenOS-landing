@@ -384,7 +384,7 @@ export default function DementiaCareProfilePanel({
                   <li key={candidate.id} className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-3">
                     <p className="text-sm text-[var(--text)]">{sourceText}</p>
                     <p className="mt-1 text-xs text-[var(--text-muted)]">
-                      {candidate.observer_label ? "Reported by " + candidate.observer_label + " · " : ""}
+                      {candidate.observer_label ? "First noticed by " + candidate.observer_label + " · " : ""}
                       {candidate.observed_at ? "When it happened: " + new Date(candidate.observed_at).toLocaleDateString("en-US", { dateStyle: "medium" }) + " · " : ""}
                       {candidate.evidence_ids?.length ? candidate.evidence_ids.length + " saved source" + (candidate.evidence_ids.length === 1 ? "" : "s") : "Source link not available"}
                     </p>
