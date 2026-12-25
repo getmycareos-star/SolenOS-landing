@@ -43,6 +43,7 @@ assert.ok(handoffWorkflow.includes("reviewConfirmed") && handoffWorkflow.include
 requireText(feature.openLoops, /title="Things that still need attention"/, "Open Loops must use the caregiver-facing name in its page heading");
 requireText(feature.appointments, /actionLabel="Prepare for an appointment"/, "Appointments must name the caregiver’s next step");
 requireText(feature.openLoops, /id="followups-needs-attention"/, "Open Loops action must target the unresolved matters list");
+assert.ok(feature.openLoops.indexOf('id="followups-needs-attention"') < feature.openLoops.indexOf('{loading ? <section className="followups-empty"'), "Open Loops action destination must remain mounted during loading and failure states");
 requireText(feature.openLoops, /Previous updates|history/i, "Open Loops must preserve access to history");
 requireText(feature.reminders, /id="care-reminder-form"/, "Reminders action must target the real creation form");
 requireText(feature.reminders, /ContextualHelp/, "Reminders must provide point-of-need help");
