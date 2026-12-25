@@ -1232,7 +1232,7 @@ await record("01a dementia profile review window and observation persistence are
   await page.getByRole("heading", { name: "Today", exact: true }).waitFor({ timeout: 20_000 });
   await page.getByRole("heading", { name: "Current care picture", exact: true }).first()
     .waitFor({ state: "visible", timeout: 15_000 });
-  const careInformationLink = page.getByRole("link", { name: "View care information", exact: true });
+  const careInformationLink = page.getByRole("link", { name: "View all care information", exact: true });
   await careInformationLink.waitFor({ state: "visible", timeout: 10_000 });
   await careInformationLink.click();
   await page.waitForURL("**/workspace/care-continuity", { timeout: 15_000 });
@@ -1264,7 +1264,7 @@ await record("01b mobile navigation leads to Care information and Needs attentio
   await mobileNav.waitFor({ state: "visible", timeout: 10_000 });
   await mobileNav.getByRole("link", { name: "Care information", exact: true }).click();
   await page.waitForURL("**/workspace/care-continuity", { timeout: 15_000 });
-  await page.getByRole("heading", { name: "Living Care Record", exact: true }).waitFor({ timeout: 15_000 });
+  await page.getByRole("heading", { name: "Care Record", exact: true }).waitFor({ timeout: 15_000 });
   const needsAttentionLink = page.getByRole("link", { name: "Follow-ups", exact: true });
   await needsAttentionLink.waitFor({ state: "visible", timeout: 10_000 });
   assert.equal(await needsAttentionLink.getAttribute("aria-describedby"), "care-information-follow-ups-description",
@@ -1700,7 +1700,7 @@ await record("01c workspace links, browser back, More menu and account form vali
   await careInformationExpand.click();
   const careInformationLinks = navigation.locator("#solenos-care-information-subnav");
   await careInformationLinks.getByRole("link", { name: "Documents", exact: true }).waitFor({ state: "visible", timeout: 5_000 });
-  for (const label of ["Living Care Record", "Care history", "Documents", "Appointments", "Follow-ups", "Reminders", "Handoffs"]) {
+  for (const label of ["Care Record", "Care history", "Documents", "Appointments", "Follow-ups", "Reminders", "Handoffs"]) {
     await careInformationLinks.getByRole("link", { name: label, exact: true }).waitFor({ state: "visible", timeout: 5_000 });
   }
 
@@ -1709,8 +1709,8 @@ await record("01c workspace links, browser back, More menu and account form vali
   await page.getByRole("heading", { name: "Documents", exact: true }).waitFor({ timeout: 15_000 });
   const documentsBreadcrumbs = await page.getByRole("navigation", { name: "Breadcrumb", exact: true }).innerText();
   assert.match(documentsBreadcrumbs, /Care information[\s\S]*Documents/,
-    "Documents exposes its Today and Care information context in the breadcrumb trail");
-  const careInformationParent = navigation.getByRole("button", { name: "Collapse Care information sections", exact: true });
+    "Documents exposes its Care information parent in the breadcrumb trail");
+  const careInformationParent = navigation.getByRole("link", { name: "Care information", exact: true });
   assert.ok((await careInformationParent.getAttribute("class"))?.includes("is-active"),
     "Care information stays selected while a nested care destination is open");
 
