@@ -1262,6 +1262,9 @@ await record("01b mobile navigation leads to Care information and Needs attentio
   await page.getByRole("heading", { name: "Add an update", exact: true }).waitFor({ timeout: 20_000 });
   const mobileNav = page.locator(".solenos-mobile-bottom-nav");
   await mobileNav.waitFor({ state: "visible", timeout: 10_000 });
+  for (const label of ["Today", "Add an update", "Care information", "Care Assistant", "More"]) {
+    await mobileNav.getByText(label, { exact: true }).waitFor({ state: "visible", timeout: 5_000 });
+  }
   await mobileNav.getByRole("link", { name: "Care information", exact: true }).click();
   await page.waitForURL("**/workspace/care-continuity", { timeout: 15_000 });
   await page.getByRole("heading", { name: "Care Record", exact: true }).waitFor({ timeout: 15_000 });
@@ -1713,6 +1716,12 @@ await record("01c workspace links, browser back, More menu and account form vali
   const careInformationParent = navigation.getByRole("link", { name: "Care information", exact: true });
   assert.ok((await careInformationParent.getAttribute("class"))?.includes("is-active"),
     "Care information stays selected while a nested care destination is open");
+
+  await page.getByRole("button", { name: "Open navigation", exact: true }).click();
+  await page.waitForFunction(() => document.querySelector(".solenos-chat-sidebar-host")?.classList.contains("is-sidebar-open"));
+  await navigation.getByRole("link", { name: "Care information", exact: true }).click();
+  await page.waitForURL("**/workspace/care-continuity", { timeout: 15_000 });
+  await page.getByRole("heading", { name: "Care Record", exact: true }).waitFor({ timeout: 15_000 });
 
   await page.getByRole("button", { name: "Open navigation", exact: true }).click();
   await page.waitForFunction(() => {
