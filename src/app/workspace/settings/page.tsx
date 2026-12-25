@@ -1030,7 +1030,7 @@ export default function WorkspaceSettingsPage() {
             <span style={{ display: "block", fontWeight: 650 }}>{category.label}</span><span style={{ display: "block", marginTop: "0.2rem", color: "var(--text-secondary)", fontSize: "0.78rem", lineHeight: 1.35 }}>{category.description}</span>
           </button>)}
         </nav>
-        <div id="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${activeCategory}`} aria-busy={!entryReady} aria-label={categories.find((item) => item.id === activeCategory)?.label}>
+        <div id="settings-panel" tabIndex={-1} role="tabpanel" aria-labelledby={`settings-tab-${activeCategory}`} aria-busy={!entryReady} aria-label={categories.find((item) => item.id === activeCategory)?.label}>
           {!entryReady ? (
             <section className="mobile-settings-card" role="status">
               <p className="mobile-settings-hint">Getting your care information ready. You can choose a Settings category while this loads.</p>
