@@ -457,7 +457,7 @@ export default function DetailedAppointmentWorkspace() {
                 <strong>How these notes and documents are connected</strong>
                 {lcrBrief.evidence_lineage.scope_truncated && <p role="status">Only some connections between these notes and documents could be checked. The rest are unknown.</p>}
                 {lcrBrief.evidence_lineage.groups.length ? lcrBrief.evidence_lineage.groups.map(group => <div key={group.lineage_id} className="appointment-coverage-item">
-                  <b>{group.source_independence_status === 'shared_origin' ? 'Same original' : group.source_independence_status === 'independent' ? 'Reported separately' : group.source_independence_status === 'not_assessed' ? 'Not checked' : 'Not known'}</b>
+                  <b>{group.source_independence_status === 'independence_conflict' ? 'Reports about the source disagree — needs checking' : group.source_independence_status === 'shared_origin' ? 'Same original' : group.source_independence_status === 'independent' ? 'Reported separately' : group.source_independence_status === 'not_assessed' ? 'Not checked' : 'Not known'}</b>
                   
                   <small>{caregiverSafeAssistantText(group.interpretation_limit) || 'We do not yet know how these notes or documents are related.'}</small>
                 </div>) : <p>No shared original was found among the items checked. This does not prove that they came from different people or events.</p>}
