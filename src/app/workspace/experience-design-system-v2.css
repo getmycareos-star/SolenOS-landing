@@ -3996,3 +3996,90 @@
 .solenos-chat-app .record-state--saving[aria-busy="true"] .record-state-title::after {
   content: "…";
 }
+
+
+/* Phase 5 — one compact caregiver orientation pattern across feature routes. */
+.solenos-chat-app .feature-introduction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--sn-line);
+  border-radius: var(--sn-radius-md);
+  background: var(--sn-surface);
+  color: var(--sn-ink);
+  box-shadow: var(--sn-shadow-soft);
+}
+.solenos-chat-app .feature-introduction-copy { min-width: 0; }
+.solenos-chat-app .feature-introduction h1 {
+  margin: 0;
+  color: var(--sn-forest);
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  line-height: 1.3;
+  letter-spacing: -.015em;
+}
+.solenos-chat-app .feature-introduction-copy > p {
+  max-width: 68ch;
+  margin: 5px 0 0;
+  color: var(--sn-muted);
+  font-size: .9rem;
+  line-height: 1.5;
+}
+.solenos-chat-app .feature-introduction-help {
+  max-width: 76ch;
+  margin-top: 7px;
+  color: var(--sn-muted);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+.solenos-chat-app .feature-introduction-help p { margin: 0; }
+.solenos-chat-app .feature-introduction-action {
+  display: inline-flex;
+  min-height: 44px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 14px;
+  border: 1px solid var(--sn-forest);
+  border-radius: 10px;
+  background: var(--sn-forest);
+  color: #fff;
+  font-size: .875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+.solenos-chat-app .feature-introduction-action:hover { background: #355744; color: #fff; }
+.solenos-chat-app .feature-introduction-action:focus-visible {
+  outline: 3px solid var(--sn-focus);
+  outline-offset: 3px;
+}
+.solenos-chat-app :where(#documents-upload-actions, #appointment-workspace, #prepare-handoff-heading, #followups-needs-attention, #care-reminder-form, #settings-panel, #companion-message-input) {
+  scroll-margin-top: 96px;
+}
+@media (max-width: 640px) {
+  .solenos-chat-app .feature-introduction {
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 11px 12px;
+  }
+  .solenos-chat-app .feature-introduction h1 { font-size: 1rem; }
+  .solenos-chat-app .feature-introduction-copy > p { font-size: .82rem; }
+  .solenos-chat-app .feature-introduction-help { font-size: .74rem; }
+  .solenos-chat-app .feature-introduction-action {
+    min-height: 42px;
+    max-width: 42%;
+    padding: 8px 10px;
+    font-size: .78rem;
+  }
+}
+@media (max-width: 380px) {
+  .solenos-chat-app .feature-introduction { flex-direction: column; }
+  .solenos-chat-app .feature-introduction-action { max-width: none; width: 100%; }
+}
