@@ -373,7 +373,7 @@ export default function CareRemindersPage() {
         help={<p>Include what needs attention, why it matters, when it is due and who is responsible if assigned. A saved reminder appears here; it does not mean an email or phone notification was delivered.</p>}
       />
 
-      <form id="care-reminder-form" className="care-reminder-form" onSubmit={createReminder}>
+      <form id="care-reminder-form" tabIndex={-1} className="care-reminder-form" onSubmit={createReminder}>
         <h2><Plus size={18} aria-hidden /> Add a reminder</h2>
         <label>
           <span>What needs following up?</span>
