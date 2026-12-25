@@ -56,7 +56,7 @@ assert.match(durableWriteSender, /The server did not confirm that this care upda
 assert.match(dailyCare, /<section aria-labelledby="daily-care-capture-title"/, "Daily Care keeps the capture workflow directly available");
 assert.match(workspaceHome, /<LCRCurrentUnderstanding showNextStep viewMode="today" \/>/,
   "Home owns the current-day care overview and saved care updates");
-assert.match(workspaceHome, /View care information/,
+assert.match(workspaceHome, /View all care information/,
   "Home links to the full Living Care Record without duplicating its workspace");
 assert.match(dailyCare, /<DailyCareRecentDocuments \/>/,
   "recent documents remain available from Add an update without competing with capture");
