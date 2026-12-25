@@ -195,3 +195,6 @@ assert.ok(appointmentCoverage.includes('coverage_role: role'), 'coverage must di
 assert.ok(appointmentCoverage.includes('decision, timezone:'), 'the assigned caregiver must explicitly accept or decline');
 assert.ok(appointmentCoverage.includes('Coverage is not confirmed until that caregiver accepts'), 'pending proposals must never be presented as confirmed coverage');
 assert.ok(appointmentCoverage.includes('appointment creator is not assumed to be the attendee'), 'appointment authorship must not imply responsibility');
+
+assert.ok(component.includes("brief.appointment_context_status?.dependency_review_required === true"), 'appointments withheld after a correction must be clearly explained even when other follow-ups are present');
+assert.ok(component.includes("temporarily left out of this visit summary until the appointment details have been reviewed"), 'the caregiver must understand why the appointment is not included');
