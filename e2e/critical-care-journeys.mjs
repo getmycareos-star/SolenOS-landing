@@ -281,6 +281,34 @@ await record("00b seven feature introductions lead to their real primary workflo
       await context.close();
     }
   }
+
+  const failedOpenLoops = await createBrowserPage(
+    session,
+    "/workspace/open-loops",
+    { width: 390, height: 844 },
+  );
+  try {
+    await failedOpenLoops.page.route("**/api/v1/open-loops**", (route) =>
+      route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({ detail: "Controlled Phase 5 unavailable-state test" }),
+      }),
+    );
+    await failedOpenLoops.page.reload({ waitUntil: "domcontentloaded" });
+    await failedOpenLoops.page.getByRole("heading", { name: "Saved care information is unavailable", exact: true })
+      .waitFor({ state: "visible", timeout: 30_000 });
+    const action = failedOpenLoops.page.getByRole("link", { name: "Review open matters", exact: true });
+    await action.click();
+    await failedOpenLoops.page.waitForFunction(() => {
+      const target = document.getElementById("followups-needs-attention");
+      return window.location.hash === "#followups-needs-attention"
+        && Boolean(target)
+        && target.getBoundingClientRect().bottom > 0;
+    }, null, { timeout: 10_000 });
+  } finally {
+    await failedOpenLoops.context.close();
+  }
 });
 
 // Exercise concurrent real PostgreSQL-backed reads at the same time a caregiver
