@@ -54,6 +54,7 @@ assert.match(appShell, /solenos-chat-nav-subnav[\s\S]*?aria-label="Care informat
 assert.match(appShell, /const link = isCareInformation \? \([\s\S]*?<Link[\s\S]*?href=\{href\}/, "Care information is a working primary destination, not only a disclosure control");
 assert.match(appShell, /className="solenos-chat-nav-expand"[\s\S]*?aria-expanded=\{careInformationExpanded\}/, "the Care information child list has its own accessible disclosure button");
 assert.match(appShell, /setCareInformationExpanded\(isCareInformationRoute\)/, "the sidebar opens the Care information section automatically on its routes");
+assert.match(appShell, /if \(sidebarCollapsed\)[\s\S]*?setCareInformationExpanded\(true\);\s*return;/, "expanding a collapsed sidebar reveals its Care information children in one action");
 assert.match(appShell, /solenos-mobile-bottom-nav[\s\S]*?href="\/workspace\/companion"/, "mobile bottom navigation includes the Ask destination");
 assert.match(appShell, /solenos-mobile-bottom-nav[\s\S]*?href="\/workspace\/daily-care"/, "Add an update is a persistent mobile destination rather than a floating control");
 assert.match(appShell, /<span>Add an update<\/span>[\s\S]*?<span>Care information<\/span>[\s\S]*?<span>Care Assistant<\/span>/, "mobile navigation uses the same visible destination names as the desktop navigation");
