@@ -186,7 +186,7 @@ for (const [route, title] of routeContracts) {
   const directHeading = new RegExp("<h1[^>]*>[^<]*" + title + "[\\s\\S]*?<\\/h1>").test(source);
   const sharedPageHeading = source.includes("title=\"" + title + "\"");
   assert.ok(directHeading || sharedPageHeading,
-    `\${title} has a page-level heading or shared page-header title that matches its navigation label`);
+    `${title} has a page-level heading or shared page-header title that matches its navigation label`);
 }
 
 for (const route of [
