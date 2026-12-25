@@ -71,3 +71,12 @@ assert.match(source, /A care detail used in this summary was corrected[\s\S]*?Pr
   "caregivers must be told plainly why a saved summary can no longer be shared");
 assert.match(source, /sourceFreshness\?\.status !== "current" \|\| draft\.dependency_reassessment_status === "review_required"/,
   "the share control must remain disabled while correction-dependent review is pending");
+
+assert.match(source, /dependency_review_status\?: "review_required"/,
+  "appointment choices must carry correction-dependent review state");
+assert.match(source, /disabled=\{item\.dependency_review_status === "review_required"\}/,
+  "appointments affected by corrections must not be selectable for a new handoff summary");
+assert.match(source, /This appointment was affected by a care correction[\s\S]*?before preparing a summary/,
+  "the preparation handler must reject a stale selected appointment even if UI state is outdated");
+assert.match(source, /Appointments affected by a care correction must be reviewed before they can be used in a summary/,
+  "caregivers must be told why some appointments cannot be selected");
