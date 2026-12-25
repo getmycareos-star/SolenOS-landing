@@ -140,6 +140,7 @@ assert.match(navigationA11y, /main\.focus/, "route changes move keyboard focus t
 assert.match(breadcrumbs, /CARE_INFORMATION_NAVIGATION/, "breadcrumbs use the same Care information destination labels");
 assert.match(breadcrumbs, /isCareInformationChild/, "Care information children receive their parent in the breadcrumb trail");
 assert.match(breadcrumbs, /isMoreChild/, "Settings receives More as its breadcrumb parent");
+assert.match(breadcrumbs, /if \(trail\.length === 0\) return null/, "routes without a meaningful parent do not render an empty breadcrumb region");
 assert.match(breadcrumbs, /Care information/, "nested care routes use the caregiver-facing parent label");
 
 assert.match(breadcrumbs, /aria-label="Breadcrumb"/);
