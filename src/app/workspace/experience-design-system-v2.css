@@ -3865,7 +3865,13 @@
     gap: 7px;
   }
   .solenos-chat-app .lcr-question-nav__link {
-    min-height: 58px;
+    min-height: 48px;
+    padding: 7px;
+  }
+  .solenos-chat-app .lcr-question-nav__icon {
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
   }
   .solenos-chat-app .lcr-question-nav__copy small {
     display: none;
