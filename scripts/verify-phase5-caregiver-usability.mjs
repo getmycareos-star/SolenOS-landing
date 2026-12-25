@@ -59,18 +59,18 @@ requireText(browserJourneys, /dataset\.solenosTheme = "dark"/, "Feature journeys
 requireText(browserJourneys, /setProperty\("--solenos-text-scale", "1\.25"\)/, "Feature journeys must be checked with enlarged text");
 requireText(browserJourneys, /page\.keyboard\.press\("Enter"\)/, "Feature primary actions must be operable by keyboard");
 
-for (const [route, action, target] of [
-  ["/workspace/documents", "Add a document", "documents-upload-actions"],
-  ["/workspace/appointments", "Prepare for an appointment", "appointment-workspace"],
-  ["/workspace/handoffs", "Prepare a care summary", "prepare-handoff-heading"],
-  ["/workspace/open-loops", "Review open matters", "followups-needs-attention"],
-  ["/workspace/reminders", "Add a reminder", "care-reminder-form"],
-  ["/workspace/companion", "Ask a question", "companion-message-input"],
-  ["/workspace/settings", "Change a preference", "settings-panel"],
+for (const [route, action, target, control] of [
+  ["/workspace/documents", "Add a document", "documents-upload-actions", ".documents-upload-action"],
+  ["/workspace/appointments", "Prepare for an appointment", "appointment-workspace", ".appointment-primary"],
+  ["/workspace/handoffs", "Prepare a care summary", "prepare-handoff-heading", "form button[type=button]"],
+  ["/workspace/open-loops", "Review open matters", "followups-needs-attention", "#followups-needs-attention h2"],
+  ["/workspace/reminders", "Add a reminder", "care-reminder-form", "#care-reminder-form button[type=submit]"],
+  ["/workspace/companion", "Ask a question", "companion-message-input", "#companion-message-input"],
+  ["/workspace/settings", "Change a preference", "settings-panel", "#settings-panel [role=tab]"],
 ]) {
   const browserEntry = browserJourneys.split("\n").find((line) => line.includes('path: "' + route + '"'));
-  assert.ok(browserEntry && browserEntry.includes('action: "' + action + '"') && browserEntry.includes('target: "' + target + '"'),
-    route + " must have a mobile browser action-to-workflow assertion");
+  assert.ok(browserEntry && browserEntry.includes('action: "' + action + '"') && browserEntry.includes('target: "' + target + '"') && browserEntry.includes('control: "' + control + '"'),
+    route + " must have a mobile browser assertion for its visible primary workflow control");
 }
 
 requireText(read("src/components/accessibility/GlobalDisplayPreferences.tsx"), /id="solenos-display-trigger"/, "Appearance settings must link to the existing global display controls rather than duplicate them");
