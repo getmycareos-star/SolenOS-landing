@@ -5556,7 +5556,7 @@ input[type="file"] { width: 100%; white-space: normal; }
 .solenos-sidebar-toggle:focus-visible{outline:3px solid rgba(38,124,120,.35);outline-offset:2px}
 .solenos-sidebar-toggle-label{display:inline}
 
-@media(max-width:760px){
+@media(max-width:900px){
  .solenos-chat-sidebar-host{position:fixed;inset:0 auto 0 0;z-index:120;flex-basis:min(300px,88vw);width:min(300px,88vw);height:100dvh;overflow:visible;transform:translateX(-105%);transition:transform .2s ease}
  .solenos-chat-sidebar-host.is-sidebar-open{flex-basis:min(300px,88vw);width:min(300px,88vw);transform:translateX(0)}
  .solenos-chat-sidebar{box-shadow:12px 0 35px rgba(20,35,30,.13)}
@@ -6146,7 +6146,7 @@ html:not([data-solenos-theme="dark"]) [role="button"][style*="var(--trust)"]:hov
 .solenos-chat-sidebar-bottom .solenos-chat-nav-item {
   min-height: 48px;
 }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .solenos-chat-sidebar-host {
     position: fixed;
     inset: 0 auto 0 0;
