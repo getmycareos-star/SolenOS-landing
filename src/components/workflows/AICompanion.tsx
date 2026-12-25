@@ -1851,7 +1851,7 @@ export default function Companion({ home = false, initialPrompt = null }: { home
       </section>}
 
       <div className="companion-composer-wrap">
-        <form className="companion-composer" aria-label="Send a message to SolenOS" onSubmit={event => { event.preventDefault(); void sendMessage() }}>
+        <form className="companion-composer" aria-label="Send a message to SolenOS" aria-busy={loading || loadingOlderMessages || loadingConversationHistory} onSubmit={event => { event.preventDefault(); void sendMessage() }}>
           <label className="sr-only" htmlFor="companion-message-input">Your message</label>
           <textarea id="companion-message-input" ref={textareaRef} value={input} onChange={event => handleInput(event.target.value)} onKeyDown={event => {
             if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void sendMessage() }
