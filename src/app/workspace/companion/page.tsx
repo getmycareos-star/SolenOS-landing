@@ -104,7 +104,12 @@ function WorkspaceHomeInner() {
             min-height: 360px;
             padding: 8px 8px 12px;
           }
-          .solenos-companion-home .companion-feature-introduction { align-items: flex-start; padding: 9px 10px; }\n          .solenos-companion-home .feature-introduction-help { display: none; }\n          .solenos-companion-home .feature-introduction h1 { font-size: 14px; }\n          .solenos-companion-home .feature-introduction-copy > p { font-size: 11px; }\n          .solenos-companion-home .feature-introduction-action { min-height: 40px; padding: 7px 9px; }\n          .solenos-companion-home .companion-shell { gap: 8px; }
+          .solenos-companion-home .companion-feature-introduction { align-items: flex-start; padding: 9px 10px; }
+          .solenos-companion-home .feature-introduction-help { display: none; }
+          .solenos-companion-home .feature-introduction h1 { font-size: 14px; }
+          .solenos-companion-home .feature-introduction-copy > p { font-size: 11px; }
+          .solenos-companion-home .feature-introduction-action { min-height: 40px; padding: 7px 9px; }
+          .solenos-companion-home .companion-shell { gap: 8px; }
           .solenos-companion-home .companion-conversation { border-radius: 13px; }
         }
         @media (max-height: 560px) {
