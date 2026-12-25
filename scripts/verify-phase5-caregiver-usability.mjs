@@ -97,6 +97,7 @@ for (const state of ["loading", "error", "forbidden", "unavailable", "saving", "
 }
 requireText(designSystem, /@media \(max-width: 640px\)[\s\S]*feature-introduction/, "Feature orientation must have a mobile layout");
 requireText(designSystem, /feature-introduction-action:focus-visible/, "Primary action must have a visible keyboard focus state");
+requireText(designSystem, /:where\(#documents-upload-actions, #appointment-workspace, #prepare-handoff-heading, #followups-needs-attention, #care-reminder-form, #settings-panel, #companion-message-input\):focus/, "The destination must retain a visible focus indicator after primary-action navigation");
 requireText(feature.companion, /flex-direction: column/, "Companion orientation must stack above the conversation instead of stealing horizontal workspace");
 requireText(feature.reminders, /kind="saving"/, "Reminder writes must show an in-progress state");
 requireText(feature.reminders, /kind="success"/, "Reminder writes must show a confirmed-success state");
