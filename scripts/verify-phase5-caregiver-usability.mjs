@@ -55,6 +55,9 @@ requireText(read("src/components/accessibility/GlobalDisplayPreferences.tsx"), /
 requireText(introduction, /useId\(\)/, "Feature headings must use unique accessible IDs");
 requireText(introduction, /aria-labelledby=\{titleId\}/, "Feature introduction must associate its heading semantically");
 requireText(contextualHelp, /<details[\s\S]*<summary>/, "Contextual help must use native disclosure semantics");
+requireText(feature.documents, /ContextualHelp/, "Documents must explain extraction and review at the point of need");
+requireText(appointmentWorkflow, /ContextualHelp/, "Appointments must explain the visit stages at the point of need");
+requireText(handoffWorkflow, /ContextualHelp/, "Handoffs must explain draft review and explicit sharing at the point of need");
 for (const state of ["loading", "error", "forbidden", "unavailable", "saving", "success", "partial", "offline", "stale"]) {
   requireText(recordState, new RegExp('"' + state + '"'), "Shared RecordState must distinguish " + state);
 }
