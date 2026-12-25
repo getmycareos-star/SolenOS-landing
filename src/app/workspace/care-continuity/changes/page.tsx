@@ -1,13 +1,26 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { ensureAnonymousSession } from "@/api/client";
 import { RecordState } from "@/components/ui/RecordState";
 import CareInformationQuestionNav from "@/components/mvp-workspace/CareInformationQuestionNav";
-import { PersonalBaselineMonitoringPanel } from "@/components/mvp-workspace/PersonalBaselineMonitoringPanel";
-import { BehaviouralIntelligencePanel } from "@/components/mvp-workspace/BehaviouralIntelligencePanel";
-import { ChangeIntelligencePanel } from "@/components/mvp-workspace/ChangeIntelligencePanel";
-import CareChangeHistoryPanel from "@/components/mvp-workspace/CareChangeHistoryPanel";
+const PersonalBaselineMonitoringPanel = dynamic(
+  () => import("@/components/mvp-workspace/PersonalBaselineMonitoringPanel").then((module) => module.PersonalBaselineMonitoringPanel),
+  { ssr: false, loading: () => <p role="status">Loading usual care patterns…</p> },
+);
+const BehaviouralIntelligencePanel = dynamic(
+  () => import("@/components/mvp-workspace/BehaviouralIntelligencePanel").then((module) => module.BehaviouralIntelligencePanel),
+  { ssr: false, loading: () => <p role="status">Loading care patterns over time…</p> },
+);
+const ChangeIntelligencePanel = dynamic(
+  () => import("@/components/mvp-workspace/ChangeIntelligencePanel").then((module) => module.ChangeIntelligencePanel),
+  { ssr: false, loading: () => <p role="status">Loading recorded care changes…</p> },
+);
+const CareChangeHistoryPanel = dynamic(
+  () => import("@/components/mvp-workspace/CareChangeHistoryPanel"),
+  { ssr: false, loading: () => <p role="status">Loading earlier comparisons…</p> },
+);
 
 export default function CareChangesPage() {
   const [personId, setPersonId] = useState("");
