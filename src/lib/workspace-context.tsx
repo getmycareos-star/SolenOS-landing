@@ -218,6 +218,7 @@ export function WorkspaceProvider({ children }: WorkspaceProviderProps) {
     const requestVersion = ++scopeRefreshVersionRef.current;
     setEntryReady(false);
     setRecordLoadError(null);
+    setHasCareHistory(false);
     setRuntime({ ...createEmptyUiRuntimeState(), decisionSurface: { activeCard: null } });
 
     try {
