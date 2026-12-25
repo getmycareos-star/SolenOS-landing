@@ -3959,9 +3959,21 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .solenos-chat-app .solenos-mobile-bottom-nav a {
-    font-size: calc(9px * var(--solenos-text-scale, 1));
+    font-size: calc(8px * var(--solenos-text-scale, 1));
     gap: 2px;
+    line-height: 1.05;
+    white-space: normal;
+    text-align: center;
   }
+  .solenos-chat-app .solenos-mobile-bottom-nav a > span {
+    display: block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+}
+.solenos-chat-app .solenos-chat-nav-expand[aria-expanded="true"] svg {
+  transform: rotate(180deg);
 }
 
 
