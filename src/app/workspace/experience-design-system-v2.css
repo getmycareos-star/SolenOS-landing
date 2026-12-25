@@ -4083,3 +4083,33 @@
   .solenos-chat-app .feature-introduction { flex-direction: column; }
   .solenos-chat-app .feature-introduction-action { max-width: none; width: 100%; }
 }
+
+
+/* Inline help is disclosed on demand and remains keyboard and screen-reader accessible. */
+.solenos-chat-app .contextual-help {
+  margin-top: 6px;
+  color: var(--sn-muted);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+.solenos-chat-app .contextual-help > summary {
+  width: fit-content;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--sn-forest);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.solenos-chat-app .contextual-help > summary:focus-visible {
+  outline: 2px solid var(--sn-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.solenos-chat-app .contextual-help-content {
+  max-width: 68ch;
+  padding: 7px 0 2px;
+}
+.solenos-chat-app .contextual-help-content p { margin: 0; }
