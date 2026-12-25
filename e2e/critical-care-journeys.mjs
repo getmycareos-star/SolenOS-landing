@@ -1259,7 +1259,7 @@ await record("01b mobile navigation leads to Care information and Needs attentio
   await page.getByRole("heading", { name: "Add an update", exact: true }).waitFor({ timeout: 20_000 });
   const mobileNav = page.locator(".solenos-mobile-bottom-nav");
   await mobileNav.waitFor({ state: "visible", timeout: 10_000 });
-  await mobileNav.getByRole("link", { name: "Care info", exact: true }).click();
+  await mobileNav.getByRole("link", { name: "Care information", exact: true }).click();
   await page.waitForURL("**/workspace/care-continuity", { timeout: 15_000 });
   await page.getByRole("heading", { name: "Living Care Record", exact: true }).waitFor({ timeout: 15_000 });
   const needsAttentionLink = page.getByRole("link", { name: "Follow-ups", exact: true });
