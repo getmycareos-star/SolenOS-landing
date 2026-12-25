@@ -204,6 +204,19 @@ async function verifyMobile(page) {
     dimensions.document <= dimensions.viewport + 2,
     `mobile horizontal overflow: ${JSON.stringify(dimensions)}`,
   );
+  if ((page.viewportSize()?.width ?? 0) <= 900) {
+    const bottomClearance = await page.evaluate(() => {
+      const main = document.getElementById("solenos-main-content");
+      const nav = document.querySelector(".solenos-mobile-bottom-nav");
+      return {
+        navHeight: nav?.getBoundingClientRect().height ?? 0,
+        mainPaddingBottom: main ? Number.parseFloat(getComputedStyle(main).paddingBottom) : 0,
+      };
+    });
+    assert.ok(bottomClearance.navHeight > 0, "mobile destinations remain visible");
+    assert.ok(bottomClearance.mainPaddingBottom >= bottomClearance.navHeight - 1,
+      `mobile content must have enough bottom clearance to scroll above the fixed destination bar: ${JSON.stringify(bottomClearance)}`);
+  }
 }
 
 async function record(name, work) {
