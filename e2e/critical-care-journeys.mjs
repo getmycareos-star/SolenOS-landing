@@ -1697,7 +1697,7 @@ await record("01c workspace links, browser back, More menu and account form vali
   await careInformationExpand.click();
   const careInformationLinks = navigation.locator("#solenos-care-information-subnav");
   await careInformationLinks.getByRole("link", { name: "Documents", exact: true }).waitFor({ state: "visible", timeout: 5_000 });
-  for (const label of ["Care history", "Documents", "Appointments", "Follow-ups", "Reminders", "Handoffs"]) {
+  for (const label of ["Living Care Record", "Care history", "Documents", "Appointments", "Follow-ups", "Reminders", "Handoffs"]) {
     await careInformationLinks.getByRole("link", { name: label, exact: true }).waitFor({ state: "visible", timeout: 5_000 });
   }
 
@@ -1707,8 +1707,8 @@ await record("01c workspace links, browser back, More menu and account form vali
   const documentsBreadcrumbs = await page.getByRole("navigation", { name: "Breadcrumb", exact: true }).innerText();
   assert.match(documentsBreadcrumbs, /Care information[\s\S]*Documents/,
     "Documents exposes its Today and Care information context in the breadcrumb trail");
-  const careInformationParent = navigation.locator('a[href="/workspace/care-continuity"]');
-  assert.equal(await careInformationParent.getAttribute("aria-current"), "page",
+  const careInformationParent = navigation.getByRole("button", { name: "Collapse Care information sections", exact: true });
+  assert.ok((await careInformationParent.getAttribute("class"))?.includes("is-active"),
     "Care information stays selected while a nested care destination is open");
 
   await page.getByRole("button", { name: "Open navigation", exact: true }).click();
