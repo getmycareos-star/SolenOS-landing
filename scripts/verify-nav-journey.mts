@@ -60,7 +60,7 @@ assert.match(navigationRegistry, /care: \[[\s\S]*?id: "home"[\s\S]*?id: "add-upd
 assert.match(navigationRegistry, /CARE_INFORMATION_NAVIGATION[\s\S]*?href: "\/workspace\/documents"[\s\S]*?label: "Documents"/, "Documents is nested under Care information");
 
 
-for (const label of ["Today", "Add an update", "Care information", "Living Care Record", "Documents", "Care Assistant", "Notifications", "More"]) {
+for (const label of ["Today", "Add an update", "Care information", "Care Record", "Documents", "Care Assistant", "Notifications", "More"]) {
   assert.ok(navigationRegistry.includes(`label: "${label}"`), `canonical navigation includes ${label}`);
 }
 assert.match(navigationRegistry, /CARE_INFORMATION_NAVIGATION[\s\S]*?href: "\/workspace\/open-loops"[\s\S]*?label: "Follow-ups"/, "Follow-ups is grouped with Care information");
