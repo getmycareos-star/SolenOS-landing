@@ -1892,6 +1892,7 @@ await record("01c workspace links, browser back, More menu and account form vali
   const appearanceTab = page.getByRole("tab", { name: /Appearance/ });
   await appearanceTab.click();
   await page.locator("#settings-appearance").waitFor({ state: "visible", timeout: 10_000 });
+  await page.locator("#settings-appearance").getByText("Where are these choices saved?", { exact: true }).click();
   assert.match(await page.locator("#settings-appearance").innerText(), /saved in this device/i,
     "Appearance must explain that theme and font preferences are device-local");
   await page.getByRole("link", { name: "Go to Display controls", exact: true }).click();
