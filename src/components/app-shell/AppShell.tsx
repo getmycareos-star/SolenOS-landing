@@ -435,7 +435,7 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
                     prefetch={false}
                     title={label}
                     aria-label={label}
-                    aria-current={pathname === href ? "page" : undefined}
+                    aria-current={pathname === href ? "page" : active(href) ? "location" : undefined}
                     className={"solenos-chat-nav-item" + (active(href) ? " is-active" : "")}
                     onMouseEnter={() => router.prefetch(href)}
                     onFocus={() => router.prefetch(href)}
