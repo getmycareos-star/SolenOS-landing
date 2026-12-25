@@ -3974,6 +3974,9 @@
     overflow-wrap: anywhere;
     text-align: center;
   }
+  .solenos-chat-app.is-sidebar-collapsed .solenos-chat-nav-subnav:not([hidden]) {
+    display: grid !important;
+  }
 }
 .solenos-chat-app .solenos-chat-nav-expand[aria-expanded="true"] svg {
   transform: rotate(180deg);
