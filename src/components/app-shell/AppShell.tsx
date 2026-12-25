@@ -484,7 +484,8 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
                         aria-expanded={careInformationExpanded}
                         aria-controls="solenos-care-information-subnav"
                         onClick={() => {
-                          if (sidebarCollapsed) {
+                          const compactDesktopSidebar = sidebarCollapsed && !window.matchMedia("(max-width: 900px)").matches;
+                          if (compactDesktopSidebar) {
                             setSidebarCollapsed(false);
                             try { window.localStorage.setItem("solenos_sidebar_collapsed", "0"); } catch { /* Optional preference only. */ }
                             setCareInformationExpanded(true);
