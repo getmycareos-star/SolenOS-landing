@@ -119,7 +119,16 @@ export function CareRecordOverview() {
         read_only?: boolean;
       };
       if (!isCurrentScope()) return;
-      if (response.person_id !== personId || !Array.isArray(response.items)) {
+      if (response.person_id !== personId) {
+        setItems([]);
+        setChanges([]);
+        hasLoadedRef.current = false;
+        setHasLoaded(false);
+        loadedPersonIdRef.current = null;
+        loadedCaregiverIdRef.current = null;
+        throw new Error("The saved care information could not be verified for this session.");
+      }
+      if (!Array.isArray(response.items)) {
         throw new Error("The saved care information could not be verified for this session.");
       }
       setItems(response.items);
@@ -160,6 +169,16 @@ export function CareRecordOverview() {
         : "We couldn’t load your saved care information. Please try again.");
     } finally {
       if (requestSequence === requestSequenceRef.current) {
+        if (!isCurrentScope()) {
+          setItems([]);
+          setChanges([]);
+          hasLoadedRef.current = false;
+          setHasLoaded(false);
+          loadedPersonIdRef.current = null;
+          loadedCaregiverIdRef.current = null;
+          setError(null);
+          setHistoryNote(null);
+        }
         setHistoryLoading(false);
         setLoading(false);
         setRefreshing(false);
@@ -186,7 +205,10 @@ export function CareRecordOverview() {
       void load();
     };
     window.addEventListener("personIdChanged", refreshAfterScopeChange);
-    return () => window.removeEventListener("personIdChanged", refreshAfterScopeChange);
+    return () => {
+      window.removeEventListener("personIdChanged", refreshAfterScopeChange);
+      requestSequenceRef.current += 1;
+    };
   }, [load]);
 
   return (
