@@ -97,7 +97,7 @@
 .solenos-chat-app .solenos-chat-nav-heading {
   margin-bottom: 7px;
   color: #8b968d;
-  font-size: calc(9px * var(--solenos-text-scale, 1));
+  font-size: calc(11px * var(--solenos-text-scale, 1));
   letter-spacing: .15em;
 }
 .solenos-chat-app .solenos-chat-nav-group { gap: 3px; }
