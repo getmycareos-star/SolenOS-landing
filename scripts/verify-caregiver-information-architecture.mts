@@ -254,6 +254,7 @@ assert.ok(careInformation.indexOf("<LCRCurrentUnderstanding />") < careInformati
 assert.ok(currentUnderstanding.includes('caregiver_reported: "Reported"') && currentUnderstanding.includes('inferred: "Suggested by saved information"') && currentUnderstanding.includes('uncertain: "Not yet clear"'), "the current care picture uses plain-language information states");
 assert.ok(currentUnderstanding.includes("reported_by_label?: string | null") && currentUnderstanding.includes("item.reported_by_label"), "a named reporter is shown when the saved record provides one");
 assert.ok(currentUnderstanding.includes("caregiverSafeAssistantText(observation.observer_label)"), "a named observer is shown instead of hiding their identity behind another-caregiver wording");
+assert.ok(currentUnderstanding.includes("observer_caregiver_id?: string | null") && currentUnderstanding.includes("First noticed by:"), "the LCR shows the observer separately from the original reporter and recorder");
 for (const [state, label] of [
   ["reported: \"Reported\"", "reported information is labelled plainly"],
   ["verified: \"Confirmed by another saved source\"", "checked information is not described as an unsupported medical conclusion"],
