@@ -114,6 +114,7 @@ assert.match(workspaceExperienceStyles, /\.solenos-mobile-bottom-nav[\s\S]*?grid
 assert.match(workspaceExperienceStyles, /solenos-mobile-bottom-nav[\s\S]*?safe-area-inset-bottom/, "the mobile destination bar respects the device safe area");
 assert.doesNotMatch(workspaceExperienceStyles + workspaceStyles, /solenos-first-visit-mode[^}]*solenos-mobile-bottom-nav[^}]*display:\s*none|solenos-first-visit-mode[^}]*solenos-chat-topbar[^}]*display:\s*none/, "first-use orientation keeps primary navigation, notifications and settings available");
 assert.match(workspaceExperienceStyles, /solenos-chat-nav-subnav\[hidden\]/, "collapsed Care information links are removed from layout");
+assert.match(workspaceExperienceStyles, /is-sidebar-collapsed \.solenos-chat-nav-subnav[\s\S]*?display:\s*none/, "the compact sidebar hides nested labels until the caregiver expands it");
 
 
 console.log("✓ one canonical navigation registry drives every workspace navigation group");
