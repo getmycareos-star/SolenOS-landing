@@ -56,6 +56,7 @@ requireText(feature.settings, /actionHref="#settings-panel"/, "Settings action m
 requireText(feature.settings, /Personal.*Notifications.*Access.*Privacy & help/s, "Settings must explain its everyday preference categories");
 requireText(feature.settings, /id="settings-appearance"/, "Settings must explain the Appearance category");
 requireText(browserJourneys, /00b seven feature introductions lead to their real primary workflows on mobile/, "Phase 5 must be exercised in a real mobile browser journey");
+requireText(browserJourneys, /api\/v1\/care-continuity\/situation-understanding/, "Open Loops failure acceptance must fail both the follow-up list and its assessment source");
 requireText(browserJourneys, /dataset\.solenosTheme = "dark"/, "Feature journeys must be checked in dark theme");
 requireText(browserJourneys, /setProperty\("--solenos-text-scale", "1\.25"\)/, "Feature journeys must be checked with enlarged text");
 requireText(browserJourneys, /page\.keyboard\.press\("Enter"\)/, "Feature primary actions must be operable by keyboard");
