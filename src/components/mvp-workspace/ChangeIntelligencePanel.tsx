@@ -731,10 +731,17 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
                         const excerpt = typeof item.source_excerpt === "string"
                           ? item.source_excerpt
                           : typeof item.source_text_excerpt === "string" ? item.source_text_excerpt : "";
-                        const reportedBy = typeof item.reported_by === "string"
+                        const reportedBy = typeof item.reported_by === "string" && item.reported_by.trim()
                           ? item.reported_by
-                          : typeof provenance.reported_by_label === "string" ? provenance.reported_by_label : "";
-                        const firstNoticedBy = typeof provenance.observer_label === "string" ? provenance.observer_label : "";
+                          : typeof provenance.reported_by_label === "string" && provenance.reported_by_label.trim()
+                            ? provenance.reported_by_label
+                            : typeof provenance.reported_by_caregiver_id === "string" ? "Caregiver identity recorded" : "";
+                        const firstNoticedBy = typeof provenance.observer_label === "string" && provenance.observer_label.trim()
+                          ? provenance.observer_label
+                          : typeof provenance.observer_caregiver_id === "string" ? "Caregiver identity recorded" : "";
+                        const savedBy = typeof provenance.recorded_by_label === "string" && provenance.recorded_by_label.trim()
+                          ? provenance.recorded_by_label
+                          : typeof provenance.recorded_by_caregiver_id === "string" ? "Caregiver identity recorded" : "";
                         const occurredAt = typeof item.occurred_at === "string" ? item.occurred_at : "";
                         const sourceType = typeof item.record_type === "string" ? item.record_type : String(item.source_type ?? "care record");
                         return (
@@ -744,6 +751,7 @@ export function ChangeIntelligencePanel({ personId }: { personId: string }) {
                               {sourceType === "evidence" ? "Care note" : sourceType === "care_statement" ? "Care statement" : sourceType === "care_event" ? "Care update" : sourceType.replace(/_/g, " ")}
                               {reportedBy ? " · Reported by " + reportedBy : ""}
                               {firstNoticedBy ? " · First noticed by " + firstNoticedBy : ""}
+                              {savedBy ? " · Saved by " + savedBy : ""}
                               {occurredAt && !Number.isNaN(new Date(occurredAt).getTime()) ? " · " + new Date(occurredAt).toLocaleString() : ""}
                             </p>
                             {item.eligible === false ? <p className="text-sm">This record is no longer used to support the current finding.</p> : null}
