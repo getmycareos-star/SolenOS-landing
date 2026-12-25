@@ -54,6 +54,9 @@ assert.match(appShell, /solenos-chat-nav-subnav[\s\S]*?aria-label="Care informat
 assert.match(appShell, /solenos-mobile-bottom-nav[\s\S]*?href="\/workspace\/companion"/, "mobile bottom navigation includes the Ask destination");
 assert.match(appShell, /solenos-mobile-bottom-nav[\s\S]*?href="\/workspace\/daily-care"/, "Add an update is a persistent mobile destination rather than a floating control");
 assert.match(appShell, /href="\/workspace\/notifications"[^>]*className=\{`solenos-notification-shortcut/, "Notifications is directly reachable from the workspace header");
+assert.match(appShell, /solenos-settings-shortcut[\s\S]*?href="\/workspace\/settings"/, "Settings is directly reachable from every workspace route");
+assert.match(appShell, /solenos-chat-nav-support[\s\S]*?WORKSPACE_NAVIGATION\.support\.map/, "Care Assistant is separated from the three primary care destinations");
+assert.match(navigationRegistry, /care: \[[\s\S]*?id: "home"[\s\S]*?id: "add-update"[\s\S]*?id: "care-information"[\s\S]*?\],\s*support:/, "the primary care navigation contains exactly Today, Add an update and Care information");
 assert.match(navigationRegistry, /CARE_INFORMATION_NAVIGATION[\s\S]*?href: "\/workspace\/documents"[\s\S]*?label: "Documents"/, "Documents is nested under Care information");
 
 
@@ -101,7 +104,7 @@ assert.match(styles, /@media \(max-width: 760px\)[\s\S]*?translateX\(-105%\)/,
   "mobile navigation remains a closed drawer until requested");
 assert.match(styles, /\.solenos-chat-nav-item\s*\{[^}]*min-height:\s*48px/s,
   "navigation links have comfortable touch targets");
-assert.match(workspaceExperienceStyles, /\.solenos-mobile-bottom-nav[\s\S]*?grid-template-columns:\s*repeat\(5/, "mobile navigation exposes four stable destinations");
+assert.match(workspaceExperienceStyles, /\.solenos-mobile-bottom-nav[\s\S]*?grid-template-columns:\s*repeat\(5/, "mobile navigation exposes five stable destinations");
 assert.match(workspaceExperienceStyles, /solenos-mobile-bottom-nav[\s\S]*?safe-area-inset-bottom/, "the mobile destination bar respects the device safe area");
 assert.doesNotMatch(workspaceExperienceStyles + workspaceStyles, /solenos-first-visit-mode[^}]*solenos-mobile-bottom-nav[^}]*display:\s*none|solenos-first-visit-mode[^}]*solenos-chat-topbar[^}]*display:\s*none/, "first-use orientation keeps primary navigation, notifications and settings available");
 assert.match(workspaceExperienceStyles, /solenos-chat-nav-subnav\[hidden\]/, "collapsed Care information links are removed from layout");
