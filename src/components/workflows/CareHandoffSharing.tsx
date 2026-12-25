@@ -132,7 +132,7 @@ type DraftPayload = {
   warning: string;
 };
 type Recipient = { caregiver_id: string; name: string; relationship: string; can_receive_handoff: boolean };
-type AppointmentOption = { id: string; title: string; scheduled_at: string | null; provider?: string | null; healthcare_org?: string | null; status?: string | null };
+type AppointmentOption = { id: string; title: string; scheduled_at: string | null; provider?: string | null; healthcare_org?: string | null; status?: string | null; dependency_review_status?: "review_required" | "clear" | string };
 type InboxItem = {
   id: string; from_caregiver_id: string; from_caregiver_name: string;
   from_caregiver_relationship?: string | null; scope: string[]; status: string;
@@ -673,6 +673,10 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
       setPrepareError("Choose the saved appointment this briefing is for.");
       return;
     }
+    if (preparePurpose === "professional_appointment" && appointmentOptions.some(item => item.id === prepareAppointmentId && item.dependency_review_status === "review_required")) {
+      setPrepareError("This appointment was affected by a care correction. Review the updated appointment before preparing a summary.");
+      return;
+    }
     const measuredTask = beginProductUsageTask("handoffs", "handoff_action", { action: "prepare_draft", purpose: preparePurpose, ...usageVersionProperties });
     setPreparing(true);
     setPrepareError("");
@@ -979,14 +983,15 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
               }} style={field} disabled={preparing || loading || appointmentOptionsError || appointmentOptions.length === 0}>
                 <option value="">Choose an appointment</option>
                 {appointmentOptions.map(item => (
-                  <option key={item.id} value={item.id}>
-                    {(item.title || "Appointment") + " · " + formatDate(item.scheduled_at) + (item.provider ? " · " + item.provider : "")}
+                  <option key={item.id} value={item.id} disabled={item.dependency_review_status === "review_required"}>
+                    {(item.title || "Appointment") + " · " + formatDate(item.scheduled_at) + (item.provider ? " · " + item.provider : "") + (item.dependency_review_status === "review_required" ? " · Needs review after a care correction" : "")}
                   </option>
                 ))}
               </select>
               {appointmentOptionsError && <span role="alert" style={{ color: "#8a3d36" }}>We couldn't check saved appointments. Refresh before preparing an appointment briefing.</span>}
               {loading && appointmentOptions.length === 0 && <span style={{ color: "#667267" }}>Checking saved appointments…</span>}
               {!loading && !appointmentOptionsError && appointmentOptions.length === 0 && <span style={{ color: "#667267" }}>No saved appointments are available. Add the appointment to this Care Record before preparing its briefing.</span>}
+              {!loading && !appointmentOptionsError && appointmentOptions.some(item => item.dependency_review_status === "review_required") && <span role="status" style={{ color: "#765b2b" }}>Appointments affected by a care correction must be reviewed before they can be used in a summary.</span>}
             </label>
           )}
           <label style={{ display: "grid", gap: 5, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
