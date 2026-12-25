@@ -61,7 +61,7 @@ requireText(browserJourneys, /page\.keyboard\.press\("Enter"\)/, "Feature primar
 
 for (const [route, action, target, control] of [
   ["/workspace/documents", "Add a document", "documents-upload-actions", ".documents-upload-action"],
-  ["/workspace/appointments", "Prepare for an appointment", "appointment-workspace", ".appointment-primary"],
+  ["/workspace/appointments", "Prepare for an appointment", "appointment-workspace", ".appointment-primary[aria-expanded=true]"],
   ["/workspace/handoffs", "Prepare a care summary", "prepare-handoff-heading", "form button[type=button]"],
   ["/workspace/open-loops", "Review open matters", "followups-needs-attention", "#followups-needs-attention h2"],
   ["/workspace/reminders", "Add a reminder", "care-reminder-form", "#care-reminder-form button[type=submit]"],
