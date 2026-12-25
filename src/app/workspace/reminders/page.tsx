@@ -514,10 +514,11 @@ export default function CareRemindersPage() {
                     <span>Responsible caregiver</span>
                     <select
                       aria-label={`Responsible caregiver for ${caregiverSourceText(reminder.title) || "Care reminder"}`}
-                      value={reminder.assigned_to_caregiver_id || reminder.created_by_caregiver_id}
+                      value={reminder.assigned_to_caregiver_id || ""}
                       disabled={reminder.status !== "open" || busyId === reminder.id || reminderAssignableMembers.length === 0}
                       onChange={(event) => void reassignReminder(reminder, event.target.value)}
                     >
+                      {!reminder.assigned_to_caregiver_id ? <option value="" disabled>Not assigned</option> : null}
                       {reminderAssignableMembers.map((member) => (
                         <option key={member.caregiver_id} value={member.caregiver_id}>{member.name}</option>
                       ))}
