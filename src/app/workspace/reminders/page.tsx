@@ -7,6 +7,7 @@ import { ensureAnonymousSession, getJSON, patchJSON, postJSON } from "@/api/clie
 import { Button } from "@/components/ui/Button";
 import { RecordState } from "@/components/ui/RecordState";
 import { FeatureIntroduction } from "@/components/ui/FeatureIntroduction";
+import { ContextualHelp } from "@/components/ui/ContextualHelp";
 import { caregiverSourceText } from "@/lib/caregiver-language";
 
 type ReminderStatus = "open" | "completed" | "cancelled";
@@ -412,6 +413,9 @@ export default function CareRemindersPage() {
             maxLength={2000}
             placeholder="What should be checked or clarified?"
           />
+          <ContextualHelp label="What should I write here?">
+            <p>Add the reason for the reminder or what needs checking. This note stays with the reminder so another authorised caregiver can understand its context.</p>
+          </ContextualHelp>
         </label>
         {assignableMembersLoadState === "unavailable" ? <p role="alert">We couldn’t check which caregivers can take responsibility. Check your connection and try again before creating a reminder.</p> : assignableMembersLoadState === "available" && reminderAssignableMembers.length === 0 ? <p role="status">No active caregiver currently has permission to take responsibility for reminders. Update caregiver access before creating one.</p> : null}
         <Button type="submit" variant="primary" disabled={saving || !title.trim() || !dueAt || assignableMembersLoadState !== "available" || reminderAssignableMembers.length === 0}>
@@ -445,6 +449,7 @@ export default function CareRemindersPage() {
       {notice ? <p className="care-reminder-notice" role="status">{notice}</p> : null}
 
       <section className="care-reminders-list" aria-labelledby="care-reminders-list-title">
+        <ContextualHelp label="What happens when I snooze a reminder?"><p>Snoozing moves the due time one hour later. The reminder stays open; it is not marked complete. SolenOS shows in-app reminders here. Email alerts are not sent.</p></ContextualHelp>
         <div className="care-reminders-list-head">
           <div>
             <h2 id="care-reminders-list-title">Saved reminders</h2>
