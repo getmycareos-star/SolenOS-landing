@@ -61,5 +61,7 @@ requireText(designSystem, /feature-introduction-action:focus-visible/, "Primary 
 requireText(feature.companion, /flex-direction: column/, "Companion orientation must stack above the conversation instead of stealing horizontal workspace");
 requireText(feature.reminders, /kind="saving"/, "Reminder writes must show an in-progress state");
 requireText(feature.reminders, /kind="success"/, "Reminder writes must show a confirmed-success state");
+requireText(feature.reminders, /value={reminder.assigned_to_caregiver_id \|\| ""}/, "An unassigned reminder must not display its creator as the responsible caregiver");
+requireText(feature.reminders, /Not assigned/, "Reminders must show when no caregiver is assigned");
 
 console.log("PASS: Phase 5 caregiver orientation, workflow targets, evidence boundaries, operation states and responsive/accessibility contracts.");
