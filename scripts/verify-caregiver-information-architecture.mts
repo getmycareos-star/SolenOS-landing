@@ -172,7 +172,7 @@ assert.ok(breadcrumbs.includes("CARE_INFORMATION_NAVIGATION"), "breadcrumbs shar
 for (const [source, expected, label] of [
   [home, "<h1>Today</h1>", "Today"],
   [addUpdate, "<h1>Add an update</h1>", "Add an update"],
-  [careInformation, "<h1>Living Care Record</h1>", "Living Care Record"],
+  [careInformation, "<h1>Care Record</h1>", "Care Record"],
   [appointments, "<h1>Appointments</h1>", "Appointments"],
   [reminders, "<h1>Reminders</h1>", "Reminders"],
   [handoffs, '<h1 id="care-handoffs-title">Handoffs</h1>', "Handoffs"],
