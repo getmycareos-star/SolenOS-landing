@@ -244,13 +244,13 @@ await record("00b seven feature introductions lead to their real primary workflo
   assert.equal(consent.status, 200, JSON.stringify(consent.payload));
 
   const journeys = [
-    { path: "/workspace/documents", heading: "Documents", action: "Add a document", target: "documents-upload-actions" },
-    { path: "/workspace/appointments", heading: "Appointments", action: "Prepare for an appointment", target: "appointment-workspace" },
-    { path: "/workspace/handoffs", heading: "Handoffs", action: "Prepare a care summary", target: "prepare-handoff-heading" },
-    { path: "/workspace/open-loops", heading: "Things that still need attention", action: "Review open matters", target: "followups-needs-attention" },
-    { path: "/workspace/reminders", heading: "Reminders", action: "Add a reminder", target: "care-reminder-form" },
-    { path: "/workspace/companion", heading: "Care Assistant", action: "Ask a question", target: "companion-message-input" },
-    { path: "/workspace/settings", heading: "Settings", action: "Change a preference", target: "settings-panel" },
+    { path: "/workspace/documents", heading: "Documents", action: "Add a document", target: "documents-upload-actions", control: ".documents-upload-action" },
+    { path: "/workspace/appointments", heading: "Appointments", action: "Prepare for an appointment", target: "appointment-workspace", control: ".appointment-primary" },
+    { path: "/workspace/handoffs", heading: "Handoffs", action: "Prepare a care summary", target: "prepare-handoff-heading", control: "form button[type=button]" },
+    { path: "/workspace/open-loops", heading: "Things that still need attention", action: "Review open matters", target: "followups-needs-attention", control: "#followups-needs-attention h2" },
+    { path: "/workspace/reminders", heading: "Reminders", action: "Add a reminder", target: "care-reminder-form", control: "#care-reminder-form button[type=submit]" },
+    { path: "/workspace/companion", heading: "Care Assistant", action: "Ask a question", target: "companion-message-input", control: "#companion-message-input" },
+    { path: "/workspace/settings", heading: "Settings", action: "Change a preference", target: "settings-panel", control: "#settings-panel [role=tab]" },
   ];
 
   for (const journey of journeys) {
@@ -268,6 +268,7 @@ await record("00b seven feature introductions lead to their real primary workflo
         journey.path + " primary action must point to its declared workflow");
       const destination = page.locator("#" + journey.target);
       await destination.waitFor({ state: "visible", timeout: 30_000 });
+      await page.locator(journey.control).first().waitFor({ state: "visible", timeout: 30_000 });
       await page.evaluate(() => {
         document.documentElement.dataset.solenosTheme = "dark";
         document.documentElement.style.setProperty("--solenos-text-scale", "1.25");
