@@ -88,7 +88,7 @@ function WorkspacePageInner() {
         <header className="lcr-header">
           <div>
             <p className="lcr-eyebrow">YOUR CARE RECORD</p>
-            <h1>Care information</h1>
+            <h1>Living Care Record</h1>
             <p className="lcr-intro">Find the current care picture, earlier events, documents and the care matters that still need attention.</p>
           </div>
           <div className="lcr-record-meta">
