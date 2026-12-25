@@ -31,6 +31,14 @@ function WorkspaceHomeInner() {
   }, [hasSinglePrompt, rawPrompt]);
   return (
     <div className="mobile-screen feature-page companion-route solenos-companion-home">
+      <FeatureIntroduction
+        className="companion-feature-introduction"
+        title="Care Assistant"
+        purpose="Ask questions about the care information your family has saved. See what is recorded, what is uncertain and what still needs checking."
+        actionLabel="Ask a question"
+        actionHref="#companion-message-input"
+        help={<p>Try: “What changed since the last appointment?”, “What questions remain unanswered?” or “What have we recorded about recent falls?”</p>}
+      />
       <Companion home initialPrompt={prompt} />
       <style jsx global>{`
         .solenos-companion-home {
@@ -42,6 +50,25 @@ function WorkspaceHomeInner() {
           padding: 14px clamp(10px, 2.2vw, 28px) 18px;
           overflow: hidden;
         }
+        .solenos-companion-home .companion-feature-introduction {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          width: min(100%, 920px);
+          margin: 0 auto 10px;
+          padding: 10px 14px;
+          border: 1px solid #dce5dc;
+          border-radius: 12px;
+          background: var(--theme-panel-bg, #fff);
+          color: var(--theme-field-fg, #26392c);
+        }
+        .solenos-companion-home .feature-introduction-copy { min-width: 0; }
+        .solenos-companion-home .feature-introduction h1 { margin: 0; font-size: 15px; line-height: 1.3; }
+        .solenos-companion-home .feature-introduction-copy > p { margin: 3px 0 0; font-size: 12px; line-height: 1.45; }
+        .solenos-companion-home .feature-introduction-help p { margin: 3px 0 0; color: var(--text-secondary); font-size: 11px; line-height: 1.4; }
+        .solenos-companion-home .feature-introduction-action { display: inline-flex; min-height: 42px; flex: 0 0 auto; align-items: center; justify-content: center; padding: 8px 12px; border-radius: 9px; background: var(--theme-action-bg, #294333); color: var(--theme-action-fg, #fff); font-size: 12px; font-weight: 700; text-decoration: none; }
+        .solenos-companion-home .feature-introduction-action:focus-visible { outline: 3px solid var(--theme-link, #527d58); outline-offset: 3px; }
         .solenos-companion-home .companion-shell {
           display: flex;
           flex: 1 1 auto;
