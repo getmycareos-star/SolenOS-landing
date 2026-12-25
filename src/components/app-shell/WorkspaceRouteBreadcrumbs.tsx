@@ -8,7 +8,7 @@ const items = [
   ...WORKSPACE_NAVIGATION.care.filter((item) => item.id !== "care-information"),
   ...WORKSPACE_NAVIGATION.support,
   ...WORKSPACE_NAVIGATION.settings,
-  ...PRIMARY_CARE_INFORMATION_NAVIGATION,
+  ...PRIMARY_CARE_INFORMATION_NAVIGATION.filter((item) => !["care-history", "follow-ups"].includes(item.id)),
   ...CARE_INFORMATION_NAVIGATION,
   ...WORKSPACE_SECONDARY_NAVIGATION,
 ];
