@@ -62,3 +62,12 @@ assert.match(inbox, /loadedScopeRef\.current !== scopeKey[\s\S]*?setResponsibili
   "handover requests from a previous person or caregiver must be cleared when the session changes");
 assert.match(inbox, /addEventListener\("personIdChanged", refreshForSessionChange\)/,
   "handover inbox must reload when the active care session changes");
+
+assert.match(source, /dependency_reassessment_status\?: "review_required"/,
+  "the handoff draft contract must carry correction-dependent review state");
+assert.match(source, /draft\.dependency_reassessment_status === "review_required"/,
+  "a corrected dependent draft must be blocked before the share request is sent");
+assert.match(source, /A care detail used in this summary was corrected[\s\S]*?Prepare a new summary from the updated Care Record before sharing it/,
+  "caregivers must be told plainly why a saved summary can no longer be shared");
+assert.match(source, /sourceFreshness\?\.status !== "current" \|\| draft\.dependency_reassessment_status === "review_required"/,
+  "the share control must remain disabled while correction-dependent review is pending");
