@@ -61,6 +61,7 @@ assert.match(appShell, /solenos-mobile-bottom-nav[\s\S]*?href="\/workspace\/comp
 assert.match(appShell, /solenos-mobile-bottom-nav[\s\S]*?href="\/workspace\/daily-care"/, "Add an update is a persistent mobile destination rather than a floating control");
 assert.match(appShell, /<span>Add an update<\/span>[\s\S]*?<span>Care information<\/span>[\s\S]*?<span>Care Assistant<\/span>/, "mobile navigation uses the same visible destination names as the desktop navigation");
 assert.match(workspaceExperienceStyles, /solenos-mobile-bottom-nav a > span[\s\S]*?overflow-wrap:\s*anywhere/, "long canonical mobile labels wrap instead of being clipped");
+assert.match(workspaceExperienceStyles, /font-size:\s*calc\(11px \* var\(--solenos-text-scale, 1\)\)/, "mobile destination labels retain a readable base size and respect caregiver text scaling");
 assert.match(appShell, /href="\/workspace\/notifications"[^>]*className=\{`solenos-notification-shortcut/, "Notifications is directly reachable from the workspace header");
 assert.match(appShell, /href="\/workspace\/settings"[\s\S]*?solenos-settings-shortcut/, "Settings is directly reachable from every workspace route");
 assert.match(appShell, /aria-current=\{pathname === href \? "page" : id === "more" && active\(href\) \? "location" : undefined\}/, "More is announced as the current location when one of its child settings pages is open");
