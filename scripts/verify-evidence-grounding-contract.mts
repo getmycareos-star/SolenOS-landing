@@ -264,6 +264,16 @@ assert(companionPanel.includes("This answer is about SolenOS, not the person's C
 const companionSafety = fs.readFileSync(path.join(process.cwd(), "src/lib/companion-safety.ts"), "utf8");
 assert(companionPanel.includes("shouldShowCompanionCoverage(msg.response_mode, coverage.status)"), "Companion coverage rendering must use the shared response-mode policy");
 assert(companionSafety.includes("responseMode !== 'deterministic_product_identity'"), "product identity answers must not display a claim that care records were checked");
+
+const detailedAppointmentWorkspace = fs.readFileSync(path.join(process.cwd(), "src/components/workflows/DetailedAppointmentWorkspace.tsx"), "utf8");
+const handoffSharing = fs.readFileSync(path.join(process.cwd(), "src/components/workflows/CareHandoffSharing.tsx"), "utf8");
+const qwenAssist = fs.readFileSync(path.join(process.cwd(), "src/components/qwen/QwenAssistPanel.tsx"), "utf8");
+assert(appointmentWorkspace.includes("independence_conflict") && appointmentWorkspace.includes("Reports about the source disagree"), "appointment preparation must surface conflicting source reviews as requiring a check");
+assert(detailedAppointmentWorkspace.includes("independence_conflict") && detailedAppointmentWorkspace.includes("Reports about the source disagree"), "detailed appointment preparation must not collapse conflicting source reviews into unknown");
+assert(handoffSharing.includes("independence_conflict") && handoffSharing.includes("Reports about the source disagree"), "care handoffs must preserve conflicting source-review status");
+assert(qwenAssist.includes("source_independence_status === \"independence_conflict\"") && qwenAssist.includes("not being counted as independent until checked"), "Companion assistance must fail closed on conflicting source reviews");
+console.log("PASS: conflicting source-independence reviews remain visible and are never presented as independent across caregiver workflows.");
+
 console.log("PASS: Companion identity responses are clearly separated from care-record evidence in the caregiver UI.");
 
 
