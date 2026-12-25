@@ -290,7 +290,7 @@ assert.ok(reminders.includes('href="/workspace/care-continuity"'), "Reminders re
 assert.ok(reminders.includes('addEventListener("personIdChanged", refreshForSessionChange)') && reminders.includes("scopeSequenceRef.current += 1") && reminders.includes("setReminders([])"), "Reminders clears previous-recipient data and reloads on an active care-record change");
 assert.ok(reminders.includes("isCurrentScope(requestPersonId, requestCaregiverId, requestScopeSequence)"), "reminder writes and feedback remain bound to the initiating caregiver and care recipient");
 
-assert.ok(home.includes('href="/workspace/care-continuity"') && home.includes("View care information"), "Today links to Care information using the canonical destination name");
+assert.ok(home.includes('href="/workspace/care-continuity"') && home.includes("View all care information"), "Today links to Care information using the canonical destination name");
 assert.ok(!more.includes("HistoryDrawer") && !more.includes("Recent care history"), "More does not duplicate core care browsing");
 assert.ok(addUpdate.includes('href="/workspace/documents"'), "document upload remains discoverable from Add an update");
 assert.ok(addUpdate.includes("Upload a medical document"), "medical document upload is a visible Add an update action");
