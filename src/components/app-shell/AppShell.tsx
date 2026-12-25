@@ -4,7 +4,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Bell, FileText, Home, Menu, MessageCircle, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Settings, X } from "lucide-react";
+import { Bell, ChevronDown, FileText, Home, Menu, MessageCircle, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Settings, X } from "lucide-react";
 import { CARE_INFORMATION_NAVIGATION, WORKSPACE_NAVIGATION, WORKSPACE_SECONDARY_NAVIGATION } from "@/lib/workspace-navigation";
 import { SolenosWordmark } from "@/components/brand";
 const ShareCareSummaryPanel = dynamic(() => import("@/components/mvp-workspace/share/ShareCareSummaryPanel").then((module) => module.ShareCareSummaryPanel), { ssr: false });
@@ -77,6 +77,11 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
   const recordDetailsReturnFocusRef = useRef<HTMLElement | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [unreadNotificationCount, setUnreadNotificationCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    const isCareInformationRoute = pathname === "/workspace/care-continuity" || CARE_INFORMATION_NAVIGATION.some((item) => pathname === item.href || pathname.startsWith(item.href + "/"));
+    setCareInformationExpanded(isCareInformationRoute);
+  }, [pathname]);
 
   useEffect(() => {
     let active = true;
@@ -428,20 +433,19 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
               {WORKSPACE_NAVIGATION.care.map(({ id, href, label, description, icon: Icon }) => {
                 const isCareInformation = id === "care-information";
                 const link = isCareInformation ? (
-                  <button
+                  <Link
                     key={id}
-                    type="button"
+                    href={href}
+                    prefetch={false}
                     title={label}
-                    aria-label={careInformationExpanded ? "Collapse Care information sections" : "Expand Care information sections"}
-                    aria-expanded={careInformationExpanded}
-                    aria-controls="solenos-care-information-subnav"
-                    className={`solenos-chat-nav-item${active(href) ? " is-active" : ""}`}
+                    aria-label={label}
+                    aria-current={pathname === href ? "page" : undefined}
+                    className={"solenos-chat-nav-item" + (active(href) ? " is-active" : "")}
+                    onMouseEnter={() => router.prefetch(href)}
+                    onFocus={() => router.prefetch(href)}
                     onClick={() => {
-                      if (sidebarCollapsed) {
-                        setSidebarCollapsed(false);
-                        try { window.localStorage.setItem("solenos_sidebar_collapsed", "0"); } catch { /* Optional preference only. */ }
-                      }
-                      setCareInformationExpanded((expanded) => !expanded);
+                      try { performance.mark("solenos.workspace.navigation-click"); } catch { /* Optional instrumentation. */ }
+                      setSidebarOpen(false);
                     }}
                   >
                     <span className="solenos-chat-nav-icon"><Icon size={19} strokeWidth={1.8} /></span>
@@ -449,7 +453,7 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
                       <span className="solenos-chat-nav-label">{label}</span>
                       <span className="solenos-chat-nav-description">{description}</span>
                     </span>
-                  </button>
+                  </Link>
                 ) : (
                   <Link
                     key={id}
@@ -474,7 +478,26 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
                 if (id !== "care-information") return link;
                 return (
                   <div className="solenos-chat-nav-nested-group" key={id}>
-                    <div className="solenos-chat-nav-parent-row">{link}</div>
+                    <div className="solenos-chat-nav-parent-row">
+                      {link}
+                      <button
+                        type="button"
+                        className="solenos-chat-nav-expand"
+                        title={careInformationExpanded ? "Collapse Care information sections" : "Expand Care information sections"}
+                        aria-label={careInformationExpanded ? "Collapse Care information sections" : "Expand Care information sections"}
+                        aria-expanded={careInformationExpanded}
+                        aria-controls="solenos-care-information-subnav"
+                        onClick={() => {
+                          if (sidebarCollapsed) {
+                            setSidebarCollapsed(false);
+                            try { window.localStorage.setItem("solenos_sidebar_collapsed", "0"); } catch { /* Optional preference only. */ }
+                          }
+                          setCareInformationExpanded((expanded) => !expanded);
+                        }}
+                      >
+                        <ChevronDown size={16} aria-hidden="true" />
+                      </button>
+                    </div>
                     <div id="solenos-care-information-subnav" className="solenos-chat-nav-subnav" role="group" aria-label="Care information sections" hidden={!careInformationExpanded}>
                       {CARE_INFORMATION_NAVIGATION.map((child) => {
                         const ChildIcon = child.icon;
@@ -633,13 +656,13 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
             <Home size={19} aria-hidden="true" /><span>Today</span>
           </Link>
           <Link href="/workspace/daily-care" aria-label="Add an update" aria-current={active("/workspace/daily-care") ? "page" : undefined} className={active("/workspace/daily-care") ? "is-active" : ""}>
-            <Plus size={19} aria-hidden="true" /><span>Add update</span>
+            <Plus size={19} aria-hidden="true" /><span>Add an update</span>
           </Link>
           <Link href="/workspace/care-continuity" aria-label="Care information" aria-current={active("/workspace/care-continuity") ? "page" : undefined} className={active("/workspace/care-continuity") ? "is-active" : ""}>
-            <FileText size={19} aria-hidden="true" /><span>Care info</span>
+            <FileText size={19} aria-hidden="true" /><span>Care information</span>
           </Link>
           <Link href="/workspace/companion" aria-label="Care Assistant" aria-current={active("/workspace/companion") ? "page" : undefined} className={active("/workspace/companion") ? "is-active" : ""}>
-            <MessageCircle size={19} aria-hidden="true" /><span>Assistant</span>
+            <MessageCircle size={19} aria-hidden="true" /><span>Care Assistant</span>
           </Link>
           <Link href="/workspace/more" aria-current={active("/workspace/more") ? "page" : undefined} className={active("/workspace/more") ? "is-active" : ""}>
             <MoreHorizontal size={19} aria-hidden="true" /><span>More</span>
