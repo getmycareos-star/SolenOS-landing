@@ -58,5 +58,8 @@ for (const state of ["loading", "error", "forbidden", "unavailable", "saving", "
 }
 requireText(designSystem, /@media \(max-width: 640px\)[\s\S]*feature-introduction/, "Feature orientation must have a mobile layout");
 requireText(designSystem, /feature-introduction-action:focus-visible/, "Primary action must have a visible keyboard focus state");
+requireText(feature.companion, /flex-direction: column/, "Companion orientation must stack above the conversation instead of stealing horizontal workspace");
+requireText(feature.reminders, /kind="saving"/, "Reminder writes must show an in-progress state");
+requireText(feature.reminders, /kind="success"/, "Reminder writes must show a confirmed-success state");
 
 console.log("PASS: Phase 5 caregiver orientation, workflow targets, evidence boundaries, operation states and responsive/accessibility contracts.");
