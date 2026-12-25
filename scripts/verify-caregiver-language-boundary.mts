@@ -823,7 +823,7 @@ assert.match(followUps, /Why this needs attention/);
 assert.match(followUps, /Information that is missing, unclear or does not match/);
 assert.match(timeline, /return to your Care Record/);
 assert.match(statusCareDelta, /Compare with saved care information/);
-assert.match(workspaceHome, /View care information/);
+assert.match(workspaceHome, /View all care information/);
 assert.match(workspaceHome, /Add a care update/);
 assert.doesNotMatch(workspaceHome, /AI Companion/);
 assert.doesNotMatch(companion, /SolenOS Companion|AI Companion|Send a message to Companion|Companion is responding/);
