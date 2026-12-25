@@ -960,7 +960,7 @@ export default function EvidenceReviewPanel(props?: { personId?: string; evidenc
             {item.negated !== null && item.negated !== undefined && <div>Was this reported as not happening? {item.negated ? 'yes' : 'no'}</div>}
             {item.hedge_marker && <div>Words that show the report may be uncertain: {item.hedge_marker}</div>}
             {item.ambiguity_note && <div>What still needs clarification: {item.ambiguity_note}</div>}
-            {item.observer_label && <div>First noticed by: {item.observer_label}{item.observation_method ? ` · ${reviewStatusLabel(item.observation_method)}` : ''}</div>}
+            {(item.observer_label || item.observer_caregiver_id) && <div>First noticed by: {caregiverSafeAssistantText(item.observer_label) || (item.observer_caregiver_id ? "Caregiver identity recorded" : "Not recorded")}{item.observation_method ? ` · ${reviewStatusLabel(item.observation_method)}` : ""}</div>}
             <small style={{ fontSize: "calc(14px * var(--solenos-text-scale, 1))" }}>Happened: {item.occurred_at ? new Date(item.occurred_at).toLocaleString() : 'Not recorded'}</small>
             {item.observed_at && <small style={{ fontSize: "calc(14px * var(--solenos-text-scale, 1))" }}>Observed: {new Date(item.observed_at).toLocaleString()}</small>}
             <small style={{ fontSize: "calc(14px * var(--solenos-text-scale, 1))" }}>Reported: {item.reported_at ? new Date(item.reported_at).toLocaleString() : 'Not recorded'}</small>
