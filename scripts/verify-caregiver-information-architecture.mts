@@ -127,7 +127,7 @@ for (const [route, file] of routes) {
   assert.ok(fs.existsSync(path.join(root, file)), `${route} resolves to an existing page`);
 }
 
-for (const label of ["Today", "Add an update", "Care information", "Documents", "Care Assistant", "Notifications", "More"]) {
+for (const label of ["Today", "Add an update", "Care information", "Living Care Record", "Documents", "Care Assistant", "Notifications", "More"]) {
   assert.ok(navigation.includes(`label: "${label}"`), `${label} has a canonical navigation label`);
 }
 for (const [route, label] of [
