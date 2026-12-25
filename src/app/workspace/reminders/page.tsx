@@ -413,10 +413,10 @@ export default function CareRemindersPage() {
             maxLength={2000}
             placeholder="What should be checked or clarified?"
           />
-          <ContextualHelp label="What should I write here?">
-            <p>Add the reason for the reminder or what needs checking. This note stays with the reminder so another authorised caregiver can understand its context.</p>
-          </ContextualHelp>
         </label>
+        <ContextualHelp label="What should I write here?">
+          <p>Add the reason for the reminder or what needs checking. This note stays with the reminder so another authorised caregiver can understand its context.</p>
+        </ContextualHelp>
         {assignableMembersLoadState === "unavailable" ? <p role="alert">We couldn’t check which caregivers can take responsibility. Check your connection and try again before creating a reminder.</p> : assignableMembersLoadState === "available" && reminderAssignableMembers.length === 0 ? <p role="status">No active caregiver currently has permission to take responsibility for reminders. Update caregiver access before creating one.</p> : null}
         <Button type="submit" variant="primary" disabled={saving || !title.trim() || !dueAt || assignableMembersLoadState !== "available" || reminderAssignableMembers.length === 0}>
           {saving ? "Saving…" : "Save reminder"}
