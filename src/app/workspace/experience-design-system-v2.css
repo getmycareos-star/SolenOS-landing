@@ -4136,3 +4136,15 @@
   border-color: var(--sn-sage-strong);
   background: var(--sn-surface-soft);
 }
+
+
+/* Keep primary actions readable when the forest token becomes light in dark mode. */
+:root[data-solenos-theme="dark"] .solenos-chat-app .feature-introduction-action,
+:root[data-solenos-theme="dark"] .solenos-chat-app .solenos-chat-main .documents-upload-actions > button:first-of-type {
+  color: #18251b;
+}
+:root[data-solenos-theme="dark"] .solenos-chat-app .feature-introduction-action:hover {
+  background: #b6cbb6;
+  border-color: #b6cbb6;
+  color: #18251b;
+}
