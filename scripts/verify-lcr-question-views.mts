@@ -39,6 +39,8 @@ assert.match(historyView, /recorded_at/);
 assert.match(historyView, /<dt>Reported by<\/dt>/);
 assert.match(historyView, /<dt>Added by<\/dt>/);
 assert.match(historyView, /event\.reported_by_caregiver_id/);
+assert.match(historyView, /lcrFields\.reported_by_label/);
+assert.doesNotMatch(historyView, /lcrFields\.original_author/);
 assert.match(historyView, /event\.created_by_caregiver_id/);
 assert.match(historyView, /Document uploaded by/);
 assert.match(historyView, /event\.uploaded_by_caregiver_id/);
