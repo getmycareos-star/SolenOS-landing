@@ -302,6 +302,13 @@ await record("00b seven feature introductions lead to their real primary workflo
         body: JSON.stringify({ detail: "Controlled Phase 5 unavailable-state test" }),
       }),
     );
+    await failedOpenLoops.page.route("**/api/v1/care-continuity/situation-understanding**", (route) =>
+      route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({ detail: "Controlled Phase 5 assessment unavailable-state test" }),
+      }),
+    );
     await failedOpenLoops.page.reload({ waitUntil: "domcontentloaded" });
     await failedOpenLoops.page.getByRole("heading", { name: "Saved care information is unavailable", exact: true })
       .waitFor({ state: "visible", timeout: 30_000 });
