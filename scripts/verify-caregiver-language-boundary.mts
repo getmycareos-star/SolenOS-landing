@@ -339,12 +339,18 @@ const cognitiveWorkspace = read("../src/components/mvp-workspace/CognitiveWorksp
 const structuredDailyCapture = read("../src/components/workflows/StructuredDailyCapture.tsx");
 const captureAnalysisReview = read("../src/components/workflows/CaptureAnalysisReview.tsx");
 const evidenceReview = read("../src/components/EvidenceReviewPanel.tsx");
+const safetyIncident = read("../src/components/mvp-workspace/SafetyIncidentPanel.tsx");
 assert.match(evidenceReview, /caregiverReadableCaptureText\(item\.detail\)/,
   "historical snapshots must preserve readable original source wording");
 assert.match(evidenceReview, /item\.detailTruncated/,
   "historical source excerpts must disclose when their display is truncated");
 assert.match(evidenceReview, /Showing the first 500 characters of this saved detail/,
   "caregivers must be told when a historical source excerpt is partial");
+assert.match(evidenceReview, /First noticed by: \{item\.observer_label\}/, "evidence review identifies the observer without calling them the person who shared the record");
+assert.match(dementiaProfile, /First noticed by /, "dementia care profile identifies the observer separately from the reporter");
+assert.doesNotMatch(dementiaProfile, /Reported by " \+ candidate\.observer_label/, "observer identity must not be presented as reporter identity");
+assert.match(safetyIncident, /Reported by: \{reportedByName\} · First noticed by: \{observerName\} · Saved by: \{recorderName\}/, "safety history keeps reporter, observer and recorder distinct");
+assert.doesNotMatch(safetyIncident, /const reporterId = record\.observer_caregiver_id/, "safety history must not substitute the observer for the reporter");
 const earlyAccessConsent = read("../src/components/public/EarlyAccessConsentForm.tsx");
 const community = read("../src/components/workflows/Community.tsx");
 const caregiverHandoverInbox = read("../src/components/mvp-workspace/CaregiverHandoverInbox.tsx");
