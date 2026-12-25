@@ -3042,7 +3042,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
           <div>
             <h3 id="lcr-attention-now-heading">What needs attention</h3>
             <p>Only items that may need your attention appear here. This is not a diagnosis or medical advice.</p>
-            <Link href="/workspace/open-loops" className="lcr-text-action">See needs attention <span aria-hidden="true">→</span></Link>
+            <Link href="/workspace/open-loops" className="lcr-text-action">See Follow-ups <span aria-hidden="true">→</span></Link>
           </div>
         </div>
         {sourceFreshness?.reassessment_recommended && (
@@ -3274,7 +3274,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
 
             <div className="lcr-current-fact" aria-labelledby="lcr-attention-watch-heading">
               <h4 id="lcr-attention-watch-heading">Changes to watch</h4>
-              <p>These are changes or things that are still unclear in the saved care history. They are not automatically tasks. You can see items that need follow-up on the Needs attention page.</p>
+              <p>These are changes or things that are still unclear in the saved care history. They are not automatically tasks. You can review outstanding items on the Follow-ups page.</p>
               <Link href="/workspace/open-loops" className="lcr-text-action">See needs attention <span aria-hidden="true">→</span></Link>
               {(changesError || patternsError) && <RecordState kind="error" title="Some care changes could not be loaded" description="This view may be incomplete. Your saved information remains visible." onAction={() => void load(true)} />}
               {watchChanges.length === 0 && watchUncertainties.length === 0 && watchPriorityCandidates.length === 0 && watchMissingInformation.length === 0 && watchOpenLoops.length === 0 && activeWatchPatterns.length === 0 && baselineItems.length === 0 && pendingBaselineReviewItems.length === 0 ? (
