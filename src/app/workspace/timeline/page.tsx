@@ -154,7 +154,9 @@ function mapHistoryRecord(value: unknown, personId: string): CareEvent | null {
     recorded_by_caregiver_id: typeof row.recorded_by_caregiver_id === "string"
       ? row.recorded_by_caregiver_id
       : typeof row.created_by_caregiver_id === "string" ? row.created_by_caregiver_id : null,
-    uploaded_by_caregiver_id: typeof row.uploaded_by_caregiver_id === "string" ? row.uploaded_by_caregiver_id : null,
+    uploaded_by_caregiver_id: typeof row.uploaded_by_caregiver_id === "string"
+      ? row.uploaded_by_caregiver_id
+      : typeof lcrFields.uploaded_by_caregiver_id === "string" ? lcrFields.uploaded_by_caregiver_id : null,
     source_type: sourceType,
     source_label: typeof row.source_label === "string" ? row.source_label : null,
     reported_by_label: [
@@ -163,7 +165,9 @@ function mapHistoryRecord(value: unknown, personId: string): CareEvent | null {
       lcrFields.reported_by_label,
       lcrFields.observer_label,
     ].find((value): value is string => typeof value === "string" && value.trim().length > 0) ?? null,
-    reported_by_caregiver_id: typeof row.reported_by_caregiver_id === "string" ? row.reported_by_caregiver_id : null,
+    reported_by_caregiver_id: typeof row.reported_by_caregiver_id === "string"
+      ? row.reported_by_caregiver_id
+      : typeof lcrFields.reported_by_caregiver_id === "string" ? lcrFields.reported_by_caregiver_id : null,
     target_type: typeof row.target_type === "string" ? row.target_type : null,
     target_id: typeof row.target_id === "string" ? row.target_id : null,
     original_text: originalText,
