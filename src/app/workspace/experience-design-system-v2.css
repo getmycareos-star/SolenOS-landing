@@ -3963,3 +3963,24 @@
     gap: 2px;
   }
 }
+
+
+/* Shared operation states remain visually distinct without changing workflow data. */
+.solenos-chat-app .record-state--saving,
+.solenos-chat-app .record-state--success,
+.solenos-chat-app .record-state--partial,
+.solenos-chat-app .record-state--stale {
+  border-color: var(--sn-line);
+  background: var(--sn-surface-soft);
+  color: var(--sn-ink);
+}
+.solenos-chat-app .record-state--success {
+  border-inline-start: 4px solid #668b69;
+}
+.solenos-chat-app .record-state--partial,
+.solenos-chat-app .record-state--stale {
+  border-style: dashed;
+}
+.solenos-chat-app .record-state--saving[aria-busy="true"] .record-state-title::after {
+  content: "…";
+}
