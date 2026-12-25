@@ -8,6 +8,7 @@ import { caregiverFieldLabel, caregiverInformationAreaLabel, caregiverInformatio
 import { CalendarDays, ShieldCheck } from 'lucide-react'
 import { extractAttachedDocument } from '@/components/mvp-workspace/capture/extract-attached'
 import AppointmentCoveragePanel from '@/components/workflows/AppointmentCoveragePanel'
+import { ContextualHelp } from '@/components/ui/ContextualHelp'
 
 type Stage = 'prepare' | 'during' | 'after'
 type LinkedCalendarEvent = { id: string; title: string; is_removed?: boolean; removed_at?: string | null; status?: string; timezone?: string | null; understanding_status?: string; caregiver_note?: string | null; start?: { dateTime?: string; date?: string; timeZone?: string }; end?: { dateTime?: string; date?: string; timeZone?: string }; location?: string; source: string; verification: string; schedule_mismatch?: boolean; last_successful_sync_at?: string | null; sync_status?: string }
@@ -1177,6 +1178,9 @@ export default function AppointmentWorkspace() {
             <button key={key} type="button" className={stage === key ? 'is-active' : ''} aria-pressed={stage === key} onClick={() => setStage(key)}>{label}</button>
           ))}
         </nav>
+        <ContextualHelp label="Do I need to complete every stage?">
+          <p>No. Use Before to prepare, During to capture what happened and After to save notes or follow-up questions. You can leave fields empty and return later. Your notes remain your reports; this view does not change the Care Record without your approval.</p>
+        </ContextualHelp>
 
         {loading && <p className="guided-muted" role="status">Preparing your appointment view…</p>}
 
