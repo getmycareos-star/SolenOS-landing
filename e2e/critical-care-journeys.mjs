@@ -1747,6 +1747,8 @@ await record("01c workspace links, browser back, More menu and account form vali
   const careInformationParent = navigation.locator('a[href="/workspace/care-continuity"]');
   assert.ok((await careInformationParent.getAttribute("class"))?.includes("is-active"),
     "Care information stays selected while a nested care destination is open");
+  assert.equal(await careInformationParent.getAttribute("aria-current"), "location",
+    "the parent navigation item is announced as the current location, not the current page");
 
   await page.getByRole("button", { name: "Open navigation", exact: true }).click();
   await page.waitForFunction(() => document.querySelector(".solenos-chat-sidebar-host")?.classList.contains("is-sidebar-open"));
