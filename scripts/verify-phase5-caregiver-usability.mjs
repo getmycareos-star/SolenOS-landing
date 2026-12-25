@@ -102,6 +102,19 @@ requireText(handoffWorkflow, /aria-busy=\{loading \|\| preparing \|\| busy\}/, "
 requireText(feature.openLoops, /id="followups-needs-attention"[^>]*aria-busy=\{loading \|\| Boolean\(busyId\)\}/, "Open Loops loading and update activity must be exposed to assistive technology");
 requireText(feature.reminders, /id="care-reminder-form"[^>]*aria-busy=\{saving\}/, "Reminder creation activity must be exposed to assistive technology");
 requireText(companionWorkflow, /aria-busy=\{loading \|\| loadingOlderMessages \|\| loadingConversationHistory\}/, "Companion response and history loading activity must be exposed to assistive technology");
+for (const [name, source] of [
+  ["Documents", feature.documents],
+  ["Appointments", appointmentWorkflow],
+  ["Handoffs", handoffWorkflow],
+  ["Open Loops", feature.openLoops],
+  ["Reminders", feature.reminders],
+  ["Companion", companionWorkflow],
+  ["Settings", feature.settings],
+]) {
+  requireText(source, /role="alert"/, name + " must announce blocking failures to assistive technology");
+  requireText(source, /role="status"/, name + " must announce non-blocking progress or confirmation to assistive technology");
+}
+
 
 requireText(designSystem, /@media \(max-width: 640px\)[\s\S]*feature-introduction/, "Feature orientation must have a mobile layout");
 requireText(designSystem, /feature-introduction-action:focus-visible/, "Primary action must have a visible keyboard focus state");
