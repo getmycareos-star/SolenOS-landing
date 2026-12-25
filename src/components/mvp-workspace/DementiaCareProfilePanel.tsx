@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ensureAnonymousSession, getJSON, patchJSON, postJSON } from "@/api/client";
+import { caregiverSafeGeneratedText } from "@/lib/caregiver-language";
 
 type ProfileStatus = "known" | "unknown" | "not_applicable" | "uncertain" | "needs_clarification" | "conflicting" | "missing";
 type ProfileField = {
