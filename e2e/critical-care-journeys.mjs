@@ -3680,8 +3680,8 @@ await record("Care history opens the original caregiver report and its source de
     "the history detail must explain why the server timestamp is shown only as the saved time");
   assert.match(sourceDetails, /Reported by\s+Sister/,
     "the history detail must preserve the named original reporter");
-  assert.match(sourceDetails, /Added by\s+Caregiver identity recorded/,
-    "the history detail must identify the caregiver who saved the update separately");
+  assert.match(sourceDetails, /Added by\s+You/,
+    "the history detail must identify the signed-in caregiver who saved the update separately");
   assert.match(sourceDetails, /Related notes or documents\s+1 saved item/,
     "the history detail must show its linked source record");
 
