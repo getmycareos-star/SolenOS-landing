@@ -1680,14 +1680,14 @@ export default function AppointmentWorkspace() {
             {pendingDocumentEvidenceId && <div className="guided-actions"><span className="guided-muted">Saved file: {caregiverSourceText(pendingDocumentName) || 'Document'}</span><button type="button" className="guided-secondary" disabled={documentBusy} onClick={() => void retryDocumentLink()}>Try adding the saved document again</button></div>}
             {attachedEvidenceIds.length > 0 && <p className="guided-footnote">{attachedEvidenceIds.length} document {attachedEvidenceIds.length === 1 ? 'is' : 'items are'} linked to this appointment.</p>}
           </details>
+          {record?.source_freshness?.status === 'stale' && <p className="guided-muted" role="status" aria-live="polite">A change to the Care Record or linked appointment may affect these notes. Keep them as history and review the newer information before relying on them.</p>}
+          {record?.source_freshness?.status === 'unknown' && <p className="guided-muted" role="status" aria-live="polite">We could not confirm whether these notes still reflect the latest information. Treat them as history until you review the current Care Record.</p>}
           <div className="guided-actions">
             <button className="guided-primary" type="button" onClick={() => void saveNote()} disabled={saving}>{saving ? 'Saving…' : 'Save what I remember'}</button>
             <button className="guided-secondary" type="button" onClick={() => record && void refreshOutcome(record.id)} disabled={!record}>Refresh appointment information</button>
           </div>
           {outcome?.status === 'ready_for_review' && <div className="guided-outcome" aria-live="polite">
             <h5>Information to check</h5>
-            {record?.source_freshness?.status === 'stale' && <p className="guided-muted" role="status">These notes are from before a later change to the Care Record or linked appointment. Keep them as history and check the newer information before relying on them.</p>}
-            {record?.source_freshness?.status === 'unknown' && <p className="guided-muted" role="status">We could not confirm whether these notes still reflect the latest information. Treat them as history until you review the current Care Record.</p>}
             {Object.entries(outcome.sections).filter(([, items]) => items.length).map(([key, items]) => <section key={key}><h6>Appointment details</h6>{items.map((item, index) => <p key={key + index}>{caregiverSourceText(item.text) || "Saved appointment information"}<small>{caregiverInformationLabel(item.epistemic_status) || 'Recorded information'} · {item.source_type === 'document' ? 'Document' : item.source_type === 'professional' ? 'Care professional' : 'Caregiver report'}</small></p>)}</section>)}
             {outcome.healthcare_interaction && <section className="guided-healthcare-outcome" aria-label="Recorded healthcare interaction">
               <h6>Healthcare interaction</h6>
