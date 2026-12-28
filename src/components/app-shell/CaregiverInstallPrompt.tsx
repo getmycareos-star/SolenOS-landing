@@ -18,7 +18,6 @@ type Props = {
 const DISMISS_KEY = "solenos_install_prompt_dismissed_at";
 const INSTALLED_KEY = "solenos_app_installed";
 const DISMISS_COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000;
-const CAREGIVER_IMAGE_URL = "/images/hero-caregiving-fallback.svg";
 
 export function CaregiverInstallPrompt({ promptEvent, onPromptConsumed }: Props) {
   const [isOpen, setIsOpen] = useState(false);
@@ -173,10 +172,6 @@ export function CaregiverInstallPrompt({ promptEvent, onPromptConsumed }: Props)
           <X size={19} aria-hidden="true" />
         </button>
 
-        <div className={styles.imagePanel}>
-          <img src={CAREGIVER_IMAGE_URL} alt="A family caregiver sitting beside an older relative at home." loading="eager" decoding="async" />
-        </div>
-
         <div className={styles.content}>
           <div className={styles.brand} aria-label="solenos">
             <LivingArchiveMark size="sm" className={styles.brandMark} />
@@ -193,7 +188,7 @@ export function CaregiverInstallPrompt({ promptEvent, onPromptConsumed }: Props)
             conversations and things that still need attention. SolenOS helps you:
           </p>
 
-          <ul className={styles.questions} aria-label="What solenos helps you understand">
+          <ul className={styles.questions} aria-label="What SolenOS helps you understand">
             <li>What's happening?</li>
             <li>What changed?</li>
             <li>What deserves attention?</li>
