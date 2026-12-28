@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 type ThemePreference = "light" | "dark" | "system";
-type TextScale = "100" | "125";
+type TextScale = "100" | "125" | "150" | "200";
 type Preferences = { theme: ThemePreference; scale: TextScale };
 
 const STORAGE_KEY = "solenos_display_preferences_v1";
@@ -14,7 +14,7 @@ function validPreferences(value: unknown): Preferences {
   const candidate = value as Partial<{ theme: unknown; scale: unknown }>;
   const scale: TextScale =
     candidate.scale === "125" || candidate.scale === "150" || candidate.scale === "200"
-      ? "125"
+      ? candidate.scale
       : "100";
   return {
     theme:
@@ -142,10 +142,10 @@ export function GlobalDisplayPreferences() {
           </fieldset>
           <fieldset>
             <legend>Font size</legend>
-            {(["100", "125"] as const).map((scale) => (
+            {(["100", "125", "150", "200"] as const).map((scale) => (
               <label key={scale}>
                 <input type="radio" name="solenos-text-scale" value={scale} checked={prefs.scale === scale} onChange={() => update({ scale })} />
-                {scale === "100" ? "Default" : "Large"}
+                {scale === "100" ? "Default (100%)" : `${scale}%`}
               </label>
             ))}
           </fieldset>
