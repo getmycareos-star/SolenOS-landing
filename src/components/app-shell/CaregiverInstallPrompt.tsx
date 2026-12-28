@@ -18,8 +18,7 @@ type Props = {
 const DISMISS_KEY = "solenos_install_prompt_dismissed_at";
 const INSTALLED_KEY = "solenos_app_installed";
 const DISMISS_COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000;
-const CAREGIVER_IMAGE_URL =
-  "https://images.openai.com/static-rsc-4/oU_DRuy4ZbEqI7rUfUMKSIeZdF5Mo9z23FYr3qGfLA_7pn31cAeBPHzTFHWbtRgW050Dz1uQoWaX1_8kxm65BHlbxee56DCCszqPz5v50DGSH9LGDLW_gHYwJhgqz5WUiyMZsUQQ_nwqc_mZA2mxPtyCG_0-ImsB8pXFTFaQq9xvXRwRYiCx2kRF2xQUukHV?purpose=fullsize";
+const CAREGIVER_IMAGE_URL = "/images/hero-caregiving-fallback.svg";
 
 export function CaregiverInstallPrompt({ promptEvent, onPromptConsumed }: Props) {
   const [isOpen, setIsOpen] = useState(false);
@@ -145,7 +144,7 @@ export function CaregiverInstallPrompt({ promptEvent, onPromptConsumed }: Props)
       setIsOpen(false);
       onPromptConsumed();
     } catch {
-      setInstallMessage("Your browser couldn't open the install window. You can use its menu to install solenos.");
+      setInstallMessage("Your browser couldn't open the install window. You can use its menu to install SolenOS.");
       onPromptConsumed();
     } finally {
       setIsInstalling(false);
@@ -175,7 +174,7 @@ export function CaregiverInstallPrompt({ promptEvent, onPromptConsumed }: Props)
         </button>
 
         <div className={styles.imagePanel}>
-          <img src={CAREGIVER_IMAGE_URL} alt="" loading="eager" decoding="async" />
+          <img src={CAREGIVER_IMAGE_URL} alt="A family caregiver sitting beside an older relative at home." loading="eager" decoding="async" />
         </div>
 
         <div className={styles.content}>
@@ -186,11 +185,12 @@ export function CaregiverInstallPrompt({ promptEvent, onPromptConsumed }: Props)
 
           <p className={styles.eyebrow}>FOR FAMILY CAREGIVERS</p>
           <h2 id="solenos-caregiver-install-title">
-            You care for someone you love. You shouldn't have to keep every detail in your head.
+            Caring for someone you love is a lot to carry. You don't have to keep it all in your head.
           </h2>
 
-          <p className={styles.questionLead}>
-            What's happening? What changed? What deserves attention? What should I ask?
+          <p className={styles.description}>
+            So much can happen between appointments. It's easy to lose track of the little changes, important
+            conversations and things that still need attention. SolenOS helps you:
           </p>
 
           <ul className={styles.questions} aria-label="What solenos helps you understand">
@@ -201,9 +201,8 @@ export function CaregiverInstallPrompt({ promptEvent, onPromptConsumed }: Props)
           </ul>
 
           <p id="solenos-caregiver-install-description" className={styles.description}>
-            solenos brings daily care updates, important details and documents together. It helps you understand
-            what's happening, see changes over time, keep track of concerns and prepare questions for the people
-            involved in care.
+            Bring daily updates, care history, documents and important details together in one place. Be more
+            informed, feel less overwhelmed and stay connected to their care journey.
           </p>
 
           {installMessage && <p className={styles.installMessage} role="status">{installMessage}</p>}
@@ -216,7 +215,7 @@ export function CaregiverInstallPrompt({ promptEvent, onPromptConsumed }: Props)
               onClick={() => void install()}
               disabled={isInstalling}
             >
-              {isInstalling ? "Opening install…" : "Install solenos"}
+              {isInstalling ? "Opening install…" : "Install SolenOS"}
             </button>
             <button type="button" className={styles.laterButton} onClick={dismiss}>
               Maybe later
