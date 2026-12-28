@@ -84,10 +84,12 @@ export function TaskAdaptiveNavigation({
       return true;
     };
     const onFocusIn = (event: Event) => {
+      lastKnownUrl = window.location.href;
       const target = event.target;
       if (isFormControl(target) && !dirtyControls.has(target)) originals.set(target, valueOf(target));
     };
     const onEdit = (event: Event) => {
+      lastKnownUrl = window.location.href;
       const target = event.target;
       if (!isFormControl(target)) return;
       const initial = originals.get(target);
