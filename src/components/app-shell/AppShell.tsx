@@ -33,6 +33,13 @@ type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
+function isCareInformationPath(pathname: string | null): boolean {
+  return pathname === "/workspace/care-continuity" || [...CARE_INFORMATION_NAVIGATION, ...PRIMARY_CARE_INFORMATION_NAVIGATION].some((item) => {
+    const route = item.href.split("#")[0];
+    return pathname === route || pathname.startsWith(route + "/");
+  });
+}
+
 const LOCAL_WORKSPACE_KEYS = [
   // Current and legacy browser identity credentials. Deleting this workspace
   // must revoke the token and remove every local identifier and expiry value.
@@ -67,7 +74,7 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [careInformationExpanded, setCareInformationExpanded] = useState(false);
+  const [careInformationExpanded, setCareInformationExpanded] = useState(() => isCareInformationPath(pathname));
   const [isPinned, setIsPinned] = useState(false);
   const [isArchived, setIsArchived] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
@@ -79,8 +86,7 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
   const [unreadNotificationCount, setUnreadNotificationCount] = useState<number | null>(null);
 
   useEffect(() => {
-    const isCareInformationRoute = pathname === "/workspace/care-continuity" || [...CARE_INFORMATION_NAVIGATION, ...PRIMARY_CARE_INFORMATION_NAVIGATION].some((item) => { const route = item.href.split("#")[0]; return pathname === route || pathname.startsWith(route + "/"); });
-    setCareInformationExpanded(isCareInformationRoute);
+    setCareInformationExpanded(isCareInformationPath(pathname));
   }, [pathname]);
 
   useEffect(() => {
