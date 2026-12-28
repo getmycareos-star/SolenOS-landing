@@ -12,7 +12,7 @@ import { ContextualHelp } from "@/components/ui/ContextualHelp";
 import { readTaskAdaptiveContext, updateTaskAdaptiveContext } from "@/lib/task-adaptive/context";
 
 type HandoffDraftPurpose = "family_transition" | "return_to_care" | "professional_appointment" | "hospital_discharge" | "period_summary";
-type HandoffWindowDays = "7" | "14" | "30" | "60" | "90";
+type HandoffWindowDays = "7" | "30" | "60" | "90" | "120" | "240" | "365";
 
 type DraftItem = {
   source_type: string;
@@ -1055,10 +1055,12 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
               setPrepareError("");
             }} style={field} disabled={preparing}>
               <option value="7">Past 7 days</option>
-              <option value="14">Past 14 days</option>
               <option value="30">Past 30 days</option>
               <option value="60">Past 60 days</option>
               <option value="90">Past 90 days</option>
+              <option value="120">Past 120 days</option>
+              <option value="240">Past 240 days</option>
+              <option value="365">Past 365 days</option>
             </select>
           </label>
           {prepareAudience === "professional" && <p style={{ margin: 0, fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5 }}>We have not confirmed this person's identity or professional role. You can review this draft privately, but you cannot share it with a healthcare professional yet.</p>}
