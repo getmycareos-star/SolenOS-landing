@@ -34,8 +34,8 @@ export function readTaskAdaptiveContext(): TaskAdaptiveContext {
     if (parsed.handoffPrepareAudience === "family" || parsed.handoffPrepareAudience === "professional") result.handoffPrepareAudience = parsed.handoffPrepareAudience;
     if (parsed.handoffPrepareWindowDays === "7" || parsed.handoffPrepareWindowDays === "30" || parsed.handoffPrepareWindowDays === "60" || parsed.handoffPrepareWindowDays === "90" || parsed.handoffPrepareWindowDays === "120" || parsed.handoffPrepareWindowDays === "240" || parsed.handoffPrepareWindowDays === "365") result.handoffPrepareWindowDays = parsed.handoffPrepareWindowDays;
     if (parsed.handoffPrepareWindowMode === "rolling" || parsed.handoffPrepareWindowMode === "fixed") result.handoffPrepareWindowMode = parsed.handoffPrepareWindowMode;
-    if (typeof parsed.handoffPrepareWindowStart === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(parsed.handoffPrepareWindowStart)) result.handoffPrepareWindowStart = parsed.handoffPrepareWindowStart;
-    if (typeof parsed.handoffPrepareWindowEnd === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(parsed.handoffPrepareWindowEnd)) result.handoffPrepareWindowEnd = parsed.handoffPrepareWindowEnd;
+    if (typeof parsed.handoffPrepareWindowStart === "string" && /^\d{4}-\d{2}-\d{2}$/.test(parsed.handoffPrepareWindowStart)) result.handoffPrepareWindowStart = parsed.handoffPrepareWindowStart;
+    if (typeof parsed.handoffPrepareWindowEnd === "string" && /^\d{4}-\d{2}-\d{2}$/.test(parsed.handoffPrepareWindowEnd)) result.handoffPrepareWindowEnd = parsed.handoffPrepareWindowEnd;
     if (typeof parsed.handoffPrepareAppointmentId === "string" && /^[A-Za-z0-9_-]{1,160}$/.test(parsed.handoffPrepareAppointmentId)) result.handoffPrepareAppointmentId = parsed.handoffPrepareAppointmentId;
     if (result.handoffPrepareAudience === "professional" && (!result.handoffPreparePurpose || result.handoffPreparePurpose === "family_transition" || result.handoffPreparePurpose === "return_to_care")) result.handoffPreparePurpose = "professional_appointment";
     return result;
