@@ -619,23 +619,26 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
         placeholder="For example: Slept poorly last night and seemed more unsettled this morning."
         disabled={saving || pendingLocal}
         style={{ width: "100%", minHeight: 104, padding: 12, border: "1px solid var(--theme-panel-border)", borderRadius: 10, background: "var(--theme-field-bg)", color: "var(--theme-field-fg)", font: "inherit", resize: "vertical" }} />
-      <div style={{ display: "grid", gap: 6 }}>
-        <label htmlFor="natural-daily-update-reporter" style={{ fontWeight: 650 }}>Who originally noticed or reported this?</label>
-        <select id="natural-daily-update-reporter" value={reporterKind} onChange={(event) => { setReporterKind(event.target.value as typeof reporterKind); setReporterLabel(""); setRequestKey(null); }} disabled={saving || pendingLocal}
-          style={{ width: "100%", minHeight: 42, padding: 9, border: "1px solid var(--theme-panel-border)", borderRadius: 9, background: "var(--theme-field-bg)", color: "var(--theme-field-fg)", font: "inherit" }}>
-          <option value="unsure">I’m not sure / I’m passing this on</option>
-          <option value="self">I noticed this myself</option>
-          <option value="family_member">Another family member</option>
-          <option value="healthcare_professional">A healthcare professional</option>
-          <option value="other">Someone else</option>
-        </select>
-        {reporterKind !== "self" && reporterKind !== "unsure" && (
-          <input aria-label="Reporter name or description (optional)" value={reporterLabel} onChange={(event) => { setReporterLabel(event.target.value.slice(0, 120)); setRequestKey(null); }}
-            maxLength={120} placeholder="Name or description (optional)" disabled={saving || pendingLocal}
-            style={{ width: "100%", minHeight: 42, padding: 9, border: "1px solid var(--theme-panel-border)", borderRadius: 9, background: "var(--theme-field-bg)", color: "var(--theme-field-fg)", font: "inherit" }} />
-        )}
-        <p style={{ margin: 0, color: "var(--theme-panel-muted)", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>The person saving this update is recorded separately from the person who first noticed or reported it.</p>
-      </div>
+      <details className="natural-daily-update-reporter-details">
+        <summary>Add who first noticed or reported this (optional)</summary>
+        <div style={{ display: "grid", gap: 6, paddingTop: 8 }}>
+          <label htmlFor="natural-daily-update-reporter" style={{ fontWeight: 650 }}>Who originally noticed or reported this?</label>
+          <select id="natural-daily-update-reporter" value={reporterKind} onChange={(event) => { setReporterKind(event.target.value as typeof reporterKind); setReporterLabel(""); setRequestKey(null); }} disabled={saving || pendingLocal}
+            style={{ width: "100%", minHeight: 42, padding: 9, border: "1px solid var(--theme-panel-border)", borderRadius: 9, background: "var(--theme-field-bg)", color: "var(--theme-field-fg)", font: "inherit" }}>
+            <option value="unsure">I’m not sure / I’m passing this on</option>
+            <option value="self">I noticed this myself</option>
+            <option value="family_member">Another family member</option>
+            <option value="healthcare_professional">A healthcare professional</option>
+            <option value="other">Someone else</option>
+          </select>
+          {reporterKind !== "self" && reporterKind !== "unsure" && (
+            <input aria-label="Reporter name or description (optional)" value={reporterLabel} onChange={(event) => { setReporterLabel(event.target.value.slice(0, 120)); setRequestKey(null); }}
+              maxLength={120} placeholder="Name or description (optional)" disabled={saving || pendingLocal}
+              style={{ width: "100%", minHeight: 42, padding: 9, border: "1px solid var(--theme-panel-border)", borderRadius: 9, background: "var(--theme-field-bg)", color: "var(--theme-field-fg)", font: "inherit" }} />
+          )}
+          <p style={{ margin: 0, color: "var(--theme-panel-muted)", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>The person saving this update is recorded separately from the person who first noticed or reported it.</p>
+        </div>
+      </details>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
         <span style={{ color: "var(--theme-panel-muted)", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Your original wording is kept in the care history.</span>
         <button type="button" onClick={() => void saveUpdate()} disabled={saving || !report.trim()}
