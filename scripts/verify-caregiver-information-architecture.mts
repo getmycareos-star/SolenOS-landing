@@ -129,7 +129,7 @@ for (const [route, file] of routes) {
   assert.ok(fs.existsSync(path.join(root, file)), `${route} resolves to an existing page`);
 }
 
-for (const label of ["Today", "Add an update", "Care information", "Living Care Record", "Documents", "Care Assistant", "Notifications", "More"]) {
+for (const label of ["Today", "Add an update", "Care information", "What do we know?", "Documents", "Care Assistant", "Notifications", "More"]) {
   assert.ok(navigation.includes(`label: "${label}"`), `${label} has a canonical navigation label`);
 }
 for (const [route, label] of [
@@ -175,7 +175,7 @@ assert.ok(breadcrumbs.includes("CARE_INFORMATION_NAVIGATION"), "breadcrumbs shar
 for (const [source, expected, label] of [
   [home, "<h1>Today</h1>", "Today"],
   [addUpdate, "<h1>Add an update</h1>", "Add an update"],
-  [careInformation, "<h1>Living Care Record</h1>", "Living Care Record"],
+  [careInformation, "<h1>What do we know?</h1>", "What do we know?"],
   [appointments, 'title="Appointments"', "Appointments"],
   [reminders, 'title="Reminders"', "Reminders"],
   [handoffs, 'title="Handoffs"', "Handoffs"],
