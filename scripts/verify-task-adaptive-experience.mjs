@@ -41,9 +41,10 @@ assert.match(taskNavigation, /window\.confirm\("You have unsaved changes in this
 assert.match(taskNavigation, /dirtyControls\.size/);
 assert.match(taskNavigation, /onTaskChangesSaved/);
 assert.match(taskNavigation, /task === activeTask/);
+assert.match(taskNavigation, /CustomEvent<\{ task\?: string \}>/);
 assert.match(quickUpdatePage, /You have an unsaved care update/);
 assert.match(appointmentWorkflow, /CustomEvent\("taskChangesSaved", \{ detail: \{ task: "appointment" \} \}\)/);
-assert.match(handoffWorkflow, /taskChangesSaved/);
+assert.match(handoffWorkflow, /CustomEvent\("taskChangesSaved", \{ detail: \{ task: "handoff" \} \}\)/);
 const taskContext = read("src/lib/task-adaptive/context.ts");
 const appointmentWorkflowSource = read("src/components/workflows/AppointmentWorkspace.tsx");
 assert.match(taskContext, /task_context/);
