@@ -4,6 +4,10 @@ export type TaskAdaptiveContext = {
   evidenceOriginalsOpen?: boolean;
   appointmentStage?: "prepare" | "during" | "after";
   handoffDraftId?: string;
+  handoffPreparePurpose?: "family_transition" | "return_to_care" | "professional_appointment" | "hospital_discharge" | "period_summary";
+  handoffPrepareAudience?: "family" | "professional";
+  handoffPrepareWindowDays?: "7" | "14" | "30" | "60" | "90";
+  handoffPrepareAppointmentId?: string;
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === "object" && !Array.isArray(value));
@@ -23,6 +27,11 @@ export function readTaskAdaptiveContext(): TaskAdaptiveContext {
     if (typeof parsed.evidenceOriginalsOpen === "boolean") result.evidenceOriginalsOpen = parsed.evidenceOriginalsOpen;
     if (parsed.appointmentStage === "prepare" || parsed.appointmentStage === "during" || parsed.appointmentStage === "after") result.appointmentStage = parsed.appointmentStage;
     if (typeof parsed.handoffDraftId === "string" && /^[A-Za-z0-9_-]{1,160}$/.test(parsed.handoffDraftId)) result.handoffDraftId = parsed.handoffDraftId;
+    if (parsed.handoffPreparePurpose === "family_transition" || parsed.handoffPreparePurpose === "return_to_care" || parsed.handoffPreparePurpose === "professional_appointment" || parsed.handoffPreparePurpose === "hospital_discharge" || parsed.handoffPreparePurpose === "period_summary") result.handoffPreparePurpose = parsed.handoffPreparePurpose;
+    if (parsed.handoffPrepareAudience === "family" || parsed.handoffPrepareAudience === "professional") result.handoffPrepareAudience = parsed.handoffPrepareAudience;
+    if (parsed.handoffPrepareWindowDays === "7" || parsed.handoffPrepareWindowDays === "14" || parsed.handoffPrepareWindowDays === "30" || parsed.handoffPrepareWindowDays === "60" || parsed.handoffPrepareWindowDays === "90") result.handoffPrepareWindowDays = parsed.handoffPrepareWindowDays;
+    if (typeof parsed.handoffPrepareAppointmentId === "string" && /^[A-Za-z0-9_-]{1,160}$/.test(parsed.handoffPrepareAppointmentId)) result.handoffPrepareAppointmentId = parsed.handoffPrepareAppointmentId;
+    if (result.handoffPrepareAudience === "professional" && (result.handoffPreparePurpose === "family_transition" || result.handoffPreparePurpose === "return_to_care")) result.handoffPreparePurpose = "professional_appointment";
     return result;
   } catch { return {}; }
 }

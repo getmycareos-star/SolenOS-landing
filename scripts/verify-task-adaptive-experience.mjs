@@ -52,6 +52,8 @@ assert.match(taskContext, /task_context/);
 assert.match(taskContext, /raw\.length > 1200/);
 assert.match(taskContext, /quickUpdateMode === "update"/);
 assert.match(taskContext, /appointmentStage === "prepare"/);
+assert.match(taskContext, /handoffPreparePurpose === "family_transition"/);
+assert.match(taskContext, /handoffPrepareWindowDays === "90"/);
 assert.match(quickUpdate, /readTaskAdaptiveContext\(\)\.quickUpdateMode/);
 assert.match(quickUpdate, /updateTaskAdaptiveContext\(\{ quickUpdateMode: captureMode/);
 assert.match(evidence, /readTaskAdaptiveContext\(\)\.evidenceOriginalsOpen/);
@@ -70,6 +72,9 @@ assert.match(handoffWorkflowSource, /autoResumeAttemptRef\.current === resumeDra
 assert.match(handoffWorkflowSource, /draftsLoaded/);
 assert.match(handoffWorkflowSource, /savedDrafts\.some\(\(item\) => item\.draft_id === resumeDraftId\)/);
 assert.match(handoffWorkflowSource, /full\.draft_id === resumeDraftId/);
+assert.match(handoffWorkflowSource, /readTaskAdaptiveContext\(\)\.handoffPreparePurpose/);
+assert.match(handoffWorkflowSource, /updateTaskAdaptiveContext\(\{/);
+assert.match(handoffPage, /handoffPrepareAppointmentId: null/);
 assert.match(appointmentWorkflowSource, /initialTaskStage\.current = key/);
 assert.doesNotMatch(appointmentWorkflowSource, /setStage\(\x27prepare\x27\)/, "loading must not overwrite the caregiver\x27s explicitly selected appointment stage");
 assert.doesNotMatch(taskNavigation, /careRecordUpdated/, "unsaved edits clear only after a successful task write, not after a generic record refresh");

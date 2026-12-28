@@ -9,6 +9,7 @@ import Link from "next/link";
 import { caregiverReadableCaptureText, caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText, caregiverStatusLabel } from "@/lib/caregiver-language";
 import { RecordState } from "@/components/ui/RecordState";
 import { ContextualHelp } from "@/components/ui/ContextualHelp";
+import { readTaskAdaptiveContext, updateTaskAdaptiveContext } from "@/lib/task-adaptive/context";
 
 type HandoffDraftPurpose = "family_transition" | "return_to_care" | "professional_appointment" | "hospital_discharge" | "period_summary";
 
@@ -438,11 +439,11 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
   const { profileVersion, loading: adaptationLoading } = useCaregiverAdaptationPolicy();
   const usageVersionProperties: Record<string, string | number | boolean> = adaptationLoading || profileVersion === null ? {} : { adaptation_version: profileVersion };
   const [showHistory, setShowHistory] = useState(false);
-  const [preparePurpose, setPreparePurpose] = useState<HandoffDraftPurpose>("family_transition");
-  const [prepareAudience, setPrepareAudience] = useState<"family" | "professional">("family");
-  const [prepareWindowDays, setPrepareWindowDays] = useState("30");
+  const [preparePurpose, setPreparePurpose] = useState<HandoffDraftPurpose>(() => readTaskAdaptiveContext().handoffPreparePurpose ?? "family_transition");
+  const [prepareAudience, setPrepareAudience] = useState<"family" | "professional">(() => readTaskAdaptiveContext().handoffPrepareAudience ?? "family");
+  const [prepareWindowDays, setPrepareWindowDays] = useState(() => readTaskAdaptiveContext().handoffPrepareWindowDays ?? "30");
   const [appointmentOptions, setAppointmentOptions] = useState<AppointmentOption[]>([]);
-  const [prepareAppointmentId, setPrepareAppointmentId] = useState("");
+  const [prepareAppointmentId, setPrepareAppointmentId] = useState(() => readTaskAdaptiveContext().handoffPrepareAppointmentId ?? "");
   const [preparing, setPreparing] = useState(false);
   const [prepareError, setPrepareError] = useState("");
   const [prepareNotice, setPrepareNotice] = useState("");
@@ -489,6 +490,15 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
   const [incomingReviewConfirmed, setIncomingReviewConfirmed] = useState(false);
   const shareRequestId = useRef<string | null>(null);
   const shareExpiry = useRef<string | null>(null);
+
+  useEffect(() => {
+    updateTaskAdaptiveContext({
+      handoffPreparePurpose: preparePurpose,
+      handoffPrepareAudience: prepareAudience,
+      handoffPrepareWindowDays: prepareWindowDays,
+      handoffPrepareAppointmentId: prepareAppointmentId || null,
+    });
+  }, [preparePurpose, prepareAudience, prepareWindowDays, prepareAppointmentId]);
 
   const eligibleRecipients = useMemo(() => directory.filter(item => item.can_receive_handoff), [directory]);
   const ineligibleRecipients = useMemo(() => directory.filter(item => !item.can_receive_handoff), [directory]);

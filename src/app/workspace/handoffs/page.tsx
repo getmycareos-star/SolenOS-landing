@@ -34,7 +34,7 @@ export default function HandoffsPage() {
       setAudience(null);
       setPurpose(null);
       setResumeDraftId(null);
-      updateTaskAdaptiveContext({ handoffDraftId: null });
+      updateTaskAdaptiveContext({ handoffDraftId: null, handoffPreparePurpose: null, handoffPrepareAudience: null, handoffPrepareWindowDays: null, handoffPrepareAppointmentId: null });
       setScopeEpoch((value) => value + 1);
     };
     window.addEventListener("personIdChanged", clearDraftForSessionChange);

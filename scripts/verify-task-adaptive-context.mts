@@ -21,6 +21,10 @@ location.search = "?source=today&task_context=" + encodeURIComponent(JSON.string
   evidenceOriginalsOpen: true,
   appointmentStage: "during",
   handoffDraftId: "draft_123",
+  handoffPreparePurpose: "professional_appointment",
+  handoffPrepareAudience: "professional",
+  handoffPrepareWindowDays: "60",
+  handoffPrepareAppointmentId: "appointment_123",
   ignored: "must not be retained",
 }));
 assert.deepEqual(readTaskAdaptiveContext(), {
@@ -29,6 +33,10 @@ assert.deepEqual(readTaskAdaptiveContext(), {
   evidenceOriginalsOpen: true,
   appointmentStage: "during",
   handoffDraftId: "draft_123",
+  handoffPreparePurpose: "professional_appointment",
+  handoffPrepareAudience: "professional",
+  handoffPrepareWindowDays: "60",
+  handoffPrepareAppointmentId: "appointment_123",
 }, "only the allow-listed, correctly typed task state is restored");
 
 updateTaskAdaptiveContext({ appointmentStage: "after", quickUpdateMode: null });
@@ -37,6 +45,10 @@ assert.deepEqual(readTaskAdaptiveContext(), {
   evidenceOriginalsOpen: true,
   appointmentStage: "after",
   handoffDraftId: "draft_123",
+  handoffPreparePurpose: "professional_appointment",
+  handoffPrepareAudience: "professional",
+  handoffPrepareWindowDays: "60",
+  handoffPrepareAppointmentId: "appointment_123",
 }, "task updates merge without discarding another workflow's state");
 assert.equal(new URLSearchParams(location.search).get("source"), "today", "unrelated query parameters survive context updates");
 
@@ -56,6 +68,9 @@ location.search = "?task_context=" + encodeURIComponent(JSON.stringify({
   handoffDraftId: "../other-care-record",
 }));
 assert.deepEqual(readTaskAdaptiveContext(), {}, "invalid enum values, types and draft identifiers are rejected");
+
+location.search = "?task_context=" + encodeURIComponent(JSON.stringify({ handoffPrepareAudience: "professional", handoffPreparePurpose: "family_transition" }));
+assert.equal(readTaskAdaptiveContext().handoffPreparePurpose, "professional_appointment", "professional handoff purpose cannot restore a family-only purpose");
 
 location.search = "?source=today&task_context=" + encodeURIComponent(JSON.stringify({ appointmentStage: "after" }));
 updateTaskAdaptiveContext({ appointmentStage: null });
