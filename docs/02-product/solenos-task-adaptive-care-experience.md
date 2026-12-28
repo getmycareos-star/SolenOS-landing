@@ -1,7 +1,7 @@
 # Task-Adaptive Care Experience
 
 **Capability ID:** TACE-001  
-**Status:** Implemented in the frontend navigation layer; runtime acceptance remains subject to executed verification.  
+**Status:** Frontend task navigation, task-context restoration and primary-task focus are implemented; runtime acceptance remains subject to executed verification.  
 **Owner:** SolenOS product owner  
 **Domain:** Caregiver workspace presentation and navigation
 
@@ -28,7 +28,7 @@ Present the existing SolenOS workflow that matches the task the caregiver explic
 6. Evidence, provenance, event time, record time, uncertainty, conflicts and correction lineage remain governed by their existing source contracts.
 7. A concise task view must not imply that its contents are complete when source retrieval is partial or unavailable.
 8. Existing authorization, consent, sharing review and person-scoping boundaries remain unchanged.
-9. Task switching must not be represented as preserving an unsaved browser-only draft unless that preservation is implemented and verified by the owning workflow.
+9. Unsaved browser-only care text is not silently discarded on navigation. The caregiver must confirm leaving; cancelling preserves the current in-memory form. This is a loss-prevention guard, not draft persistence.
 10. All task routes remain reachable independently; the task navigation is an additional entry point, not a replacement for the main navigation.
 
 ## Presentation contract
@@ -38,6 +38,11 @@ Present the existing SolenOS workflow that matches the task the caregiver explic
 - On small screens, the task entry cards stack into one column.
 - Keyboard focus remains visible; links use semantic navigation and expose the current route with `aria-current`.
 - Existing documents and Care Assistant entry points remain available separately from the four task modes.
+- Quick update keeps its first screen minimal; reporter attribution and event-time precision are optional details. Event time is submitted separately from server-recorded save time.
+- Appointment stage, evidence-source disclosure state, quick-update capture mode and handoff preparation choices restore within the current browser tab. Only allow-listed presentation choices and an opaque saved-draft identifier are stored; care-note text is not stored in task context.
+- Task context uses tab-scoped session storage, never URL query parameters. Storage failure degrades to default presentation and must not block care capture.
+- Care-team responsibilities and incoming handoffs are available under collapsed secondary sections while appointment preparation and handoff preparation remain the primary content.
+- Unsaved form edits trigger a confirmation before task-link navigation, browser-history navigation or page unload. Cancelling keeps the current task and its in-memory form values; confirming discards them. A successful owning-workflow save clears its task guard.
 
 ## Explicitly out of scope
 
@@ -55,9 +60,12 @@ Present the existing SolenOS workflow that matches the task the caregiver explic
 - Task switching is user-initiated and keyboard accessible.
 - Responsive layout is usable at narrow mobile widths and desktop widths.
 - The navigation component has no dependency on adaptation policy, caregiver activity history, or capacity signals.
-- Existing workflows continue to own their data, persistence, evidence and permission behavior.
-- Automated contract checks pass, followed by frontend typecheck/build and manual route checks before declaring full acceptance.
+- Task context is allow-listed, tab-scoped, absent from URLs, bounded in size, and fails closed when malformed or unavailable.
+- Existing workflows continue to own their data, persistence, evidence and permission behavior; saved handoff drafts are reloaded from the server and scoped to the active Care Record.
+- Unsaved text and optional event-time fields are protected by task-link and browser-history cancellation tests.
+- Automated contract and browser checks pass, followed by frontend typecheck/build and manual route checks before declaring full acceptance.
 
 ## Change record
 
 - 2026-12-28: Added explicit task entry points and optional task switching to the four existing caregiver workflows. No backend or database change.
+- 2026-12-28: Added tab-scoped task-context restoration, task-specific unsaved-change guards, optional event-time capture for natural-language updates, and collapsed secondary sections for appointment and handoff tasks. Runtime acceptance remains pending CI/browser results.
