@@ -1397,7 +1397,7 @@ await record("01b mobile navigation leads to Care information and Follow-ups", a
     "Care information links must expose their descriptions separately from their concise accessible names");
   await needsAttentionLink.click();
   await page.waitForURL("**/workspace/open-loops", { timeout: 15_000 });
-  await page.locator(".followups-page h1").getByText("Follow-ups", { exact: true })
+  await page.locator(".followups-page h1").getByText("Things that still need attention", { exact: true })
     .waitFor({ state: "visible", timeout: 15_000 });
   assert.equal(await mobileNav.getByRole("link", { name: "Care information", exact: true }).getAttribute("aria-current"), "location",
     "mobile navigation announces Care information as the current location on Follow-ups");
@@ -3439,7 +3439,7 @@ await record("Daily Care saves and retrieves original reports without relying on
   }
 
   const needsAttention = await createBrowserPage(session, "/workspace/open-loops");
-  await needsAttention.page.locator(".followups-page h1").getByText("Follow-ups", { exact: true })
+  await needsAttention.page.locator(".followups-page h1").getByText("Things that still need attention", { exact: true })
     .waitFor({ state: "visible", timeout: 20_000 });
   await needsAttention.page.getByRole("heading", { name: "Contact the clinic about the appointment", exact: true })
     .waitFor({ state: "visible", timeout: 20_000 });
