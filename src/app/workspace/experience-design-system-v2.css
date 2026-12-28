@@ -1638,12 +1638,13 @@
   flex-direction: column;
   gap: 14px;
 }
-/* Today is a guided sequence: attention, changes, new activity and follow-ups,
-   simple actions, then the compact overview of saved care information. */
+/* Today puts unresolved follow-ups and recent activity before secondary detail.
+   A caregiver can see what needs attention, what is new, and what to do next
+   before scanning the longer change history and full care overview. */
 .solenos-chat-app .solenos-lcr-home .lcr-first-screen-card--attention { order: 1; }
-.solenos-chat-app .solenos-lcr-home .lcr-first-screen-card--changes { order: 2; }
-.solenos-chat-app .solenos-lcr-home .lcr-first-screen-summary > .lcr-today-activity-slot { order: 3; }
-.solenos-chat-app .solenos-lcr-home .lcr-first-screen-summary > .lcr-today-quick-actions-slot { order: 4; }
+.solenos-chat-app .solenos-lcr-home .lcr-first-screen-summary > .lcr-today-activity-slot { order: 2; }
+.solenos-chat-app .solenos-lcr-home .lcr-first-screen-summary > .lcr-today-quick-actions-slot { order: 3; }
+.solenos-chat-app .solenos-lcr-home .lcr-first-screen-card--changes { order: 4; }
 .solenos-chat-app .solenos-lcr-home .lcr-first-screen-card--overview { order: 5; }
 .solenos-chat-app .solenos-lcr-home :where(.lcr-first-screen-card,.lcr-progressive-disclosure,.lcr-history-details,.lcr-current-fact) {
   border-color: var(--sn-line);
@@ -4025,7 +4026,7 @@
 .solenos-chat-app .feature-introduction h1 {
   margin: 0;
   color: var(--sn-forest);
-  font-size: clamp(1.05em, 2vw, 1.3em);
+  font-size: calc(clamp(1.05em, 2vw, 1.3em) * var(--solenos-text-scale, 1));
   line-height: 1.3;
   letter-spacing: -.015em;
 }

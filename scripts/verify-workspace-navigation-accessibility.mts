@@ -32,7 +32,7 @@ assert.match(accessibilityOverrides, /@media \(prefers-reduced-motion: reduce\)/
 assert.match(accessibilityOverrides, /data-solenos-theme="dark"[\s\S]*?outline-color: #f4d35e/);
 
 assert.match(recordState, /aria-labelledby={titleId}/);
-assert.match(recordState, /aria-busy={kind === "loading"}/);
+assert.match(recordState, /aria-busy={kind === "loading" || kind === "saving"}/);
 assert.match(designSystem, /\.record-state-action[\s\S]*?min-height: 44px/);
 assert.match(designSystem, /:root\[data-solenos-theme="dark"\] \.solenos-chat-app[\s\S]*?--sn-surface: #1d2821[\s\S]*?--sn-ink: #edf3ed/);
 

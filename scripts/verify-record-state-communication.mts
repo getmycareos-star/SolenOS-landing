@@ -71,8 +71,8 @@ console.log("PASS: document retrieval failures cannot masquerade as an empty lib
 
 const dailyCare = fs.readFileSync("src/app/workspace/daily-care/page.tsx", "utf8");
 assert(dailyCare.includes("<DailyCareOfflineQueueNotice />"), "the capture screen must surface the actual offline queue state");
-assert(dailyCare.includes("<NaturalLanguageDailyUpdate />"), "the primary detailed capture must preserve the caregiver's own words");
-assert(dailyCare.includes("<QuickDailyCheckIn />"), "the quick check-in remains available without becoming a required workflow");
+assert(dailyCare.includes("<NaturalLanguageDailyUpdate adaptationVersion={profileVersion} />"), "the primary detailed capture must preserve the caregiver's own words");
+assert(dailyCare.includes("<QuickDailyCheckIn adaptationVersion={profileVersion} />"), "the quick check-in remains available without becoming a required workflow");
 assert(dailyCare.includes("<DailyCarePhotoCapture />"), "photo capture remains available from Daily Care");
 assert(dailyCare.includes('href="/workspace/timeline"'), "full historical review belongs to the dedicated Care Timeline");
 assert(!dailyCare.includes("/daily-care/intelligence/history"), "Daily Care capture must not duplicate the full history retrieval surface");

@@ -28,7 +28,7 @@ const STARTING_POINTS = [
  */
 export function FirstUseOrientation() {
   const router = useRouter();
-  const { hasCareHistory, recordLoadError } = useWorkspace();
+  const { hasCareHistory, recordLoadError, entryReady } = useWorkspace();
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const [profile, setProfile] = useState<CareProfile | null>(null);
   const [recipientName, setRecipientName] = useState("");
@@ -58,7 +58,10 @@ export function FirstUseOrientation() {
     }
   }, [hasCareHistory]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    if (!entryReady || recordLoadError) return;
+    void load();
+  }, [entryReady, load, recordLoadError]);
 
   const completed = Boolean(profile?.first_use_orientation_completed_at) || hasCareHistory;
 
@@ -87,6 +90,8 @@ export function FirstUseOrientation() {
       setSaving(false);
     }
   }, [profile, recipientName, relationship, router, saving]);
+
+  if (!entryReady) return null;
 
   if (recordLoadError) {
     return (

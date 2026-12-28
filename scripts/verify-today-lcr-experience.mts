@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 const read = (path: string) => readFileSync(path, "utf8");
 const home = read("src/app/workspace/page.tsx");
 const understanding = read("src/components/mvp-workspace/LCRCurrentUnderstanding.tsx");
+const lcr = understanding;
 const clarificationView = read("src/app/workspace/care-continuity/clarification/page.tsx");
 const appointments = read("src/components/app-shell/UpcomingAppointmentSummary.tsx");
 const styles = read("src/app/globals.css");
@@ -27,7 +28,7 @@ assert.ok(home.indexOf("todayActivity={<TodayRecentActivity />}") < home.indexOf
 assert.match(lcr, /lcr-first-screen-card--attention/, "Today attention must remain a distinct evidence-backed section");
 assert.match(lcr, /lcr-first-screen-card--changes/, "Today care changes must remain separate from newly added record activity");
 assert.match(lcr, /todayActivity\?: ReactNode; todayQuickActions\?: ReactNode/, "the LCR Today layout must own the ordering of activity and actions without duplicate data loaders");
-assert.ok(lcr.indexOf("lcr-first-screen-card--overview") < lcr.indexOf("lcr-first-screen-card--attention") && lcr.indexOf("lcr-first-screen-card--attention") < lcr.indexOf("lcr-first-screen-card--changes") && lcr.indexOf("lcr-first-screen-card--changes") < lcr.indexOf("lcr-today-activity-slot") && lcr.indexOf("lcr-today-activity-slot") < lcr.indexOf("lcr-today-quick-actions-slot"), "the shared LCR source order must preserve the complete-record layout while exposing stable Today slots");
+assert.ok(lcr.indexOf("lcr-first-screen-card--attention") < lcr.indexOf("lcr-first-screen-card--changes") && lcr.indexOf("lcr-first-screen-card--changes") < lcr.indexOf("lcr-today-activity-slot") && lcr.indexOf("lcr-today-activity-slot") < lcr.indexOf("lcr-today-quick-actions-slot"), "the shared LCR markup must expose attention, changes, activity and action slots without removing complete-record content");
 assert.match(lcr, /className="lcr-today-activity-slot"/, "Today activity must have a stable layout slot");
 assert.match(lcr, /className="lcr-today-quick-actions-slot"/, "Today actions must have a stable layout slot");
 assert.match(home, /todayActivity=\{<TodayRecentActivity \/>\}/, "Today activity must be mounted exactly once inside the guided sequence");
@@ -78,11 +79,12 @@ const firstCompletePanel = understanding.indexOf('      {viewMode === "complete"
 const contextualNextStep = understanding.indexOf('      {showNextStep && !hasConfirmedEmptyRecord && (');
 const secondCompletePanel = understanding.lastIndexOf('      {viewMode === "complete" && (');
 assert.ok(firstCompletePanel >= 0 && contextualNextStep > firstCompletePanel && secondCompletePanel > contextualNextStep, "Today next steps must remain visible between complete-record-only panels");
-assert.match(understanding, /viewMode === "today" \? \([\s\S]*?href="\/workspace\/care-continuity#lcr-clarification-workflow"/, "Today clarification actions must navigate to a visible complete-record destination");
+assert.match(understanding, /href="\/workspace\/care-continuity\/clarification" className="lcr-text-action">\s*Review questions/, "Today clarification actions must open the dedicated caregiver clarification view");
+assert.match(understanding, /href="\/workspace\/care-continuity\/clarification" className="solenos-care-primary-action">Review details to check/, "the contextual next step must open the same dedicated clarification workflow");
 assert.match(experienceV2, /\.lcr-first-screen-card--attention \{ order: 1; \}/, "care attention must appear first in the Today sequence");
-assert.match(experienceV2, /\.lcr-first-screen-card--changes \{ order: 2; \}/, "care changes must follow attention in the Today sequence");
-assert.match(experienceV2, /\.lcr-today-activity-slot \{ order: 3; \}/, "new activity and open follow-ups must follow care changes");
-assert.match(experienceV2, /\.lcr-today-quick-actions-slot \{ order: 4; \}/, "quick actions must follow the activity and follow-up panel");
+assert.match(experienceV2, /\.lcr-today-activity-slot \{ order: 2; \}/, "new activity and open follow-ups must immediately follow care attention");
+assert.match(experienceV2, /\.lcr-today-quick-actions-slot \{ order: 3; \}/, "quick actions must follow the activity and follow-up panel");
+assert.match(experienceV2, /\.lcr-first-screen-card--changes \{ order: 4; \}/, "longer change history must follow the immediate actions");
 assert.match(experienceV2, /\.lcr-first-screen-card--overview \{ order: 5; \}/, "the care overview must be last in the Today sequence");
 
 assert.match(understanding, /Your Care Record starts here/, "a confirmed empty record must explain the purpose of the record");
@@ -159,8 +161,8 @@ assert.match(understanding, /showNextStep\?: boolean/, "contextual next steps mu
 assert.match(understanding, /immediateCareDecisions\.length > 0/, "saved immediate follow-ups must influence the next step");
 assert.match(understanding, /clarificationCareDecisions\.length > 0 \|\| watchMissingInformation\.length > 0/, "uncertainty and relevant missing information must influence the next step");
 assert.match(understanding, /importantCareDecisions\.length > 0 \|\| watchChanges\.length > 0/, "important changes must influence the next step");
-assert.match(understanding, /importantCareDecisions\.slice\(0, 1\)/, "Today must surface one primary routine review item rather than a list of competing cards");
-assert.match(understanding, /immediateCareDecisions\.slice\(0, 1\)/, "Today must surface one primary immediate concern");
+assert.match(understanding, /linkedImportantCareDecisions\.slice\(0, 1\)/, "Today must surface one primary routine review item rather than a list of competing cards");
+assert.match(understanding, /linkedImmediateCareDecisions\.slice\(0, 1\)/, "Today must surface one primary immediate concern");
 assert.match(understanding, /Supporting information/, "the primary concern must expose its supporting information without another disclosure step");
 assert.match(understanding, /A supporting care record could not be linked to this item/, "an unlinked priority must disclose the missing evidence link instead of implying the source was found");
 assert.match(understanding, /Nothing in the information reviewed is marked for immediate attention/, "important review items must not be mislabeled as urgent");

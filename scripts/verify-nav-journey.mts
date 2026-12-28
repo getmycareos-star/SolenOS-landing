@@ -65,8 +65,9 @@ assert.match(appShell, /setCareInformationExpanded\(isCareInformationPath\(pathn
 assert.match(appShell, /<span>Add an update<\/span>[\s\S]*?<span>Care information<\/span>[\s\S]*?<span>Care Assistant<\/span>/, "mobile navigation uses the same visible destination names as the desktop navigation");
 assert.match(workspaceExperienceStyles, /solenos-mobile-bottom-nav a > span[\s\S]*?overflow-wrap:\s*anywhere/, "long canonical mobile labels wrap instead of being clipped");
 assert.match(workspaceExperienceStyles, /font-size:\s*calc\(11px \* var\(--solenos-text-scale, 1\)\)/, "mobile destination labels retain a readable base size and respect caregiver text scaling");
-assert.match(styles, /@media\(max-width:900px\)\{\s*\.solenos-chat-sidebar-host\{position:fixed/, "tablet and mobile navigation use a fixed overlay drawer at the same breakpoint as the bottom navigation");
+assert.match(styles, /@media\s*\(max-width:\s*900px\s*\)[\s\S]*?\.solenos-chat-sidebar-host\s*\{\s*position:\s*fixed/, "tablet and mobile navigation use a fixed overlay drawer at the same breakpoint as the bottom navigation");
 assert.match(navigationAccessibilityStyles, /@media \(max-width: 900px\)/, "keyboard focus trapping and drawer presentation use the same tablet/mobile breakpoint");
+assert.match(workspaceExperienceStyles, /@media \\(max-width: 900px\\)[\\s\\S]*?\\.solenos-mobile-bottom-nav \\{[\\s\\S]*?position: fixed/, "the mobile bottom navigation uses the same 900px tablet/mobile breakpoint");
 assert.match(appShell, /href="\/workspace\/notifications"[^>]*className=\{`solenos-notification-shortcut/, "Notifications is directly reachable from the workspace header");
 assert.match(appShell, /href="\/workspace\/settings"[\s\S]*?solenos-settings-shortcut/, "Settings is directly reachable from every workspace route");
 assert.match(appShell, /aria-current=\{pathname === href \? "page" : id === "more" && active\(href\) \? "location" : undefined\}/, "More is announced as the current location when one of its child settings pages is open");
@@ -122,7 +123,7 @@ assert.match(styles, /\.solenos-chat-nav-item\s*\{[^}]*min-height:\s*48px/s,
   "navigation links have comfortable touch targets");
 assert.match(workspaceExperienceStyles, /\.solenos-mobile-bottom-nav[\s\S]*?grid-template-columns:\s*repeat\(5/, "mobile navigation exposes five stable destinations");
 assert.match(workspaceExperienceStyles, /solenos-mobile-bottom-nav[\s\S]*?safe-area-inset-bottom/, "the mobile destination bar respects the device safe area");
-assert.doesNotMatch(workspaceExperienceStyles + workspaceStyles, /solenos-first-visit-mode[^}]*solenos-mobile-bottom-nav[^}]*display:\s*none|solenos-first-visit-mode[^}]*solenos-chat-topbar[^}]*display:\s*none/, "first-use orientation keeps primary navigation, notifications and settings available");
+assert.doesNotMatch(workspaceExperienceStyles + navigationAccessibilityStyles, /solenos-first-visit-mode[^}]*solenos-mobile-bottom-nav[^}]*display:\s*none|solenos-first-visit-mode[^}]*solenos-chat-topbar[^}]*display:\s*none/, "first-use orientation keeps primary navigation, notifications and settings available");
 assert.match(workspaceExperienceStyles, /solenos-chat-nav-subnav\[hidden\]/, "collapsed Care information links are removed from layout");
 assert.match(workspaceExperienceStyles, /is-sidebar-collapsed \.solenos-chat-nav-subnav[\s\S]*?display:\s*none/, "the compact sidebar hides nested labels until the caregiver expands it");
 
@@ -136,14 +137,13 @@ console.log("✓ desktop navigation is visible by default and mobile navigation 
 // caregiver-session gating, keyboard operation, and modal mobile-drawer behavior.
 const navigationA11y = fs.readFileSync(path.join(root, "src/components/app-shell/WorkspaceNavigationAccessibility.tsx"), "utf8");
 const breadcrumbs = fs.readFileSync(path.join(root, "src/components/app-shell/WorkspaceRouteBreadcrumbs.tsx"), "utf8");
-const workspaceStyles = fs.readFileSync(path.join(root, "src/app/workspace/navigation-accessibility.css"), "utf8");
 const workspaceContext = fs.readFileSync(path.join(root, "src/lib/workspace-context.tsx"), "utf8");
 const companion = fs.readFileSync(path.join(root, "src/components/workflows/AICompanion.tsx"), "utf8");
 const workspaceHome = fs.readFileSync(path.join(root, "src/app/workspace/page.tsx"), "utf8");
 
 assert.match(workspaceLayout, /<WorkspaceProvider>[\s\S]*?<WorkspaceShellContent>\{children\}<\/WorkspaceShellContent>[\s\S]*?<\/WorkspaceProvider>/);
 assert.ok(workspaceHome.includes("<h1>Today</h1>"), "the canonical workspace entry page is titled Today");
-assert.ok(workspaceHome.includes('<LCRCurrentUnderstanding showNextStep viewMode="today" />'), "Today uses the concise authoritative LCR projection and contextual next step");
+assert.ok(workspaceHome.includes('viewMode="today"') && workspaceHome.includes("todayActivity={<TodayRecentActivity />}"), "Today uses the concise authoritative LCR projection and contextual next step");
 assert.match(workspaceHome, /View all care information/, "Today links to the canonical Care information destination");
 assert.doesNotMatch(workspaceHome, /FirstVisitWorkspaceRouter/, "first-time and returning caregivers share the same Today route");
 assert.match(workspaceContext, /ensureAnonymousSession\(\)/, "caregiver workspace bootstraps a server-issued session before entry");
@@ -167,10 +167,10 @@ assert.match(breadcrumbs, /isTodayChild/, "support and utility routes receive a 
 assert.match(breadcrumbs, /isTodayChild \? \[\{ href: "\/workspace", label: "Today" \}\]/, "Today appears only where it is the actual parent destination");
 assert.match(breadcrumbs, /aria-label=\{`Back to \$\{item\.label\}`}\>[\s\S]*?Back to \$\{item\.label\}/,
   "breadcrumb links must use the resolved route from the shared navigation registry");
-assert.match(workspaceStyles, /:focus-visible/);
+assert.match(navigationAccessibilityStyles, /:focus-visible/);
 assert.match(workspaceExperienceStyles, /\.solenos-skip-link:focus/);
 assert.match(workspaceExperienceStyles, /\.solenos-chat-main:focus-visible/);
-assert.match(workspaceStyles, /overflow-y: auto/);
+assert.match(navigationAccessibilityStyles, /overflow-y: auto/);
 
 const routeContracts = [
   ["src/app/workspace/page.tsx", "Today"],

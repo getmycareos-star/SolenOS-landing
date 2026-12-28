@@ -39,22 +39,22 @@ assert.match(dailyCare, /StructuredDailyCapture/, "Daily Care retains its struct
 assert.match(structuredDailyCapture, /Who first noticed or reported this\?/);
 assert.match(structuredDailyCapture, /reporter_kind: reporterKind/);
 assert.match(structuredDailyCapture, /reporter_label: reporterLabel\.trim\(\) \|\| null/);
-assert.match(structuredDailyCapture, /setReporterKind\("unsure"\);\s*setReporterLabel\("\");/);
+assert.match(structuredDailyCapture, /setReporterKind\("unsure"\);\s*setReporterLabel\("");/);
 assert.match(structuredDailyCapture, /The person saving this update is recorded separately/);
 assert.match(naturalLanguageCapture, /reporter_kind: reporterKind/);
 assert.match(naturalLanguageCapture, /reporter_label: reporterLabel\.trim\(\) \|\| null/);
 assert.match(naturalLanguageCapture, /setReporterKind\(event\.target\.value as typeof reporterKind\); setReporterLabel\(""\); setRequestKey\(null\)/);
 assert.match(naturalLanguageCapture, /setReporterLabel\(event\.target\.value\.slice\(0, 120\)\); setRequestKey\(null\)/);
 
-assert.match(dailyCare, /useState<CaptureMode \| null>\(null\)/, "Add an update presents contribution choices before opening a specialised form");
-assert.match(dailyCare, /<NaturalLanguageDailyUpdate \/>/, "the main update entry uses the existing natural-language capture");
+assert.match(dailyCare, /useState<CaptureMode \| null>\("update"\)/, "Add an update opens the lowest-effort written capture directly, while optional methods remain available");
+assert.match(dailyCare, /<NaturalLanguageDailyUpdate(?: adaptationVersion=\{profileVersion\})? \/>/, "the main update entry uses the existing natural-language capture");
 assert.match(dailyCare, /Upload a medical document/, "medical document upload is visible from Add an update");
 assert.match(dailyCare, /href="\/workspace\/documents"/, "the medical document action opens the existing Documents workflow");
 assert.match(durableWriteSender, /response\?\.success !== true \|\| response\.id === undefined \|\| response\.id === null/, "structured capture cannot show success unless the shared write sender receives a persisted server event receipt");
 assert.match(durableWriteSender, /response\?\.ok !== true \|\| typeof response\.care_event_id !== "string"/, "legacy situation writes require an explicit server event receipt");
 assert.match(durableWriteSender, /The server did not confirm that this care update was saved\./, "uncertain save outcomes remain explicit instead of displaying a false success");
 assert.match(dailyCare, /<section aria-labelledby="daily-care-capture-title"/, "Daily Care keeps the capture workflow directly available");
-assert.match(workspaceHome, /<LCRCurrentUnderstanding showNextStep viewMode="today" \/>/,
+assert.match(workspaceHome, /<LCRCurrentUnderstanding\s+showNextStep\s+viewMode="today"/,
   "Home owns the current-day care overview and saved care updates");
 assert.match(workspaceHome, /View all care information/,
   "Home links to the full Living Care Record without duplicating its workspace");
@@ -81,7 +81,7 @@ assert.doesNotMatch(caregiverRenderedCode, /persisted records examined|\bConfide
 assert.doesNotMatch(careContinuity, /NaturalLanguageDailyUpdate|StructuredDailyCapture|CognitiveWorkspace|AddSituationPanel|compose=1/, "Care information links to contribution without embedding a second capture form");
 assert.match(careContinuity, /Add an update/, "Care information links new contributions to the Add an update destination");
 assert.match(careContinuity, /Need to add something\?/, "the Care Record links to the owning capture workflow");
-assert.match(careContinuity, /CARE_INFORMATION_NAVIGATION\.map/, "Care information exposes the dedicated historical destination");
+assert.match(careContinuity, /CARE_INFORMATION_NAVIGATION\.filter\([\s\S]*?\)\.map/, "Care information exposes the dedicated historical destination");
 assert.doesNotMatch(careContinuity, /lcr-timeline|situations\.map/, "the Care Record does not render a second historical event feed");
 assert.doesNotMatch(careContinuity, /Additional care details are saved\./, "timeline entries never substitute generic filler for a missing care summary");
 assert.doesNotMatch(careContinuity, /situation\.openQuestions\.map/, "care questions are not duplicated under every timeline thread");
@@ -91,17 +91,17 @@ assert.doesNotMatch(careContinuity, /PersistedCareOrientation|ChangeIntelligence
 assert.match(currentUnderstanding, /Reported by: \{item\.reported_by_caregiver_id/, "the LCR labels the original reporter separately from the caregiver who saved the record");
 assert.match(currentUnderstanding, /First noticed by: \{observation\.observer_caregiver_id/, "extracted observations identify the original observer or reporter without calling them the uploader");
 assert.match(currentUnderstanding, /Saved by: \{item\.recorded_by_caregiver_id/, "the LCR separately identifies the authenticated recorder");
-assert.match(currentUnderstanding, /First noticed by: \\{item\\.observer_caregiver_id/, "the LCR preserves the observer separately from the reporter and recorder");
+assert.match(currentUnderstanding, /First noticed by: \{item\.observer_caregiver_id === currentCaregiverId/, "the LCR preserves the observer separately from the reporter and recorder");
 assert.doesNotMatch(currentUnderstanding, /Shared by \\{(?:item|source)\\.reported_by_label/, "reporter attribution must not be presented as a generic share event");
 assert.doesNotMatch(currentUnderstanding, /Shared by: \{observation\.observer_caregiver_id/, "observer attribution must not be mislabeled as document sharing");
 
 assert.match(currentUnderstanding, /lcr-first-screen-summary/, "workspace opens with a concise three-part care orientation");
 assert.match(currentUnderstanding, /Your care information/, "first screen explains the recorded care picture");
-assert.match(currentUnderstanding, /What matters now/, "first screen surfaces supported care priorities");
+assert.match(currentUnderstanding, /What needs attention/, "first screen surfaces supported care priorities");
 assert.match(currentUnderstanding, /<strong>Still unclear:<\/strong>/, "the first-screen summary surfaces recorded uncertainty without turning it into a task");
 assert.match(currentUnderstanding, /This record reflects the care information saved here/, "the Care Record uses one concise scope statement instead of repeating its introduction");
 assert.doesNotMatch(currentUnderstanding, /Your care information, brought together/, "the redundant introductory headline is removed");
-assert.match(currentUnderstanding, /What’s changed/, "first screen summarizes persisted changes");
+assert.match(currentUnderstanding, /Changes in their care/, "first screen summarizes persisted changes");
 assert.match(followUps, /item\.source === "events" \|\| item\.source === "persisted_change"\) && item\.record_id/, "event- and change-derived follow-up candidates require an explicit caregiver action before becoming a responsibility");
 assert.match(followUps, /onClick=\{\(\) => void onCreate\(item\)\}/, "a suggested follow-up becomes a responsibility only after the caregiver explicitly chooses to create it");
 assert.match(followUps, /postJSON\("\/open-loops"/, "adding an event follow-up persists it through the authoritative open-loop API");
@@ -116,12 +116,12 @@ assert.match(currentUnderstanding, /lcr-progressive-disclosure/, "detailed care 
 assert.doesNotMatch(currentUnderstanding, /Missing information does not mean everything is fine|Do not assume there is nothing that needs attention/, "obsolete defensive disclaimers are removed from caregiver-facing copy");
 assert.match(currentUnderstanding, /There isn’t enough recorded care information to assess immediate priorities yet/, "an empty care record is described as insufficient information, not a reassuring finding");
 assert.match(currentUnderstanding, /RecordState kind="error".*onAction=\{\(\) => void load\(true\)\}/s, "failed current-care retrieval renders an actionable error state with a real retry");
-assert.ok(workspaceHome.includes('<LCRCurrentUnderstanding showNextStep viewMode="today" />'), "Home uses the concise current-care projection and record-aware next step");
+assert.ok(workspaceHome.includes('viewMode="today"') && workspaceHome.includes("todayActivity={<TodayRecentActivity />}"), "Home uses the concise current-care projection and record-aware next step");
 assert.ok(workspaceHome.includes("<UpcomingAppointmentSummary />"), "Home retains upcoming appointment context after the current-care picture");
 assert.doesNotMatch(workspaceHome, /<CaregiverHandoverInbox \/>/, "the Home page does not carry a secondary inbox");
 assert.match(handoffs, /<CaregiverHandoverInbox(?:\s+key=\{scopeEpoch\})?\s*\/>/, "the handover inbox remains mounted within Care handoffs and resets with the active care scope");
 assert.doesNotMatch(workspaceMore, /HistoryDrawer/, "More does not contain care-history browsing");
-assert.match(careContinuity, /CARE_INFORMATION_NAVIGATION\.map/, "care-history and care-information destinations are discoverable together");
+assert.match(careContinuity, /CARE_INFORMATION_NAVIGATION\.filter\([\s\S]*?\)\.map/, "care-history and care-information destinations are discoverable together");
 assert.ok(navigation.includes('href: "/workspace/companion"') && navigation.includes('label: "Care Assistant"') && navigation.includes("support:"), "Care Assistant remains available as a distinct support destination");
 assert.ok(navigation.includes('href: "/workspace/daily-care"') && navigation.includes('label: "Add an update"'), "Add an update remains a primary destination");
 assert.match(currentUnderstanding, /evidenceReviewOpen \? <EvidenceReviewPanel personId={personId} \/>/, "evidence review mounts only when its own disclosure is opened");
@@ -167,7 +167,7 @@ assert.doesNotMatch(currentUnderstanding, /ClarificationWorkflowPanel|clarificat
 assert.match(clarificationView, /<ClarificationWorkflowPanel personId=\{personId\} \/>/, "clarification questions mount in the dedicated clarification view");
 assert.doesNotMatch(currentUnderstanding, /careAttention\.needs_clarification\.map/, "care questions are not duplicated in the priority summary and clarification workflow");
 assert.match(currentUnderstanding, /Review questions/, "the summary routes unresolved clarification needs to one shared question list");
-assert.match(currentUnderstanding, /setClarificationOpen\(true\)/, "an explicit request for clarification opens the workflow");
+assert.match(currentUnderstanding, /href="\/workspace\/care-continuity\/clarification" className="lcr-text-action">\s*Review questions/, "an explicit request for clarification opens the dedicated workflow");
 const timelinePage = fs.readFileSync("src/app/workspace/timeline/page.tsx", "utf8");
 assert.doesNotMatch(currentUnderstanding, /Earlier care history|ChangeIntelligencePanel|CareChangeHistoryPanel/,
   "the Care Record must not render a competing historical change feed");
@@ -247,8 +247,8 @@ assert.doesNotMatch(publicHome, /AI Companion/, "the public home page does not e
 
 console.log("✓ Daily Care remains structured capture only, without an embedded AI agent");
 
-assert.match(currentUnderstanding, /viewMode === "today" \? "Current care picture" : "Your Care Record"/, "the current-day and full-history views use clear caregiver-facing Care Record names");
-assert.match(currentUnderstanding, /<h3>What matters now<\/h3>/, "the first attention summary uses caregiver language");
+assert.match(currentUnderstanding, /<h2 id="lcr-current-understanding-heading">What we know about their care<\/h2>/, "the current-day and full-history views use clear caregiver-facing Care Record names");
+assert.match(currentUnderstanding, /<h3>What needs attention<\/h3>/, "the first attention summary uses caregiver language");
 assert.match(currentUnderstanding, /Questions that still need answers[\s\S]*?clarificationCareDecisions\.length[\s\S]*?Review questions/, "saved clarification decisions are presented in a concise caregiver-readable summary without duplicating the full question list");
 assert.match(currentUnderstanding, /<h4 id="lcr-registered-actions-heading">What’s been agreed<\/h4>/, "recorded actions are presented as agreed care");
 
@@ -264,7 +264,7 @@ assert.match(currentUnderstanding, /<h3 id="lcr-history-heading">Your care histo
 assert.match(currentUnderstanding, /projection\.missing_required_sources\.length > 0 \|\| projection\.missing_optional_sources\.length > 0[\s\S]*?Some care history could not be loaded/, "an incomplete retrieval is never presented as an empty care record");
 assert.match(currentUnderstanding, /!projection \|\| projection\.missing_required_sources\.length > 0[\s\S]*?Some saved outcomes may not be available right now/, "unavailable outcome history is distinguished from no recorded outcomes");
 
-assert.match(currentUnderstanding, /Reported by: \\{item\\.reported_by_caregiver_id/, "the saved source shows whether it was reported by the current caregiver or another caregiver without exposing internal IDs");
+assert.match(currentUnderstanding, /Reported by: \{item\.reported_by_caregiver_id/, "the saved source shows whether it was reported by the current caregiver or another caregiver without exposing internal IDs");
 
 assert.match(currentUnderstanding, /retryHistorySource = useCallback[\s\S]*?current-care\?limit_per_source=12&source=/,
   "each failed care-history source can be retried independently");

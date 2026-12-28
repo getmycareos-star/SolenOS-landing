@@ -17,14 +17,19 @@ const navigation = read("src/lib/workspace-navigation.ts");
 const shell = read("src/components/app-shell/AppShell.tsx");
 const workspaceLayout = read("src/app/workspace/layout.tsx");
 const workspaceShell = read("src/components/app-shell/WorkspaceShellContent.tsx");
+const firstUseOrientation = read("src/components/onboarding/FirstUseOrientation.tsx");
 assert.ok(workspaceShell.includes('getJSON("/care-profile")') && workspaceShell.includes("Care for {recipientName}"), "the persistent workspace context must identify the active care recipient from the authorized server profile");
 assert.ok(workspaceShell.includes('addEventListener("personIdChanged", refreshForPersonChange)'), "the visible recipient identity must refresh and clear when the active care record changes");
+assert.ok(workspaceShell.includes("!entryReady ? (") && workspaceShell.includes("Checking saved care information…"), "the persistent workspace header must not show an empty record before the server confirms the care state");
+assert.ok(firstUseOrientation.includes("if (!entryReady || recordLoadError) return;") && firstUseOrientation.includes("[entryReady, load, recordLoadError]") && firstUseOrientation.includes("if (!entryReady) return null;"), "first-use profile loading waits for the authorized workspace session without duplicating its loading message");
 const workspaceContext = read("src/lib/workspace-context.tsx");
 const apiClient = read("src/api/client.ts");
 const breadcrumbs = read("src/components/app-shell/WorkspaceRouteBreadcrumbs.tsx");
 const home = read("src/app/workspace/page.tsx");
 const addUpdate = read("src/app/workspace/daily-care/page.tsx");
 const careInformation = read("src/app/workspace/care-continuity/page.tsx");
+  "src/app/workspace/care-continuity/changes/page.tsx",
+  "src/app/workspace/care-continuity/clarification/page.tsx",
 const documents = read("src/app/workspace/documents/page.tsx");
 const history = read("src/app/workspace/timeline/page.tsx");
 const appointments = read("src/app/workspace/appointments/page.tsx");
@@ -32,6 +37,7 @@ const reminders = read("src/app/workspace/reminders/page.tsx");
 const handoffs = read("src/app/workspace/handoffs/page.tsx");
 const featureIntroduction = read("src/components/ui/FeatureIntroduction.tsx");
 const needsAttention = read("src/app/workspace/open-loops/page.tsx");
+  "src/app/workspace/plugins/page.tsx",
 const companion = read("src/components/workflows/AICompanion.tsx");
 const notifications = read("src/app/workspace/notifications/page.tsx");
 const notificationCenter = read("src/components/mvp-workspace/NotificationsCenter.tsx");
@@ -64,6 +70,7 @@ const expectedPageFiles = [
   "src/app/mission/page.tsx",
   "src/app/ops/clarity/page.tsx",
   "src/app/ops/devtools/page.tsx",
+  "src/app/ops/learning-review/page.tsx",
   "src/app/ops/page.tsx",
   "src/app/our-story/page.tsx",
   "src/app/page.tsx",
@@ -95,10 +102,12 @@ const expectedPageFiles = [
 ].sort();
 const actualPageFiles = collectNamedFiles(path.join(root, "src", "app"), /^page\.(tsx|ts|jsx|js)$/).sort();
 assert.deepEqual(actualPageFiles, expectedPageFiles, "every App Router page must have an explicit route inventory entry");
-assert.equal(actualPageFiles.length, 39, "the inspected application page inventory contains 39 routes");
+assert.equal(actualPageFiles.length, 43, "the inspected application page inventory contains 43 routes");
 const expectedRouteHandlers = [
   "src/app/api/analyze/route.ts",
   "src/app/api/extract/route.ts",
+  "src/app/api/ops/learning-review/[...resource]/route.ts",
+  "src/app/api/ops/learning-review/session/route.ts",
   "src/app/api/share-intake/route.ts",
   "src/app/api/situation/route.ts",
   "src/app/share-target/route.ts",
@@ -133,9 +142,9 @@ for (const label of ["Today", "Add an update", "Care information", "What do we k
   assert.ok(navigation.includes(`label: "${label}"`), `${label} has a canonical navigation label`);
 }
 for (const [route, label] of [
-  ["/workspace/timeline", "Care history"],
+  ["/workspace/timeline", "What happened?"],
   ["/workspace/appointments", "Appointments"],
-  ["/workspace/open-loops", "Follow-ups"],
+  ["/workspace/open-loops", "What needs following up?"],
   ["/workspace/reminders", "Reminders"],
   ["/workspace/handoffs", "Handoffs"],
 ] as const) {
@@ -202,7 +211,7 @@ assert.ok(featureIntroduction.includes("<h1 id={titleId}>{title}</h1>"), "the sh
 for (const [source, label] of [[appointments, "Appointments"], [reminders, "Reminders"], [handoffs, "Handoffs"], [needsAttention, "Follow-ups"]] as const) {
   assert.ok(source.includes("<FeatureIntroduction"), `${label} uses the shared feature heading and primary action`);
 }
-assert.ok(documents.includes("<h1>Documents</h1>") || documents.includes(">Documents<"), "Documents remains a directly reachable workspace page");
+assert.ok(documents.includes('title="Documents"'), "Documents remains a directly reachable workspace page through the shared feature heading");
 assert.ok(history.includes("Care history"), "the history route retains its distinct historical responsibility");
 assert.ok(history.includes('import { RecordState }') && history.includes('kind="loading"') && history.includes('kind="error"') && history.includes('kind={events.length > 0'), "Care history uses the shared loading, error and empty-state component instead of parallel page-specific messages");
 assert.ok(history.includes("return !safeDate(event.occurred_at)"), "a missing or invalid event timestamp is never silently replaced with the time the record was saved");
@@ -253,7 +262,7 @@ assert.ok(settings.includes('label: "Personal"') && settings.includes('label: "N
 assert.ok(freshnessReview.includes("SolenOS manages these schedules") && freshnessReview.includes('href="/workspace/settings#settings-help"') && freshnessReview.includes('href="/workspace/documents"'), "missing freshness policies explain the managed boundary and provide real help and source-review paths");
 assert.ok(!freshnessReview.includes("createFreshnessPolicy") && !freshnessReview.includes("freshnessDomain") && !freshnessReview.includes("Save review schedule"), "caregivers cannot author internal freshness policies from Care Continuity");
 assert.ok(clarificationPage.includes('current-care?limit_per_source=50&source=assertions') && clarificationPage.includes("careFacts={careFacts}"), "the clarification view loads saved source reports for conflict review");
-assert.ok(clarificationPage.includes('addEventListener("personIdChanged", load)') && clarificationPage.includes("requestSequence += 1") && clarificationPage.includes("setCareFacts([])"), "the clarification view clears and reloads source reports when the active care recipient changes");
+assert.ok(clarificationPage.includes('addEventListener("personIdChanged", loadScopedPerson)') && clarificationPage.includes("const requestId = ++requestSequence") && clarificationPage.includes("setCareFacts([])"), "the clarification view clears and reloads source reports when the active care recipient changes");
 assert.ok(navigation.includes('href: "/workspace/care-continuity/changes"') && navigation.includes('href: "/workspace/care-continuity/clarification"'), "Changes and clarification each open their own caregiver-facing view");
 assert.ok(conflictReview.includes("source_assertion_ids") && conflictReview.includes("Reports that do not match"), "conflict review displays linked source reports separately when available");
 assert.ok(conflictReview.includes("Neither is treated as correct just because it is newer or appears more often"), "conflict review never chooses a winner by date or frequency");

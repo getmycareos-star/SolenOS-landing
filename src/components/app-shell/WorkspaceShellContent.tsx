@@ -18,7 +18,7 @@ function formatUpdatedDate(iso: string | null): string {
 }
 
 function CareContextBar() {
-  const { runtime, recordLoadError } = useWorkspace();
+  const { runtime, recordLoadError, entryReady, hasCareHistory } = useWorkspace();
   const active = runtime.situations.find((s) => s.status === "active");
   const hasSituations = runtime.situations.length > 0;
   const [mounted, setMounted] = useState(false);
@@ -65,6 +65,8 @@ function CareContextBar() {
               <span className="care-context-name">Care information unavailable</span>
               <span className="care-context-status care-context-status--paused">Connection needed</span>
             </>
+          ) : !entryReady ? (
+            <span className="care-context-name" role="status">Checking saved care information…</span>
           ) : active ? (
             <>
               <span className="care-context-name">{caregiverSafeGeneratedText(active.title) || "Care information"}</span>
@@ -77,6 +79,13 @@ function CareContextBar() {
             <>
               <span className="care-context-name">{runtime.situations.length} care areas</span>
               <span className="care-context-status care-context-status--paused">No active care area</span>
+            </>
+          ) : hasCareHistory ? (
+            <>
+              <span className="care-context-name">Care information saved</span>
+              <Link className="care-context-action" href="/workspace/care-continuity">
+                View care information
+              </Link>
             </>
           ) : (
             <>

@@ -2161,7 +2161,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
             )}
             {projection.person_understanding.quality?.baseline_retrieval_complete === false && (
               <p className="lcr-entry-status">
-                Some personal baseline records could not be checked. Usual patterns may be incomplete, so missing details should not be treated as evidence that nothing has changed.
+                Some records describing usual patterns could not be checked. This picture may be incomplete, so missing details do not show that nothing has changed.
               </p>
             )}
             {projection.person_understanding.status !== "available" && (
@@ -2189,10 +2189,10 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                     ? "Some information may be missing"
                     : "Not enough information yet";
                 const baselineLabel = dimension.baseline_status === "established"
-                  ? "A personal baseline is established for at least one specific area"
+                  ? "A usual pattern is recorded for this area"
                   : dimension.baseline_status === "provisional"
-                    ? "A usual pattern has been reported but is not fully established"
-                    : "A usual pattern has not been established";
+                    ? "A usual pattern has been reported but still needs checking"
+                    : "No usual pattern has been recorded yet";
                 return (
                   <li key={key} className="lcr-current-fact">
                     <strong>{label}</strong>
@@ -2340,7 +2340,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
                     <h4>Decisions and what happened next</h4>
                     {(projection.decision_support.status !== "available" || projection.decision_support.history_complete !== true) && (
                       <p className="lcr-entry-status">
-                        Some decision or outcome history could not be checked. Missing information does not mean an action did not happen.
+                        Some decision or outcome history could not be checked. This part of the care record may be incomplete.
                       </p>
                     )}
                     {projection.decision_support.decisions.length > 0 && (
@@ -2572,8 +2572,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
               </div>
             )}
             <p className="lcr-footer-note">
-              This is based on the information saved in the Care Record. It is not a diagnosis,
-              and missing information does not mean that nothing has changed.
+              This is a summary of the information saved in the Care Record, not a diagnosis.
             </p>
           </div>
         </details>
