@@ -6247,7 +6247,7 @@ const assertTaskHydrationClean = (result, label) => {
     await adaptiveQuick.page.getByRole("heading", { name: "Add a photograph", exact: true }).waitFor({ timeout: 20_000 });
     await adaptiveQuick.page.getByText("Switch to another care task", { exact: true }).click();
     await adaptiveQuick.page.getByRole("link", { name: "Prepare for an appointment", exact: true }).click();
-    await adaptiveQuick.page.waitForURL(/\\/workspace\\/appointments\\?task_context=/, { timeout: 20_000 });
+    await adaptiveQuick.page.waitForFunction(() => location.pathname === "/workspace/appointments" && location.search.includes("task_context="), null, { timeout: 20_000 });
     await adaptiveQuick.page.waitForFunction(
       () => document.querySelector(".guided-stages button[aria-pressed='true']")?.textContent?.trim() === "During",
       null,
@@ -6255,7 +6255,7 @@ const assertTaskHydrationClean = (result, label) => {
     );
     await adaptiveQuick.page.getByText("Switch to another care task", { exact: true }).click();
     await adaptiveQuick.page.getByRole("link", { name: "Add a care update", exact: true }).click();
-    await adaptiveQuick.page.waitForURL(/\\/workspace\\/daily-care\\?task_context=/, { timeout: 20_000 });
+    await adaptiveQuick.page.waitForFunction(() => location.pathname === "/workspace/daily-care" && location.search.includes("task_context="), null, { timeout: 20_000 });
     await adaptiveQuick.page.getByRole("heading", { name: "Add a photograph", exact: true }).waitFor({ timeout: 20_000 });
     assertTaskHydrationClean(adaptiveQuick, "quick-update and appointment round-trip");
   } finally {
