@@ -177,7 +177,7 @@ for (const [source, expected, label] of [
   [careInformation, "<h1>Living Care Record</h1>", "Living Care Record"],
   [appointments, "<h1>Appointments</h1>", "Appointments"],
   [reminders, "<h1>Reminders</h1>", "Reminders"],
-  [handoffs, '<h1 id="care-handoffs-title">Handoffs</h1>', "Handoffs"],
+  [handoffs, 'title="Handoffs"', "Handoffs"],
   [needsAttention, "<h1>Follow-ups</h1>", "Follow-ups"],
   [companion, '<h1 className="companion-page-title">Care Assistant</h1>', "Care Assistant"],
   [more, "<h1>More</h1>", "More"],
@@ -196,6 +196,7 @@ assert.ok(careInformation.includes("Care summary updated") && !careInformation.i
 assert.ok(home.includes('viewMode="today"'), "Today uses the concise current-care projection");
 assert.ok(appointments.includes('addEventListener("personIdChanged", resetAppointmentWorkspace)') && appointments.includes("<AppointmentWorkspace key={scopeEpoch}"), "appointment drafts and in-flight workspace state are discarded when the active care recipient changes");
 assert.ok(careInformation.includes("<LCRCurrentUnderstanding />"), "Care information retains the complete care-record view");
+assert.ok(handoffs.includes('titleId="care-handoffs-title"'), "Handoffs exposes the stable heading ID through the shared feature introduction");
 assert.ok(documents.includes("<h1>Documents</h1>") || documents.includes(">Documents<"), "Documents remains a directly reachable workspace page");
 assert.ok(history.includes("Care history"), "the history route retains its distinct historical responsibility");
 assert.ok(history.includes('import { RecordState }') && history.includes('kind="loading"') && history.includes('kind="error"') && history.includes('kind={events.length > 0'), "Care history uses the shared loading, error and empty-state component instead of parallel page-specific messages");
