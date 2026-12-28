@@ -72,6 +72,9 @@ assert.deepEqual(readTaskAdaptiveContext(), {}, "invalid enum values, types and 
 location.search = "?task_context=" + encodeURIComponent(JSON.stringify({ handoffPrepareAudience: "professional", handoffPreparePurpose: "family_transition" }));
 assert.equal(readTaskAdaptiveContext().handoffPreparePurpose, "professional_appointment", "professional handoff purpose cannot restore a family-only purpose");
 
+location.search = "?task_context=" + encodeURIComponent(JSON.stringify({ handoffPrepareAudience: "professional" }));
+assert.equal(readTaskAdaptiveContext().handoffPreparePurpose, "professional_appointment", "professional handoff context without a purpose receives a valid default");
+
 location.search = "?source=today&task_context=" + encodeURIComponent(JSON.stringify({ appointmentStage: "after" }));
 updateTaskAdaptiveContext({ appointmentStage: null });
 assert.equal(new URLSearchParams(location.search).has("task_context"), false, "clearing the last context field removes the context parameter");
