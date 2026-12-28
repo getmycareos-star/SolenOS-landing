@@ -218,7 +218,7 @@ export function CareRecordOverview() {
         <div>
           <p className="care-record-overview__eyebrow">YOUR CARE INFORMATION</p>
           <h2 id="care-record-overview-title" className="care-record-overview__title">Your Care Record</h2>
-          <p className="care-record-overview__intro">See what has been saved, who shared it and what may still need checking.</p>
+          <p className="care-record-overview__intro">See what has been saved, who reported it and what may still need checking.</p>
         </div>
         <button type="button" onClick={() => void load(true)} disabled={loading || refreshing} className="care-record-overview__refresh">
           <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} /> Refresh
@@ -242,7 +242,7 @@ export function CareRecordOverview() {
                       <span className="care-record-overview__status">{plainStatus(item.epistemic_status || item.status)}</span>
                     </div>
                     {caregiverSourceText(item.description) && <p className="care-record-overview__description">{caregiverSourceText(item.description)}</p>}
-                    <p className="care-record-overview__meta">Shared by: {item.reported_by_caregiver_id ? caregiverSafeGeneratedText(item.reported_by_label) || "Caregiver identity recorded" : "Not recorded"}{item.observer_label || item.observer_caregiver_id ? ` · First noticed by: ${caregiverSafeGeneratedText(item.observer_label) || (item.observer_caregiver_id ? "Caregiver identity recorded" : "Not recorded")}` : ""} · Saved by: {item.recorded_by_caregiver_id ? "Caregiver identity recorded" : "Not recorded"}{item.uploaded_by_caregiver_id && item.recorded_by_caregiver_id && item.uploaded_by_caregiver_id !== item.recorded_by_caregiver_id ? " · Document uploaded by a different caregiver" : ""} · Source: {caregiverSafeGeneratedText(item.source_label) || "Not specified"} · Happened: {happenedWhen(item)} · Saved: {when(item.recorded_at)}</p>
+                    <p className="care-record-overview__meta">Reported by: {item.reported_by_caregiver_id ? caregiverSafeGeneratedText(item.reported_by_label) || "Caregiver identity recorded" : "Not recorded"}{item.observer_label || item.observer_caregiver_id ? ` · First noticed by: ${caregiverSafeGeneratedText(item.observer_label) || (item.observer_caregiver_id ? "Caregiver identity recorded" : "Not recorded")}` : ""} · Saved by: {item.recorded_by_caregiver_id ? "Caregiver identity recorded" : "Not recorded"}{item.uploaded_by_caregiver_id && item.recorded_by_caregiver_id && item.uploaded_by_caregiver_id !== item.recorded_by_caregiver_id ? " · Document uploaded by a different caregiver" : ""} · Source: {caregiverSafeGeneratedText(item.source_label) || "Not specified"} · Happened: {happenedWhen(item)} · Saved: {when(item.recorded_at)}</p>
                   </article>
                 ))}
               </div>
