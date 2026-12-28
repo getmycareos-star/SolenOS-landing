@@ -1390,7 +1390,7 @@ await record("01b mobile navigation leads to Care information and Follow-ups", a
   }
   await mobileNav.getByRole("link", { name: "Care information", exact: true }).click();
   await page.waitForURL("**/workspace/care-continuity", { timeout: 15_000 });
-  await page.getByRole("heading", { name: "Living Care Record", exact: true }).waitFor({ timeout: 15_000 });
+  await page.getByRole("heading", { name: "What do we know?", exact: true }).waitFor({ timeout: 15_000 });
   const needsAttentionLink = page.getByRole("link", { name: "Follow-ups", exact: true });
   await needsAttentionLink.waitFor({ state: "visible", timeout: 10_000 });
   assert.equal(await needsAttentionLink.getAttribute("aria-describedby"), "care-information-follow-ups-description",
@@ -1861,7 +1861,7 @@ await record("01c workspace links, browser back, More menu and account form vali
   await careInformationExpand.click();
   const careInformationLinks = navigation.locator("#solenos-care-information-subnav");
   await careInformationLinks.getByRole("link", { name: "Documents", exact: true }).waitFor({ state: "visible", timeout: 5_000 });
-  for (const label of ["Living Care Record", "Care history", "Documents", "Appointments", "Follow-ups", "Reminders", "Handoffs"]) {
+  for (const label of ["What do we know?", "Care history", "Documents", "Appointments", "Follow-ups", "Reminders", "Handoffs"]) {
     await careInformationLinks.getByRole("link", { name: label, exact: true }).waitFor({ state: "visible", timeout: 5_000 });
   }
 
