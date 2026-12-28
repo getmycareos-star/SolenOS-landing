@@ -139,6 +139,9 @@ const reviewStatusLabel = (value: string) => ({
   'daily care form': 'Daily Care',
   same_origin: 'Same original',
   shared_origin: 'Same original',
+  independence_conflict: 'Source reviews disagree — needs checking',
+  independence_not_assessed: 'Not checked yet',
+  lineage_review_required: 'Needs review before sources can be compared',
   same_source: 'Same source',
   duplicate: 'Possible duplicate',
   derived_from: 'Based on another note',
@@ -936,6 +939,9 @@ export default function EvidenceReviewPanel(props?: { personId?: string; evidenc
             <div>Were these shared separately? {reviewStatusLabel(item.source_independence_status)}</div>
             {item.source_independence_status === 'shared_origin' && (
               <p>These items came from the same original. They should not be counted as separate reports.</p>
+            )}
+            {item.source_independence_status === 'independence_conflict' && (
+              <p role="alert">Saved reviews disagree about whether these reports came from separate sources. SolenOS will not count them as independent confirmation until the relationship is reviewed.</p>
             )}
             {item.origin_group_key && <p>These entries came from the same original.</p>}
             <p>{caregiverSafeGeneratedText(item.rationale) || 'No further explanation is available.'}</p>
