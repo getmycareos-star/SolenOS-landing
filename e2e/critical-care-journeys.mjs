@@ -265,7 +265,8 @@ await record("00b seven feature introductions lead to their real primary workflo
       const contextualHelp = page.locator("details.feature-introduction-help");
       await contextualHelp.waitFor({ state: "visible", timeout: 15_000 });
       const helpSummary = contextualHelp.locator("summary");
-      await helpSummary.click();
+      await helpSummary.focus();
+      await page.keyboard.press("Enter");
       await page.waitForFunction(() => {
         const details = document.querySelector("details.feature-introduction-help");
         return details instanceof HTMLDetailsElement && details.open
