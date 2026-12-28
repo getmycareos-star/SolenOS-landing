@@ -3,19 +3,19 @@ import { readTaskAdaptiveContext, updateTaskAdaptiveContext } from "../src/lib/t
 
 assert.deepEqual(readTaskAdaptiveContext(), {}, "server-side reads have no task context");
 
-const location = new URL("https://solenos.example/workspace/appointments?source=today");
-const history = {
-  state: { preserved: true },
-  replaceState(_state: unknown, _title: string, url: string) {
-    location.href = new URL(url, location).href;
-  },
+const STORAGE_KEY = "solenos_task_adaptive_context";
+const values = new Map<string, string>();
+const sessionStorage = {
+  getItem(key: string) { return values.get(key) ?? null; },
+  setItem(key: string, value: string) { values.set(key, value); },
+  removeItem(key: string) { values.delete(key); },
 };
 Object.defineProperty(globalThis, "window", {
   configurable: true,
-  value: { location, history },
+  value: { sessionStorage } as unknown as Window,
 });
 
-location.search = "?source=today&task_context=" + encodeURIComponent(JSON.stringify({
+values.set(STORAGE_KEY, JSON.stringify({
   quickUpdateMode: "photo",
   quickUpdateStructuredMode: "measurement",
   evidenceOriginalsOpen: true,
@@ -37,7 +37,7 @@ assert.deepEqual(readTaskAdaptiveContext(), {
   handoffPrepareAudience: "professional",
   handoffPrepareWindowDays: "60",
   handoffPrepareAppointmentId: "appointment_123",
-}, "only the allow-listed, correctly typed task state is restored");
+}, "only allow-listed, correctly typed task state is restored from tab-scoped storage");
 
 updateTaskAdaptiveContext({ appointmentStage: "after", quickUpdateMode: null });
 assert.deepEqual(readTaskAdaptiveContext(), {
@@ -49,19 +49,13 @@ assert.deepEqual(readTaskAdaptiveContext(), {
   handoffPrepareAudience: "professional",
   handoffPrepareWindowDays: "60",
   handoffPrepareAppointmentId: "appointment_123",
-}, "task updates merge without discarding another workflow's state");
-assert.equal(new URLSearchParams(location.search).get("source"), "today", "unrelated query parameters survive context updates");
+}, "task updates merge without discarding another workflow context");
 
-location.search = "?task_context=%7Bbroken";
+values.set(STORAGE_KEY, "{broken");
 assert.deepEqual(readTaskAdaptiveContext(), {}, "malformed task context fails closed");
-
-location.search = "?task_context=" + encodeURIComponent(JSON.stringify({ appointmentStage: "during" })) + "&task_context=" + encodeURIComponent(JSON.stringify({ appointmentStage: "after" }));
-assert.deepEqual(readTaskAdaptiveContext(), {}, "duplicate task context parameters fail closed rather than choosing one silently");
-
-location.search = "?task_context=" + encodeURIComponent("x".repeat(1201));
+values.set(STORAGE_KEY, "x".repeat(1201));
 assert.deepEqual(readTaskAdaptiveContext(), {}, "oversized task context fails closed");
-
-location.search = "?task_context=" + encodeURIComponent(JSON.stringify({
+values.set(STORAGE_KEY, JSON.stringify({
   quickUpdateMode: "invented",
   appointmentStage: "unknown",
   evidenceOriginalsOpen: "true",
@@ -69,16 +63,27 @@ location.search = "?task_context=" + encodeURIComponent(JSON.stringify({
 }));
 assert.deepEqual(readTaskAdaptiveContext(), {}, "invalid enum values, types and draft identifiers are rejected");
 
-location.search = "?task_context=" + encodeURIComponent(JSON.stringify({ handoffPrepareAudience: "professional", handoffPreparePurpose: "family_transition" }));
+values.set(STORAGE_KEY, JSON.stringify({ handoffPrepareAudience: "professional", handoffPreparePurpose: "family_transition" }));
 assert.equal(readTaskAdaptiveContext().handoffPreparePurpose, "professional_appointment", "professional handoff purpose cannot restore a family-only purpose");
-
-location.search = "?task_context=" + encodeURIComponent(JSON.stringify({ handoffPrepareAudience: "professional" }));
+values.set(STORAGE_KEY, JSON.stringify({ handoffPrepareAudience: "professional" }));
 assert.equal(readTaskAdaptiveContext().handoffPreparePurpose, "professional_appointment", "professional handoff context without a purpose receives a valid default");
 
-location.search = "?source=today&task_context=" + encodeURIComponent(JSON.stringify({ appointmentStage: "after" }));
-updateTaskAdaptiveContext({ appointmentStage: null });
-assert.equal(new URLSearchParams(location.search).has("task_context"), false, "clearing the last context field removes the context parameter");
-assert.equal(new URLSearchParams(location.search).get("source"), "today", "clearing context preserves unrelated query parameters");
+updateTaskAdaptiveContext({
+  quickUpdateMode: null,
+  quickUpdateStructuredMode: null,
+  evidenceOriginalsOpen: null,
+  appointmentStage: null,
+  handoffDraftId: null,
+  handoffPreparePurpose: null,
+  handoffPrepareAudience: null,
+  handoffPrepareWindowDays: null,
+  handoffPrepareAppointmentId: null,
+});
+assert.deepEqual(readTaskAdaptiveContext(), {}, "clearing every task field removes the tab-scoped context");
+assert.equal(values.has(STORAGE_KEY), false, "empty context is removed from session storage");
 
+Object.defineProperty(globalThis, "window", { configurable: true, value: { sessionStorage: { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); }, removeItem() { throw new Error("blocked"); } } } as unknown as Window });
+assert.deepEqual(readTaskAdaptiveContext(), {}, "blocked browser storage fails closed");
+assert.doesNotThrow(() => updateTaskAdaptiveContext({ appointmentStage: "during" }), "storage quota or privacy restrictions never block care workflows");
 delete (globalThis as { window?: Window }).window;
 console.log("Task-adaptive context validation passed.");
