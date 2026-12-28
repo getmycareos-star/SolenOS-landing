@@ -1589,7 +1589,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
   };
   
   return (
-    <div className="structured-daily-capture">
+    <div data-task-unsaved className="structured-daily-capture">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
         <h1 style={{ fontSize: 'calc(24px * var(--solenos-text-scale, 1))', fontWeight: '600', marginBottom: '4px' }}>
           {mode === "medicine" ? "Medicine" : mode === "measurement" ? "Measurement" : mode === "something" ? "Something happened" : mode === "note" ? "Note" : "Daily care update"}

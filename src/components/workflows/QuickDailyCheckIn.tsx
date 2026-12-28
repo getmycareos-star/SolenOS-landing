@@ -281,7 +281,7 @@ export default function QuickDailyCheckIn({ adaptationVersion }: { adaptationVer
   }
 
   return (
-    <section
+    <section data-task-unsaved
       aria-labelledby="quick-daily-checkin-title"
       className="quick-daily-checkin"
       style={{

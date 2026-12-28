@@ -140,6 +140,7 @@ export default function CareClarificationPage() {
           </section>
           <details
             open={evidenceOpen}
+            data-task-unsaved
             className="lcr-question-view__section lcr-question-view__details"
             onToggle={(event) => setEvidenceOpen(event.currentTarget.open)}
           >

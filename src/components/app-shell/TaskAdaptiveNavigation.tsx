@@ -79,7 +79,7 @@ export function TaskAdaptiveNavigation({
     };
     const isFormControl = (target: EventTarget | null): target is HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement => {
       if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement)) return false;
-      if (!target.form) return false;
+      if (!target.form && !target.closest("[data-task-unsaved]")) return false;
       if (target instanceof HTMLInputElement && ["button", "submit", "reset", "search"].includes(target.type)) return false;
       return true;
     };

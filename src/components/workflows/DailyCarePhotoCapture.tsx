@@ -231,7 +231,7 @@ export default function DailyCarePhotoCapture() {
   }
 
   return (
-    <section aria-labelledby="daily-care-photo-title" style={{
+    <section data-task-unsaved aria-labelledby="daily-care-photo-title" style={{
       padding: 16,
       border: "1px solid var(--theme-panel-border)",
       borderRadius: 12,

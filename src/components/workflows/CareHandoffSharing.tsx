@@ -971,7 +971,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
 
   return (
     <div className="companion-handoff-sharing" aria-busy={loading || preparing || busy} style={{ marginTop: 14, display: "grid", gap: 12, minWidth: 0, width: "100%" }}>
-      <section style={{ ...panel, marginTop: 0 }} aria-labelledby="prepare-handoff-heading">
+      <section data-task-unsaved style={{ ...panel, marginTop: 0 }} aria-labelledby="prepare-handoff-heading">
         <h4 id="prepare-handoff-heading" tabIndex={-1} style={{ marginTop: 0 }}>Prepare a care summary to share</h4>
         <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.55, color: "#667267" }}>
           SolenOS gathers the saved care information for the selected handoff. Review the draft before sharing. Missing or uncertain information stays clearly identified.
@@ -1075,7 +1075,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
       </section>
 
       {savedDrafts.length > 0 && (
-        <section style={{ ...panel, marginTop: 0 }} aria-label="Saved summaries">
+        <section data-task-unsaved style={{ ...panel, marginTop: 0 }} aria-label="Saved summaries">
           <h4 style={{ marginTop: 0 }}>Saved summaries</h4>
           <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", color: "#667267" }}>Only summaries you prepared for this Care Record are listed.</p>
           {savedDrafts.map(saved => (
@@ -1104,7 +1104,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
       {draftsError && savedDrafts.length === 0 && !loading && <RecordState kind="error" title="Saved summaries could not be loaded" description="Your saved summaries may be incomplete. Please try again." onAction={() => void load()} />}
       {draftsError && savedDrafts.length > 0 && <RecordState kind="error" title="Saved summaries could not be refreshed" description="Previously loaded summaries are still shown. Please try again." onAction={() => void load()} />}
       {savedDrafts.length === 0 && !loading && !draftsError && (
-        <section style={{ ...panel, marginTop: 0 }} aria-label="Saved summaries">
+        <section data-task-unsaved style={{ ...panel, marginTop: 0 }} aria-label="Saved summaries">
           <h4 style={{ marginTop: 0 }}>Saved summaries</h4>
           <p style={{ fontSize: "calc(13px * var(--solenos-text-scale, 1))", color: "#667267", marginBottom: 0 }}>
             No summaries have been saved for this Care Record yet. Use the form above to prepare one from saved information.
@@ -1113,13 +1113,13 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
       )}
 
       {draft?.dependency_reassessment_status === "review_required" && (
-        <section role="alert" aria-label="Summary needs to be updated" style={{ ...panel, marginTop: 0, background: "#fff5f2", borderColor: "#d9aaa0" }}>
+        <section data-task-unsaved role="alert" aria-label="Summary needs to be updated" style={{ ...panel, marginTop: 0, background: "#fff5f2", borderColor: "#d9aaa0" }}>
           <strong>This saved summary needs to be updated</strong>
           <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5, margin: "6px 0 0" }}>A care detail used in this summary was corrected. The saved summary may no longer be accurate. Prepare a new summary from the updated Care Record before sharing it.</p>
         </section>
       )}
       {draft && (
-        <section role="status" aria-label="Care information included and missing" style={{ ...panel, marginTop: 0, background: "#fbf8ef", borderColor: "#d8c9a5" }}>
+        <section data-task-unsaved role="status" aria-label="Care information included and missing" style={{ ...panel, marginTop: 0, background: "#fbf8ef", borderColor: "#d8c9a5" }}>
           {draft.selected_appointment && <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5, margin: "6px 0" }}><b>Appointment:</b> {draft.selected_appointment.title} · {formatDate(draft.selected_appointment.scheduled_at)}{draft.selected_appointment.provider ? " · " + draft.selected_appointment.provider : ""}</p>}
           <strong style={{ fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>Check what information is missing</strong>
           {draft.retrieval_complete === false && <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5, margin: "6px 0" }}>This summary does not include everything saved in your Care Record. Check the missing items before relying on or sharing it.</p>}
@@ -1141,7 +1141,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
             {draft.generation?.interpretation_limit && <p style={{ margin: "8px 0 0", fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5 }}>{caregiverSafeGeneratedText(draft.generation.interpretation_limit) ?? "Check each summary detail against the saved note or document."}</p>}
             {typeof draft.generation?.sources_available === "number" && typeof draft.generation?.sources_considered === "number" && draft.generation.sources_available > draft.generation.sources_considered && <p style={{ margin: "8px 0 0", fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5 }}>This summary includes {draft.generation.sources_considered} of {draft.generation.sources_available} available care notes and updates. It does not replace the full Care Record.</p>}
           </div>
-          <section style={{ ...panel, marginTop: 0 }} aria-label="Professional briefing review">
+          <section data-task-unsaved style={{ ...panel, marginTop: 0 }} aria-label="Professional briefing review">
             <h4 style={{ marginTop: 0 }}>Professional briefing</h4>
             {(caregiverVisibleBriefingSections(draft)).map((item, index) => (
               <article key={item.source_ref + index} style={{ borderTop: "1px solid #e5ebe4", padding: "10px 0" }}>
@@ -1178,7 +1178,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
       )}
 
       {draft && audience === "family" && (
-        <section style={panel} aria-labelledby="family-share-heading">
+        <section data-task-unsaved style={panel} aria-labelledby="family-share-heading">
           <h4 id="family-share-heading" style={{ margin: "0 0 8px", fontSize: "calc(15px * var(--solenos-text-scale, 1))" }}>Review and share with family</h4>
           <p style={{ marginTop: 0, fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.55 }}>Only caregivers who can access this Care Record are listed. You must review the summary before sharing. The link expires automatically, you can stop sharing it, and it does not change your Care Record.</p>
           {draft.generation?.status === "source_only_fallback" && <p role="status" style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5, padding: 10, borderRadius: 8, background: "#f5f6f1" }}>SolenOS could not prepare a summary. This draft uses the saved words without rewriting them. Check each detail and its date before sharing.</p>}
@@ -1279,7 +1279,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
           <label htmlFor="companion-handoff-caregiver-note" style={{ display: "block", fontWeight: 650, margin: "12px 0 6px", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>Add a note (optional)</label>
           <textarea id="companion-handoff-caregiver-note" value={caregiverNote} onChange={event => { setCaregiverNote(event.target.value); setReviewConfirmed(false); shareRequestId.current = null; shareExpiry.current = null; }} rows={3} maxLength={2000} placeholder="Add context in your own words. It will be shown as your note, not a confirmed medical fact." style={{ ...field, resize: "vertical", lineHeight: 1.5 }} />
           <button type="button" style={quietButton} disabled={busy || sourceFreshness?.status === "stale" || editedSections.length === 0} onClick={() => void saveDraftRevision()}>Save draft changes</button>
-          <section aria-label="Check sharing details" style={{ border: "1px solid #cbd8cb", borderRadius: 10, padding: 12, margin: "14px 0", background: "#f7faf6" }}>
+          <section data-task-unsaved aria-label="Check sharing details" style={{ border: "1px solid #cbd8cb", borderRadius: 10, padding: 12, margin: "14px 0", background: "#f7faf6" }}>
             <strong style={{ display: "block", fontSize: "calc(13px * var(--solenos-text-scale, 1))", marginBottom: 7 }}>Check what will be shared</strong>
             <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", margin: "4px 0" }}><b>Purpose:</b> {purpose === "today" ? "Taking over today" : purpose === "appointment" ? "Doctor’s appointment" : "Full care overview"}</p>
             <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", margin: "4px 0" }}><b>Who will receive it:</b> {eligibleRecipients.filter(item => selectedRecipients.includes(item.caregiver_id)).map(item => caregiverSafeAssistantText(item.name) || "Caregiver").join(", ") || "No recipient selected"}</p>
@@ -1306,7 +1306,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
         </section>
       )}
 
-      <section style={{ ...panel, marginTop: 0 }}>
+      <section data-task-unsaved style={{ ...panel, marginTop: 0 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}><Inbox size={17} /><strong>Shared with you and shared by you</strong></div>
           <div style={{ display: "flex", gap: 8 }}>
@@ -1335,11 +1335,11 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
               <article style={{ ...panel, margin: "12px 0" }}>
                 <h5 style={{ marginTop: 0 }}>Open shared summary</h5>
                 <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5 }}>From {activeInbox.from_caregiver_name || "a linked caregiver"}. Another caregiver shared this summary. A healthcare professional has not confirmed every detail.</p>
-                {activeSnapshot.source_freshness?.status === "stale" && <section role="alert" style={{ margin: "10px 0", padding: 10, border: "1px solid #d8c9a5", borderRadius: 8, background: "#fbf8ef" }}>
+                {activeSnapshot.source_freshness?.status === "stale" && <section data-task-unsaved role="alert" style={{ margin: "10px 0", padding: 10, border: "1px solid #d8c9a5", borderRadius: 8, background: "#fbf8ef" }}>
                   <strong style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Some care information has changed since this summary was shared</strong>
                   <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "5px 0" }}>This is an earlier copy. Do not treat it as the current care information. Ask the sending caregiver to review and share an updated summary.</p>
                 </section>}
-                {activeSnapshot.source_freshness?.status === "unavailable" && <section role="alert" style={{ margin: "10px 0", padding: 10, border: "1px solid #d8c9a5", borderRadius: 8, background: "#fbf8ef" }}>
+                {activeSnapshot.source_freshness?.status === "unavailable" && <section data-task-unsaved role="alert" style={{ margin: "10px 0", padding: 10, border: "1px solid #d8c9a5", borderRadius: 8, background: "#fbf8ef" }}>
                   <strong style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>SolenOS could not check whether this information is current</strong>
                   <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "5px 0" }}>Ask the sending caregiver to review the source information before accepting this handoff.</p>
                 </section>}
@@ -1351,12 +1351,12 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
                 ))}
                 
                 {activeSnapshot.purpose && <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Purpose: {handoffPurposeLabel(activeSnapshot.purpose)} · Shared with: {activeSnapshot.audience === "family" ? "Family caregiver" : activeSnapshot.audience === "professional" ? "Healthcare professional" : "Not recorded"} · Period covered: {activeSnapshot.window?.days ?? "Not recorded"} days</p>}
-                {activeSnapshot.retrieval_complete === false && <section role="status" style={{ margin: "10px 0", padding: 10, border: "1px solid #d8c9a5", borderRadius: 8, background: "#fbf8ef" }}>
+                {activeSnapshot.retrieval_complete === false && <section data-task-unsaved role="status" style={{ margin: "10px 0", padding: 10, border: "1px solid #d8c9a5", borderRadius: 8, background: "#fbf8ef" }}>
                   <strong style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Some care history is missing from this summary</strong>
                   <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "5px 0" }}>This summary does not include everything in your Care Record. Check the full Care Record before relying on it.</p>
                   {(activeSnapshot.partial_sources ?? []).map(item => <p key={item.source} style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0" }}>{readableSection(item.source)}: at least {item.returned_count} saved details were included; more may be available.</p>)}
                 </section>}
-                {activeSnapshot.source_coverage && <section style={{ margin: "10px 0" }}><strong style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>What is included and what is missing</strong>{Object.entries(activeSnapshot.source_coverage).map(([key, value]) => <p key={key} style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "4px 0" }}>{caregiverSafeGeneratedText(value.label) || readableSection(key)}: {readableStatus(value.status)}{caregiverSafeGeneratedText(value.reason) ? " — " + caregiverSafeGeneratedText(value.reason) : ""} · {value.count} {value.count === 1 ? "saved detail" : "saved details"}</p>)}</section>}
+                {activeSnapshot.source_coverage && <section data-task-unsaved style={{ margin: "10px 0" }}><strong style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>What is included and what is missing</strong>{Object.entries(activeSnapshot.source_coverage).map(([key, value]) => <p key={key} style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "4px 0" }}>{caregiverSafeGeneratedText(value.label) || readableSection(key)}: {readableStatus(value.status)}{caregiverSafeGeneratedText(value.reason) ? " — " + caregiverSafeGeneratedText(value.reason) : ""} · {value.count} {value.count === 1 ? "saved detail" : "saved details"}</p>)}</section>}
                 {activeSnapshot.limitations?.map((item, index) => <p key={item.source + index} style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#667267" }}>Not included — {readableSection(item.source)}: {readableStatus(item.status)}{caregiverSafeGeneratedText(item.reason) ? " (" + caregiverSafeGeneratedText(item.reason) + ")" : ""}</p>)}
                 {activeSnapshot.source_references?.map((item, index) => <p key={item.source_ref + index} style={{ fontSize: "calc(10px * var(--solenos-text-scale, 1))", overflowWrap: "anywhere" }}>Care detail {index + 1} · {readableStatus(item.epistemic_status)} · {readableStatus(item.record_status)} · happened {formatDate(item.event_at)} · saved {formatDate(item.recorded_at)}{item.information_status === "historical_event" ? " · earlier report was corrected or withdrawn" : item.information_status === "event_correction_pending" ? " · correction is still being checked" : item.information_status === "event_currentness_unknown" ? " · current status could not be checked" : item.stale_warning ? " · older information — check before relying on it" : ""}{item.corrections?.[0]?.corrected_text ? " · updated account: " + (caregiverSourceText(item.corrections[0].corrected_text) || "updated wording unavailable") : item.pending_corrections?.[0]?.corrected_text ? " · correction awaiting review: " + (caregiverSourceText(item.pending_corrections[0].corrected_text) || "updated wording unavailable") : ""}{item.original_source_reference ? " · document source" : ""}{Array.isArray(item.page_references) && item.page_references.length ? " · pages " + item.page_references.map(value => String(value)).join(", ") : ""}</p>)}
                 <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))" }}>Care Record check: This information is for this person. It does not confirm that every detail is accurate.</p>

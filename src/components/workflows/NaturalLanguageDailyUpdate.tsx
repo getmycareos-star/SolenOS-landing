@@ -605,7 +605,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
   }
 
   return (
-    <section className="natural-language-daily-update" aria-labelledby="natural-daily-update-title"
+    <section data-task-unsaved className="natural-language-daily-update" aria-labelledby="natural-daily-update-title"
       style={{ width: "100%", display: "grid", gap: 10, padding: 14, border: "1px solid var(--theme-panel-border)", borderRadius: 12, background: "var(--theme-panel-bg)", color: "var(--theme-panel-fg)" }}>
       <h3 id="natural-daily-update-title" style={{ margin: 0, fontSize: "calc(17px * var(--solenos-text-scale, 1))", fontWeight: 700 }}>What happened?</h3>
       <p style={{ margin: 0, color: "var(--theme-panel-muted)", lineHeight: 1.5 }}>
