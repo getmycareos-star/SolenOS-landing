@@ -89,7 +89,8 @@ export function TaskAdaptiveNavigation({
       if (dirtyControls.size) document.documentElement.dataset[dirtyKey] = activeTask;
       else if (document.documentElement.dataset[dirtyKey] === activeTask) delete document.documentElement.dataset[dirtyKey];
     };
-    const clearDirty = () => { for (const target of dirtyControls) originals.set(target, valueOf(target)); dirtyControls.clear(); if (document.documentElement.dataset[dirtyKey] === activeTask) delete document.documentElement.dataset[dirtyKey]; };\n    const onCareRecordUpdated = () => { if (activeTask === "quick-update" || activeTask === "evidence") clearDirty(); };
+    const clearDirty = () => { for (const target of dirtyControls) originals.set(target, valueOf(target)); dirtyControls.clear(); if (document.documentElement.dataset[dirtyKey] === activeTask) delete document.documentElement.dataset[dirtyKey]; };
+    const onCareRecordUpdated = () => { if (activeTask === "quick-update" || activeTask === "evidence") clearDirty(); };
     const onDocumentClick = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
       const anchor = event.target.closest("a[href]");
