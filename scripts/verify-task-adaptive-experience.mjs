@@ -43,6 +43,13 @@ const appointmentWorkflow = read("src/components/workflows/AppointmentWorkspace.
 const handoffWorkflow = read("src/components/workflows/CareHandoffSharing.tsx");
 const appointmentWorkflowSource = appointmentWorkflow;
 const handoffWorkflowSource = handoffWorkflow;
+const dailyUpdateSource = read("src/components/workflows/NaturalLanguageDailyUpdate.tsx");
+assert.match(dailyUpdateSource, /reportRef\.current\.trim\(\) && !savingRef\.current && !pendingLocalRef\.current/,
+  "an unsaved quick update must not carry across a care-recipient identity change");
+assert.match(dailyUpdateSource, /Your unfinished update was cleared because the active Care Record changed/,
+  "the caregiver must be told when an unfinished update is cleared after a scope change");
+assert.match(dailyUpdateSource, /taskChangesSaved.*quick-update/,
+  "clearing a stale quick-update draft must clear the navigation unsaved-change guard");
 assert.match(taskNavigation, /document\.addEventListener\("focusin"/);
 assert.match(taskNavigation, /document\.addEventListener\("click", onDocumentClick, true\)/);
 assert.match(taskNavigation, /event\.metaKey \|\| event\.ctrlKey \|\| event\.shiftKey \|\| event\.altKey/, "modified clicks must open links without clearing the current unsaved form guard");

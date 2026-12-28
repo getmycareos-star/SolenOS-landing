@@ -32,6 +32,10 @@ type SaveReceipt = {
 
 export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }: { adaptationVersion?: number | null }) {
   const [report, setReport] = useState("");
+  const reportRef = useRef(report);
+  reportRef.current = report;
+  const savingRef = useRef(false);
+  const pendingLocalRef = useRef(false);
   const [reporterKind, setReporterKind] = useState<"self" | "family_member" | "healthcare_professional" | "other" | "unsure">("unsure");
   const [reporterLabel, setReporterLabel] = useState("");
   const [eventTimePrecision, setEventTimePrecision] = useState<"unknown" | "date" | "exact" | "approximate">("unknown");
@@ -50,6 +54,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
   const [pendingCount, setPendingCount] = useState(0);
   const [attentionCount, setAttentionCount] = useState(0);
   const [syncNotice, setSyncNotice] = useState("");
+  const [identityChangeNotice, setIdentityChangeNotice] = useState("");
   const pendingQueueId = useRef<string | null>(null);
   const pendingAnalysisId = useRef<string | null>(null);
   const measuredTaskInstance = useRef<string | null>(null);
@@ -67,6 +72,14 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
     if (elapsed >= 0 && elapsed <= 30 * 60 * 1000) properties.task_elapsed_ms = elapsed;
     return properties;
   };
+
+  useEffect(() => {
+    savingRef.current = saving;
+  }, [saving]);
+
+  useEffect(() => {
+    pendingLocalRef.current = pendingLocal;
+  }, [pendingLocal]);
 
   useEffect(() => {
     const jobId = receipt?.jobId;
@@ -262,6 +275,31 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
     void sync();
     const handleIdentityChange = () => {
       identityRetryCount = 0;
+      // A typed report belongs to the care recipient who was active while it
+      // was being composed. Never let an unfinished report follow a scope
+      // switch into another person's record.
+      if (reportRef.current.trim() && !savingRef.current && !pendingLocalRef.current) {
+        setReport("");
+        setReporterKind("unsure");
+        setReporterLabel("");
+        setEventTimePrecision("unknown");
+        setEventTimeValue("");
+        setRequestKey(null);
+        setReceipt(null);
+        setReviewAnalysisId(null);
+        setDuplicateMatches([]);
+        setDuplicateHistoryTruncated(false);
+        setDuplicateCheckReport(null);
+        setDuplicateAcknowledged(false);
+        setDuplicateNotice("");
+        setError("");
+        setSyncNotice("");
+        setIdentityChangeNotice("Your unfinished update was cleared because the active Care Record changed. Confirm the person at the top of the workspace before entering it again.");
+        measuredTaskInstance.current = null;
+        measuredTaskAdaptationVersion.current = null;
+        measuredTaskStartedAt.current = null;
+        window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "quick-update" } }));
+      }
       void sync();
     };
     window.addEventListener("online", sync);
@@ -318,6 +356,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       });
     }
     setReport(value);
+    setIdentityChangeNotice("");
     setRequestKey(null);
     setReceipt(null);
     setReviewAnalysisId(null);
@@ -739,6 +778,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
           {attentionCount} queued item{attentionCount === 1 ? "" : "s"} still need attention. SolenOS has not confirmed that they were saved.
         </p>
       )}
+      {identityChangeNotice && <p role="status" style={{ margin: 0, color: "var(--theme-panel-muted)" }}>{identityChangeNotice}</p>}
       {syncNotice && <p role="status" style={{ margin: 0, color: "var(--theme-panel-muted)" }}>{syncNotice}</p>}
       {receipt && (
         <div role="status" style={{ color: "var(--theme-panel-muted)", lineHeight: 1.5 }}>
