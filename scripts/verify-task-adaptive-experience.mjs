@@ -108,6 +108,9 @@ assert.match(read("src/components/workflows/DailyCarePhotoCapture.tsx"), /detail
 assert.match(read("src/components/workflows/QuickDailyCheckIn.tsx"), /detail: \{ task: "quick-update" \}/);
 const e2e = read("e2e/critical-care-journeys.mjs");
 assert.match(e2e, /solenos_task_adaptive_context/);
+assert.match(e2e, /addInitScript\(\(identity\) =>/);
+assert.match(e2e, /identity\.taskContext/);
+assert.doesNotMatch(e2e, /addInitScript\(\(identity, taskContext\)/, "Playwright init script receives a single identity payload");
 assert.doesNotMatch(e2e, /task_context=/, "task-context fixtures must not put workflow state in request URLs");
 assert.match(e2e, /Task-switch guard check/);
 assert.match(e2e, /optional reporter metadata stays out of the initial quick-capture view/);

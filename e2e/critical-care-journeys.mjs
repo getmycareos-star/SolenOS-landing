@@ -58,7 +58,7 @@ async function createBrowserPage(
   options = {},
 ) {
   const context = await browser.newContext({ viewport, ...(Array.isArray(options.permissions) ? { permissions: options.permissions } : {}) });
-  await context.addInitScript((identity, taskContext) => {
+  await context.addInitScript((identity) => {
     // window.name survives same-tab navigation but is not browser storage.
     // Do not store authentication identity in sessionStorage: device cleanup intentionally clears it,
     // and a later navigation must never reseed a revoked credential.
@@ -66,8 +66,8 @@ async function createBrowserPage(
     // Do not consume the one-time marker there: seed on the real app origin.
     if (location.origin === "null" || location.protocol === "about:") return;
     if (!sessionStorage.getItem("solenos-e2e-task-context-seeded")) {
-      if (taskContext && typeof taskContext === "object") {
-        sessionStorage.setItem("solenos_task_adaptive_context", JSON.stringify(taskContext));
+      if (identity.taskContext && typeof identity.taskContext === "object") {
+        sessionStorage.setItem("solenos_task_adaptive_context", JSON.stringify(identity.taskContext));
       }
       sessionStorage.setItem("solenos-e2e-task-context-seeded", "1");
     }
@@ -117,7 +117,8 @@ async function createBrowserPage(
     caregiverId: session.caregiver.id,
     expiresAt: session.expires_at,
     failCompanionPointerWrites: options.failCompanionPointerWrites === true,
-  }, options.taskContext ?? null);
+    taskContext: options.taskContext ?? null,
+  });
   const page = await context.newPage();
   const observed = [];
   const pageErrors = [];
