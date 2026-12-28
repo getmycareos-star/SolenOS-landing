@@ -90,7 +90,7 @@ assert.match(currentUnderstanding, /Saved by: \{item\.recorded_by_caregiver_id/)
 assert.match(currentUnderstanding, /Shared by: \{item\.reported_by_caregiver_id/);
 assert.doesNotMatch(currentUnderstanding, /reported_by_caregiver_id \? "another caregiver" : caregiverSafeGeneratedText\(item\.source_label\)/);
 
-assert.match(careRecordOverview, /Shared by: \{caregiverSafeGeneratedText\(item\.reported_by_label\)/);
+assert.match(careRecordOverview, /Shared by: \{item\.reported_by_caregiver_id \? caregiverSafeGeneratedText\(item\.reported_by_label\)/);
 assert.match(careRecordOverview, /Saved by: \{item\.recorded_by_caregiver_id/);
 assert.match(careRecordOverview, /Source: \{caregiverSafeGeneratedText\(item\.source_label\)/);
 assert.doesNotMatch(careRecordOverview, /Shared by: \{caregiverSafeGeneratedText\(item\.source_label\)/);
