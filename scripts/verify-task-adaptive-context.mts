@@ -15,7 +15,6 @@ Object.defineProperty(globalThis, "window", {
   value: { location, history },
 });
 
-location.searchParams?.delete?.("task_context");
 location.search = "?source=today&task_context=" + encodeURIComponent(JSON.stringify({
   quickUpdateMode: "photo",
   quickUpdateStructuredMode: "measurement",
@@ -43,6 +42,9 @@ assert.equal(new URLSearchParams(location.search).get("source"), "today", "unrel
 
 location.search = "?task_context=%7Bbroken";
 assert.deepEqual(readTaskAdaptiveContext(), {}, "malformed task context fails closed");
+
+location.search = "?task_context=" + encodeURIComponent(JSON.stringify({ appointmentStage: "during" })) + "&task_context=" + encodeURIComponent(JSON.stringify({ appointmentStage: "after" }));
+assert.deepEqual(readTaskAdaptiveContext(), {}, "duplicate task context parameters fail closed rather than choosing one silently");
 
 location.search = "?task_context=" + encodeURIComponent("x".repeat(1201));
 assert.deepEqual(readTaskAdaptiveContext(), {}, "oversized task context fails closed");

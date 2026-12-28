@@ -10,7 +10,9 @@ const isRecord = (value: unknown): value is Record<string, unknown> => Boolean(v
 
 export function readTaskAdaptiveContext(): TaskAdaptiveContext {
   if (typeof window === "undefined") return {};
-  const raw = new URLSearchParams(window.location.search).get("task_context");
+  const contextValues = new URLSearchParams(window.location.search).getAll("task_context");
+  if (contextValues.length !== 1) return {};
+  const raw = contextValues[0];
   if (!raw || raw.length > 1200) return {};
   try {
     const parsed: unknown = JSON.parse(raw);
