@@ -80,6 +80,7 @@ type Observation = {
   hedge_marker?: string | null
   ambiguity_note?: string | null
   observer_label?: string | null
+  observer_caregiver_id?: string | null
   observation_method?: string | null
   recorded_at: string
 }
