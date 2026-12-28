@@ -8,6 +8,7 @@
     "verify:adaptation-engine": "tsx scripts/verify-adaptation-engine.mts",
     "verify:caregiver-information-architecture": "tsx scripts/verify-caregiver-information-architecture.mts",
     "verify:phase5-caregiver-usability": "node scripts/verify-phase5-caregiver-usability.mjs",
+    "verify:task-adaptive-experience": "node scripts/verify-task-adaptive-experience.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

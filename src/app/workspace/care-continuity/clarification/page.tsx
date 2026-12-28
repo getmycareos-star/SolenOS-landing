@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { ensureAnonymousSession, getJSON } from "@/api/client";
 import { RecordState } from "@/components/ui/RecordState";
 import CareInformationQuestionNav from "@/components/mvp-workspace/CareInformationQuestionNav";
+import { TaskAdaptiveNavigation } from "@/components/app-shell/TaskAdaptiveNavigation";
 const ClarificationWorkflowPanel = dynamic(
   () => import("@/components/ClarificationWorkflowPanel"),
   { ssr: false, loading: () => <p role="status">Loading care questions…</p> },
@@ -104,6 +105,7 @@ export default function CareClarificationPage() {
           <p className="lcr-intro">Review details that are missing, unclear or reported differently. SolenOS keeps competing accounts visible until a caregiver has enough information to review them.</p>
         </div>
       </header>
+      <TaskAdaptiveNavigation activeTask="evidence" variant="switch" />
       <CareInformationQuestionNav activeId="clarification" />
       {loading ? <RecordState kind="loading" title="Loading details that may need checking" /> : error ? (
         <RecordState kind="error" description={error} onAction={() => setLoadVersion((version) => version + 1)} />

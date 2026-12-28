@@ -1,0 +1,128 @@
+.launch {
+  width: 100%;
+  margin: 0 0 22px;
+  padding: 18px;
+  border: 1px solid #e1e9df;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 5px 20px rgba(38, 63, 50, .035);
+}
+.launchIntro h2 {
+  margin: 0;
+  color: #263f32;
+  font-size: 17px;
+  font-weight: 680;
+  letter-spacing: -.025em;
+}
+.launchIntro p {
+  max-width: 620px;
+  margin: 6px 0 14px;
+  color: #647168;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.taskGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.taskCard {
+  display: flex;
+  min-width: 0;
+  min-height: 88px;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid #e2e9e1;
+  border-radius: 12px;
+  background: #fff;
+  color: #263f32;
+  text-decoration: none;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+.taskCard:hover {
+  border-color: #b9cdb8;
+  background: #f8faf7;
+  box-shadow: 0 3px 12px rgba(38, 63, 50, .055);
+}
+.taskCard:focus-visible,
+.switchLink:focus-visible {
+  outline: 3px solid rgba(82, 125, 91, .4);
+  outline-offset: 3px;
+}
+.taskIcon {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: #edf3ec;
+  color: #486b4e;
+}
+.taskCopy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.taskCopy strong {
+  color: #263f32;
+  font-size: 13px;
+  font-weight: 680;
+  line-height: 1.35;
+}
+.taskCopy > span {
+  color: #68756b;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.switchDetails {
+  margin: 0 0 16px;
+  border: 1px solid #e2e9e1;
+  border-radius: 11px;
+  background: #fff;
+}
+.switchDetails > summary {
+  min-height: 42px;
+  padding: 11px 13px;
+  color: #49664e;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.switchNav {
+  display: grid;
+  gap: 2px;
+  padding: 0 8px 8px;
+}
+.switchLink {
+  display: flex;
+  min-width: 0;
+  min-height: 40px;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 9px;
+  border-radius: 8px;
+  color: #405447;
+  font-size: 12px;
+  text-decoration: none;
+}
+.switchLink:hover,
+.switchLink[aria-current="page"] {
+  background: #edf3ec;
+}
+.currentLabel {
+  margin-left: auto;
+  color: #708574;
+  font-size: 10px;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .launch { padding: 14px; }
+  .taskGrid { grid-template-columns: 1fr; gap: 8px; }
+  .taskCard { min-height: 76px; padding: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .taskCard { transition: none; }
+}

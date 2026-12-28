@@ -10,6 +10,7 @@ import { LCRCurrentUnderstanding } from "@/components/mvp-workspace/LCRCurrentUn
 import { UpcomingAppointmentSummary } from "@/components/app-shell/UpcomingAppointmentSummary";
 import { FirstUseOrientation } from "@/components/onboarding/FirstUseOrientation";
 import { TodayRecentActivity } from "@/components/app-shell/TodayRecentActivity";
+import { TaskAdaptiveNavigation } from "@/components/app-shell/TaskAdaptiveNavigation";
 
 const Companion = dynamic(() => import("@/components/workflows/AICompanion"), {
   ssr: false,
@@ -49,19 +50,15 @@ function WorkspaceHomeInner() {
         todayActivity={<TodayRecentActivity />}
         todayQuickActions={
           <>
-            <h2 className={styles.actionsHeading}>What would you like to do?</h2>
-            <nav className={styles.quickActions} aria-label="Things you can do">
-              <Link className={`${styles.quickAction} ${styles.quickActionPrimary}`} href="/workspace/daily-care">
-                <span className={styles.quickActionTitle}>Add a care update</span>
-                <span className={styles.quickActionDescription}>Write down something that happened or something you noticed.</span>
-              </Link>
+            <TaskAdaptiveNavigation variant="launch" />
+            <nav className={styles.quickActions} aria-label="Other care tools">
               <Link className={styles.quickAction} href="/workspace/documents">
                 <span className={styles.quickActionTitle}>Find a document</span>
                 <span className={styles.quickActionDescription}>Open a letter, report or other care document.</span>
               </Link>
               <Link className={styles.quickAction} href="/workspace/companion">
                 <span className={styles.quickActionTitle}>Ask about the care record</span>
-                <span className={styles.quickActionDescription}>Ask the Care Assistant a question about saved care information.</span>
+                <span className={styles.quickActionDescription}>Ask a question about saved care information.</span>
               </Link>
             </nav>
             <p className={styles.activityFootnote}>

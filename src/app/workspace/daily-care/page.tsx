@@ -15,6 +15,7 @@ import DailyCarePhotoCapture from "@/components/workflows/DailyCarePhotoCapture"
 import DailyCareRecentDocuments from "@/components/workflows/DailyCareRecentDocuments";
 import CareResponsibilitiesPanel from "@/components/workflows/CareResponsibilitiesPanel";
 import { useCaregiverAdaptationPolicy } from "@/lib/adaptation-engine/use-adaptation-policy";
+import { TaskAdaptiveNavigation } from "@/components/app-shell/TaskAdaptiveNavigation";
 
 type StructuredCaptureMode = "medicine" | "measurement" | "note";
 type CaptureMode = "update" | "photo" | "checkin";
@@ -82,6 +83,7 @@ export default function DailyCarePage() {
         </div>
       </header>
 
+      <TaskAdaptiveNavigation activeTask="quick-update" variant="switch" />
       <DailyCareOfflineQueueNotice />
 
       <section aria-labelledby="daily-care-capture-title" className="daily-care-context-panel add-update-capture-panel">

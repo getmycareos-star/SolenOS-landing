@@ -7,6 +7,7 @@ import { CaregiverHandoverInbox } from "@/components/mvp-workspace/CaregiverHand
 import CareResponsibilitiesPanel from "@/components/workflows/CareResponsibilitiesPanel";
 import { recordProductUsageEvent } from "@/api/client";
 import { FeatureIntroduction } from "@/components/ui/FeatureIntroduction";
+import { TaskAdaptiveNavigation } from "@/components/app-shell/TaskAdaptiveNavigation";
 
 type HandoffDraft = NonNullable<Parameters<typeof CareHandoffSharing>[0]["draft"]>;
 type HandoffAudience = Parameters<typeof CareHandoffSharing>[0]["audience"];
@@ -58,6 +59,7 @@ export default function HandoffsPage() {
         actionHref="#prepare-handoff-heading"
         help={<p>Choose who the summary is for, review the reporting period and purpose, check the sources and missing information, then confirm exactly what will be shared. Preparing a draft does not share it.</p>}
       />
+      <TaskAdaptiveNavigation activeTask="handoff" variant="switch" />
 
       <CareResponsibilitiesPanel />
       <aside className="workspace-handoffs-boundary" role="note">
