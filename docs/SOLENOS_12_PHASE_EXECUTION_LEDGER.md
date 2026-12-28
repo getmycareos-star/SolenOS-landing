@@ -100,7 +100,7 @@ This is a carry-forward snapshot from repository inspection in the preceding wor
 - Test outcomes: no tests executed; frontend/backend workflows observed queued. See audit report for run IDs.
 - Defect IDs: P1-001 to P1-009 (all open; source-inspection findings unless otherwise stated).
 - Blockers: no executable checkout; no isolated PostgreSQL test service; SQLite usage conflicts with PostgreSQL-only constraint.
-- Commit SHA: audit report commit pending at time of this ledger snapshot; latest main after commit recorded in session handoff below.
+- Commit SHA: `5ba98d4b8b589248b57f7109fce307928ce6dce5` (Phase 1 report and critical workflow spot-check addendum).
 - Next action: establish an authorized executable checkout and isolated PostgreSQL test environment; then run baseline suites.
 
 ---
@@ -572,9 +572,9 @@ Implement and verify caregiver-facing behavior across all product surfaces. Do n
 
 **Current phase:** Phase 1 — IN PROGRESS  
 **Current subtask:** Establish executable checkout and isolated PostgreSQL test environment; complete route/API/database/test trace and execute baseline suites.  
-**Last observed frontend main SHA:** `3203d4735f098fdc98b1673a8e4c8d1c7443968d`.  
+**Last observed frontend main SHA:** `5ba98d4b8b589248b57f7109fce307928ce6dce5`.  
 **Last observed backend main SHA:** `58995d8468c4635f4d2158ffe84a58c7b07562e7`.  
-**Changes in this programme:** Phase 1 inventory report and ledger evidence updates committed directly to frontend main. No backend or database changes.  
+**Changes in this programme:** Phase 1 inventory report, critical workflow handler spot-check addendum and ledger evidence updates committed directly to frontend main. No backend or database changes.  
 **Frontend baseline test/typecheck/build:** NOT EXECUTED; no local checkout/runtime. Latest frontend validation run `52385102713` queued.  
 **Backend baseline/PostgreSQL migration runs:** NOT EXECUTED; latest runs `52358257409`, `52358257482`, `52358257379`, `52358257313`, `52358257385` queued.  
 **SQLite policy conflict:** OPEN — backend config defaults to SQLite locally and multiple test modules instantiate SQLite.  
