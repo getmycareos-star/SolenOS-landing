@@ -411,7 +411,8 @@ export default function AppointmentWorkspace() {
   const { profileVersion, loading: adaptationLoading } = useCaregiverAdaptationPolicy();
   const usageVersionProperties: Record<string, string | number | boolean> = adaptationLoading || profileVersion === null ? {} : { adaptation_version: profileVersion };
   const [open, setOpen] = useState(true)
-  const [stage, setStage] = useState<Stage>('prepare')
+  const [stage, setStage] = useState<Stage>(() => readTaskAdaptiveContext().appointmentStage ?? 'prepare')
+  useEffect(() => { updateTaskAdaptiveContext({ appointmentStage: stage }); }, [stage])
   const [brief, setBrief] = useState<PreparationBrief | null>(null)
   const [record, setRecord] = useState<WorkspaceRecord | null>(null)
   const [appointmentId, setAppointmentId] = useState('')

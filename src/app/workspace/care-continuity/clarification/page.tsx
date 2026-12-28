@@ -6,6 +6,7 @@ import { ensureAnonymousSession, getJSON } from "@/api/client";
 import { RecordState } from "@/components/ui/RecordState";
 import CareInformationQuestionNav from "@/components/mvp-workspace/CareInformationQuestionNav";
 import { TaskAdaptiveNavigation } from "@/components/app-shell/TaskAdaptiveNavigation";
+import { readTaskAdaptiveContext, updateTaskAdaptiveContext } from "@/lib/task-adaptive/context";
 const ClarificationWorkflowPanel = dynamic(
   () => import("@/components/ClarificationWorkflowPanel"),
   { ssr: false, loading: () => <p role="status">Loading care questions…</p> },
@@ -37,7 +38,9 @@ export default function CareClarificationPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [loadVersion, setLoadVersion] = useState(0);
-  const [evidenceOpen, setEvidenceOpen] = useState(false);
+  const [evidenceOpen, setEvidenceOpen] = useState(() => readTaskAdaptiveContext().evidenceOriginalsOpen ?? false);
+
+  useEffect(() => { updateTaskAdaptiveContext({ evidenceOriginalsOpen: evidenceOpen }); }, [evidenceOpen]);
 
   useEffect(() => {
     let active = true;
@@ -128,6 +131,7 @@ export default function CareClarificationPage() {
             <ConflictResolutionPanel personId={personId} careFacts={careFacts} />
           </section>
           <details
+            open={evidenceOpen}
             className="lcr-question-view__section lcr-question-view__details"
             onToggle={(event) => setEvidenceOpen(event.currentTarget.open)}
           >

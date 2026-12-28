@@ -16,6 +16,7 @@ import DailyCareRecentDocuments from "@/components/workflows/DailyCareRecentDocu
 import CareResponsibilitiesPanel from "@/components/workflows/CareResponsibilitiesPanel";
 import { useCaregiverAdaptationPolicy } from "@/lib/adaptation-engine/use-adaptation-policy";
 import { TaskAdaptiveNavigation } from "@/components/app-shell/TaskAdaptiveNavigation";
+import { readTaskAdaptiveContext, updateTaskAdaptiveContext } from "@/lib/task-adaptive/context";
 
 type StructuredCaptureMode = "medicine" | "measurement" | "note";
 type CaptureMode = "update" | "photo" | "checkin";
@@ -48,9 +49,11 @@ export default function DailyCarePage() {
   const visibleCaptureOptions = captureOptions;
   // Start with the simplest path: caregivers can write naturally without first choosing a workflow.
   // Other capture methods remain available through "Back to choices".
-  const [captureMode, setCaptureMode] = useState<CaptureMode | null>("update");
-  const [structuredMode, setStructuredMode] = useState<StructuredCaptureMode | null>(null);
+  const [captureMode, setCaptureMode] = useState<CaptureMode | null>(() => readTaskAdaptiveContext().quickUpdateMode ?? "update");
+  const [structuredMode, setStructuredMode] = useState<StructuredCaptureMode | null>(() => readTaskAdaptiveContext().quickUpdateStructuredMode ?? null);
   const [supportingToolsOpen, setSupportingToolsOpen] = useState(false);
+
+  useEffect(() => { updateTaskAdaptiveContext({ quickUpdateMode: captureMode, quickUpdateStructuredMode: structuredMode }); }, [captureMode, structuredMode]);
 
   const returnToChoices = () => {
     setCaptureMode(null);
