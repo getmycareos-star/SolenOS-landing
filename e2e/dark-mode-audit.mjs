@@ -26,8 +26,9 @@ const viewports = [
   { label: "mobile-360x800", width: 360, height: 800 },
   { label: "mobile-390x844", width: 390, height: 844 },
   { label: "large-mobile-430x932", width: 430, height: 932 },
-  { label: "tablet-768x1024", width: 768, height: 1024 },
-  { label: "desktop-1366x768", width: 1366, height: 768 },
+  { label: "tablet-portrait-768x1024", width: 768, height: 1024 },
+  { label: "tablet-landscape-1024x768", width: 1024, height: 768 },
+  { label: "laptop-1366x768", width: 1366, height: 768 },
   { label: "desktop-1440x900", width: 1440, height: 900 },
   { label: "large-desktop-1920x1080", width: 1920, height: 1080 },
 ];
