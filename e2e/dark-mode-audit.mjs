@@ -133,18 +133,27 @@ try {
         page.setDefaultTimeout(5000);
         page.setDefaultNavigationTimeout(15000);
         const apiFailures = [];
+        const expectedProviderOutages = [];
+        const responseCaptureTasks = [];
         const pageErrors = [];
         const consoleErrors = [];
         page.on("pageerror", (error) => pageErrors.push(String(error)));
         page.on("console", (message) => {
           if (message.type() === "error") consoleErrors.push(message.text());
         });
-        page.on("response", async (response) => {
-          const url = new URL(response.url());
-          if (url.pathname.startsWith("/api/") && response.status() >= 400) {
+        page.on("response", (response) => {
+          responseCaptureTasks.push((async () => {
+            const url = new URL(response.url());
+            if (!url.pathname.startsWith("/api/") || response.status() < 400) return;
             const body = await response.text().catch(() => "");
-            apiFailures.push({ path: url.pathname, status: response.status(), body: body.slice(0, 500) });
-          }
+            const optionalCalendarUnavailable =
+              response.status() === 503
+              && /^\\/api\\/v1\\/calendar-intelligence\\/appointments\\/[^/]+\\/external-events$/.test(url.pathname)
+              && /Google Calendar is temporarily unavailable/i.test(body);
+            const failure = { path: url.pathname, status: response.status(), body: body.slice(0, 500) };
+            if (optionalCalendarUnavailable) expectedProviderOutages.push(failure);
+            else apiFailures.push(failure);
+          })());
         });
         await page.route("**/api/**", async (route) => {
           const source = new URL(route.request().url());
@@ -166,6 +175,7 @@ try {
           const navigationResponse = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 15000 });
           navigationStatus = navigationResponse?.status() ?? null;
           await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
+          await Promise.all(responseCaptureTasks);
           await page.waitForFunction(
             () => document.body && document.body.innerText.trim().length > 0,
             null,
@@ -411,6 +421,14 @@ try {
             rendered.hasWorkspaceNav &&
             !rendered.isNotFound
           );
+          const calendarUnavailableNoticeVisible = expectedProviderOutages.length > 0
+            ? await page.getByText(/Linked calendar details could not be checked\\./i).isVisible().catch(() => false)
+            : false;
+          const unexpectedConsoleErrors = consoleErrors.filter((error) => !(
+            calendarUnavailableNoticeVisible
+            && apiFailures.length === 0
+            && error.includes("503 (Service Unavailable)")
+          ));
           const routeIssues = [
             ...(navigationStatus === null || navigationStatus >= 400
               ? [{ kind: "route_http_status", status: navigationStatus }]
@@ -430,9 +448,12 @@ try {
             ...(routePath === "/workspace/handoffs" && rendered.handoffsHeading !== "Handoffs"
               ? [{ kind: "missing_handoffs_heading", actual: rendered.handoffsHeading }]
               : []),
+            ...(expectedProviderOutages.length > 0 && !calendarUnavailableNoticeVisible
+              ? [{ kind: "missing_calendar_unavailable_notice" }]
+              : []),
             ...apiFailures.map((item) => ({ kind: "api_error", ...item })),
             ...pageErrors.map((error) => ({ kind: "page_error", error })),
-            ...consoleErrors.map((error) => ({ kind: "console_error", error })),
+            ...unexpectedConsoleErrors.map((error) => ({ kind: "console_error", error })),
           ];
           const result = {
             target: target.label,
@@ -453,7 +474,9 @@ try {
             appointmentSummaryText: rendered.appointmentSummaryText,
             horizontalOverflowPx: rendered.horizontalOverflowPx,
             clippedPrimaryActions: rendered.clippedPrimaryActions,
-            consoleErrors,
+            consoleErrors: unexpectedConsoleErrors,
+            expectedProviderOutages,
+            calendarUnavailableNoticeVisible,
             pageErrors,
             contrastIssues: rendered.issues,
             routeIssues,
@@ -532,7 +555,11 @@ if (uniqueContrastIssues.length > 0) {
 }
 const routeLoadFailures = results.filter((result) => result.routeLoaded === false).length;
 const themeFailures = results.filter((result) => result.themeApplied === false).length;
+const expectedProviderOutageCount = results.reduce(
+  (total, result) => total + (result.expectedProviderOutages?.length ?? 0),
+  0,
+);
 process.stdout.write(
-  `DARK_MODE_AUDIT total=${results.length} failed=${failures.length} route_load_failures=${routeLoadFailures} theme_failures=${themeFailures}\n`,
+  `DARK_MODE_AUDIT total=${results.length} failed=${failures.length} route_load_failures=${routeLoadFailures} theme_failures=${themeFailures} expected_provider_outages=${expectedProviderOutageCount}\n`,
 );
 if (failures.length) process.exitCode = 1;
