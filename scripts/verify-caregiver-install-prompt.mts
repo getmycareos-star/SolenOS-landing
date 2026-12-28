@@ -34,6 +34,7 @@ assert.match(landingLink, /solenos_landing_completed/, "choosing the Care Record
 assert.match(landingLink, /window\.location\.replace\(href\)/, "the Care Record CTA must replace the landing-page history entry");
 assert.match(landingPage, /cookies\(\)/, "the landing route must read the persisted completion cookie");
 assert.match(landingPage, /redirect\("\/workspace\?enter=1"\)/, "returning caregivers must be redirected into the workspace");
+assert.match(landingPage, /params\.enter === "1"/, "existing PWA start URLs must bypass the marketing page even before manifest metadata refreshes");
 assert.match(manifest, /"start_url":\s*"\/workspace\?enter=1"/, "the installed PWA must launch directly into the workspace");
 assert.match(styles, /@media \(max-width: 720px\)/, "the prompt must adapt to mobile screens");
 assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/, "reduced-motion preferences must be respected");
