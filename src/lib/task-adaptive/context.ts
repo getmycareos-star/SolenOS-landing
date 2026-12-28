@@ -10,13 +10,13 @@ export type TaskAdaptiveContext = {
   handoffPrepareAppointmentId?: string;
 };
 
+const STORAGE_KEY = "solenos_task_adaptive_context";
 const isRecord = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === "object" && !Array.isArray(value));
 
 export function readTaskAdaptiveContext(): TaskAdaptiveContext {
   if (typeof window === "undefined") return {};
-  const contextValues = new URLSearchParams(window.location.search).getAll("task_context");
-  if (contextValues.length !== 1) return {};
-  const raw = contextValues[0];
+  let raw: string | null = null;
+  try { raw = window.sessionStorage.getItem(STORAGE_KEY); } catch { return {}; }
   if (!raw || raw.length > 1200) return {};
   try {
     const parsed: unknown = JSON.parse(raw);
@@ -43,8 +43,10 @@ export function updateTaskAdaptiveContext(patch: Partial<{ [K in keyof TaskAdapt
     if (value === null || value === undefined) delete next[key as keyof TaskAdaptiveContext];
     else Object.assign(next, { [key]: value });
   }
-  const url = new URL(window.location.href);
-  if (Object.keys(next).length) url.searchParams.set("task_context", JSON.stringify(next));
-  else url.searchParams.delete("task_context");
-  window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  try {
+    if (Object.keys(next).length) window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    else window.sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Context restoration is a convenience. Storage failure must never block care tasks.
+  }
 }

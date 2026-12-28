@@ -58,13 +58,19 @@ async function createBrowserPage(
   options = {},
 ) {
   const context = await browser.newContext({ viewport, ...(Array.isArray(options.permissions) ? { permissions: options.permissions } : {}) });
-  await context.addInitScript((identity) => {
+  await context.addInitScript((identity, taskContext) => {
     // window.name survives same-tab navigation but is not browser storage.
     // Do not use sessionStorage here: device cleanup intentionally clears it,
     // and a later navigation must never reseed a revoked credential.
     // Playwright creates an initial about:blank document before navigation.
     // Do not consume the one-time marker there: seed on the real app origin.
     if (location.origin === "null" || location.protocol === "about:") return;
+    if (!window.__solenosTaskContextSeeded) {
+      if (taskContext && typeof taskContext === "object") {
+        sessionStorage.setItem("solenos_task_adaptive_context", JSON.stringify(taskContext));
+      }
+      window.__solenosTaskContextSeeded = true;
+    }
     if (window.name === "solenos-e2e-identity-seeded") return;
     window.name = "solenos-e2e-identity-seeded";
     // Content-free request tracing distinguishes a blocked session bootstrap
@@ -111,7 +117,7 @@ async function createBrowserPage(
     caregiverId: session.caregiver.id,
     expiresAt: session.expires_at,
     failCompanionPointerWrites: options.failCompanionPointerWrites === true,
-  });
+  }, options.taskContext ?? null);
   const page = await context.newPage();
   const observed = [];
   const pageErrors = [];
@@ -6202,7 +6208,6 @@ await record("Claim review with a saved care detail but no source evidence expla
   await context.close();
 });
 
-const encodeTaskContext = (value) => encodeURIComponent(JSON.stringify(value));
 const assertTaskHydrationClean = (result, label) => {
   const hydrationErrors = result.consoleErrors.filter(message => /hydration|server rendered html|text content does not match|did not match/i.test(message));
   assert.deepEqual(result.pageErrors, [], label + ": no browser runtime errors");
@@ -6245,14 +6250,15 @@ const assertTaskHydrationClean = (result, label) => {
 
   const adaptiveQuick = await createBrowserPage(
     session,
-    "/workspace/daily-care?task_context=" + encodeTaskContext({ quickUpdateMode: "photo", appointmentStage: "during" }),
+    "/workspace/daily-care",
     { width: 390, height: 844 },
+    { taskContext: { quickUpdateMode: "photo", appointmentStage: "during" } },
   );
   try {
     await adaptiveQuick.page.getByRole("heading", { name: "Add a photograph", exact: true }).waitFor({ timeout: 20_000 });
     await adaptiveQuick.page.getByText("Switch to another care task", { exact: true }).click();
     await adaptiveQuick.page.getByRole("link", { name: "Prepare for an appointment", exact: true }).click();
-    await adaptiveQuick.page.waitForFunction(() => location.pathname === "/workspace/appointments" && location.search.includes("task_context="), null, { timeout: 20_000 });
+    await adaptiveQuick.page.waitForURL("**/workspace/appointments", { timeout: 20_000 });
     await adaptiveQuick.page.waitForFunction(
       () => document.querySelector(".guided-stages button[aria-pressed='true']")?.textContent?.trim() === "During",
       null,
@@ -6260,7 +6266,7 @@ const assertTaskHydrationClean = (result, label) => {
     );
     await adaptiveQuick.page.getByText("Switch to another care task", { exact: true }).click();
     await adaptiveQuick.page.getByRole("link", { name: "Add a care update", exact: true }).click();
-    await adaptiveQuick.page.waitForFunction(() => location.pathname === "/workspace/daily-care" && location.search.includes("task_context="), null, { timeout: 20_000 });
+    await adaptiveQuick.page.waitForURL("**/workspace/daily-care", { timeout: 20_000 });
     await adaptiveQuick.page.getByRole("heading", { name: "Add a photograph", exact: true }).waitFor({ timeout: 20_000 });
     assertTaskHydrationClean(adaptiveQuick, "quick-update and appointment round-trip");
   } finally {
@@ -6269,8 +6275,9 @@ const assertTaskHydrationClean = (result, label) => {
 
   const adaptiveEvidence = await createBrowserPage(
     session,
-    "/workspace/care-continuity/clarification?task_context=" + encodeTaskContext({ evidenceOriginalsOpen: true }),
+    "/workspace/care-continuity/clarification",
     { width: 390, height: 844 },
+    { taskContext: { evidenceOriginalsOpen: true } },
   );
   try {
     const originals = adaptiveEvidence.page.locator("details.lcr-question-view__details");
@@ -6283,8 +6290,9 @@ const assertTaskHydrationClean = (result, label) => {
 
   const adaptiveAppointment = await createBrowserPage(
     session,
-    "/workspace/appointments?task_context=" + encodeTaskContext({ appointmentStage: "during" }),
+    "/workspace/appointments",
     { width: 390, height: 844 },
+    { taskContext: { appointmentStage: "during" } },
   );
   try {
     await adaptiveAppointment.page.waitForFunction(
@@ -6299,12 +6307,13 @@ const assertTaskHydrationClean = (result, label) => {
 
   const adaptiveHandoff = await createBrowserPage(
     session,
-    "/workspace/handoffs?task_context=" + encodeTaskContext({
+    "/workspace/handoffs",
+    { width: 390, height: 844 },
+    { taskContext: {
       handoffPreparePurpose: "hospital_discharge",
       handoffPrepareAudience: "professional",
       handoffPrepareWindowDays: "60",
-    }),
-    { width: 390, height: 844 },
+    } },
   );
   try {
     await adaptiveHandoff.page.waitForFunction(() => {

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { CalendarDays, FileSearch, MessageSquarePlus, UsersRound, type LucideIcon } from "lucide-react";
 import styles from "./TaskAdaptiveNavigation.module.css";
@@ -60,13 +59,7 @@ export function TaskAdaptiveNavigation({
   activeTask,
   variant,
 }: TaskAdaptiveNavigationProps) {
-  const router = useRouter();
-  const navigateWithContext = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    const context = new URLSearchParams(window.location.search).get("task_context");
-    if (!context) return;
-    event.preventDefault();
-    router.push(href + "?task_context=" + encodeURIComponent(context));
-  };
+
   useEffect(() => {
     if (variant !== "switch" || !activeTask) return;
     const dirtyKey = "solenosTaskUnsaved";
@@ -160,7 +153,6 @@ export function TaskAdaptiveNavigation({
               <Link
                 key={task.id}
                 href={task.href}
-                onClick={(event) => navigateWithContext(event, task.href)}
                 className={styles.switchLink}
                 aria-current={isCurrent ? "page" : undefined}
               >
@@ -189,7 +181,6 @@ export function TaskAdaptiveNavigation({
             <Link
               key={task.id}
               href={task.href}
-              onClick={(event) => navigateWithContext(event, task.href)}
               className={`${styles.taskCard}${isCurrent ? ` ${styles.taskCardCurrent}` : ""}`}
               aria-current={isCurrent ? "page" : undefined}
             >

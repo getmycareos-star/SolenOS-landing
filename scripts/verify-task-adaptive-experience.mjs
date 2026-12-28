@@ -56,8 +56,10 @@ assert.match(appointmentWorkflow, /CustomEvent\("taskChangesSaved", \{ detail: \
 assert.match(handoffWorkflow, /CustomEvent\("taskChangesSaved", \{ detail: \{ task: "handoff" \} \}\)/);
 const taskContext = read("src/lib/task-adaptive/context.ts");
 const appointmentWorkflowSource = read("src/components/workflows/AppointmentWorkspace.tsx");
-assert.match(taskContext, /getAll\("task_context"\)/);
-assert.match(taskContext, /task_context/);
+assert.match(taskContext, /sessionStorage\.getItem\(STORAGE_KEY\)/);
+assert.match(taskContext, /solenos_task_adaptive_context/);
+assert.match(taskContext, /sessionStorage\.setItem\(STORAGE_KEY/);
+assert.doesNotMatch(taskContext, /window\.location\.search|URLSearchParams/, "task context must not expose caregiver workflow state in URLs");
 assert.match(taskContext, /raw\.length > 1200/);
 assert.match(taskContext, /quickUpdateMode === "update"/);
 assert.match(taskContext, /appointmentStage === "prepare"/);
@@ -99,7 +101,8 @@ assert.match(read("src/components/workflows/StructuredDailyCapture.tsx"), /detai
 assert.match(read("src/components/workflows/DailyCarePhotoCapture.tsx"), /detail: \{ task: "quick-update" \}/);
 assert.match(read("src/components/workflows/QuickDailyCheckIn.tsx"), /detail: \{ task: "quick-update" \}/);
 const e2e = read("e2e/critical-care-journeys.mjs");
-assert.match(e2e, /encodeTaskContext/);
+assert.match(e2e, /solenos_task_adaptive_context/);
+assert.doesNotMatch(e2e, /task_context=/, "task-context fixtures must not put workflow state in request URLs");
 assert.match(e2e, /Task-switch guard check/);
 assert.match(e2e, /optional reporter metadata stays out of the initial quick-capture view/);
 assert.match(e2e, /waitForEvent\("dialog"\)/);
