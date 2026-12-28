@@ -34,6 +34,7 @@ type InstallPromptEvent = Event & {
 };
 
 function isCareInformationPath(pathname: string | null): boolean {
+  if (!pathname) return false;
   return pathname === "/workspace/care-continuity" || [...CARE_INFORMATION_NAVIGATION, ...PRIMARY_CARE_INFORMATION_NAVIGATION].some((item) => {
     const route = item.href.split("#")[0];
     return pathname === route || pathname.startsWith(route + "/");
