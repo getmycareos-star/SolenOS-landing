@@ -47,6 +47,7 @@ assert.match(appointmentWorkflow, /CustomEvent\("taskChangesSaved", \{ detail: \
 assert.match(handoffWorkflow, /CustomEvent\("taskChangesSaved", \{ detail: \{ task: "handoff" \} \}\)/);
 const taskContext = read("src/lib/task-adaptive/context.ts");
 const appointmentWorkflowSource = read("src/components/workflows/AppointmentWorkspace.tsx");
+assert.match(taskContext, /getAll\("task_context"\)/);
 assert.match(taskContext, /task_context/);
 assert.match(taskContext, /raw\.length > 1200/);
 assert.match(taskContext, /quickUpdateMode === "update"/);
