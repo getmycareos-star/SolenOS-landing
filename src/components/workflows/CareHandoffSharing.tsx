@@ -175,6 +175,7 @@ export type CareHandoffSharingProps = {
   audience: "family" | "professional" | null;
   purpose: "today" | "appointment" | "overview" | null;
   onResumeDraft?: (draft: DraftPayload) => void;
+  resumeDraftId?: string | null;
 };
 
 export function caregiverVisibleBriefingSections(draft: CareHandoffSharingProps["draft"]) {
@@ -433,7 +434,7 @@ function buildShareText(draft: DraftPayload, audience: "family" | "professional"
   return { text: lines.join("\n").slice(0, 18000) };
 }
 
-export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: CareHandoffSharingProps) {
+export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, resumeDraftId }: CareHandoffSharingProps) {
   const { profileVersion, loading: adaptationLoading } = useCaregiverAdaptationPolicy();
   const usageVersionProperties: Record<string, string | number | boolean> = adaptationLoading || profileVersion === null ? {} : { adaptation_version: profileVersion };
   const [showHistory, setShowHistory] = useState(false);
@@ -468,6 +469,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
   const [revisionHistory, setRevisionHistory] = useState<DraftRevision[]>([]);
   const loadedScopeRef = useRef<{ personId: string; caregiverId: string } | null>(null);
   const loadSequenceRef = useRef(0);
+  const autoResumeAttemptRef = useRef<string | null>(null);
   const [sourceFreshness, setSourceFreshness] = useState<{ status: string; stale_source_count?: number; unknown_source_count?: number } | null>(null);
   const [reviewConfirmed, setReviewConfirmed] = useState(false);
   const [incompleteSourcesAcknowledgedFor, setIncompleteSourcesAcknowledgedFor] = useState<string | null>(null);
@@ -609,6 +611,23 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
     void load();
     return () => window.removeEventListener("personIdChanged", refreshForSessionChange);
   }, [load]);
+
+  useEffect(() => {
+    if (!resumeDraftId || draft?.draft_id === resumeDraftId || !onResumeDraft || !savedDrafts.some((item) => item.draft_id === resumeDraftId)) return;
+    if (autoResumeAttemptRef.current === resumeDraftId) return;
+    autoResumeAttemptRef.current = resumeDraftId;
+    let active = true;
+    void ensureAnonymousSession()
+      .then(() => getJSON("/handoff-drafts/" + encodeURIComponent(resumeDraftId)))
+      .then((value) => {
+        if (!active) return;
+        const full = value as DraftPayload;
+        if (full.draft_id === resumeDraftId) onResumeDraft(full);
+        else setError("The saved summary could not be matched to this Care Record. Open it from Saved summaries instead.");
+      })
+      .catch(() => { if (active) setError("The saved summary could not be reopened. Your saved draft has not been changed."); });
+    return () => { active = false; };
+  }, [resumeDraftId, draft?.draft_id, savedDrafts, onResumeDraft]);
 
   useEffect(() => {
     setSelectedScope([]);

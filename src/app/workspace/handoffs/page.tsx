@@ -8,6 +8,7 @@ import CareResponsibilitiesPanel from "@/components/workflows/CareResponsibiliti
 import { recordProductUsageEvent } from "@/api/client";
 import { FeatureIntroduction } from "@/components/ui/FeatureIntroduction";
 import { TaskAdaptiveNavigation } from "@/components/app-shell/TaskAdaptiveNavigation";
+import { readTaskAdaptiveContext, updateTaskAdaptiveContext } from "@/lib/task-adaptive/context";
 
 type HandoffDraft = NonNullable<Parameters<typeof CareHandoffSharing>[0]["draft"]>;
 type HandoffAudience = Parameters<typeof CareHandoffSharing>[0]["audience"];
@@ -25,12 +26,15 @@ export default function HandoffsPage() {
   const [audience, setAudience] = useState<HandoffAudience>(null);
   const [purpose, setPurpose] = useState<HandoffPurpose>(null);
   const [scopeEpoch, setScopeEpoch] = useState(0);
+  const [resumeDraftId, setResumeDraftId] = useState<string | null>(() => readTaskAdaptiveContext().handoffDraftId ?? null);
 
   useEffect(() => {
     const clearDraftForSessionChange = () => {
       setDraft(null);
       setAudience(null);
       setPurpose(null);
+      setResumeDraftId(null);
+      updateTaskAdaptiveContext({ handoffDraftId: null });
       setScopeEpoch((value) => value + 1);
     };
     window.addEventListener("personIdChanged", clearDraftForSessionChange);
@@ -41,12 +45,16 @@ export default function HandoffsPage() {
     setDraft(savedDraft);
     setAudience(savedDraft.audience ?? (savedDraft.purpose === "professional_appointment" ? "professional" : "family"));
     setPurpose(purposeForDraft(savedDraft.purpose));
+    setResumeDraftId(savedDraft.draft_id);
+    updateTaskAdaptiveContext({ handoffDraftId: savedDraft.draft_id });
   };
 
   const returnToHandoffs = () => {
     setDraft(null);
     setAudience(null);
     setPurpose(null);
+    setResumeDraftId(null);
+    updateTaskAdaptiveContext({ handoffDraftId: null });
   };
 
   return (
@@ -83,6 +91,7 @@ export default function HandoffsPage() {
         draft={draft}
         audience={audience}
         purpose={purpose}
+        resumeDraftId={resumeDraftId}
         onResumeDraft={resumeDraft}
       />
     </section>

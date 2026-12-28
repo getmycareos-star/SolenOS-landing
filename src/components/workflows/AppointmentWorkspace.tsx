@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ensureAnonymousSession, getJSON, postJSON, patchJSON } from '@/api/client'
 import { beginProductUsageTask, completeProductUsageTask, failProductUsageTask, isDefinitiveProductUsageFailure } from '@/lib/product-usage-task'
 import { useCaregiverAdaptationPolicy } from "@/lib/adaptation-engine/use-adaptation-policy";
@@ -411,7 +411,8 @@ export default function AppointmentWorkspace() {
   const { profileVersion, loading: adaptationLoading } = useCaregiverAdaptationPolicy();
   const usageVersionProperties: Record<string, string | number | boolean> = adaptationLoading || profileVersion === null ? {} : { adaptation_version: profileVersion };
   const [open, setOpen] = useState(true)
-  const [stage, setStage] = useState<Stage>(() => readTaskAdaptiveContext().appointmentStage ?? 'prepare')
+  const initialTaskStage = useRef<Stage | null>(readTaskAdaptiveContext().appointmentStage ?? null)
+  const [stage, setStage] = useState<Stage>(initialTaskStage.current ?? 'prepare')
   useEffect(() => { updateTaskAdaptiveContext({ appointmentStage: stage }); }, [stage])
   const [brief, setBrief] = useState<PreparationBrief | null>(null)
   const [record, setRecord] = useState<WorkspaceRecord | null>(null)
@@ -621,7 +622,6 @@ export default function AppointmentWorkspace() {
     if (!open) return
     let cancelled = false
     setLoading(true)
-    setStage('prepare')
     setError('')
     setMessage('')
     setBrief(null)
@@ -659,7 +659,7 @@ export default function AppointmentWorkspace() {
           selectedAppointmentId = nextAppointment?.source_id || null
           selectedAppointmentStatus = nextAppointment?.status?.toLowerCase() || null
           setAppointmentId(selectedAppointmentId || '')
-          if (nextAppointment && ['completed', 'resolved', 'historical'].includes(nextAppointment.status.toLowerCase())) {
+          if (!initialTaskStage.current && nextAppointment && ['completed', 'resolved', 'historical'].includes(nextAppointment.status.toLowerCase())) {
             setStage('after')
           }
         } else {
@@ -694,6 +694,7 @@ export default function AppointmentWorkspace() {
             }
           }
           if (
+            !initialTaskStage.current &&
             (latest?.status === 'outcome_pending' || latest?.payload?.captureStage === 'after') &&
             !cancelled
           ) {
@@ -818,12 +819,6 @@ export default function AppointmentWorkspace() {
     const latest = selectedAppointmentId
       ? latestWorkspaceForAppointment(items, selectedAppointmentId)
       : null
-    if (
-      (nextAppointment && ['completed', 'resolved', 'historical'].includes(nextAppointment.status.toLowerCase())) ||
-      latest?.status === 'outcome_pending' ||
-      latest?.payload?.captureStage === 'after'
-    ) setStage('after')
-    else setStage('prepare')
     setRecord(latest)
     if (!latest) {
       setOutcome(null)
@@ -1178,7 +1173,7 @@ export default function AppointmentWorkspace() {
         {linkedCalendarStatus === 'unavailable' && <p className="guided-footnote" role="status">Linked calendar details could not be checked. Your saved appointment and Care Record information are unchanged.</p>}
         <nav className="guided-stages" aria-label="Appointment stages">
           {([['prepare', 'Before'], ['during', 'During'], ['after', 'After']] as const).map(([key, label]) => (
-            <button key={key} type="button" className={stage === key ? 'is-active' : ''} aria-pressed={stage === key} onClick={() => setStage(key)}>{label}</button>
+            <button key={key} type="button" className={stage === key ? 'is-active' : ''} aria-pressed={stage === key} onClick={() => { initialTaskStage.current = key; setStage(key) }}>{label}</button>
           ))}
         </nav>
         <ContextualHelp label="Do I need to complete every stage?">
