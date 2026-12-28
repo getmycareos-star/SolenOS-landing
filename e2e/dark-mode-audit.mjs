@@ -148,7 +148,8 @@ try {
             const body = await response.text().catch(() => "");
             const optionalCalendarUnavailable =
               response.status() === 503
-              && /^\\/api\\/v1\\/calendar-intelligence\\/appointments\\/[^/]+\\/external-events$/.test(url.pathname)
+              && url.pathname.startsWith("/api/v1/calendar-intelligence/appointments/")
+              && url.pathname.endsWith("/external-events")
               && /Google Calendar is temporarily unavailable/i.test(body);
             const failure = { path: url.pathname, status: response.status(), body: body.slice(0, 500) };
             if (optionalCalendarUnavailable) expectedProviderOutages.push(failure);
@@ -422,7 +423,7 @@ try {
             !rendered.isNotFound
           );
           const calendarUnavailableNoticeVisible = expectedProviderOutages.length > 0
-            ? await page.getByText(/Linked calendar details could not be checked\\./i).isVisible().catch(() => false)
+            ? await page.getByText(/Linked calendar details could not be checked/i).isVisible().catch(() => false)
             : false;
           const unexpectedConsoleErrors = consoleErrors.filter((error) => !(
             calendarUnavailableNoticeVisible
