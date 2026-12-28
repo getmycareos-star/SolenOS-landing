@@ -177,7 +177,7 @@ const routeContracts = [
   ["src/app/workspace/daily-care/page.tsx", "Add an update"],
   ["src/app/workspace/care-continuity/page.tsx", "Living Care Record"],
   ["src/app/workspace/notifications/page.tsx", "Notifications"],
-  ["src/app/workspace/open-loops/page.tsx", "Follow-ups"],
+  ["src/app/workspace/open-loops/page.tsx", "Things that still need attention"],
   ["src/app/workspace/timeline/page.tsx", "Care history"],
   ["src/app/workspace/documents/page.tsx", "Documents"],
   ["src/app/workspace/appointments/page.tsx", "Appointments"],
@@ -192,7 +192,7 @@ for (const [route, title] of routeContracts) {
   const directHeading = new RegExp("<h1[^>]*>[^<]*" + title + "[\\s\\S]*?<\\/h1>").test(source);
   const sharedPageHeading = source.includes("title=\"" + title + "\"");
   assert.ok(directHeading || sharedPageHeading,
-    `${title} has a page-level heading or shared page-header title that matches its navigation label`);
+    `${title} has a page-level heading or shared page-header title`);
 }
 
 for (const route of [
@@ -213,7 +213,7 @@ assert.doesNotMatch(companion, /<main\b/, "AI Companion must not add a nested ma
 const firstVisitRouter = fs.readFileSync(path.join(root, "src/components/mvp-workspace/FirstVisitWorkspaceRouter.tsx"), "utf8");
 assert.doesNotMatch(firstVisitRouter, /<main\\b/, "first-visit states must not add nested main landmarks inside the workspace shell");
 
-console.log("✓ route titles and breadcrumbs agree with navigation labels");
+console.log("✓ route titles and breadcrumbs use the intended caregiver-facing labels");
 console.log("✓ mobile drawer has focus containment, Escape handling, inert background, and focus restoration");
 console.log("✓ workspace routes are gated on caregiver session bootstrap");
 console.log("✓ workspace destinations do not create nested main landmarks");
