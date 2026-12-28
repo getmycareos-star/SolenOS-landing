@@ -19,6 +19,14 @@ function localDateInputValue(value: Date = new Date()): string {
   return [value.getFullYear(), String(value.getMonth() + 1).padStart(2, "0"), String(value.getDate()).padStart(2, "0")].join("-");
 }
 
+function inclusiveCalendarDays(startValue: string, endValue: string): number {
+  const [startYear, startMonth, startDay] = startValue.split("-").map(Number);
+  const [endYear, endMonth, endDay] = endValue.split("-").map(Number);
+  const startUtc = Date.UTC(startYear, startMonth - 1, startDay);
+  const endUtc = Date.UTC(endYear, endMonth - 1, endDay);
+  return Math.round((endUtc - startUtc) / (24 * 60 * 60 * 1000)) + 1;
+}
+
 function localDateBoundary(value: string, endOfDay: boolean): Date | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const [year, month, day] = value.split("-").map(Number);
@@ -777,7 +785,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
         return;
       }
       reportingWindow = {
-        window_days: Math.max(1, Math.min(365, Math.ceil(duration / (24 * 60 * 60 * 1000)))),
+        window_days: Math.max(1, Math.min(365, inclusiveCalendarDays(prepareWindowStart, prepareWindowEnd))),
         window_mode: "fixed",
         window_start: start.toISOString(),
         window_end: end.toISOString(),
