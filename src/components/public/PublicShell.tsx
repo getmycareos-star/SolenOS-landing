@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SolenosWordmark } from "@/components/brand";
+import LandingStartLink from "@/components/public/LandingStartLink";
 import { TRUST_NAV, TRUST_FOOTER_LINKS } from "@/lib/trust-content";
 import { BRAND_TAGLINE } from "@/lib/brand";
 import { EMERGENCY_BOUNDARY } from "@/lib/early-access-trust";
@@ -32,9 +33,9 @@ export function PublicNav({
             ))}
           </nav>
         )}
-        <Link href="/workspace?enter=1" className="public-nav-product">
+        <LandingStartLink href="/workspace?enter=1" className="public-nav-product">
           Care Record
-        </Link>
+        </LandingStartLink>
       </div>
     </header>
   );
@@ -55,7 +56,7 @@ export function PublicFooter() {
               {item.label}
             </Link>
           ))}
-          <Link href="/workspace?enter=1">Care Record</Link>
+          <LandingStartLink href="/workspace?enter=1">Care Record</LandingStartLink>
         </nav>
         <p className="public-footer-emergency" role="note">
           {EMERGENCY_BOUNDARY}
