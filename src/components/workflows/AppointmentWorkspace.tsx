@@ -1018,6 +1018,7 @@ export default function AppointmentWorkspace() {
         body.scheduled_at = rescheduleDate ? new Date(rescheduleDate).toISOString() : null
       }
       await patchJSON('/appointments/' + encodeURIComponent(appointmentId) + '/lifecycle', body)
+      window.dispatchEvent(new Event("taskChangesSaved"))
       setMessage(status === 'cancelled'
         ? 'The appointment is marked cancelled in the Care Record. No external booking action was taken.'
         : status === 'completed'

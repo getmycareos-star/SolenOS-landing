@@ -701,6 +701,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
       if (!prepared?.draft_id || !Array.isArray(prepared.sections)) {
         throw new Error("The saved summary could not be confirmed.");
       }
+      window.dispatchEvent(new Event("taskChangesSaved"));
       setSavedDrafts(current => [
         prepared,
         ...current.filter(item => item.draft_id !== prepared.draft_id),
@@ -835,6 +836,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
         expires_at: expiresAt,
       }, { "X-Request-ID": requestId }) as { id: string };
       if (!created?.id) throw new Error("SolenOS could not confirm that the summary was shared.");
+      window.dispatchEvent(new Event("taskChangesSaved"));
       setNotice("Your summary was shared with the selected caregivers. SolenOS checked the saved care information; sharing did not change your Care Record. Access ends " + formatDate(expiresAt) + ".");
       setReviewConfirmed(false);
       setSelectedRecipients([]);
