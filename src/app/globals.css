@@ -5577,19 +5577,6 @@ input[type="file"] { width: 100%; white-space: normal; }
  .mobile-sidebar-open,.mobile-sidebar-brand{display:inline-grid}
  .solenos-chat-topbar{min-height:54px;padding-inline:10px}
  .solenos-chat-topbar-context{flex:1}
-}{position:fixed;inset:0 auto 0 0;z-index:120;flex-basis:min(300px,88vw);width:min(300px,88vw);height:100dvh;overflow:visible;transform:translateX(-105%);transition:transform .2s ease}
- .solenos-chat-sidebar-host.is-sidebar-open{flex-basis:min(300px,88vw);width:min(300px,88vw);transform:translateX(0)}
- .solenos-chat-sidebar{box-shadow:12px 0 35px rgba(20,35,30,.13)}
- .solenos-chat-sidebar .desktop-collapse{display:none}
- .solenos-chat-sidebar .mobile-sidebar-close{display:inline-grid}
- .solenos-chat-sidebar .solenos-chat-brand{display:flex}
- .solenos-chat-sidebar .solenos-chat-brand .solenos-wordmark{display:inline}
- .solenos-chat-sidebar .solenos-chat-nav-item{justify-content:flex-start;padding:8px 10px}
- .solenos-chat-sidebar .solenos-chat-history-section{display:flex}
- .solenos-chat-mobile-scrim{display:block;position:fixed;inset:0;z-index:110;border:0;background:rgba(16,28,24,.34)}
- .mobile-sidebar-open,.mobile-sidebar-brand{display:inline-grid}
- .solenos-chat-topbar{min-height:54px;padding-inline:10px}
- .solenos-chat-topbar-context{flex:1}
 }
 @media(prefers-reduced-motion:reduce){.solenos-chat-sidebar-host{transition:none}}
 
