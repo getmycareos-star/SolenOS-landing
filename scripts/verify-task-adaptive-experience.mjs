@@ -94,6 +94,7 @@ assert.match(appointmentWorkflowSource, /initialTaskStage\.current = key/);
 assert.doesNotMatch(appointmentWorkflowSource, /setStage\(\x27prepare\x27\)/, "loading must not overwrite the caregiver\x27s explicitly selected appointment stage");
 assert.doesNotMatch(taskNavigation, /careRecordUpdated/, "unsaved edits clear only after a successful task write, not after a generic record refresh");
 assert.match(read("src/components/workflows/NaturalLanguageDailyUpdate.tsx"), /detail: \{ task: "quick-update" \}/);
+assert.match(read("src/components/workflows/NaturalLanguageDailyUpdate.tsx"), /natural-daily-update-reporter-details/);
 assert.match(read("src/components/workflows/StructuredDailyCapture.tsx"), /detail: \{ task: "quick-update" \}/);
 assert.match(read("src/components/workflows/DailyCarePhotoCapture.tsx"), /detail: \{ task: "quick-update" \}/);
 assert.match(read("src/components/workflows/QuickDailyCheckIn.tsx"), /detail: \{ task: "quick-update" \}/);
