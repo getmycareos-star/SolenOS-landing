@@ -35,6 +35,9 @@ assert.match(source, /systemTheme\.addEventListener\("change", applyTheme\)/);
 assert.match(source, /systemTheme\.removeEventListener\("change", applyTheme\)/);
 assert.match(source, /root\.style\.colorScheme = resolvedTheme/);
 assert.match(source, /root\.style\.setProperty\("--solenos-text-scale"/);
+assert.match(source, /type TextScale = "100" \| "125" \| "150" \| "200"/, "display settings must support 200% text scaling");
+assert.match(source, /candidate\.scale === "125" \|\| candidate\.scale === "150" \|\| candidate\.scale === "200"\s*\? candidate\.scale/, "stored 125%, 150%, and 200% preferences must be preserved instead of silently downgraded");
+assert.match(source, /\["100", "125", "150", "200"\] as const/, "caregivers must be able to select each supported text scale");
 assert.match(baseStyles, /font-size:\s*calc\(15px \* var\(--solenos-text-scale, 1\)\)/,
   "the workspace base text size must respond to the saved large-text preference");
 assert.match(v2Styles, /font-size:\s*calc\([^;]+\* var\(--solenos-text-scale, 1\)\)/,
