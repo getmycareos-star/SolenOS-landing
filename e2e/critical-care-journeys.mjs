@@ -6203,6 +6203,11 @@ await record("Claim review with a saved care detail but no source evidence expla
 });
 
 const encodeTaskContext = (value) => encodeURIComponent(JSON.stringify(value));
+const assertTaskHydrationClean = (result, label) => {
+  const hydrationErrors = result.consoleErrors.filter(message => /hydration|server rendered html|text content does not match|did not match/i.test(message));
+  assert.deepEqual(result.pageErrors, [], label + ": no browser runtime errors");
+  assert.deepEqual(hydrationErrors, [], label + ": no hydration mismatch warnings");
+};
 
 {
   const adaptiveQuick = await createBrowserPage(
@@ -6212,7 +6217,7 @@ const encodeTaskContext = (value) => encodeURIComponent(JSON.stringify(value));
   );
   try {
     await adaptiveQuick.page.getByRole("heading", { name: "Add a photograph", exact: true }).waitFor({ timeout: 20_000 });
-    assert.deepEqual(adaptiveQuick.pageErrors, [], "restoring the quick-update task must not cause hydration or browser errors");
+    assertTaskHydrationClean(adaptiveQuick, "quick-update restoration");
   } finally {
     await adaptiveQuick.context.close();
   }
@@ -6226,7 +6231,7 @@ const encodeTaskContext = (value) => encodeURIComponent(JSON.stringify(value));
     const originals = adaptiveEvidence.page.locator("details.lcr-question-view__details");
     await originals.waitFor({ timeout: 20_000 });
     await adaptiveEvidence.page.waitForFunction(() => document.querySelector("details.lcr-question-view__details")?.open === true, null, { timeout: 20_000 });
-    assert.deepEqual(adaptiveEvidence.pageErrors, [], "restoring the evidence view must not cause hydration or browser errors");
+    assertTaskHydrationClean(adaptiveEvidence, "evidence restoration");
   } finally {
     await adaptiveEvidence.context.close();
   }
@@ -6242,7 +6247,7 @@ const encodeTaskContext = (value) => encodeURIComponent(JSON.stringify(value));
       null,
       { timeout: 20_000 },
     );
-    assert.deepEqual(adaptiveAppointment.pageErrors, [], "restoring appointment stage must not cause hydration or browser errors");
+    assertTaskHydrationClean(adaptiveAppointment, "appointment restoration");
   } finally {
     await adaptiveAppointment.context.close();
   }
@@ -6262,7 +6267,7 @@ const encodeTaskContext = (value) => encodeURIComponent(JSON.stringify(value));
       const selects = form ? Array.from(form.querySelectorAll("select")) : [];
       return selects[0]?.value === "professional" && selects[1]?.value === "hospital_discharge" && selects[2]?.value === "60";
     }, null, { timeout: 20_000 });
-    assert.deepEqual(adaptiveHandoff.pageErrors, [], "restoring handoff preparation must not cause hydration or browser errors");
+    assertTaskHydrationClean(adaptiveHandoff, "handoff restoration");
   } finally {
     await adaptiveHandoff.context.close();
   }
