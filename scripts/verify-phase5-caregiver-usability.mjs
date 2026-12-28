@@ -55,6 +55,19 @@ requireText(companionWorkflow, /What this answer is based on|What care informati
 requireText(feature.settings, /actionHref="#settings-panel"/, "Settings action must target the preferences panel");
 requireText(feature.settings, /Personal.*Notifications.*Access.*Privacy & help/s, "Settings must explain its everyday preference categories");
 requireText(feature.settings, /id="settings-appearance"/, "Settings must explain the Appearance category");
+for (const [name, source] of [
+  ["Documents", feature.documents],
+  ["Appointments", feature.appointments],
+  ["Handoffs", feature.handoffs],
+  ["Open Loops", feature.openLoops],
+  ["Reminders", feature.reminders],
+  ["Companion", feature.companion],
+  ["Settings", feature.settings],
+]) {
+  requireText(source, /help=\{<p>/, name + " must provide collapsed, contextual guidance instead of relying on the page introduction alone");
+}
+requireText(feature.settings, /aria-busy=\{!entryReady\}/, "Settings must expose initial preference loading to assistive technology");
+
 requireText(browserJourneys, /00b seven feature introductions lead to their real primary workflows on mobile/, "Phase 5 must be exercised in a real mobile browser journey");
 requireText(browserJourneys, /api\/v1\/care-continuity\/situation-understanding/, "Open Loops failure acceptance must fail both the follow-up list and its assessment source");
 requireText(browserJourneys, /dataset\.solenosTheme = "dark"/, "Feature journeys must be checked in dark theme");
