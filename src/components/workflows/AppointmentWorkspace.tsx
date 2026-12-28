@@ -417,8 +417,10 @@ export default function AppointmentWorkspace() {
   const [taskContextRestored, setTaskContextRestored] = useState(false)
   useEffect(() => {
     const restoredStage = readTaskAdaptiveContext().appointmentStage ?? null
-    initialTaskStage.current = restoredStage
-    if (restoredStage) setStage(restoredStage)
+    if (initialTaskStage.current === null) {
+      initialTaskStage.current = restoredStage
+      if (restoredStage) setStage(restoredStage)
+    }
     setTaskContextRestored(true)
   }, [])
   useEffect(() => {
