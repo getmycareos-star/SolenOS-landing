@@ -122,12 +122,12 @@ export default function CareClarificationPage() {
         <RecordState kind="error" description={error} onAction={() => setLoadVersion((version) => version + 1)} />
       ) : personId ? (
         <div className="lcr-question-view">
-          <section className="lcr-question-view__section" aria-labelledby="clarification-questions-heading">
+          <section data-task-unsaved className="lcr-question-view__section" aria-labelledby="clarification-questions-heading">
             <h2 id="clarification-questions-heading">Questions that still need answers</h2>
             <p>Answers are saved with who provided them and what evidence was used. A response remains a report until it is explicitly reviewed.</p>
             <ClarificationWorkflowPanel personId={personId} />
           </section>
-          <section className="lcr-question-view__section" aria-labelledby="conflicting-reports-heading">
+          <section data-task-unsaved className="lcr-question-view__section" aria-labelledby="conflicting-reports-heading">
             <h2 id="conflicting-reports-heading">Reports that do not match</h2>
             <p>Different reports are shown together. Choosing a review status does not erase either original account.</p>
             {careFactsStatus === "unavailable" && (
