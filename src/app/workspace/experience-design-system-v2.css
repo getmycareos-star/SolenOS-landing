@@ -4153,3 +4153,27 @@
   border-color: #b6cbb6;
   color: #18251b;
 }
+
+/* Rendered contrast audit repairs: active controls and primary actions must
+   retain readable foregrounds when the dark workspace theme is selected. */
+:root[data-solenos-theme="dark"] .solenos-chat-app .solenos-display-trigger,
+:root[data-solenos-theme="dark"] .solenos-chat-app .solenos-display-trigger span,
+:root[data-solenos-theme="dark"] .solenos-chat-app .solenos-display-trigger svg {
+  color: #203927 !important;
+  -webkit-text-fill-color: #203927 !important;
+}
+:root[data-solenos-theme="dark"] .solenos-chat-app .solenos-settings-shortcut.is-active,
+:root[data-solenos-theme="dark"] .solenos-chat-app .solenos-settings-shortcut.is-active svg {
+  color: #203927 !important;
+  -webkit-text-fill-color: #203927 !important;
+}
+:root[data-solenos-theme="dark"] .solenos-chat-app .solenos-chat-main a[class*="quickActionPrimary"] {
+  background: #31513a !important;
+  border-color: #31513a !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+.solenos-launch__content .solenos-launch__tagline {
+  color: #59636f !important;
+  -webkit-text-fill-color: #59636f !important;
+}
