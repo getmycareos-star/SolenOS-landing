@@ -6,7 +6,10 @@ export type TaskAdaptiveContext = {
   handoffDraftId?: string;
   handoffPreparePurpose?: "family_transition" | "return_to_care" | "professional_appointment" | "hospital_discharge" | "period_summary";
   handoffPrepareAudience?: "family" | "professional";
-  handoffPrepareWindowDays?: "7" | "14" | "30" | "60" | "90";
+  handoffPrepareWindowDays?: "7" | "30" | "60" | "90" | "120" | "240" | "365";
+  handoffPrepareWindowMode?: "rolling" | "fixed";
+  handoffPrepareWindowStart?: string;
+  handoffPrepareWindowEnd?: string;
   handoffPrepareAppointmentId?: string;
 };
 
@@ -29,7 +32,10 @@ export function readTaskAdaptiveContext(): TaskAdaptiveContext {
     if (typeof parsed.handoffDraftId === "string" && /^[A-Za-z0-9_-]{1,160}$/.test(parsed.handoffDraftId)) result.handoffDraftId = parsed.handoffDraftId;
     if (parsed.handoffPreparePurpose === "family_transition" || parsed.handoffPreparePurpose === "return_to_care" || parsed.handoffPreparePurpose === "professional_appointment" || parsed.handoffPreparePurpose === "hospital_discharge" || parsed.handoffPreparePurpose === "period_summary") result.handoffPreparePurpose = parsed.handoffPreparePurpose;
     if (parsed.handoffPrepareAudience === "family" || parsed.handoffPrepareAudience === "professional") result.handoffPrepareAudience = parsed.handoffPrepareAudience;
-    if (parsed.handoffPrepareWindowDays === "7" || parsed.handoffPrepareWindowDays === "14" || parsed.handoffPrepareWindowDays === "30" || parsed.handoffPrepareWindowDays === "60" || parsed.handoffPrepareWindowDays === "90") result.handoffPrepareWindowDays = parsed.handoffPrepareWindowDays;
+    if (parsed.handoffPrepareWindowDays === "7" || parsed.handoffPrepareWindowDays === "30" || parsed.handoffPrepareWindowDays === "60" || parsed.handoffPrepareWindowDays === "90" || parsed.handoffPrepareWindowDays === "120" || parsed.handoffPrepareWindowDays === "240" || parsed.handoffPrepareWindowDays === "365") result.handoffPrepareWindowDays = parsed.handoffPrepareWindowDays;
+    if (parsed.handoffPrepareWindowMode === "rolling" || parsed.handoffPrepareWindowMode === "fixed") result.handoffPrepareWindowMode = parsed.handoffPrepareWindowMode;
+    if (typeof parsed.handoffPrepareWindowStart === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(parsed.handoffPrepareWindowStart)) result.handoffPrepareWindowStart = parsed.handoffPrepareWindowStart;
+    if (typeof parsed.handoffPrepareWindowEnd === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(parsed.handoffPrepareWindowEnd)) result.handoffPrepareWindowEnd = parsed.handoffPrepareWindowEnd;
     if (typeof parsed.handoffPrepareAppointmentId === "string" && /^[A-Za-z0-9_-]{1,160}$/.test(parsed.handoffPrepareAppointmentId)) result.handoffPrepareAppointmentId = parsed.handoffPrepareAppointmentId;
     if (result.handoffPrepareAudience === "professional" && (!result.handoffPreparePurpose || result.handoffPreparePurpose === "family_transition" || result.handoffPreparePurpose === "return_to_care")) result.handoffPreparePurpose = "professional_appointment";
     return result;

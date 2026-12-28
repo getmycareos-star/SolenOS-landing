@@ -13,6 +13,16 @@ import { readTaskAdaptiveContext, updateTaskAdaptiveContext } from "@/lib/task-a
 
 type HandoffDraftPurpose = "family_transition" | "return_to_care" | "professional_appointment" | "hospital_discharge" | "period_summary";
 type HandoffWindowDays = "7" | "30" | "60" | "90" | "120" | "240" | "365";
+type HandoffWindowMode = "rolling" | "fixed";
+
+function localDateBoundary(value: string, endOfDay: boolean): Date | null {
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  const parsed = new Date(year, month - 1, day, endOfDay ? 23 : 0, endOfDay ? 59 : 0, endOfDay ? 59 : 0, endOfDay ? 999 : 0);
+  if (parsed.getFullYear() !== year || parsed.getMonth() !== month - 1 || parsed.getDate() !== day) return null;
+  if (endOfDay && parsed.getTime() > Date.now()) return new Date();
+  return parsed;
+}
 
 type DraftItem = {
   source_type: string;
@@ -453,6 +463,9 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
   const [preparePurpose, setPreparePurpose] = useState<HandoffDraftPurpose>("family_transition");
   const [prepareAudience, setPrepareAudience] = useState<"family" | "professional">("family");
   const [prepareWindowDays, setPrepareWindowDays] = useState<HandoffWindowDays>("30");
+  const [prepareWindowMode, setPrepareWindowMode] = useState<HandoffWindowMode>("rolling");
+  const [prepareWindowStart, setPrepareWindowStart] = useState("");
+  const [prepareWindowEnd, setPrepareWindowEnd] = useState("");
   const [appointmentOptions, setAppointmentOptions] = useState<AppointmentOption[]>([]);
   const [prepareAppointmentId, setPrepareAppointmentId] = useState("");
   const [taskContextRestored, setTaskContextRestored] = useState(false);
@@ -508,6 +521,9 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
     if (context.handoffPreparePurpose) setPreparePurpose(context.handoffPreparePurpose);
     if (context.handoffPrepareAudience) setPrepareAudience(context.handoffPrepareAudience);
     if (context.handoffPrepareWindowDays) setPrepareWindowDays(context.handoffPrepareWindowDays);
+    if (context.handoffPrepareWindowMode) setPrepareWindowMode(context.handoffPrepareWindowMode);
+    if (context.handoffPrepareWindowStart) setPrepareWindowStart(context.handoffPrepareWindowStart);
+    if (context.handoffPrepareWindowEnd) setPrepareWindowEnd(context.handoffPrepareWindowEnd);
     if (context.handoffPrepareAppointmentId) setPrepareAppointmentId(context.handoffPrepareAppointmentId);
     setTaskContextRestored(true);
   }, []);
@@ -518,9 +534,12 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
       handoffPreparePurpose: preparePurpose,
       handoffPrepareAudience: prepareAudience,
       handoffPrepareWindowDays: prepareWindowDays,
+      handoffPrepareWindowMode: prepareWindowMode,
+      handoffPrepareWindowStart: prepareWindowStart || null,
+      handoffPrepareWindowEnd: prepareWindowEnd || null,
       handoffPrepareAppointmentId: prepareAppointmentId || null,
     });
-  }, [preparePurpose, prepareAudience, prepareWindowDays, prepareAppointmentId, taskContextRestored]);
+  }, [preparePurpose, prepareAudience, prepareWindowDays, prepareWindowMode, prepareWindowStart, prepareWindowEnd, prepareAppointmentId, taskContextRestored]);
 
   const eligibleRecipients = useMemo(() => directory.filter(item => item.can_receive_handoff), [directory]);
   const ineligibleRecipients = useMemo(() => directory.filter(item => !item.can_receive_handoff), [directory]);
@@ -737,6 +756,29 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
       setPrepareError("This appointment was affected by a care correction. Review the updated appointment before preparing a summary.");
       return;
     }
+    let reportingWindow: { window_days: number; window_mode: HandoffWindowMode; window_start?: string; window_end?: string } = {
+      window_days: Number(prepareWindowDays),
+      window_mode: "rolling",
+    };
+    if (prepareWindowMode === "fixed") {
+      const start = localDateBoundary(prepareWindowStart, false);
+      const end = localDateBoundary(prepareWindowEnd, true);
+      if (!start || !end || end.getTime() <= start.getTime()) {
+        setPrepareError("Choose a valid start date and an end date after it.");
+        return;
+      }
+      const duration = end.getTime() - start.getTime();
+      if (duration > 365 * 24 * 60 * 60 * 1000) {
+        setPrepareError("A handoff reporting range cannot exceed 365 days.");
+        return;
+      }
+      reportingWindow = {
+        window_days: Math.max(1, Math.min(365, Math.ceil(duration / (24 * 60 * 60 * 1000)))),
+        window_mode: "fixed",
+        window_start: start.toISOString(),
+        window_end: end.toISOString(),
+      };
+    }
     const measuredTask = beginProductUsageTask("handoffs", "handoff_action", { action: "prepare_draft", purpose: preparePurpose, ...usageVersionProperties });
     setPreparing(true);
     setPrepareError("");
@@ -754,7 +796,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
       const prepared = await postJSON("/handoff-drafts/prepare", {
         purpose: preparePurpose,
         audience: prepareAudience,
-        window_days: Number(prepareWindowDays),
+        ...reportingWindow,
         appointment_id: preparePurpose === "professional_appointment" ? prepareAppointmentId : null,
       }, { "X-Request-ID": requestId }) as DraftPayload;
       if (!prepared?.draft_id || !Array.isArray(prepared.sections)) {
@@ -1058,21 +1100,56 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
             </label>
           )}
           <label style={{ display: "grid", gap: 5, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
-            How much care history should be included?
-            <select value={prepareWindowDays} onChange={event => {
-              setPrepareWindowDays(event.target.value as HandoffWindowDays);
+            Reporting window
+            <select value={prepareWindowMode} onChange={event => {
+              setPrepareWindowMode(event.target.value as HandoffWindowMode);
               prepareRequestId.current = null;
               setPrepareError("");
             }} style={field} disabled={preparing}>
-              <option value="7">Past 7 days</option>
-              <option value="30">Past 30 days</option>
-              <option value="60">Past 60 days</option>
-              <option value="90">Past 90 days</option>
-              <option value="120">Past 120 days</option>
-              <option value="240">Past 240 days</option>
-              <option value="365">Past 365 days</option>
+              <option value="rolling">Rolling period from today</option>
+              <option value="fixed">Choose exact dates</option>
             </select>
           </label>
+          {prepareWindowMode === "rolling" ? (
+            <label style={{ display: "grid", gap: 5, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
+              How much care history should be included?
+              <select value={prepareWindowDays} onChange={event => {
+                setPrepareWindowDays(event.target.value as HandoffWindowDays);
+                prepareRequestId.current = null;
+                setPrepareError("");
+              }} style={field} disabled={preparing}>
+                <option value="7">Past 7 days</option>
+                <option value="30">Past 30 days</option>
+                <option value="60">Past 60 days</option>
+                <option value="90">Past 90 days</option>
+                <option value="120">Past 120 days</option>
+                <option value="240">Past 240 days</option>
+                <option value="365">Past 365 days</option>
+              </select>
+            </label>
+          ) : (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(145px, 1fr))", gap: 10 }}>
+              <label style={{ display: "grid", gap: 5, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
+                Start date
+                <input type="date" value={prepareWindowStart} max={prepareWindowEnd || undefined} onChange={event => {
+                  setPrepareWindowStart(event.target.value);
+                  prepareRequestId.current = null;
+                  setPrepareError("");
+                }} style={field} disabled={preparing} />
+              </label>
+              <label style={{ display: "grid", gap: 5, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
+                End date
+                <input type="date" value={prepareWindowEnd} max={new Date().toLocaleDateString("en-CA")} min={prepareWindowStart || undefined} onChange={event => {
+                  setPrepareWindowEnd(event.target.value);
+                  prepareRequestId.current = null;
+                  setPrepareError("");
+                }} style={field} disabled={preparing} />
+              </label>
+              <p style={{ gridColumn: "1 / -1", margin: 0, fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#667267", lineHeight: 1.45 }}>
+                Exact date ranges use the local start and end of each selected day. The range cannot exceed 365 days or include future dates.
+              </p>
+            </div>
+          )}
           {prepareAudience === "professional" && <p style={{ margin: 0, fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5 }}>We have not confirmed this person's identity or professional role. You can review this draft privately, but you cannot share it with a healthcare professional yet.</p>}
           {prepareError && <p role="alert" style={{ margin: 0, color: "#8d2d2d", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>{prepareError}</p>}
           {prepareNotice && <p role="status" style={{ margin: 0, color: "#356441", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>{prepareNotice}</p>}
