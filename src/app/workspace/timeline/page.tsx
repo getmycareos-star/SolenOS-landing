@@ -901,6 +901,7 @@ export default function TimelinePage() {
                             <dt>Reported by</dt><dd>{event.reported_by_caregiver_id === currentCaregiverId ? "You" : caregiverSafeAssistantText(event.reported_by_label) || (event.reported_by_caregiver_id ? "Another caregiver" : "Not recorded")}</dd>
                             {(event.observer_label || event.observer_caregiver_id) && <><dt>First noticed by</dt><dd>{event.observer_caregiver_id === currentCaregiverId ? "You" : caregiverSafeAssistantText(event.observer_label) || (event.observer_caregiver_id ? "Another caregiver" : "Not recorded")}</dd></>}
                             <dt>Saved by</dt><dd>{event.recorded_by_caregiver_id === currentCaregiverId ? "You" : event.recorded_by_caregiver_id ? "Another caregiver" : "Not recorded"}</dd>
+                            <dt>Added by</dt><dd>{event.uploaded_by_caregiver_id === currentCaregiverId ? "You" : event.uploaded_by_caregiver_id ? "Another caregiver" : event.created_by_caregiver_id === currentCaregiverId ? "You" : event.created_by_caregiver_id ? "Another caregiver" : "Not recorded"}</dd>
                             {event.uploaded_by_caregiver_id && event.created_by_caregiver_id && event.uploaded_by_caregiver_id !== event.created_by_caregiver_id && (
                               <><dt>Document uploaded by</dt><dd>{event.uploaded_by_caregiver_id === currentCaregiverId ? "You" : "Another caregiver"}</dd></>
                             )}
