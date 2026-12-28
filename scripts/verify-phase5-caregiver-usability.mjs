@@ -85,7 +85,7 @@ requireText(feature.appointments, /id="appointment-workspace" tabIndex=\{-1\}/, 
 requireText(handoffWorkflow, /id="prepare-handoff-heading" tabIndex=\{-1\}/, "Handoffs action target must accept programmatic focus");
 requireText(feature.openLoops, /id="followups-needs-attention" tabIndex=\{-1\}/, "Open Loops action target must accept programmatic focus");
 requireText(feature.reminders, /id="care-reminder-form" tabIndex=\{-1\}/, "Reminders action target must accept programmatic focus");
-requireText(feature.companion, /id="companion-message-input"/, "Companion action target must be a focusable message input");
+requireText(companionWorkflow, /<textarea\s+id="companion-message-input"[^>]*ref=\{textareaRef\}/, "Companion action target must resolve to the real focusable message input rendered by the shared workflow");
 requireText(feature.settings, /id="settings-panel" tabIndex=\{-1\}/, "Settings action target must accept programmatic focus");
 
 requireText(introduction, /<ContextualHelp className="feature-introduction-help"/, "Extra feature guidance must stay collapsed until the caregiver requests it");
