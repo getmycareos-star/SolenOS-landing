@@ -412,9 +412,19 @@ export default function AppointmentWorkspace() {
   const { profileVersion, loading: adaptationLoading } = useCaregiverAdaptationPolicy();
   const usageVersionProperties: Record<string, string | number | boolean> = adaptationLoading || profileVersion === null ? {} : { adaptation_version: profileVersion };
   const [open, setOpen] = useState(true)
-  const initialTaskStage = useRef<Stage | null>(readTaskAdaptiveContext().appointmentStage ?? null)
-  const [stage, setStage] = useState<Stage>(initialTaskStage.current ?? 'prepare')
-  useEffect(() => { updateTaskAdaptiveContext({ appointmentStage: stage }); }, [stage])
+  const initialTaskStage = useRef<Stage | null>(null)
+  const [stage, setStage] = useState<Stage>('prepare')
+  const [taskContextRestored, setTaskContextRestored] = useState(false)
+  useEffect(() => {
+    const restoredStage = readTaskAdaptiveContext().appointmentStage ?? null
+    initialTaskStage.current = restoredStage
+    if (restoredStage) setStage(restoredStage)
+    setTaskContextRestored(true)
+  }, [])
+  useEffect(() => {
+    if (!taskContextRestored) return
+    updateTaskAdaptiveContext({ appointmentStage: stage })
+  }, [stage, taskContextRestored])
   const [brief, setBrief] = useState<PreparationBrief | null>(null)
   const [record, setRecord] = useState<WorkspaceRecord | null>(null)
   const [appointmentId, setAppointmentId] = useState('')

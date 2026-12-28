@@ -439,11 +439,12 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
   const { profileVersion, loading: adaptationLoading } = useCaregiverAdaptationPolicy();
   const usageVersionProperties: Record<string, string | number | boolean> = adaptationLoading || profileVersion === null ? {} : { adaptation_version: profileVersion };
   const [showHistory, setShowHistory] = useState(false);
-  const [preparePurpose, setPreparePurpose] = useState<HandoffDraftPurpose>(() => readTaskAdaptiveContext().handoffPreparePurpose ?? "family_transition");
-  const [prepareAudience, setPrepareAudience] = useState<"family" | "professional">(() => readTaskAdaptiveContext().handoffPrepareAudience ?? "family");
-  const [prepareWindowDays, setPrepareWindowDays] = useState(() => readTaskAdaptiveContext().handoffPrepareWindowDays ?? "30");
+  const [preparePurpose, setPreparePurpose] = useState<HandoffDraftPurpose>("family_transition");
+  const [prepareAudience, setPrepareAudience] = useState<"family" | "professional">("family");
+  const [prepareWindowDays, setPrepareWindowDays] = useState("30");
   const [appointmentOptions, setAppointmentOptions] = useState<AppointmentOption[]>([]);
-  const [prepareAppointmentId, setPrepareAppointmentId] = useState(() => readTaskAdaptiveContext().handoffPrepareAppointmentId ?? "");
+  const [prepareAppointmentId, setPrepareAppointmentId] = useState("");
+  const [taskContextRestored, setTaskContextRestored] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const [prepareError, setPrepareError] = useState("");
   const [prepareNotice, setPrepareNotice] = useState("");
@@ -492,13 +493,23 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
   const shareExpiry = useRef<string | null>(null);
 
   useEffect(() => {
+    const context = readTaskAdaptiveContext();
+    if (context.handoffPreparePurpose) setPreparePurpose(context.handoffPreparePurpose);
+    if (context.handoffPrepareAudience) setPrepareAudience(context.handoffPrepareAudience);
+    if (context.handoffPrepareWindowDays) setPrepareWindowDays(context.handoffPrepareWindowDays);
+    if (context.handoffPrepareAppointmentId) setPrepareAppointmentId(context.handoffPrepareAppointmentId);
+    setTaskContextRestored(true);
+  }, []);
+
+  useEffect(() => {
+    if (!taskContextRestored) return;
     updateTaskAdaptiveContext({
       handoffPreparePurpose: preparePurpose,
       handoffPrepareAudience: prepareAudience,
       handoffPrepareWindowDays: prepareWindowDays,
       handoffPrepareAppointmentId: prepareAppointmentId || null,
     });
-  }, [preparePurpose, prepareAudience, prepareWindowDays, prepareAppointmentId]);
+  }, [preparePurpose, prepareAudience, prepareWindowDays, prepareAppointmentId, taskContextRestored]);
 
   const eligibleRecipients = useMemo(() => directory.filter(item => item.can_receive_handoff), [directory]);
   const ineligibleRecipients = useMemo(() => directory.filter(item => !item.can_receive_handoff), [directory]);

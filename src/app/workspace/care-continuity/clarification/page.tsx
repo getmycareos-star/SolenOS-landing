@@ -38,9 +38,17 @@ export default function CareClarificationPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [loadVersion, setLoadVersion] = useState(0);
-  const [evidenceOpen, setEvidenceOpen] = useState(() => readTaskAdaptiveContext().evidenceOriginalsOpen ?? false);
+  const [evidenceOpen, setEvidenceOpen] = useState(false);
+  const [taskContextRestored, setTaskContextRestored] = useState(false);
 
-  useEffect(() => { updateTaskAdaptiveContext({ evidenceOriginalsOpen: evidenceOpen }); }, [evidenceOpen]);
+  useEffect(() => {
+    setEvidenceOpen(readTaskAdaptiveContext().evidenceOriginalsOpen ?? false);
+    setTaskContextRestored(true);
+  }, []);
+  useEffect(() => {
+    if (!taskContextRestored) return;
+    updateTaskAdaptiveContext({ evidenceOriginalsOpen: evidenceOpen });
+  }, [evidenceOpen, taskContextRestored]);
 
   useEffect(() => {
     let active = true;

@@ -26,7 +26,8 @@ export default function HandoffsPage() {
   const [audience, setAudience] = useState<HandoffAudience>(null);
   const [purpose, setPurpose] = useState<HandoffPurpose>(null);
   const [scopeEpoch, setScopeEpoch] = useState(0);
-  const [resumeDraftId, setResumeDraftId] = useState<string | null>(() => readTaskAdaptiveContext().handoffDraftId ?? null);
+  const [resumeDraftId, setResumeDraftId] = useState<string | null>(null);
+  useEffect(() => { setResumeDraftId(readTaskAdaptiveContext().handoffDraftId ?? null); }, []);
 
   useEffect(() => {
     const clearDraftForSessionChange = () => {

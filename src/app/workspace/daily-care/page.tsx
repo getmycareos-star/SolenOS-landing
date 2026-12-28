@@ -49,11 +49,21 @@ export default function DailyCarePage() {
   const visibleCaptureOptions = captureOptions;
   // Start with the simplest path: caregivers can write naturally without first choosing a workflow.
   // Other capture methods remain available through "Back to choices".
-  const [captureMode, setCaptureMode] = useState<CaptureMode | null>(() => readTaskAdaptiveContext().quickUpdateMode ?? "update");
-  const [structuredMode, setStructuredMode] = useState<StructuredCaptureMode | null>(() => readTaskAdaptiveContext().quickUpdateStructuredMode ?? null);
+  const [captureMode, setCaptureMode] = useState<CaptureMode | null>("update");
+  const [structuredMode, setStructuredMode] = useState<StructuredCaptureMode | null>(null);
+  const [taskContextRestored, setTaskContextRestored] = useState(false);
   const [supportingToolsOpen, setSupportingToolsOpen] = useState(false);
 
-  useEffect(() => { updateTaskAdaptiveContext({ quickUpdateMode: captureMode, quickUpdateStructuredMode: structuredMode }); }, [captureMode, structuredMode]);
+  useEffect(() => {
+    const context = readTaskAdaptiveContext();
+    if (context.quickUpdateMode) setCaptureMode(context.quickUpdateMode);
+    if (context.quickUpdateStructuredMode) setStructuredMode(context.quickUpdateStructuredMode);
+    setTaskContextRestored(true);
+  }, []);
+  useEffect(() => {
+    if (!taskContextRestored) return;
+    updateTaskAdaptiveContext({ quickUpdateMode: captureMode, quickUpdateStructuredMode: structuredMode });
+  }, [captureMode, structuredMode, taskContextRestored]);
 
   const returnToChoices = () => {
     setCaptureMode(null);
