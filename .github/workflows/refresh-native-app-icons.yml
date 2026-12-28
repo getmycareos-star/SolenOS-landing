@@ -1,0 +1,47 @@
+name: Refresh native SolenOS app icons
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/generate-native-app-icons.mjs"
+      - ".github/workflows/refresh-native-app-icons.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  generate-icons:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install raster renderer
+        run: npm install --no-save --package-lock=false sharp
+
+      - name: Generate and validate native icons
+        run: node scripts/generate-native-app-icons.mjs
+
+      - name: Commit generated platform assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android/app/src/main/res/mipmap-*/ic_launcher.png
+          git add android/app/src/main/res/mipmap-*/ic_launcher_round.png
+          git add ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          if git diff --cached --quiet; then
+            echo "Native app icons already match the SolenOS sage/white archive artwork."
+          else
+            git commit -m "Refresh native SolenOS app icons"
+            git push origin HEAD:main
+          fi
