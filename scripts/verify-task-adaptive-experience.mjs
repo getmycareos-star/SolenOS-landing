@@ -88,4 +88,10 @@ assert.match(read("src/components/workflows/NaturalLanguageDailyUpdate.tsx"), /d
 assert.match(read("src/components/workflows/StructuredDailyCapture.tsx"), /detail: \{ task: "quick-update" \}/);
 assert.match(read("src/components/workflows/DailyCarePhotoCapture.tsx"), /detail: \{ task: "quick-update" \}/);
 assert.match(read("src/components/workflows/QuickDailyCheckIn.tsx"), /detail: \{ task: "quick-update" \}/);
+const e2e = read("e2e/critical-care-journeys.mjs");
+assert.match(e2e, /encodeTaskContext/);
+assert.match(e2e, /quickUpdateMode: "photo"/);
+assert.match(e2e, /evidenceOriginalsOpen: true/);
+assert.match(e2e, /appointmentStage: "during"/);
+assert.match(e2e, /handoffPrepareWindowDays: "60"/);
 console.log("Task-adaptive navigation and task-context preservation checks passed.");
