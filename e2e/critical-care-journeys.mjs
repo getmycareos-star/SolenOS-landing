@@ -1410,7 +1410,7 @@ await record("01b mobile navigation leads to Care information and Follow-ups", a
 
 await record("01b-desktop collapsed sidebar reveals Care information children in one action", async () => {
   const { context, page, pageErrors } = await createBrowserPage(session, "/workspace/care-continuity", { width: 1440, height: 900 });
-  await page.getByRole("heading", { name: "Living Care Record", exact: true }).waitFor({ timeout: 20_000 });
+  await page.getByRole("heading", { name: "What do we know?", exact: true }).waitFor({ timeout: 20_000 });
   await page.getByRole("button", { name: "Collapse Care information sections", exact: true }).waitFor({ state: "visible", timeout: 5_000 });
   await page.getByRole("button", { name: "Collapse navigation", exact: true }).click();
   await page.waitForFunction(() => document.querySelector(".solenos-chat-app")?.classList.contains("is-sidebar-collapsed") === true);
@@ -1427,7 +1427,7 @@ await record("01b-mobile saved desktop collapse preference does not block drawer
   const { context, page, pageErrors } = await createBrowserPage(session, "/workspace/care-continuity", { width: 390, height: 844 });
   await page.evaluate(() => window.localStorage.setItem("solenos_sidebar_collapsed", "1"));
   await page.reload({ waitUntil: "domcontentloaded" });
-  await page.getByRole("heading", { name: "Living Care Record", exact: true }).waitFor({ timeout: 20_000 });
+  await page.getByRole("heading", { name: "What do we know?", exact: true }).waitFor({ timeout: 20_000 });
   await page.getByRole("button", { name: "Open navigation", exact: true }).click();
   const submenu = page.locator("#solenos-care-information-subnav");
   await submenu.getByRole("link", { name: "Documents", exact: true }).waitFor({ state: "visible", timeout: 10_000 });
@@ -1881,7 +1881,7 @@ await record("01c workspace links, browser back, More menu and account form vali
   await page.waitForFunction(() => document.querySelector(".solenos-chat-sidebar-host")?.classList.contains("is-sidebar-open"));
   await navigation.getByRole("link", { name: "Care information", exact: true }).click();
   await page.waitForURL("**/workspace/care-continuity", { timeout: 15_000 });
-  await page.getByRole("heading", { name: "Living Care Record", exact: true }).waitFor({ timeout: 15_000 });
+  await page.getByRole("heading", { name: "What do we know?", exact: true }).waitFor({ timeout: 15_000 });
   assert.equal(await page.getByRole("navigation", { name: "Breadcrumb", exact: true }).count(), 0,
     "the Care Record root must not display a breadcrumb that points back to itself");
   await page.getByRole("link", { name: "What has changed?", exact: true }).click();
