@@ -89,7 +89,7 @@ assert.doesNotMatch(careContinuity, /Winner selected: no|Supporting information:
 assert.doesNotMatch(careContinuity, /PersistedCareOrientation|ChangeIntelligencePanel/, "duplicate overview and standalone observation-coverage editor are not mounted on Care Continuity");
 
 assert.match(currentUnderstanding, /Reported by \{item\.reported_by_caregiver_id/, "the LCR labels the original reporter separately from the caregiver who saved the record");
-assert.match(currentUnderstanding, /First noticed or reported by: \{observation\.observer_caregiver_id/, "extracted observations identify the original observer or reporter without calling them the uploader");
+assert.match(currentUnderstanding, /First noticed by: \{observation\.observer_caregiver_id/, "extracted observations identify the original observer or reporter without calling them the uploader");
 assert.match(currentUnderstanding, /Saved by: \{item\.recorded_by_caregiver_id/, "the LCR separately identifies the authenticated recorder");
 assert.match(currentUnderstanding, /First noticed by: \\{item\\.observer_caregiver_id/, "the LCR preserves the observer separately from the reporter and recorder");
 assert.doesNotMatch(currentUnderstanding, /Shared by \\{(?:item|source)\\.reported_by_label/, "reporter attribution must not be presented as a generic share event");
@@ -264,7 +264,7 @@ assert.match(currentUnderstanding, /<h3 id="lcr-history-heading">Your care histo
 assert.match(currentUnderstanding, /projection\.missing_required_sources\.length > 0 \|\| projection\.missing_optional_sources\.length > 0[\s\S]*?Some care history could not be loaded/, "an incomplete retrieval is never presented as an empty care record");
 assert.match(currentUnderstanding, /!projection \|\| projection\.missing_required_sources\.length > 0[\s\S]*?Some saved outcomes may not be available right now/, "unavailable outcome history is distinguished from no recorded outcomes");
 
-assert.match(currentUnderstanding, /Reported by: \\{item\\.reported_by_caregiver_id/, "the saved source shows whether it was shared by the current caregiver or another caregiver without exposing internal IDs");
+assert.match(currentUnderstanding, /Reported by: \\{item\\.reported_by_caregiver_id/, "the saved source shows whether it was reported by the current caregiver or another caregiver without exposing internal IDs");
 
 assert.match(currentUnderstanding, /retryHistorySource = useCallback[\s\S]*?current-care\?limit_per_source=12&source=/,
   "each failed care-history source can be retried independently");
