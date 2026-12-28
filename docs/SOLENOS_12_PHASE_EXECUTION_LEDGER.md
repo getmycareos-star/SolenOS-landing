@@ -69,8 +69,8 @@ This is a carry-forward snapshot from repository inspection in the preceding wor
 **Exit gate: NOT MET**
 
 ### Checklist
-- [ ] Re-fetch both repositories' current `main` refs and exact HEAD SHAs.
-- [ ] Confirm repository default branch and that work is on `main`; do not create a branch.
+- [x] Re-fetch both repositories' current `main` refs and exact HEAD SHAs.
+- [x] Confirm repository default branch is `main` for both repositories; all inspection and commits in this programme target `main` only.
 - [ ] Establish local checkout availability and record working-tree status before editing.
 - [ ] Inventory frontend routes, layouts, navigation, shared components, state/data flows, API clients, feature flags, and hidden/disabled surfaces.
 - [ ] Inventory backend routers, services, models, schemas, dependencies, authn/authz, background jobs, migrations, and persistence boundaries.
@@ -94,14 +94,14 @@ This is a carry-forward snapshot from repository inspection in the preceding wor
 - [ ] No critical unknown is silently treated as passed.
 
 ### Evidence record
-- Findings:
-- Files/routes inspected:
-- Commands actually executed:
-- Test outcomes:
-- Defect IDs:
-- Blockers:
-- Commit SHA:
-- Next action:
+- Findings: P1-001 through P1-009 recorded in `docs/SOLENOS_PHASE1_BASELINE_AUDIT.md`; source-level workflow spot checks added for Daily Care, LCR context, Documents, Companion review, Appointments, Handoffs and Open Loops.
+- Files/routes inspected: frontend `package.json`, API client, workspace layout/shell, route tree; backend app entry point, v1 API, database/config, 10 API modules, route/security inventory scripts, migration graph tests, identity/auth tests, PostgreSQL RLS test and CI workflows.
+- Commands actually executed: repository metadata/tree fetches; GitHub source reads/search; local `pwd`, directory listing and `git status --short --branch` (not a repository).
+- Test outcomes: no tests executed; frontend/backend workflows observed queued. See audit report for run IDs.
+- Defect IDs: P1-001 to P1-009 (all open; source-inspection findings unless otherwise stated).
+- Blockers: no executable checkout; no isolated PostgreSQL test service; SQLite usage conflicts with PostgreSQL-only constraint.
+- Commit SHA: audit report commit pending at time of this ledger snapshot; latest main after commit recorded in session handoff below.
+- Next action: establish an authorized executable checkout and isolated PostgreSQL test environment; then run baseline suites.
 
 ---
 
@@ -572,16 +572,16 @@ Implement and verify caregiver-facing behavior across all product surfaces. Do n
 
 **Current phase:** Phase 1 — IN PROGRESS  
 **Current subtask:** Establish executable checkout and isolated PostgreSQL test environment; complete route/API/database/test trace and execute baseline suites.  
-**Last observed frontend main SHA:** `de204f7c6459a1aa041cc43d778d15e9849faca4`.  
+**Last observed frontend main SHA:** `3203d4735f098fdc98b1673a8e4c8d1c7443968d`.  
 **Last observed backend main SHA:** `58995d8468c4635f4d2158ffe84a58c7b07562e7`.  
-**Changes in this programme:** display scaling preference and static regression assertions pre-exist this audit; this update adds the Phase 1 inventory report only. No backend or database changes.  
+**Changes in this programme:** Phase 1 inventory report and ledger evidence updates committed directly to frontend main. No backend or database changes.  
 **Frontend baseline test/typecheck/build:** NOT EXECUTED; no local checkout/runtime. Latest frontend validation run `52385102713` queued.  
 **Backend baseline/PostgreSQL migration runs:** NOT EXECUTED; latest runs `52358257409`, `52358257482`, `52358257379`, `52358257313`, `52358257385` queued.  
 **SQLite policy conflict:** OPEN — backend config defaults to SQLite locally and multiple test modules instantiate SQLite.  
 **Manual TalkBack / VoiceOver / NVDA:** NOT EXECUTED.  
 **Actual caregiver sessions:** NOT CONDUCTED.  
 **Production DB writes:** None authorized; none performed.  
-**Phase 1 audit report:** `docs/SOLENOS_PHASE1_BASELINE_AUDIT.md`.  
+**Phase 1 audit report:** `docs/SOLENOS_PHASE1_BASELINE_AUDIT.md` (includes current handler spot-check addendum).  
 **Deployment:** Not authorized; do not deploy.
 
 At each pause, replace this handoff with:

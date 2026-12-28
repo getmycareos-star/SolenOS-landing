@@ -204,3 +204,23 @@ Severity labels are audit prioritization, not a release certification.
 8. Reconcile all findings into stable defect IDs with reproduction status and severity.
 
 **Next action:** establish an executable repository checkout and isolated PostgreSQL test environment; then run baseline checks before changing product behavior. Do not advance to Phase 2 until Phase 1's exit gate is evidenced or explicitly waived by the product owner.
+
+
+## 4.1 Critical workflow handler spot checks (source only)
+
+The following high-impact handlers were inspected at backend main `58995d8468c4635f4d2158ffe84a58c7b07562e7`. These spot checks support the domain map; they do not replace a complete route-by-route authorization review or executed PostgreSQL tests.
+
+| Workflow | Handler/source evidence | Source-level observation | Remaining proof |
+|---|---|---|---|
+| Daily Care write | `backend/app/api/v1.py:_save_daily_capture_event`, `create_daily_care_entry` | Derives/validates person and caregiver against the request session, requires full-record access and `add_evidence`; strips caller-supplied legacy `source` label so attribution is not trusted from the client. Both natural-language and structured entry routes converge on the same writer. | Execute cross-person forged-ID tests and persistence/retrieval tests on PostgreSQL; inspect the entire writer transaction and downstream worker behavior. |
+| Daily Care history | `backend/app/api/daily_care_intelligence.py:daily_care_history` | Uses server-derived `_identity`; returns page and explicit history/source truncation metadata instead of implying the bounded result is exhaustive. | Test deep pagination, source truncation, stale source handling and large records on PostgreSQL. |
+| LCR context | `backend/app/api/care_continuity.py:read_lcr_context` | Uses scoped identity and `view_lcr`; validates bounded per-source offsets and requires explicit history/search intent when offsets are supplied. | Verify all underlying source queries, cross-person isolation and retrieval beyond recent conversation windows. |
+| Document extraction | `backend/app/api/document_extract.py:extract_document` and `document_lifecycle.py:extract_saved_document` | Legacy upload route validates bearer session and live `view_documents` permission; saved-document extraction filters Evidence by active person and verifies immutable source bytes before reuse. | Exercise upload, retry, corrupted bytes, revoked permission and analysis retrieval against PostgreSQL/object storage. |
+| Companion review | `backend/app/api/companion_review.py:review_qwen_assistance_proposal` | Proposal lookup is bound to active person and caregiver; acceptance requires explicit permissions, locks grant state, verifies job/output/safety review state and keeps proposal distinct from accepted LCR assertion. | Execute accept/reject/replay/revocation races and verify LCR state plus audit lineage in PostgreSQL. |
+| Appointment workspace | `backend/app/api/appointment_workspace.py:create_appointment_workspace` | Uses scoped identity and explicit `add_evidence`; validates linked evidence references and appointment ownership; uses request fingerprint/idempotency. | Execute replay, conflicting idempotency key, cross-person reference and revision history tests on PostgreSQL. |
+| Handoff drafts and sharing | `backend/app/api/handoff_drafts.py`, `backend/app/api/handoffs.py:create_handoff` | Draft reads/writes are filtered by person and caregiver and require handoff/document permissions. Sharing checks consent, recipient linkage and scopes the handoff to the active person. | Exercise consent revocation, recipient isolation, expired/revoked shares, stale source snapshots and delivery/acknowledgment lifecycle. |
+| Open Loops | `backend/app/api/open_loops.py:create_loop` | Requires `manage_responsibilities`, validates evidence/source/caregiver references within the active person, requires explicit deadline source, and checks idempotency payload fingerprints. | Exercise dependency graph concurrency, cross-person references, replay and full lifecycle transitions in PostgreSQL. |
+
+### Specific security caveat
+
+The inspected handlers generally show explicit server-derived scope and permission checks, but the route inventory itself correctly marks authorization review as required. The sample above does not prove all other handlers, nested services, indirect disclosures, background jobs, or every database query are scoped correctly. Do not downgrade P1-003/P1-004 based on these source samples.
