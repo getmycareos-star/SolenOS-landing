@@ -35,6 +35,8 @@ const handoffWorkflow = read("src/components/workflows/CareHandoffSharing.tsx");
 assert.match(taskNavigation, /document\.addEventListener\("focusin"/);
 assert.match(taskNavigation, /document\.addEventListener\("click", onDocumentClick, true\)/);
 assert.match(taskNavigation, /window\.addEventListener\("beforeunload"/);
+assert.match(taskNavigation, /window\.addEventListener\("popstate", onPopState\)/);
+assert.match(taskNavigation, /window\.history\.pushState\(window\.history\.state, "", lastKnownUrl\)/);
 assert.match(taskNavigation, /window\.confirm\("You have unsaved changes in this task/);
 assert.match(taskNavigation, /dirtyControls\.size/);
 assert.match(quickUpdatePage, /You have an unsaved care update/);

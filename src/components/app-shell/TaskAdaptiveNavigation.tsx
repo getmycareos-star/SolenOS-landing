@@ -72,6 +72,7 @@ export function TaskAdaptiveNavigation({
     const dirtyKey = "solenosTaskUnsaved";
     const originals = new WeakMap<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, string>();
     const dirtyControls = new Set<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>();
+    let lastKnownUrl = window.location.href;
     const valueOf = (target: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) => {
       if (target instanceof HTMLInputElement && (target.type === "checkbox" || target.type === "radio")) return String(target.checked);
       return target.value;
@@ -95,11 +96,23 @@ export function TaskAdaptiveNavigation({
       if (!(event.target instanceof Element)) return;
       const anchor = event.target.closest("a[href]");
       if (!(anchor instanceof HTMLAnchorElement)) return;
+      if (anchor.target === "_blank" || anchor.hasAttribute("download")) return;
       const destination = new URL(anchor.href, window.location.href);
       if (destination.origin === window.location.origin && destination.pathname === window.location.pathname && destination.search === window.location.search) return;
+      lastKnownUrl = window.location.href;
       if (document.documentElement.dataset[dirtyKey] !== activeTask) return;
       if (!window.confirm("You have unsaved changes in this task. Leave without saving them?")) { event.preventDefault(); event.stopImmediatePropagation(); }
       else clearDirty();
+    };
+    const onPopState = () => {
+      if (document.documentElement.dataset[dirtyKey] === activeTask) {
+        if (!window.confirm("You have unsaved changes in this task. Leave without saving them?")) {
+          window.history.pushState(window.history.state, "", lastKnownUrl);
+          return;
+        }
+        clearDirty();
+      }
+      lastKnownUrl = window.location.href;
     };
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       if (document.documentElement.dataset[dirtyKey] !== activeTask) return;
@@ -111,6 +124,7 @@ export function TaskAdaptiveNavigation({
     document.addEventListener("change", onEdit, true);
     document.addEventListener("click", onDocumentClick, true);
     window.addEventListener("beforeunload", onBeforeUnload);
+    window.addEventListener("popstate", onPopState);
     window.addEventListener("careRecordUpdated", onCareRecordUpdated);
     window.addEventListener("taskChangesSaved", clearDirty);
     return () => {
@@ -119,6 +133,7 @@ export function TaskAdaptiveNavigation({
       document.removeEventListener("change", onEdit, true);
       document.removeEventListener("click", onDocumentClick, true);
       window.removeEventListener("beforeunload", onBeforeUnload);
+      window.removeEventListener("popstate", onPopState);
       window.removeEventListener("careRecordUpdated", onCareRecordUpdated);
       window.removeEventListener("taskChangesSaved", clearDirty);
       clearDirty();
