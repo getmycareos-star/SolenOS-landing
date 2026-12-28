@@ -96,3 +96,14 @@ Before production use, prove:
 - end-to-end tests against the deployed backend and database.
 
 Current implementation status: the draft PR embeds source-grounded preparation, explicit sender review, family sharing through the existing authorized handoff API, expiry/revocation, incoming receipt and acceptance inside AI Companion. Professional sharing is deliberately disabled until SolenOS can verify professional identity and role authorization. Draft preparation remains read-only; the separate handoff API performs sharing. Remaining source adapters and live end-to-end verification are explicit gaps.
+
+
+## Universal Care Handoff Engine and temporal reporting periods
+
+The system-owned Universal Care Handoff Engine is the sole authority for handoff content selection and canonical assembly. Family and professional handoffs are protocol families over the same authorized LCR source model; neither protocol is delegated to an AI provider. The current deterministic implementation uses exact source text and source metadata. It does not paraphrase, diagnose, infer causality, resolve conflicts, or upgrade caregiver reports to professional findings.
+
+Supported standard reporting periods are 7, 30, 60, 90, 120, 240 and 365 days. The same engine accepts custom periods from 1 through 365 days. Rolling periods end at generation time. The backend also accepts fixed, timezone-aware start/end boundaries, rejects naive, reversed, future-ending or over-365-day ranges, and derives the duration from the actual fixed boundaries. The selected period is not a deletion boundary: active unresolved matters and relevant historical context remain eligible under their source adapter rules.
+
+Period presentation profiles move from detailed event-level continuity (7 days) through event chronology/recurrence (30–90 days), longitudinal milestones (120 days), major events/open threads (240 days), and annual milestones/open threads (365 days). Individual source records remain individually traceable; repeated events are not converted into diagnoses. Partial or unavailable source coverage is disclosed. No records returned is never described as proof that nothing happened.
+
+Preparation remains read-only. Review, approval, recipient authorization, delivery, receipt, acknowledgement and revocation remain separate operations. A prepared or delivered snapshot is not the LCR and is not silently rewritten.
