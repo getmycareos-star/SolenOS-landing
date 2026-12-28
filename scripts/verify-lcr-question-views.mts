@@ -103,7 +103,7 @@ assert.match(integrityPanel, /Saved by: \{item\.recorded_by_caregiver_id/);
 assert.match(safetyIncident, /reporter_kind: reporterKind/);
 assert.match(safetyIncident, /Reported by: \{incident\.reported_by_caregiver_id/);
 assert.doesNotMatch(safetyIncident, /record\.observer_caregiver_id \|\| record\.created_by_caregiver_id/);
-assert.match(safetyIncident, /Added by: \{recorderName\}/);
+assert.match(safetyIncident, /Saved by: \{recorderName\}/);
 assert.match(safetyIncident, /incident\.reported_by_label/);
 
 
