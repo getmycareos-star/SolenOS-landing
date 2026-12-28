@@ -61,6 +61,7 @@ export async function sendQueuedCareWrite(endpoint: string, payload: unknown, on
     id?: string | number;
     ok?: boolean;
     care_event_id?: string;
+    evidence_ids?: string[];
   };
   if (endpoint === "/situation") {
     response = await postJSON("/situation", payload) as typeof response;
@@ -79,6 +80,10 @@ export async function sendQueuedCareWrite(endpoint: string, payload: unknown, on
   }
   if (response?.success !== true || response.id === undefined || response.id === null) {
     throw new Error("The server did not confirm that this update was saved.");
+  }
+  if (!Array.isArray(response.evidence_ids) || response.evidence_ids.length === 0 ||
+      response.evidence_ids.some((evidenceId) => typeof evidenceId !== "string" || !evidenceId.trim())) {
+    throw new Error("The server did not confirm that the original report and its source evidence were saved.");
   }
   return response;
 }
