@@ -82,6 +82,8 @@ export default function DailyCarePhotoCapture() {
         if (result.synced > 0) {
           setSyncNotice("A queued item has reached SolenOS. Any required review or processing may still be outstanding.");
           window.dispatchEvent(new Event("careRecordUpdated"));
+          window.dispatchEvent(new Event("taskChangesSaved"));
+          window.dispatchEvent(new Event("taskChangesSaved"));
         }
       } catch {
         // Keep the encrypted original available for a later retry.

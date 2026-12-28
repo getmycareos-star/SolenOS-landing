@@ -248,6 +248,7 @@ export default function QuickDailyCheckIn({ adaptationVersion }: { adaptationVer
       setKind(null);
       setNote("");
       window.dispatchEvent(new Event("careRecordUpdated"));
+      window.dispatchEvent(new Event("taskChangesSaved"));
     } catch (cause) {
       if (isDefinitiveProductUsageFailure(cause) && measuredTask.current) {
         failProductUsageTask(measuredTask.current, "server_rejected");

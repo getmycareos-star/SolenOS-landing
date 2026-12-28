@@ -68,4 +68,9 @@ assert.match(handoffWorkflowSource, /savedDrafts\.some\(\(item\) => item\.draft_
 assert.match(handoffWorkflowSource, /full\.draft_id === resumeDraftId/);
 assert.match(appointmentWorkflowSource, /initialTaskStage\.current = key/);
 assert.doesNotMatch(appointmentWorkflowSource, /setStage\(\x27prepare\x27\)/, "loading must not overwrite the caregiver\x27s explicitly selected appointment stage");
+assert.doesNotMatch(taskNavigation, /careRecordUpdated/, "unsaved edits clear only after a successful task write, not after a generic record refresh");
+assert.match(read("src/components/workflows/NaturalLanguageDailyUpdate.tsx"), /taskChangesSaved/);
+assert.match(read("src/components/workflows/StructuredDailyCapture.tsx"), /taskChangesSaved/);
+assert.match(read("src/components/workflows/DailyCarePhotoCapture.tsx"), /taskChangesSaved/);
+assert.match(read("src/components/workflows/QuickDailyCheckIn.tsx"), /taskChangesSaved/);
 console.log("Task-adaptive navigation and task-context preservation checks passed.");

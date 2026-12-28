@@ -91,7 +91,6 @@ export function TaskAdaptiveNavigation({
       else if (document.documentElement.dataset[dirtyKey] === activeTask) delete document.documentElement.dataset[dirtyKey];
     };
     const clearDirty = () => { for (const target of dirtyControls) originals.set(target, valueOf(target)); dirtyControls.clear(); if (document.documentElement.dataset[dirtyKey] === activeTask) delete document.documentElement.dataset[dirtyKey]; };
-    const onCareRecordUpdated = () => { if (activeTask === "quick-update" || activeTask === "evidence") clearDirty(); };
     const onDocumentClick = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
       const anchor = event.target.closest("a[href]");
@@ -125,7 +124,6 @@ export function TaskAdaptiveNavigation({
     document.addEventListener("click", onDocumentClick, true);
     window.addEventListener("beforeunload", onBeforeUnload);
     window.addEventListener("popstate", onPopState);
-    window.addEventListener("careRecordUpdated", onCareRecordUpdated);
     window.addEventListener("taskChangesSaved", clearDirty);
     return () => {
       document.removeEventListener("focusin", onFocusIn, true);
@@ -134,7 +132,6 @@ export function TaskAdaptiveNavigation({
       document.removeEventListener("click", onDocumentClick, true);
       window.removeEventListener("beforeunload", onBeforeUnload);
       window.removeEventListener("popstate", onPopState);
-      window.removeEventListener("careRecordUpdated", onCareRecordUpdated);
       window.removeEventListener("taskChangesSaved", clearDirty);
       clearDirty();
     };
