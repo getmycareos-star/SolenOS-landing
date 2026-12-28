@@ -54,7 +54,7 @@ assert.match(appShell, /PRIMARY_CARE_INFORMATION_NAVIGATION/, "Care information 
 assert.match(appShell, /solenos-chat-nav-subnav[\s\S]*?aria-label="Care information sections"/, "Care information exposes its child destinations in the sidebar");
 assert.match(appShell, /const link = isCareInformation \? \([\s\S]*?<Link[\s\S]*?href=\{href\}/, "Care information is a working primary destination, not only a disclosure control");
 assert.match(appShell, /className="solenos-chat-nav-expand"[\s\S]*?aria-expanded=\{careInformationExpanded\}/, "the Care information child list has its own accessible disclosure button");
-assert.match(appShell, /setCareInformationExpanded\(isCareInformationRoute\)/, "the sidebar opens the Care information section automatically on its routes");
+assert.match(appShell, /setCareInformationExpanded\(isCareInformationPath\(pathname\)\)/, "the sidebar opens the Care information section automatically on its routes");
 assert.match(appShell, /if \(compactDesktopSidebar\)[\s\S]*?setCareInformationExpanded\(true\);\s*return;/, "expanding a collapsed desktop sidebar reveals its Care information children in one action");
 assert.match(appShell, /compactDesktopSidebar = sidebarCollapsed && !window\.matchMedia\("\(max-width: 900px\)"\)\.matches/, "mobile disclosure must not change the saved desktop sidebar preference");
 assert.match(workspaceExperienceStyles, /is-sidebar-collapsed \.solenos-chat-nav-subnav:not\(\[hidden\]\)[\s\S]*?display:\s*grid/, "a mobile drawer can reveal care links even when the desktop sidebar preference is collapsed");
