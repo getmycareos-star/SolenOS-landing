@@ -189,7 +189,8 @@ const routeContracts = [
 ];
 for (const [route, title] of routeContracts) {
   const source = fs.readFileSync(path.join(root, route), "utf8");
-  const directHeading = new RegExp("<h1[^>]*>[^<]*" + title + "[\\s\\S]*?<\\/h1>").test(source);
+  const escapedTitle = title.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\  const directHeading = new RegExp("<h1[^>]*>[^<]*" + title + "[\\s\\S]*?<\\/h1>").test(source);");
+  const directHeading = new RegExp("<h1[^>]*>[^<]*" + escapedTitle + "[\\s\\S]*?<\\/h1>").test(source);
   const sharedPageHeading = source.includes("title=\"" + title + "\"");
   assert.ok(directHeading || sharedPageHeading,
     `${title} has a page-level heading or shared page-header title`);
