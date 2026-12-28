@@ -457,6 +457,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
   const [consentRequired, setConsentRequired] = useState(false);
   const [historyError, setHistoryError] = useState(false);
   const [draftsError, setDraftsError] = useState(false);
+  const [draftsLoaded, setDraftsLoaded] = useState(false);
   const [appointmentOptionsError, setAppointmentOptionsError] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -499,6 +500,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
     setDirectoryError(false);
     setHistoryError(false);
     setDraftsError(false);
+    setDraftsLoaded(false);
     setAppointmentOptionsError(false);
     let requestPersonId: string | null = null;
     let requestCaregiverId: string | null = null;
@@ -601,7 +603,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
         setAppointmentOptionsError(true);
       }
     } finally {
-      if (isCurrentRequest()) setLoading(false);
+      if (isCurrentRequest()) { setLoading(false); setDraftsLoaded(true); }
     }
   }, []);
 
@@ -614,13 +616,14 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
 
   useEffect(() => {
     if (!resumeDraftId) { autoResumeAttemptRef.current = null; return; }
-    if (draft?.draft_id === resumeDraftId || !onResumeDraft || loading) return;
+    if (draft?.draft_id === resumeDraftId || !onResumeDraft || loading || !draftsLoaded) return;
     if (!savedDrafts.some((item) => item.draft_id === resumeDraftId)) {
       if (!draftsError) setError("This saved summary is not available in the current Care Record. Open it from Saved summaries if it is still listed.");
       return;
     }
     if (autoResumeAttemptRef.current === resumeDraftId) return;
     autoResumeAttemptRef.current = resumeDraftId;
+    setError("");
     let active = true;
     void ensureAnonymousSession()
       .then(() => getJSON("/handoff-drafts/" + encodeURIComponent(resumeDraftId)))
@@ -632,7 +635,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
       })
       .catch(() => { if (active) setError("The saved summary could not be reopened. Your saved draft has not been changed."); });
     return () => { active = false; };
-  }, [resumeDraftId, draft?.draft_id, savedDrafts, onResumeDraft]);
+  }, [resumeDraftId, draft?.draft_id, savedDrafts, draftsLoaded, loading, draftsError, onResumeDraft]);
 
   useEffect(() => {
     setSelectedScope([]);

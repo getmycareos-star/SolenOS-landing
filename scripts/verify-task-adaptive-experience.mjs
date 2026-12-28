@@ -63,6 +63,8 @@ assert.match(handoffPage, /updateTaskAdaptiveContext\(\{ handoffDraftId: savedDr
 assert.match(handoffPage, /resumeDraftId=\{resumeDraftId\}/);
 assert.match(handoffWorkflowSource, /resumeDraftId\?: string \| null/);
 assert.match(handoffWorkflowSource, /autoResumeAttemptRef\.current === resumeDraftId/);
+assert.match(handoffWorkflowSource, /draftsLoaded/);
+assert.match(handoffWorkflowSource, /savedDrafts\.some\(\(item\) => item\.draft_id === resumeDraftId\)/);
 assert.match(handoffWorkflowSource, /full\.draft_id === resumeDraftId/);
 assert.match(appointmentWorkflowSource, /initialTaskStage\.current = key/);
 assert.doesNotMatch(appointmentWorkflowSource, /setStage\(\x27prepare\x27\)/, "loading must not overwrite the caregiver\x27s explicitly selected appointment stage");
