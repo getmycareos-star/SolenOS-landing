@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import LandingStartLink from "@/components/public/LandingStartLink";
 import { PublicShell } from "@/components/public/PublicShell";
@@ -79,7 +81,10 @@ const appointmentQuestions = [
   "What questions still need an answer?",
 ];
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const landingCompleted = (await cookies()).get("solenos_landing_completed")?.value === "1";
+  if (landingCompleted) redirect("/workspace?enter=1");
+
   return (
     <PublicShell activeHref="/" hideNavLinks>
       <div className="editorial-landing">
