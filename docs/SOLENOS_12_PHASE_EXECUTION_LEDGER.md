@@ -5,7 +5,7 @@
 **Canonical location:** `getmycareos-star/SolenOS-landing/docs/SOLENOS_12_PHASE_EXECUTION_LEDGER.md`  
 **Execution branch:** `main` only.  
 **Companion codebase:** `getmycareos-star/SolenOS_backend`.  
-**Last ledger update:** 2026-12-28  
+**Last ledger update:** 2026-12-28 (implementation update)  
 **Current overall state:** IN PROGRESS — Phase 1 baseline audit is not through its exit gate.
 
 ---
@@ -47,7 +47,7 @@ This is a carry-forward snapshot from repository inspection in the preceding wor
 
 | Item | Last observed evidence / state | Limitation |
 |---|---|---|
-| Frontend repository | `getmycareos-star/SolenOS-landing`; last observed commit `42646fd54cd48048b2cb952e0374d247f6a4afc5` | Must re-fetch current main ref and HEAD before changes |
+| Frontend repository | `getmycareos-star/SolenOS-landing`; last observed commit `6631affbbfc72442c17fc458117ce78f36c9f459` | Must re-fetch current main ref and HEAD before changes |
 | Backend repository | `getmycareos-star/SolenOS_backend`; last observed commit `58995d8468c4635f4d2158ffe84a58c7b07562e7` | Must re-fetch current main ref and HEAD before changes |
 | Frontend source inspection | Today/workspace, Daily Care, Care Record, Documents, Companion, Handoffs, Open Loops, Appointments, Settings, AppShell, Reminders, display preferences, existing verification scripts | Source review only; not a full route/runtime audit |
 | Backend source inspection | FastAPI entry point, persistence inventory, Alembic config, PostgreSQL CI script, security boundary docs | Source review only; no local test execution or live DB verification |
@@ -59,7 +59,7 @@ This is a carry-forward snapshot from repository inspection in the preceding wor
 | Human caregiver validation | Not conducted | No participant outcomes may be claimed |
 | Repository modifications | None made in that session | No implementation or ledger commit existed at that point |
 
-**Initial concrete issue to carry forward:** verify and correct the display-text scaling implementation so 150% and 200% settings are preserved and actually applied, with layout/reflow and persistence tests. Do not fix this in isolation before completing the baseline inventory and checking for related implementations elsewhere.
+**Concrete finding and implementation increment (not a phase exit):** the display preference component previously normalized stored 150% and 200% values down to 125% and exposed only 100%/125%. On 2026-12-28, this was changed on main to preserve 100%/125%/150%/200%, expose all four choices, and add static regression assertions in `scripts/verify-display-preferences.mts`. Commits: `e2ca48067b41ddc6dee97fc44f052560ad0af9b4` (component) and `6631affbbfc72442c17fc458117ce78f36c9f459` (regression assertions). **Not yet executed:** `npm run verify:display-preferences`, full frontend suite, actual 200% reflow at 320 CSS px, browser persistence/reload, and assistive-technology checks. Do not call this accessibility verified.
 
 ---
 
@@ -571,10 +571,11 @@ Implement and verify caregiver-facing behavior across all product surfaces. Do n
 ## Session handoff — update every time work pauses
 
 **Current phase:** Phase 1 — IN PROGRESS  
-**Current subtask:** Re-establish current main SHAs and working-tree/test environment, then complete the full route/API/database/test inventory.  
-**Last verified frontend SHA:** `42646fd54cd48048b2cb952e0374d247f6a4afc5` (last observed; not asserted current).  
-**Last verified backend SHA:** `58995d8468c4635f4d2158ffe84a58c7b07562e7` (last observed; not asserted current).  
-**Changes in this programme before this ledger commit:** None.  
+**Current subtask:** Complete the full route/API/database/test inventory; establish executable checkout and run baseline suites.  
+**Last observed frontend main SHA:** `6631affbbfc72442c17fc458117ce78f36c9f459`.  
+**Last observed backend main SHA:** `58995d8468c4635f4d2158ffe84a58c7b07562e7`.  
+**Changes in this programme:** display scaling preference and static regression assertions committed directly to frontend main; no backend or database changes.  
+**Frontend targeted test (`npm run verify:display-preferences`):** NOT EXECUTED in this session; no repo runtime.  
 **Manual TalkBack / VoiceOver / NVDA:** NOT EXECUTED.  
 **Actual caregiver sessions:** NOT CONDUCTED.  
 **Production DB writes:** None authorized; none performed.  
