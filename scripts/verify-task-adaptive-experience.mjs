@@ -28,4 +28,16 @@ assert.doesNotMatch(component, /localStorage|sessionStorage|lastSeen|lastActive|
   "task navigation must not infer caregiver capacity, willingness or emotional state");
 assert.doesNotMatch(component, /useCaregiverAdaptationPolicy|useAdaptationPolicy/);
 assert.match(component, /Living Care Record and its evidence remain the source of truth/);
-console.log("Task-adaptive navigation contract checks passed.");
+const taskNavigation = read("src/components/app-shell/TaskAdaptiveNavigation.tsx");
+const quickUpdatePage = read("src/app/workspace/daily-care/page.tsx");
+const appointmentWorkflow = read("src/components/workflows/AppointmentWorkspace.tsx");
+const handoffWorkflow = read("src/components/workflows/CareHandoffSharing.tsx");
+assert.match(taskNavigation, /document\.addEventListener\("focusin"/);
+assert.match(taskNavigation, /document\.addEventListener\("click", onDocumentClick, true\)/);
+assert.match(taskNavigation, /window\.addEventListener\("beforeunload"/);
+assert.match(taskNavigation, /window\.confirm\("You have unsaved changes in this task/);
+assert.match(taskNavigation, /dirtyControls\.size/);
+assert.match(quickUpdatePage, /You have an unsaved care update/);
+assert.match(appointmentWorkflow, /taskChangesSaved/);
+assert.match(handoffWorkflow, /taskChangesSaved/);
+console.log("Task-adaptive navigation and context-preservation checks passed.");

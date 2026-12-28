@@ -64,7 +64,11 @@ export default function DailyCarePage() {
           variant="secondary"
           className="daily-care-back-button"
           aria-label="Back to Today"
-          onClick={() => router.push("/workspace")}
+          onClick={() => {
+            if (document.documentElement.dataset.solenosTaskUnsaved === "quick-update" && !window.confirm("You have an unsaved care update. Leave without saving it?")) return;
+            delete document.documentElement.dataset.solenosTaskUnsaved;
+            router.push("/workspace");
+          }}
         >
           <ArrowLeft size={18} aria-hidden />
           <span>Today</span>

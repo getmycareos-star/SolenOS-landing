@@ -313,9 +313,11 @@ assert(adaptationHookSource.includes("caregiverCapacityAssessment: capacityAsses
 
 const dailyCareSource = fs.readFileSync("src/app/workspace/daily-care/page.tsx", "utf8");
 assert(dailyCareSource.includes("useCaregiverAdaptationPolicy"),
-  "Daily Care uses the shared adaptation policy");
-assert(dailyCareSource.includes("const visibleCaptureOptions = adaptationLoading"),
-  "Daily Care does not reduce choices while adaptation state is loading");
+  "Daily Care may retain adaptation version for task telemetry");
+assert(dailyCareSource.includes("const visibleCaptureOptions = captureOptions"),
+  "the explicitly selected quick-update task keeps all capture methods available");
+assert(!dailyCareSource.includes("policy.maxNonCriticalActions") && !dailyCareSource.includes("policy.suppressNonEssentialPrompts"),
+  "capacity adaptation must not hide quick-update controls");
 
 console.log("Adaptation Engine policy and workflow integration checks passed.");
 

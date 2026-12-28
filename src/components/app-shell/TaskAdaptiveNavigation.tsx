@@ -63,21 +63,35 @@ export function TaskAdaptiveNavigation({
     if (variant !== "switch" || !activeTask) return;
     const dirtyKey = "solenosTaskUnsaved";
     const originals = new WeakMap<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, string>();
+    const dirtyControls = new Set<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>();
     const valueOf = (target: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) => {
       if (target instanceof HTMLInputElement && (target.type === "checkbox" || target.type === "radio")) return String(target.checked);
       return target.value;
     };
     const onFocusIn = (event: Event) => {
       const target = event.target;
-      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) originals.set(target, valueOf(target));
+      if ((target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) && !dirtyControls.has(target)) originals.set(target, valueOf(target));
     };
     const onEdit = (event: Event) => {
       const target = event.target;
       if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement)) return;
       const initial = originals.get(target);
-      if (initial !== undefined && valueOf(target) !== initial) document.documentElement.dataset[dirtyKey] = activeTask;
+      if (initial !== undefined && valueOf(target) !== initial) dirtyControls.add(target);
+      else dirtyControls.delete(target);
+      if (dirtyControls.size) document.documentElement.dataset[dirtyKey] = activeTask;
+      else if (document.documentElement.dataset[dirtyKey] === activeTask) delete document.documentElement.dataset[dirtyKey];
     };
     const clearDirty = () => { if (document.documentElement.dataset[dirtyKey] === activeTask) delete document.documentElement.dataset[dirtyKey]; };
+    const onDocumentClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const anchor = event.target.closest("a[href]");
+      if (!(anchor instanceof HTMLAnchorElement)) return;
+      const destination = new URL(anchor.href, window.location.href);
+      if (destination.origin === window.location.origin && destination.pathname === window.location.pathname && destination.search === window.location.search) return;
+      if (document.documentElement.dataset[dirtyKey] !== activeTask) return;
+      if (!window.confirm("You have unsaved changes in this task. Leave without saving them?")) { event.preventDefault(); event.stopImmediatePropagation(); }
+      else clearDirty();
+    };
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       if (document.documentElement.dataset[dirtyKey] !== activeTask) return;
       event.preventDefault();
@@ -86,6 +100,7 @@ export function TaskAdaptiveNavigation({
     document.addEventListener("focusin", onFocusIn, true);
     document.addEventListener("input", onEdit, true);
     document.addEventListener("change", onEdit, true);
+    document.addEventListener("click", onDocumentClick, true);
     window.addEventListener("beforeunload", onBeforeUnload);
     window.addEventListener("careRecordUpdated", clearDirty);
     window.addEventListener("taskChangesSaved", clearDirty);
@@ -93,6 +108,7 @@ export function TaskAdaptiveNavigation({
       document.removeEventListener("focusin", onFocusIn, true);
       document.removeEventListener("input", onEdit, true);
       document.removeEventListener("change", onEdit, true);
+      document.removeEventListener("click", onDocumentClick, true);
       window.removeEventListener("beforeunload", onBeforeUnload);
       window.removeEventListener("careRecordUpdated", clearDirty);
       window.removeEventListener("taskChangesSaved", clearDirty);
@@ -111,12 +127,6 @@ export function TaskAdaptiveNavigation({
               <Link
                 key={task.id}
                 href={task.href}
-                onClick={(event) => {
-                  if (document.documentElement.dataset.solenosTaskUnsaved !== activeTask) return;
-                  const leave = window.confirm("You have unsaved changes in this task. Leave without saving them?");
-                  if (!leave) event.preventDefault();
-                  else delete document.documentElement.dataset.solenosTaskUnsaved;
-                }}
                 className={styles.switchLink}
                 aria-current={isCurrent ? "page" : undefined}
               >
@@ -145,12 +155,6 @@ export function TaskAdaptiveNavigation({
             <Link
               key={task.id}
               href={task.href}
-              onClick={(event) => {
-                if (!activeTask || document.documentElement.dataset.solenosTaskUnsaved !== activeTask) return;
-                const leave = window.confirm("You have unsaved changes in this task. Leave without saving them?");
-                if (!leave) event.preventDefault();
-                else delete document.documentElement.dataset.solenosTaskUnsaved;
-              }}
               className={`${styles.taskCard}${isCurrent ? ` ${styles.taskCardCurrent}` : ""}`}
               aria-current={isCurrent ? "page" : undefined}
             >
