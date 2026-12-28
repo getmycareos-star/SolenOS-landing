@@ -121,10 +121,14 @@ export function TaskAdaptiveNavigation({
     document.addEventListener("focusin", onFocusIn, true);
     document.addEventListener("input", onEdit, true);
     document.addEventListener("change", onEdit, true);
+    const onTaskChangesSaved = (event: Event) => {
+      const task = (event as CustomEvent<{ task?: string }>).detail?.task;
+      if (task === activeTask) clearDirty();
+    };
     document.addEventListener("click", onDocumentClick, true);
     window.addEventListener("beforeunload", onBeforeUnload);
     window.addEventListener("popstate", onPopState);
-    window.addEventListener("taskChangesSaved", clearDirty);
+    window.addEventListener("taskChangesSaved", onTaskChangesSaved);
     return () => {
       document.removeEventListener("focusin", onFocusIn, true);
       document.removeEventListener("input", onEdit, true);
@@ -132,7 +136,7 @@ export function TaskAdaptiveNavigation({
       document.removeEventListener("click", onDocumentClick, true);
       window.removeEventListener("beforeunload", onBeforeUnload);
       window.removeEventListener("popstate", onPopState);
-      window.removeEventListener("taskChangesSaved", clearDirty);
+      window.removeEventListener("taskChangesSaved", onTaskChangesSaved);
       clearDirty();
     };
   }, [activeTask, variant]);

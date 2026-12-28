@@ -728,7 +728,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
       if (!prepared?.draft_id || !Array.isArray(prepared.sections)) {
         throw new Error("The saved summary could not be confirmed.");
       }
-      window.dispatchEvent(new Event("taskChangesSaved"));
+      window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "handoff" } }));
       setSavedDrafts(current => [
         prepared,
         ...current.filter(item => item.draft_id !== prepared.draft_id),
@@ -772,7 +772,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
         revision_history?: DraftRevision[];
         source_freshness?: { status: string; stale_source_count?: number; unknown_source_count?: number };
       };
-      window.dispatchEvent(new Event("taskChangesSaved"));
+      window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "handoff" } }));
       setRevisionHistory(saved.revision_history ?? []);
       setSourceFreshness(saved.source_freshness ?? null);
       setEditedSections(saved.generation?.sections ?? []);
@@ -863,7 +863,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
         expires_at: expiresAt,
       }, { "X-Request-ID": requestId }) as { id: string };
       if (!created?.id) throw new Error("SolenOS could not confirm that the summary was shared.");
-      window.dispatchEvent(new Event("taskChangesSaved"));
+      window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "handoff" } }));
       setNotice("Your summary was shared with the selected caregivers. SolenOS checked the saved care information; sharing did not change your Care Record. Access ends " + formatDate(expiresAt) + ".");
       setReviewConfirmed(false);
       setSelectedRecipients([]);

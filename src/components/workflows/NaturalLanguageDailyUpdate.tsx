@@ -95,7 +95,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
           const completedAnalysisId = status.daily_capture?.analysis_id || pendingAnalysisId.current;
           if (completedAnalysisId) setReviewAnalysisId(completedAnalysisId);
           window.dispatchEvent(new Event("careRecordUpdated"));
-          window.dispatchEvent(new Event("taskChangesSaved"));
+          window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "quick-update" } }));
           return;
         }
         if (status.status === "failed" || status.status === "cancelled") {
@@ -245,11 +245,11 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
           setDuplicateNotice("");
           setSyncNotice("Your original update has reached SolenOS. A historical duplicate check could not run while you were offline, so check Care history if you are unsure whether this is a new occurrence. Any additional details still need review before they become part of your Care Record.");
           window.dispatchEvent(new Event("careRecordUpdated"));
-          window.dispatchEvent(new Event("taskChangesSaved"));
+          window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "quick-update" } }));
         } else if (result.synced > 0) {
           setSyncNotice("A queued item has reached SolenOS. Any required review or processing may still be outstanding.");
           window.dispatchEvent(new Event("careRecordUpdated"));
-          window.dispatchEvent(new Event("taskChangesSaved"));
+          window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "quick-update" } }));
         }
       } catch {
         // The encrypted queue remains available for the next online attempt.
@@ -559,7 +559,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       setPendingCount(0);
       setRequestKey(null);
       window.dispatchEvent(new Event("careRecordUpdated"));
-          window.dispatchEvent(new Event("taskChangesSaved"));
+          window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "quick-update" } }));
     } catch (cause) {
       const status = typeof cause === "object" && cause !== null && "status" in cause
         ? Number((cause as { status?: unknown }).status)

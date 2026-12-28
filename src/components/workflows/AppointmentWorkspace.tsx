@@ -1015,7 +1015,7 @@ export default function AppointmentWorkspace() {
         body.scheduled_at = rescheduleDate ? new Date(rescheduleDate).toISOString() : null
       }
       await patchJSON('/appointments/' + encodeURIComponent(appointmentId) + '/lifecycle', body)
-      window.dispatchEvent(new Event("taskChangesSaved"))
+      window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "appointment" } }))
       setMessage(status === 'cancelled'
         ? 'The appointment is marked cancelled in the Care Record. No external booking action was taken.'
         : status === 'completed'
@@ -1100,7 +1100,7 @@ export default function AppointmentWorkspace() {
         }) as WorkspaceRecord
       }
       setRecord(saved)
-      window.dispatchEvent(new Event("taskChangesSaved"))
+      window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "appointment" } }))
       window.dispatchEvent(new Event('careResponsibilitiesChanged'))
       setSaveRetry(null)
       setMessage('Your note is saved as a caregiver report.')

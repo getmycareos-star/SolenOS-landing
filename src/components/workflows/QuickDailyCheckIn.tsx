@@ -110,7 +110,7 @@ export default function QuickDailyCheckIn({ adaptationVersion }: { adaptationVer
         if (result.synced > 0) {
           setSyncNotice("A pending update has synced to the care record.");
           window.dispatchEvent(new Event("careRecordUpdated"));
-          window.dispatchEvent(new Event("taskChangesSaved"));
+          window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "quick-update" } }));
         }
       } catch {
         // The encrypted queue remains available for the next online attempt.
@@ -142,7 +142,7 @@ export default function QuickDailyCheckIn({ adaptationVersion }: { adaptationVer
     if (result.synced > 0) {
       setSyncNotice("Pending updates have synced to the care record.");
       window.dispatchEvent(new Event("careRecordUpdated"));
-      window.dispatchEvent(new Event("taskChangesSaved"));
+      window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "quick-update" } }));
     }
   }
 
@@ -250,7 +250,7 @@ export default function QuickDailyCheckIn({ adaptationVersion }: { adaptationVer
       setKind(null);
       setNote("");
       window.dispatchEvent(new Event("careRecordUpdated"));
-      window.dispatchEvent(new Event("taskChangesSaved"));
+      window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "quick-update" } }));
     } catch (cause) {
       if (isDefinitiveProductUsageFailure(cause) && measuredTask.current) {
         failProductUsageTask(measuredTask.current, "server_rejected");

@@ -170,7 +170,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
           );
           setReviewDrafts({});
           window.dispatchEvent(new Event("careRecordUpdated"));
-          window.dispatchEvent(new Event("taskChangesSaved"));
+          window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "quick-update" } }));
           return;
         }
         if (job.status === "failed" || job.status === "cancelled") {
@@ -283,12 +283,12 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
             setQwenAnalysis(null);
             setSaveError(null);
             window.dispatchEvent(new Event("careRecordUpdated"));
-          window.dispatchEvent(new Event("taskChangesSaved"));
+          window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "quick-update" } }));
           }
         } else if (result.synced > 0) {
           setPendingMessage("A pending update has synced to the care record.");
           window.dispatchEvent(new Event("careRecordUpdated"));
-          window.dispatchEvent(new Event("taskChangesSaved"));
+          window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "quick-update" } }));
         }
       } catch {
         // The queue retains the original request until the backend confirms it.
@@ -733,7 +733,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
       setMedicationRecordNote("");
       setMedicationRecordMessage("Added as a caregiver report. Review it below before it appears as a current medication.");
       window.dispatchEvent(new Event("careRecordUpdated"));
-          window.dispatchEvent(new Event("taskChangesSaved"));
+          window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "quick-update" } }));
     } catch { setMedicationRecordError(caregiverSafeErrorMessage()); }
     finally { setMedicationRecordSaving(false); }
   };
@@ -745,7 +745,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
       if (result?.record_status !== "caregiver_reviewed_current_report") throw new Error("The care record did not confirm the medication review.");
       setMedicationRecordMessage("Reviewed. This caregiver-reported medication is now available as a current choice.");
       window.dispatchEvent(new Event("careRecordUpdated"));
-          window.dispatchEvent(new Event("taskChangesSaved"));
+          window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "quick-update" } }));
     } catch { setMedicationRecordError(caregiverSafeErrorMessage()); }
     finally { setMedicationRecordReviewing(null); }
   };
@@ -934,7 +934,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
       });
       if (decision === 'accept' && result.assertion_id) {
         window.dispatchEvent(new Event('careRecordUpdated'));
-          window.dispatchEvent(new Event("taskChangesSaved"));
+          window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "quick-update" } }));
         try {
           const projection = await getJSON('/care-continuity/current-care?limit_per_source=50') as { items?: Array<{ id?: string }> };
           const visibleInLcr = Array.isArray(projection?.items) &&
@@ -1182,7 +1182,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
       setSaved(true);
       // Refresh the shared LCR projection only after the backend confirms persistence.
       window.dispatchEvent(new Event('careRecordUpdated'));
-      window.dispatchEvent(new Event('taskChangesSaved'));
+      window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "quick-update" } }));
     },
     onError: async (error, variables, context) => {
       const localQueued = typeof error === "object" && error !== null && "localQueued" in error
@@ -1347,7 +1347,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
       if (result.synced > 0) {
         setPendingMessage("Pending care updates have synced to the care record.");
         window.dispatchEvent(new Event("careRecordUpdated"));
-          window.dispatchEvent(new Event("taskChangesSaved"));
+          window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "quick-update" } }));
       }
     } catch {
       setPendingMessage("SolenOS could not retry the pending care updates. The encrypted originals remain on this device.");
