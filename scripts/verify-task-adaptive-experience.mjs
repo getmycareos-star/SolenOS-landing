@@ -90,6 +90,9 @@ assert.match(read("src/components/workflows/DailyCarePhotoCapture.tsx"), /detail
 assert.match(read("src/components/workflows/QuickDailyCheckIn.tsx"), /detail: \{ task: "quick-update" \}/);
 const e2e = read("e2e/critical-care-journeys.mjs");
 assert.match(e2e, /encodeTaskContext/);
+assert.match(e2e, /Task-switch guard check/);
+assert.match(e2e, /waitForEvent\("dialog"\)/);
+assert.match(e2e, /cancelling task navigation preserves the unsaved text/);
 assert.match(e2e, /quickUpdateMode: "photo"/);
 assert.match(e2e, /evidenceOriginalsOpen: true/);
 assert.match(e2e, /appointmentStage: "during"/);
