@@ -4,6 +4,7 @@ import { ContextualHelp } from "@/components/ui/ContextualHelp";
 
 type FeatureIntroductionProps = {
   title: string;
+  titleId?: string;
   purpose: string;
   actionLabel: string;
   actionHref: string;
@@ -12,8 +13,9 @@ type FeatureIntroductionProps = {
 };
 
 /** A compact, accessible orientation whose action targets a real feature workflow. */
-export function FeatureIntroduction({ title, purpose, actionLabel, actionHref, help, className = "" }: FeatureIntroductionProps) {
-  const titleId = useId();
+export function FeatureIntroduction({ title, titleId: providedTitleId, purpose, actionLabel, actionHref, help, className = "" }: FeatureIntroductionProps) {
+  const generatedTitleId = useId();
+  const titleId = providedTitleId || generatedTitleId;
   return (
     <section className={`feature-introduction ${className}`.trim()} aria-labelledby={titleId}>
       <div className="feature-introduction-copy">
