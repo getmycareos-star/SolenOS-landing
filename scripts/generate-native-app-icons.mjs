@@ -31,7 +31,12 @@ const outputs = [
 for (const [relative, size] of outputs) {
   const target = path.join(root, relative);
   await fs.mkdir(path.dirname(target), { recursive: true });
-  await sharp(source).resize(size, size, { fit: "fill" }).png({ compressionLevel: 9 }).toFile(target);
+  const raster = sharp(source).resize(size, size, { fit: "fill" });
+  if (relative.includes("_round")) {
+    const mask = Buffer.from(`<svg width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="#fff"/></svg>`);
+    raster.composite([{ input: mask, blend: "dest-in" }]);
+  }
+  await raster.png({ compressionLevel: 9 }).toFile(target);
   const metadata = await sharp(target).metadata();
   if (metadata.width !== size || metadata.height !== size || metadata.format !== "png") {
     throw new Error(`Invalid generated app icon: ${relative}`);
