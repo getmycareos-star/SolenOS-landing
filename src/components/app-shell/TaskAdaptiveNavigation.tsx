@@ -93,6 +93,7 @@ export function TaskAdaptiveNavigation({
     };
     const clearDirty = () => { for (const target of dirtyControls) originals.set(target, valueOf(target)); dirtyControls.clear(); if (document.documentElement.dataset[dirtyKey] === activeTask) delete document.documentElement.dataset[dirtyKey]; };
     const onDocumentClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (!(event.target instanceof Element)) return;
       const anchor = event.target.closest("a[href]");
       if (!(anchor instanceof HTMLAnchorElement)) return;

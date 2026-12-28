@@ -42,6 +42,7 @@ const appointmentWorkflowSource = appointmentWorkflow;
 const handoffWorkflowSource = handoffWorkflow;
 assert.match(taskNavigation, /document\.addEventListener\("focusin"/);
 assert.match(taskNavigation, /document\.addEventListener\("click", onDocumentClick, true\)/);
+assert.match(taskNavigation, /event\.metaKey \|\| event\.ctrlKey \|\| event\.shiftKey \|\| event\.altKey/, "modified clicks must open links without clearing the current unsaved form guard");
 assert.match(taskNavigation, /window\.addEventListener\("beforeunload"/);
 assert.match(taskNavigation, /window\.addEventListener\("popstate", onPopState\)/);
 assert.match(taskNavigation, /window\.history\.pushState\(window\.history\.state, "", lastKnownUrl\)/);
