@@ -15,7 +15,7 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: BRAND_COLORS.paper,
+          background: BRAND_COLORS.sage,
         }}
       >
         <svg
@@ -27,21 +27,21 @@ export default function AppleIcon() {
         >
           <path
             d="M13 72V42C13 24.9 26.9 11 44 11s31 13.9 31 31v30"
-            stroke={BRAND_COLORS.sage}
+            stroke="#FFFFFF"
             strokeWidth="3.2"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <path
             d="M27 72V43c0-9.4 7.6-17 17-17s17 7.6 17 17v29"
-            stroke={BRAND_COLORS.sage}
+            stroke="#FFFFFF"
             strokeWidth="3.2"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <path
             d="M44 43v29M9 72h70"
-            stroke={BRAND_COLORS.sage}
+            stroke="#FFFFFF"
             strokeWidth="3.2"
             strokeLinecap="round"
             strokeLinejoin="round"
