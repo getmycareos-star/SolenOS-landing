@@ -61,14 +61,22 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as {
 
 assert(iconSource.includes("width: 512, height: 512"), "512px PWA icon");
 assert(appleIconSource.includes("width: 180, height: 180"), "180px Apple touch icon");
-assert(iconSource.includes("BRAND_COLORS.slate") && iconSource.includes("BRAND_COLORS.sage"), "PWA icon uses official brand colors");
-assert(appleIconSource.includes("BRAND_COLORS.slate") && appleIconSource.includes("BRAND_COLORS.sage"), "Apple icon uses official brand colors");
+assert(iconSource.includes("background: BRAND_COLORS.sage") && iconSource.includes('stroke="#FFFFFF"'), "PWA icon uses sage background and white archive");
+assert(appleIconSource.includes("background: BRAND_COLORS.sage") && appleIconSource.includes('stroke="#FFFFFF"'), "Apple icon uses sage background and white archive");
 assert(manifest.name === "SolenOS" && manifest.short_name === "SolenOS", "PWA app name");
 assert(manifest.display === "standalone", "PWA standalone display");
 assert(manifest.background_color === BRAND_COLORS.paper, "PWA launch background uses official paper color");
 assert(manifest.theme_color === BRAND_COLORS.slate, "PWA browser chrome uses official slate color");
 assert(manifest.icons?.some((item) => item.src === "/icon" && item.sizes === "512x512" && item.purpose === "any"), "PWA any-purpose icon");
 assert(manifest.icons?.some((item) => item.src === "/icon" && item.sizes === "512x512" && item.purpose === "maskable"), "PWA maskable icon");
+const androidBackground = fs.readFileSync(path.join(root, "android/app/src/main/res/values/ic_launcher_background.xml"), "utf8");
+const androidAdaptive = fs.readFileSync(path.join(root, "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml"), "utf8");
+const androidForeground = fs.readFileSync(path.join(root, "android/app/src/main/res/drawable/ic_launcher_foreground.xml"), "utf8");
+const androidLegacy = fs.readFileSync(path.join(root, "android/app/src/main/res/mipmap-anydpi/ic_launcher.xml"), "utf8");
+assert(androidBackground.includes("#7D8B75"), "Android launcher background uses official sage");
+assert(androidAdaptive.includes("@drawable/ic_launcher_foreground"), "Android adaptive icon uses archive foreground");
+assert(androidForeground.includes("#FFFFFFFF") && androidForeground.includes("M13,72V42"), "Android adaptive foreground preserves white Living Archive paths");
+assert(androidLegacy.includes("#FF7D8B75") && androidLegacy.includes("#FFFFFFFF"), "Android legacy vector uses sage background and white archive");
 console.log("✓ PWA and Apple installation assets");
 
 const globalsCss = fs.readFileSync(globals, "utf8");
