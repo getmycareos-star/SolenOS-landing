@@ -1998,8 +1998,8 @@ await record("01c workspace links, browser back, More menu and account form vali
   assert.match(await page.locator("#settings-appearance").innerText(), /saved in this device/i,
     "Appearance must explain that theme and font preferences are device-local");
   await page.getByRole("link", { name: "Go to Display controls", exact: true }).click();
-  const displayTrigger = page.getByRole("button", { name: "Display and accessibility settings", exact: true });
-  await displayTrigger.click();
+  const settingsDisplayTrigger = page.getByRole("button", { name: "Display and accessibility settings", exact: true });
+  await settingsDisplayTrigger.click();
   await page.locator("#solenos-display-panel").waitFor({ state: "visible", timeout: 10_000 });
   await page.getByRole("heading", { name: "Display & accessibility", exact: true }).waitFor();
   await page.getByRole("button", { name: "Close display settings", exact: true }).click();
