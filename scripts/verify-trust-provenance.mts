@@ -160,7 +160,7 @@ console.log("✓ persisted evidence review is reachable from current-care unders
 
 const evidenceReviewPanel = path.join(root, "src/components/EvidenceReviewPanel.tsx");
 const evidenceReviewSource = fs.readFileSync(evidenceReviewPanel, "utf8");
-for (const fieldLabel of ["Type of note or document", "How it reached your Care Record", "What we know about this information", "Originally written by", "Shared by", "Entered by", "When it happened", "Added to your Care Record", "When it was entered", "When it was shared", "Saved on", "Saved wording", "Original file"]) {
+for (const fieldLabel of ["Type of note or document", "How it reached your Care Record", "What we know about this information", "Originally written by", "Reported by", "Entered by", "When it happened", "Added to your Care Record", "When it was entered", "When it was shared", "Saved on", "Saved wording", "Original file"]) {
   assert(evidenceReviewSource.includes(fieldLabel), `evidence review exposes caregiver-facing detail: ${fieldLabel}`);
 }
 for (const technicalLabel of ["Source category", "Evidence kind", "Epistemic status", "Stored source-text integrity hash"]) {
