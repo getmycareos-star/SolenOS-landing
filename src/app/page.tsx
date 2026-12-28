@@ -81,9 +81,11 @@ const appointmentQuestions = [
   "What questions still need an answer?",
 ];
 
-export default async function LandingPage() {
+export default async function LandingPage({ searchParams }: { searchParams: Promise<{ enter?: string | string[] }> }) {
+  const params = await searchParams;
+  const launchedIntoApp = params.enter === "1";
   const landingCompleted = (await cookies()).get("solenos_landing_completed")?.value === "1";
-  if (landingCompleted) redirect("/workspace?enter=1");
+  if (launchedIntoApp || landingCompleted) redirect("/workspace?enter=1");
 
   return (
     <PublicShell activeHref="/" hideNavLinks>
