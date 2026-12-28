@@ -6210,6 +6210,34 @@ const assertTaskHydrationClean = (result, label) => {
 };
 
 {
+  const unsavedQuick = await createBrowserPage(
+    session,
+    "/workspace/daily-care",
+    { width: 390, height: 844 },
+  );
+  try {
+    const updateField = unsavedQuick.page.locator("textarea").first();
+    await updateField.waitFor({ state: "visible", timeout: 20_000 });
+    const unsavedText = "Task-switch guard check " + randomUUID();
+    await updateField.fill(unsavedText);
+    await unsavedQuick.page.getByText("Switch to another care task", { exact: true }).click();
+    const dismissWarning = unsavedQuick.page.waitForEvent("dialog").then(async dialog => {
+      assert.match(dialog.message(), /unsaved changes in this task/i);
+      await dialog.dismiss();
+    });
+    await unsavedQuick.page.getByRole("link", { name: "Prepare for an appointment", exact: true }).click();
+    await dismissWarning;
+    assert.match(unsavedQuick.page.url(), /\/workspace\/daily-care(?:$|\?)/, "cancelling task navigation keeps the caregiver in the current task");
+    assert.equal(await updateField.inputValue(), unsavedText, "cancelling task navigation preserves the unsaved text");
+    const acceptWarning = unsavedQuick.page.waitForEvent("dialog").then(dialog => dialog.accept());
+    await unsavedQuick.page.getByRole("link", { name: "Prepare for an appointment", exact: true }).click();
+    await acceptWarning;
+    await unsavedQuick.page.waitForURL(/\/workspace\/appointments(?:$|\?)/, { timeout: 20_000 });
+    assert.deepEqual(unsavedQuick.pageErrors, [], "task switching with an unsaved-change warning must not throw browser errors");
+  } finally {
+    await unsavedQuick.context.close();
+  }
+
   const adaptiveQuick = await createBrowserPage(
     session,
     "/workspace/daily-care?task_context=" + encodeTaskContext({ quickUpdateMode: "photo" }),
