@@ -53,6 +53,7 @@ assert.match(quickUpdate, /updateTaskAdaptiveContext\(\{ quickUpdateMode: captur
 assert.match(evidence, /readTaskAdaptiveContext\(\)\.evidenceOriginalsOpen/);
 assert.match(evidence, /updateTaskAdaptiveContext\(\{ evidenceOriginalsOpen: evidenceOpen \}\)/);
 assert.match(evidence, /open=\{evidenceOpen\}/);
+assert.ok(appointmentWorkflowSource.includes('from "@/lib/task-adaptive/context"'), "appointment workflow imports the task-context contract");
 assert.match(appointmentWorkflowSource, /readTaskAdaptiveContext\(\)\.appointmentStage/);
 assert.match(appointmentWorkflowSource, /updateTaskAdaptiveContext\(\{ appointmentStage: stage \}\)/);
 const handoffPage = read("src/app/workspace/handoffs/page.tsx");

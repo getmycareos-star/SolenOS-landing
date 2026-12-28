@@ -613,7 +613,12 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
   }, [load]);
 
   useEffect(() => {
-    if (!resumeDraftId || draft?.draft_id === resumeDraftId || !onResumeDraft || !savedDrafts.some((item) => item.draft_id === resumeDraftId)) return;
+    if (!resumeDraftId) { autoResumeAttemptRef.current = null; return; }
+    if (draft?.draft_id === resumeDraftId || !onResumeDraft || loading) return;
+    if (!savedDrafts.some((item) => item.draft_id === resumeDraftId)) {
+      if (!draftsError) setError("This saved summary is not available in the current Care Record. Open it from Saved summaries if it is still listed.");
+      return;
+    }
     if (autoResumeAttemptRef.current === resumeDraftId) return;
     autoResumeAttemptRef.current = resumeDraftId;
     let active = true;
