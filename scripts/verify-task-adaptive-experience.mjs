@@ -27,5 +27,5 @@ assert.match(component, /Choose what you need right now/);
 assert.doesNotMatch(component, /localStorage|sessionStorage|lastSeen|lastActive|idleTime|useCaregiverAdaptationPolicy|useAdaptationPolicy/i,
   "task navigation must not infer caregiver capacity, willingness or emotional state");
 assert.doesNotMatch(component, /useCaregiverAdaptationPolicy|useAdaptationPolicy/);
-assert.match(component, /The Living Care Record and its evidence remain the source of truth/);
+assert.match(component, /Living Care Record and its evidence remain the source of truth/);
 console.log("Task-adaptive navigation contract checks passed.");
