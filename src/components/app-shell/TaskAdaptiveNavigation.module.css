@@ -40,6 +40,10 @@
   text-decoration: none;
   transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
+.taskCardCurrent {
+  border-color: #b9cdb8;
+  background: #f8faf7;
+}
 .taskCard:hover {
   border-color: #b9cdb8;
   background: #f8faf7;

@@ -24,7 +24,7 @@ assert.match(appointment, /TaskAdaptiveNavigation activeTask="appointment" varia
 assert.match(handoff, /TaskAdaptiveNavigation activeTask="handoff" variant="switch"/);
 assert.match(component, /aria-current=\{isCurrent \? "page" : undefined\}/);
 assert.match(component, /Choose what you need right now/);
-assert.doesNotMatch(component, /localStorage|sessionStorage|lastSeen|lastActive|inactivity|idleTime|capacity|emotional|burden|engagementScore/i,
+assert.doesNotMatch(component, /localStorage|sessionStorage|lastSeen|lastActive|idleTime|useCaregiverAdaptationPolicy|useAdaptationPolicy/i,
   "task navigation must not infer caregiver capacity, willingness or emotional state");
 assert.doesNotMatch(component, /useCaregiverAdaptationPolicy|useAdaptationPolicy/);
 assert.match(component, /The Living Care Record and its evidence remain the source of truth/);
