@@ -83,7 +83,6 @@ export default function DailyCarePhotoCapture() {
           setSyncNotice("A queued item has reached SolenOS. Any required review or processing may still be outstanding.");
           window.dispatchEvent(new Event("careRecordUpdated"));
           window.dispatchEvent(new Event("taskChangesSaved"));
-          window.dispatchEvent(new Event("taskChangesSaved"));
         }
       } catch {
         // Keep the encrypted original available for a later retry.
@@ -177,6 +176,7 @@ export default function DailyCarePhotoCapture() {
         setRotationDegrees(0);
         setSyncNotice("Your photo was uploaded and saved with this care recipient’s information. It has not been added as a care update.");
         window.dispatchEvent(new Event("careRecordUpdated"));
+        window.dispatchEvent(new Event("taskChangesSaved"));
         return;
       }
 

@@ -935,7 +935,6 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
       if (decision === 'accept' && result.assertion_id) {
         window.dispatchEvent(new Event('careRecordUpdated'));
           window.dispatchEvent(new Event("taskChangesSaved"));
-          window.dispatchEvent(new Event("taskChangesSaved"));
         try {
           const projection = await getJSON('/care-continuity/current-care?limit_per_source=50') as { items?: Array<{ id?: string }> };
           const visibleInLcr = Array.isArray(projection?.items) &&
@@ -1183,6 +1182,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
       setSaved(true);
       // Refresh the shared LCR projection only after the backend confirms persistence.
       window.dispatchEvent(new Event('careRecordUpdated'));
+      window.dispatchEvent(new Event('taskChangesSaved'));
     },
     onError: async (error, variables, context) => {
       const localQueued = typeof error === "object" && error !== null && "localQueued" in error
