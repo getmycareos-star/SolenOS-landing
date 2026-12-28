@@ -121,7 +121,7 @@ const outcomes: Record<ReviewType, string[]> = {
 const labels: Record<ReviewType, string> = {
   quality: 'How clear this information is',
   reliability: 'How sure are you about this information?',
-  source_confidence: 'Do we know who shared it?',
+  source_confidence: 'Do we know who reported it?',
   freshness: 'Is this still current?',
   completeness: 'Are any details missing?',
 }
@@ -1089,7 +1089,7 @@ export default function EvidenceReviewPanel(props?: { personId?: string; evidenc
         </label>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 9, marginTop: 9 }}>
-        <label style={{ fontSize: "calc(14px * var(--solenos-text-scale, 1))" }}>Do we know who shared this?
+        <label style={{ fontSize: "calc(14px * var(--solenos-text-scale, 1))" }}>Do we know who reported this?
           <select style={field} value={sourceResult} onChange={event => setSourceResult(event.target.value)}>
             <option value="not_assessed">Not checked</option><option value="present">Identified</option><option value="incomplete">Partly identified</option><option value="unverified">Not confirmed</option>
           </select>
