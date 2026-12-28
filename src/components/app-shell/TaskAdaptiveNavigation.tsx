@@ -81,7 +81,7 @@ export function TaskAdaptiveNavigation({
       if (dirtyControls.size) document.documentElement.dataset[dirtyKey] = activeTask;
       else if (document.documentElement.dataset[dirtyKey] === activeTask) delete document.documentElement.dataset[dirtyKey];
     };
-    const clearDirty = () => { dirtyControls.clear(); if (document.documentElement.dataset[dirtyKey] === activeTask) delete document.documentElement.dataset[dirtyKey]; };
+    const clearDirty = () => { dirtyControls.clear(); if (document.documentElement.dataset[dirtyKey] === activeTask) delete document.documentElement.dataset[dirtyKey]; };\n    const onCareRecordUpdated = () => { if (activeTask === "quick-update" || activeTask === "evidence") clearDirty(); };
     const onDocumentClick = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
       const anchor = event.target.closest("a[href]");
@@ -102,7 +102,7 @@ export function TaskAdaptiveNavigation({
     document.addEventListener("change", onEdit, true);
     document.addEventListener("click", onDocumentClick, true);
     window.addEventListener("beforeunload", onBeforeUnload);
-    window.addEventListener("careRecordUpdated", clearDirty);
+    window.addEventListener("careRecordUpdated", onCareRecordUpdated);
     window.addEventListener("taskChangesSaved", clearDirty);
     return () => {
       document.removeEventListener("focusin", onFocusIn, true);
@@ -110,7 +110,7 @@ export function TaskAdaptiveNavigation({
       document.removeEventListener("change", onEdit, true);
       document.removeEventListener("click", onDocumentClick, true);
       window.removeEventListener("beforeunload", onBeforeUnload);
-      window.removeEventListener("careRecordUpdated", clearDirty);
+      window.removeEventListener("careRecordUpdated", onCareRecordUpdated);
       window.removeEventListener("taskChangesSaved", clearDirty);
       clearDirty();
     };
