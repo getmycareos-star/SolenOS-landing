@@ -60,6 +60,8 @@ assert.match(appShell, /compactDesktopSidebar = sidebarCollapsed && !window\.mat
 assert.match(workspaceExperienceStyles, /is-sidebar-collapsed \.solenos-chat-nav-subnav:not\(\[hidden\]\)[\s\S]*?display:\s*grid/, "a mobile drawer can reveal care links even when the desktop sidebar preference is collapsed");
 assert.match(appShell, /solenos-mobile-bottom-nav[\s\S]*?href="\/workspace\/companion"/, "mobile bottom navigation includes the Ask destination");
 assert.match(appShell, /solenos-mobile-bottom-nav[\s\S]*?href="\/workspace\/daily-care"/, "Add an update is a persistent mobile destination rather than a floating control");
+assert.match(appShell, /function isCareInformationPath[\s\S]*?useState\(\(\) => isCareInformationPath\(pathname\)\)/, "nested Care information routes open their navigation group on the first render");
+assert.match(appShell, /setCareInformationExpanded\(isCareInformationPath\(pathname\)\)/, "Care information expansion follows route changes");
 assert.match(appShell, /<span>Add an update<\/span>[\s\S]*?<span>Care information<\/span>[\s\S]*?<span>Care Assistant<\/span>/, "mobile navigation uses the same visible destination names as the desktop navigation");
 assert.match(workspaceExperienceStyles, /solenos-mobile-bottom-nav a > span[\s\S]*?overflow-wrap:\s*anywhere/, "long canonical mobile labels wrap instead of being clipped");
 assert.match(workspaceExperienceStyles, /font-size:\s*calc\(11px \* var\(--solenos-text-scale, 1\)\)/, "mobile destination labels retain a readable base size and respect caregiver text scaling");
