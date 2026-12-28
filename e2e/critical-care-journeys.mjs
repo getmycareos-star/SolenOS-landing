@@ -6231,6 +6231,8 @@ const assertTaskHydrationClean = (result, label) => {
     await updateField.waitFor({ state: "visible", timeout: 20_000 });
     const unsavedText = "Task-switch guard check " + randomUUID();
     await updateField.fill(unsavedText);
+    await unsavedQuick.page.getByLabel("When did this happen?").selectOption("exact");
+    await unsavedQuick.page.getByLabel("Date and time it happened").fill("2026-12-27T09:30");
     await unsavedQuick.page.getByText("Switch to another care task", { exact: true }).click();
     const dismissWarning = unsavedQuick.page.waitForEvent("dialog").then(async dialog => {
       assert.match(dialog.message(), /unsaved changes in this task/i);
@@ -6240,6 +6242,7 @@ const assertTaskHydrationClean = (result, label) => {
     await dismissWarning;
     assert.match(unsavedQuick.page.url(), /\/workspace\/daily-care(?:$|\?)/, "cancelling task navigation keeps the caregiver in the current task");
     assert.equal(await updateField.inputValue(), unsavedText, "cancelling task navigation preserves the unsaved text");
+    assert.equal(await unsavedQuick.page.getByLabel("Date and time it happened").inputValue(), "2026-12-27T09:30", "cancelling task navigation preserves the event time and its precision");
     const acceptWarning = unsavedQuick.page.waitForEvent("dialog").then(dialog => dialog.accept());
     await unsavedQuick.page.getByRole("link", { name: "Prepare for an appointment", exact: true }).click();
     await acceptWarning;

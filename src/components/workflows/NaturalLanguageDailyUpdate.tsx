@@ -34,6 +34,8 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
   const [report, setReport] = useState("");
   const [reporterKind, setReporterKind] = useState<"self" | "family_member" | "healthcare_professional" | "other" | "unsure">("unsure");
   const [reporterLabel, setReporterLabel] = useState("");
+  const [eventTimePrecision, setEventTimePrecision] = useState<"unknown" | "date" | "exact" | "approximate">("unknown");
+  const [eventTimeValue, setEventTimeValue] = useState("");
   const [requestKey, setRequestKey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -238,6 +240,8 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
           setReport("");
           setReporterKind("unsure");
           setReporterLabel("");
+          setEventTimePrecision("unknown");
+          setEventTimeValue("");
           setDuplicateMatches([]);
           setDuplicateHistoryTruncated(false);
           setDuplicateCheckReport(null);
@@ -330,6 +334,10 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       setError("We couldn’t confirm which Care Record to use. Please reopen SolenOS and try again.");
       return;
     }
+    if (eventTimePrecision !== "unknown" && !eventTimeValue.trim()) {
+      setError("Add the date or time you selected, or choose “Not sure”.");
+      return;
+    }
     const normalizedForDuplicateCheck = report.trim().replace(/\s+/g, " ").toLocaleLowerCase();
     if (
       typeof navigator !== "undefined"
@@ -381,6 +389,9 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       notes: report,
       reporter_kind: reporterKind,
       reporter_label: reporterLabel.trim() || null,
+      occurred_at: eventTimePrecision === "unknown" ? null : eventTimeValue,
+      occurred_at_precision: eventTimePrecision,
+      occurred_at_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
     };
     let queueId: string | null = null;
     try {
@@ -542,8 +553,10 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
         });
       }
       setReport("");
-          setReporterKind("unsure");
-          setReporterLabel("");
+      setReporterKind("unsure");
+      setReporterLabel("");
+      setEventTimePrecision("unknown");
+      setEventTimeValue("");
       setDuplicateMatches([]);
       setDuplicateHistoryTruncated(false);
       setDuplicateCheckReport(null);
@@ -620,7 +633,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
         disabled={saving || pendingLocal}
         style={{ width: "100%", minHeight: 104, padding: 12, border: "1px solid var(--theme-panel-border)", borderRadius: 10, background: "var(--theme-field-bg)", color: "var(--theme-field-fg)", font: "inherit", resize: "vertical" }} />
       <details className="natural-daily-update-reporter-details">
-        <summary style={{ cursor: "pointer", fontWeight: 600 }}>Add who first noticed or reported this (optional)</summary>
+        <summary style={{ cursor: "pointer", fontWeight: 600 }}>Add who reported this or when it happened (optional)</summary>
         <div style={{ display: "grid", gap: 6, paddingTop: 8 }}>
           <label htmlFor="natural-daily-update-reporter" style={{ fontWeight: 650 }}>Who originally noticed or reported this?</label>
           <select id="natural-daily-update-reporter" value={reporterKind} onChange={(event) => { setReporterKind(event.target.value as typeof reporterKind); setReporterLabel(""); setRequestKey(null); }} disabled={saving || pendingLocal}
@@ -637,6 +650,22 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
               style={{ width: "100%", minHeight: 42, padding: 9, border: "1px solid var(--theme-panel-border)", borderRadius: 9, background: "var(--theme-field-bg)", color: "var(--theme-field-fg)", font: "inherit" }} />
           )}
           <p style={{ margin: 0, color: "var(--theme-panel-muted)", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>The person saving this update is recorded separately from the person who first noticed or reported it.</p>
+          <label htmlFor="natural-daily-update-time-precision" style={{ fontWeight: 650, marginTop: 8 }}>When did this happen?</label>
+          <select id="natural-daily-update-time-precision" value={eventTimePrecision} onChange={(event) => { const next = event.target.value as typeof eventTimePrecision; setEventTimePrecision(next); setEventTimeValue(""); setRequestKey(null); setError(""); }} disabled={saving || pendingLocal}
+            style={{ width: "100%", minHeight: 42, padding: 9, border: "1px solid var(--theme-panel-border)", borderRadius: 9, background: "var(--theme-field-bg)", color: "var(--theme-field-fg)", font: "inherit" }}>
+            <option value="unknown">I’m not sure / leave it blank</option>
+            <option value="date">I know the date, not the time</option>
+            <option value="exact">I know the date and time</option>
+            <option value="approximate">I know roughly when</option>
+          </select>
+          {eventTimePrecision !== "unknown" && (
+            <input aria-label={eventTimePrecision === "date" ? "Date it happened" : eventTimePrecision === "approximate" ? "Approximate date and time" : "Date and time it happened"}
+              type={eventTimePrecision === "date" ? "date" : "datetime-local"} value={eventTimeValue}
+              onChange={(event) => { setEventTimeValue(event.target.value); setRequestKey(null); setError(""); }}
+              disabled={saving || pendingLocal} required
+              style={{ width: "100%", minHeight: 42, padding: 9, border: "1px solid var(--theme-panel-border)", borderRadius: 9, background: "var(--theme-field-bg)", color: "var(--theme-field-fg)", font: "inherit" }} />
+          )}
+          <p style={{ margin: 0, color: "var(--theme-panel-muted)", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>This is when the event happened, not when you entered it. SolenOS records the save time separately. If you are unsure, leave this blank.</p>
         </div>
       </details>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
@@ -688,8 +717,10 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
               setPendingCount((count) => Math.max(0, count - 1));
               setRequestKey(null);
               setReport("");
-          setReporterKind("unsure");
-          setReporterLabel("");
+              setReporterKind("unsure");
+              setReporterLabel("");
+              setEventTimePrecision("unknown");
+              setEventTimeValue("");
               setError("");
             });
           }}

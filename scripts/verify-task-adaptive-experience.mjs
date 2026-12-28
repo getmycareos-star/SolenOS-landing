@@ -111,6 +111,14 @@ assert.match(read("src/components/workflows/StructuredDailyCapture.tsx"), /detai
 assert.match(read("src/components/workflows/DailyCarePhotoCapture.tsx"), /detail: \{ task: "quick-update" \}/);
 assert.match(read("src/components/workflows/QuickDailyCheckIn.tsx"), /detail: \{ task: "quick-update" \}/);
 const e2e = read("e2e/critical-care-journeys.mjs");
+const naturalUpdateSource = read("src/components/workflows/NaturalLanguageDailyUpdate.tsx");
+assert.match(naturalUpdateSource, /eventTimePrecision !== "unknown"/);
+assert.match(naturalUpdateSource, /occurred_at: eventTimePrecision/);
+assert.match(naturalUpdateSource, /occurred_at_precision: eventTimePrecision/);
+assert.match(naturalUpdateSource, /occurred_at_timezone: Intl/);
+assert.match(naturalUpdateSource, /This is when the event happened, not when you entered it/);
+assert.match(e2e, /Date and time it happened/);
+assert.match(e2e, /cancelling task navigation preserves the event time and its precision/);
 assert.match(e2e, /solenos_task_adaptive_context/);
 assert.match(e2e, /addInitScript\(\(identity\) =>/);
 assert.match(e2e, /identity\.taskContext/);
