@@ -744,6 +744,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft }: 
         revision_history?: DraftRevision[];
         source_freshness?: { status: string; stale_source_count?: number; unknown_source_count?: number };
       };
+      window.dispatchEvent(new Event("taskChangesSaved"));
       setRevisionHistory(saved.revision_history ?? []);
       setSourceFreshness(saved.source_freshness ?? null);
       setEditedSections(saved.generation?.sections ?? []);

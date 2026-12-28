@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { CalendarDays, FileSearch, MessageSquarePlus, UsersRound, type LucideIcon } from "lucide-react";
 import styles from "./TaskAdaptiveNavigation.module.css";
 
@@ -58,6 +59,46 @@ export function TaskAdaptiveNavigation({
   activeTask,
   variant,
 }: TaskAdaptiveNavigationProps) {
+  useEffect(() => {
+    if (variant !== "switch" || !activeTask) return;
+    const dirtyKey = "solenosTaskUnsaved";
+    const originals = new WeakMap<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, string>();
+    const valueOf = (target: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) => {
+      if (target instanceof HTMLInputElement && (target.type === "checkbox" || target.type === "radio")) return String(target.checked);
+      return target.value;
+    };
+    const onFocusIn = (event: Event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) originals.set(target, valueOf(target));
+    };
+    const onEdit = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement)) return;
+      const initial = originals.get(target);
+      if (initial !== undefined && valueOf(target) !== initial) document.documentElement.dataset[dirtyKey] = activeTask;
+    };
+    const clearDirty = () => { if (document.documentElement.dataset[dirtyKey] === activeTask) delete document.documentElement.dataset[dirtyKey]; };
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (document.documentElement.dataset[dirtyKey] !== activeTask) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    document.addEventListener("focusin", onFocusIn, true);
+    document.addEventListener("input", onEdit, true);
+    document.addEventListener("change", onEdit, true);
+    window.addEventListener("beforeunload", onBeforeUnload);
+    window.addEventListener("careRecordUpdated", clearDirty);
+    window.addEventListener("taskChangesSaved", clearDirty);
+    return () => {
+      document.removeEventListener("focusin", onFocusIn, true);
+      document.removeEventListener("input", onEdit, true);
+      document.removeEventListener("change", onEdit, true);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      window.removeEventListener("careRecordUpdated", clearDirty);
+      window.removeEventListener("taskChangesSaved", clearDirty);
+      clearDirty();
+    };
+  }, [activeTask, variant]);
   if (variant === "switch") {
     return (
       <details className={styles.switchDetails}>
@@ -70,6 +111,12 @@ export function TaskAdaptiveNavigation({
               <Link
                 key={task.id}
                 href={task.href}
+                onClick={(event) => {
+                  if (document.documentElement.dataset.solenosTaskUnsaved !== activeTask) return;
+                  const leave = window.confirm("You have unsaved changes in this task. Leave without saving them?");
+                  if (!leave) event.preventDefault();
+                  else delete document.documentElement.dataset.solenosTaskUnsaved;
+                }}
                 className={styles.switchLink}
                 aria-current={isCurrent ? "page" : undefined}
               >
@@ -98,6 +145,12 @@ export function TaskAdaptiveNavigation({
             <Link
               key={task.id}
               href={task.href}
+              onClick={(event) => {
+                if (!activeTask || document.documentElement.dataset.solenosTaskUnsaved !== activeTask) return;
+                const leave = window.confirm("You have unsaved changes in this task. Leave without saving them?");
+                if (!leave) event.preventDefault();
+                else delete document.documentElement.dataset.solenosTaskUnsaved;
+              }}
               className={`${styles.taskCard}${isCurrent ? ` ${styles.taskCardCurrent}` : ""}`}
               aria-current={isCurrent ? "page" : undefined}
             >

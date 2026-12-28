@@ -42,14 +42,10 @@ const captureOptions: Array<{
 export default function DailyCarePage() {
   const router = useRouter();
   useEffect(() => { recordProductUsageEvent("workflow_started", "daily_care", { entry_point: "workspace_daily_care" }); }, []);
-  const { policy, loading: adaptationLoading, profileVersion } = useCaregiverAdaptationPolicy();
-  const visibleCaptureOptions = adaptationLoading
-    ? captureOptions
-    : policy.maxNonCriticalActions <= 1
-      ? captureOptions.filter((option) => option.value === "update")
-      : policy.suppressNonEssentialPrompts
-        ? captureOptions.filter((option) => option.value !== "checkin")
-        : captureOptions;
+  const { profileVersion } = useCaregiverAdaptationPolicy();
+  // The caregiver explicitly selected Quick update. Do not hide capture methods
+  // based on capacity signals, interaction history or inactivity.
+  const visibleCaptureOptions = captureOptions;
   // Start with the simplest path: caregivers can write naturally without first choosing a workflow.
   // Other capture methods remain available through "Back to choices".
   const [captureMode, setCaptureMode] = useState<CaptureMode | null>("update");
@@ -89,7 +85,6 @@ export default function DailyCarePage() {
       <section aria-labelledby="daily-care-capture-title" className="daily-care-context-panel add-update-capture-panel">
         <h2 id="daily-care-capture-title">{captureMode === "update" ? "Describe what happened" : "What would you like to add?"}</h2>
         <p className="daily-care-muted">{captureMode === "update" ? "Use your own words. Add only what you know; you can include more details later." : "Choose the easiest way. You can add more information later."}</p>
-        {policy.level !== "standard" && <p className="daily-care-muted">We’ll keep the choices simple. You can still add a medical document above.</p>}
 
         {!captureMode ? (
           <div role="group" aria-label="Choose how you want to add care information" className="daily-care-capture-options">
@@ -138,7 +133,7 @@ export default function DailyCarePage() {
                 ) : (
                   <>
                     <NaturalLanguageDailyUpdate adaptationVersion={profileVersion} />
-                    {!policy.suppressNonEssentialPrompts && <details className="daily-care-structured-options">
+                    <details className="daily-care-structured-options">
                       <summary>Prefer a structured entry?</summary>
                       <p className="daily-care-muted">Use a short form if you would rather record a medication, measurement or note.</p>
                       <div role="group" aria-label="Choose a structured care entry" className="daily-care-capture-options">
