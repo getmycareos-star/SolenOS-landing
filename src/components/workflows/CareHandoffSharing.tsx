@@ -15,6 +15,10 @@ type HandoffDraftPurpose = "family_transition" | "return_to_care" | "professiona
 type HandoffWindowDays = "7" | "30" | "60" | "90" | "120" | "240" | "365";
 type HandoffWindowMode = "rolling" | "fixed";
 
+function localDateInputValue(value: Date = new Date()): string {
+  return [value.getFullYear(), String(value.getMonth() + 1).padStart(2, "0"), String(value.getDate()).padStart(2, "0")].join("-");
+}
+
 function localDateBoundary(value: string, endOfDay: boolean): Date | null {
   if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return null;
   const [year, month, day] = value.split("-").map(Number);
@@ -1139,7 +1143,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
               </label>
               <label style={{ display: "grid", gap: 5, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
                 End date
-                <input type="date" value={prepareWindowEnd} max={new Date().toLocaleDateString("en-CA")} min={prepareWindowStart || undefined} onChange={event => {
+                <input type="date" value={prepareWindowEnd} max={localDateInputValue()} min={prepareWindowStart || undefined} onChange={event => {
                   setPrepareWindowEnd(event.target.value);
                   prepareRequestId.current = null;
                   setPrepareError("");
