@@ -44,7 +44,7 @@ assert.match(appShell, /WORKSPACE_NAVIGATION\.care\.map/);
 assert.match(appShell, /WORKSPACE_NAVIGATION\.settings\.map/);
 assert.doesNotMatch(appShell, /(?:^|\n)\s*const NAVIGATION\s*=|(?:^|[^A-Z_])NAVIGATION\.map/);
 assert.doesNotMatch(layout, /WORKSPACE_NAV\s*=|navItems=/);
-assert.match(appShell, /href=\{brandHref\}/, "the brand link remains a direct route to the Care Record");
+assert.match(appShell, /href=\{brandHref\}/, "the brand link remains a direct route to Today");
 assert.match(appShell, /href="#solenos-main-content"/, "keyboard users can bypass repeated workspace navigation");
 assert.match(appShell, /id="solenos-main-content" tabIndex=\{-1\}/, "the skip link has a programmatically focusable main-content target");
 assert.match(appShell, /if \(href === "\/workspace"\) return pathname === href/, "Home must not match every nested route");
@@ -175,7 +175,7 @@ assert.match(workspaceStyles, /overflow-y: auto/);
 const routeContracts = [
   ["src/app/workspace/page.tsx", "Today"],
   ["src/app/workspace/daily-care/page.tsx", "Add an update"],
-  ["src/app/workspace/care-continuity/page.tsx", "Care Record"],
+  ["src/app/workspace/care-continuity/page.tsx", "Living Care Record"],
   ["src/app/workspace/notifications/page.tsx", "Notifications"],
   ["src/app/workspace/open-loops/page.tsx", "Follow-ups"],
   ["src/app/workspace/timeline/page.tsx", "Care history"],
