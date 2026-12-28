@@ -31,7 +31,7 @@ export function readTaskAdaptiveContext(): TaskAdaptiveContext {
     if (parsed.handoffPrepareAudience === "family" || parsed.handoffPrepareAudience === "professional") result.handoffPrepareAudience = parsed.handoffPrepareAudience;
     if (parsed.handoffPrepareWindowDays === "7" || parsed.handoffPrepareWindowDays === "14" || parsed.handoffPrepareWindowDays === "30" || parsed.handoffPrepareWindowDays === "60" || parsed.handoffPrepareWindowDays === "90") result.handoffPrepareWindowDays = parsed.handoffPrepareWindowDays;
     if (typeof parsed.handoffPrepareAppointmentId === "string" && /^[A-Za-z0-9_-]{1,160}$/.test(parsed.handoffPrepareAppointmentId)) result.handoffPrepareAppointmentId = parsed.handoffPrepareAppointmentId;
-    if (result.handoffPrepareAudience === "professional" && (result.handoffPreparePurpose === "family_transition" || result.handoffPreparePurpose === "return_to_care")) result.handoffPreparePurpose = "professional_appointment";
+    if (result.handoffPrepareAudience === "professional" && (!result.handoffPreparePurpose || result.handoffPreparePurpose === "family_transition" || result.handoffPreparePurpose === "return_to_care")) result.handoffPreparePurpose = "professional_appointment";
     return result;
   } catch { return {}; }
 }
