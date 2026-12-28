@@ -39,6 +39,8 @@ assert.match(taskNavigation, /window\.addEventListener\("popstate", onPopState\)
 assert.match(taskNavigation, /window\.history\.pushState\(window\.history\.state, "", lastKnownUrl\)/);
 assert.match(taskNavigation, /window\.confirm\("You have unsaved changes in this task/);
 assert.match(taskNavigation, /dirtyControls\.size/);
+assert.match(taskNavigation, /if \(!target\.form\) return false/);
+assert.match(taskNavigation, /\["button", "submit", "reset", "search"\]/);
 assert.match(taskNavigation, /onTaskChangesSaved/);
 assert.match(taskNavigation, /task === activeTask/);
 assert.match(taskNavigation, /CustomEvent<\{ task\?: string \}>/);
