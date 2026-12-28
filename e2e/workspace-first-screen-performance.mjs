@@ -22,15 +22,24 @@ const seedEventResponse = await fetch(new URL("/api/v1/daily/log", backend), {
   body: JSON.stringify({
     person_id: performanceSession.person.id,
     caregiver_id: performanceSession.caregiver.id,
+    medications: [],
+    vitals: [],
+    scales: [],
+    notes: "Synthetic performance fixture: the caregiver recorded one routine update.",
     capture_idempotency_key: `first-screen-performance-${Date.now()}`,
-    observation: "Synthetic performance fixture: the caregiver recorded one routine update.",
-    source: "workspace_first_screen_performance_ci",
   }),
 });
 const seedEventBody = await seedEventResponse.text();
 assert.ok(
   [200, 201].includes(seedEventResponse.status),
   `the returning-caregiver fixture must persist before timing begins (status=${seedEventResponse.status} body=${seedEventBody})`,
+);
+const seedEvent = JSON.parse(seedEventBody);
+assert.equal(seedEvent.success, true, "the returning-caregiver fixture must be accepted as a Daily Care report");
+assert.ok(seedEvent.id, "the returning-caregiver fixture must return its persisted CareEvent ID");
+assert.ok(
+  Array.isArray(seedEvent.evidence_ids) && seedEvent.evidence_ids.length === 1,
+  "the returning-caregiver fixture must return its persisted source evidence ID",
 );
 
 const browser = await chromium.launch({ headless: true });
