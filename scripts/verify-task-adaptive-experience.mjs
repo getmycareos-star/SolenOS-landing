@@ -22,6 +22,12 @@ assert.match(quickUpdate, /TaskAdaptiveNavigation activeTask="quick-update" vari
 assert.match(evidence, /TaskAdaptiveNavigation activeTask="evidence" variant="switch"/);
 assert.match(appointment, /TaskAdaptiveNavigation activeTask="appointment" variant="switch"/);
 assert.match(handoff, /TaskAdaptiveNavigation activeTask="handoff" variant="switch"/);
+assert.match(appointment, /<details className="task-secondary-disclosure">\s*<summary>Care team and responsibilities<\/summary>\s*<CareResponsibilitiesPanel \/>/);
+assert.match(handoff, /<summary>Incoming care handoffs<\/summary>\s*<CaregiverHandoverInbox/);
+assert.match(handoff, /<summary>Care team and responsibilities<\/summary>\s*<CareResponsibilitiesPanel \/>/);
+const globalStyles = read("src/app/globals.css");
+assert.match(globalStyles, /\.task-secondary-disclosure > summary:focus-visible/);
+assert.match(globalStyles, /min-height: 48px/);
 assert.match(component, /aria-current=\{isCurrent \? "page" : undefined\}/);
 assert.match(component, /Choose what you need right now/);
 assert.doesNotMatch(component, /localStorage|sessionStorage|lastSeen|lastActive|idleTime|useCaregiverAdaptationPolicy|useAdaptationPolicy/i,
@@ -32,6 +38,8 @@ const taskNavigation = read("src/components/app-shell/TaskAdaptiveNavigation.tsx
 const quickUpdatePage = read("src/app/workspace/daily-care/page.tsx");
 const appointmentWorkflow = read("src/components/workflows/AppointmentWorkspace.tsx");
 const handoffWorkflow = read("src/components/workflows/CareHandoffSharing.tsx");
+const appointmentWorkflowSource = appointmentWorkflow;
+const handoffWorkflowSource = handoffWorkflow;
 assert.match(taskNavigation, /document\.addEventListener\("focusin"/);
 assert.match(taskNavigation, /document\.addEventListener\("click", onDocumentClick, true\)/);
 assert.match(taskNavigation, /window\.addEventListener\("beforeunload"/);
@@ -55,7 +63,6 @@ assert.match(quickUpdatePage, /You have an unsaved care update/);
 assert.match(appointmentWorkflow, /CustomEvent\("taskChangesSaved", \{ detail: \{ task: "appointment" \} \}\)/);
 assert.match(handoffWorkflow, /CustomEvent\("taskChangesSaved", \{ detail: \{ task: "handoff" \} \}\)/);
 const taskContext = read("src/lib/task-adaptive/context.ts");
-const appointmentWorkflowSource = read("src/components/workflows/AppointmentWorkspace.tsx");
 assert.match(taskContext, /sessionStorage\.getItem\(STORAGE_KEY\)/);
 assert.match(taskContext, /solenos_task_adaptive_context/);
 assert.match(taskContext, /sessionStorage\.setItem\(STORAGE_KEY/);
@@ -78,7 +85,6 @@ assert.match(appointmentWorkflowSource, /const restoredStage = readTaskAdaptiveC
 assert.doesNotMatch(appointmentWorkflowSource, /useRef<Stage \| null>\(readTaskAdaptiveContext/);
 assert.match(appointmentWorkflowSource, /updateTaskAdaptiveContext\(\{ appointmentStage: stage \}\)/);
 const handoffPage = read("src/app/workspace/handoffs/page.tsx");
-const handoffWorkflowSource = read("src/components/workflows/CareHandoffSharing.tsx");
 assert.match(handoffPage, /readTaskAdaptiveContext\(\)\.handoffDraftId/);
 assert.match(handoffPage, /updateTaskAdaptiveContext\(\{ handoffDraftId: savedDraft\.draft_id \}\)/);
 assert.match(handoffPage, /resumeDraftId=\{resumeDraftId\}/);

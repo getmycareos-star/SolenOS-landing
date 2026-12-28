@@ -6474,3 +6474,41 @@ html:not([data-solenos-theme="dark"]) [role="button"][style*="var(--trust)"]:hov
 .product-learning-history-item p {
   margin: 0;
 }
+
+/* Optional cross-task support stays available without competing with the selected caregiver task. */
+.task-secondary-disclosure {
+  min-width: 0;
+  margin: 10px 0 14px;
+  border: 1px solid var(--theme-panel-border, #e1e9e1);
+  border-radius: 12px;
+  background: var(--theme-panel, #fff);
+  color: var(--theme-text, #344d39);
+  overflow: clip;
+}
+.task-secondary-disclosure > summary {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  padding: 12px 15px;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.task-secondary-disclosure[open] > summary {
+  border-bottom: 1px solid var(--theme-panel-border, #e1e9e1);
+}
+.task-secondary-disclosure > :not(summary) {
+  min-width: 0;
+}
+.task-secondary-disclosure > :not(summary):first-of-type {
+  padding: 12px;
+}
+.task-secondary-disclosure > summary:focus-visible {
+  outline: 3px solid var(--theme-focus, #648d70);
+  outline-offset: -3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .task-secondary-disclosure { scroll-behavior: auto; }
+}

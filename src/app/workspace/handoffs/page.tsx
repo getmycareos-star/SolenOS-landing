@@ -70,7 +70,10 @@ export default function HandoffsPage() {
       />
       <TaskAdaptiveNavigation activeTask="handoff" variant="switch" />
 
-      <CareResponsibilitiesPanel />
+      <details className="task-secondary-disclosure">
+        <summary>Care team and responsibilities</summary>
+        <CareResponsibilitiesPanel />
+      </details>
       <aside className="workspace-handoffs-boundary" role="note">
         <ShieldCheck size={20} aria-hidden="true" />
         <p>
@@ -85,7 +88,10 @@ export default function HandoffsPage() {
         </button>
       )}
 
-      <CaregiverHandoverInbox key={scopeEpoch} />
+      <details className="task-secondary-disclosure">
+        <summary>Incoming care handoffs</summary>
+        <CaregiverHandoverInbox key={scopeEpoch} />
+      </details>
 
       <CareHandoffSharing
         key={scopeEpoch}

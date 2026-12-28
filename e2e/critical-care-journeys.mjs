@@ -58,18 +58,18 @@ async function createBrowserPage(
   options = {},
 ) {
   const context = await browser.newContext({ viewport, ...(Array.isArray(options.permissions) ? { permissions: options.permissions } : {}) });
-  await context.addInitScript((identity, taskContext) => {
+  await context.addInitScript((identity) => {
     // window.name survives same-tab navigation but is not browser storage.
-    // Do not use sessionStorage here: device cleanup intentionally clears it,
-    // and a later navigation must never reseed a revoked credential.
+    // Authentication identity is stored only in localStorage for this test;
+    // task presentation state is separate and contains no care-note content.
     // Playwright creates an initial about:blank document before navigation.
     // Do not consume the one-time marker there: seed on the real app origin.
     if (location.origin === "null" || location.protocol === "about:") return;
-    if (!window.__solenosTaskContextSeeded) {
-      if (taskContext && typeof taskContext === "object") {
-        sessionStorage.setItem("solenos_task_adaptive_context", JSON.stringify(taskContext));
+    if (!sessionStorage.getItem("solenos-e2e-task-context-seeded")) {
+      if (identity.taskContext && typeof identity.taskContext === "object") {
+        sessionStorage.setItem("solenos_task_adaptive_context", JSON.stringify(identity.taskContext));
       }
-      window.__solenosTaskContextSeeded = true;
+      sessionStorage.setItem("solenos-e2e-task-context-seeded", "1");
     }
     if (window.name === "solenos-e2e-identity-seeded") return;
     window.name = "solenos-e2e-identity-seeded";
@@ -117,7 +117,8 @@ async function createBrowserPage(
     caregiverId: session.caregiver.id,
     expiresAt: session.expires_at,
     failCompanionPointerWrites: options.failCompanionPointerWrites === true,
-  }, options.taskContext ?? null);
+    taskContext: options.taskContext ?? null,
+  });
   const page = await context.newPage();
   const observed = [];
   const pageErrors = [];
