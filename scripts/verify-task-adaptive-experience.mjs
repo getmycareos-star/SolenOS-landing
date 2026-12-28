@@ -39,8 +39,15 @@ assert.match(taskNavigation, /window\.addEventListener\("popstate", onPopState\)
 assert.match(taskNavigation, /window\.history\.pushState\(window\.history\.state, "", lastKnownUrl\)/);
 assert.match(taskNavigation, /window\.confirm\("You have unsaved changes in this task/);
 assert.match(taskNavigation, /dirtyControls\.size/);
-assert.match(taskNavigation, /if \(!target\.form\) return false/);
+assert.match(taskNavigation, /if \(!target\.form && !target\.closest\("\[data-task-unsaved\]"\)\) return false/);
 assert.match(taskNavigation, /\["button", "submit", "reset", "search"\]/);
+assert.match(read("src/components/workflows/NaturalLanguageDailyUpdate.tsx"), /data-task-unsaved/);
+assert.match(read("src/components/workflows/StructuredDailyCapture.tsx"), /data-task-unsaved/);
+assert.match(read("src/components/workflows/QuickDailyCheckIn.tsx"), /data-task-unsaved/);
+assert.match(read("src/components/workflows/DailyCarePhotoCapture.tsx"), /data-task-unsaved/);
+assert.match(appointmentWorkflowSource, /data-task-unsaved/);
+assert.match(handoffWorkflowSource, /data-task-unsaved/);
+assert.match(evidence, /data-task-unsaved/);
 assert.match(taskNavigation, /onTaskChangesSaved/);
 assert.match(taskNavigation, /task === activeTask/);
 assert.match(taskNavigation, /CustomEvent<\{ task\?: string \}>/);
