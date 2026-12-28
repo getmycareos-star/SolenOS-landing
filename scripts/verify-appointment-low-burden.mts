@@ -19,6 +19,11 @@ assert.ok(component.includes('brief.living_care_record_context == null'), 'missi
 assert.ok(component.includes('missing_required_sources?.length'), 'required source failures must be disclosed');
 assert.ok(component.includes('Some parts of your Care Record could not be fully checked'), 'partial coverage must be explained in caregiver language');
 assert.ok(component.includes('selectNextAppointment'))
+assert.ok(component.includes('expected_revision: appointmentRevision'), 'lifecycle updates must send the loaded appointment revision')
+assert.ok(component.includes('body.scheduled_at_local = rescheduleDate'), 'rescheduling must preserve local wall time for server-side zone resolution')
+assert.ok(component.includes('Clinic or appointment time zone (IANA)'), 'caregivers must explicitly provide the appointment time zone when needed')
+assert.ok(component.includes('appointmentTimeLabel'), 'appointment times must be displayed in their recorded time zone or explicitly as UTC')
+assert.ok(component.includes('body.scheduled_date = rescheduleDateOnly'), 'date-only appointment changes must remain dates, not midnight timestamps')
 // An existing scheduled visit gets a durable preparation workspace automatically.
 // No appointment form or voice capture is required.
 assert.ok(component.includes("postJSON('/appointment-workspaces/ensure-upcoming', {})"))
