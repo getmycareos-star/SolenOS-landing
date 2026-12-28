@@ -77,13 +77,19 @@ export function TaskAdaptiveNavigation({
       if (target instanceof HTMLInputElement && (target.type === "checkbox" || target.type === "radio")) return String(target.checked);
       return target.value;
     };
+    const isFormControl = (target: EventTarget | null): target is HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement => {
+      if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement)) return false;
+      if (!target.form) return false;
+      if (target instanceof HTMLInputElement && ["button", "submit", "reset", "search"].includes(target.type)) return false;
+      return true;
+    };
     const onFocusIn = (event: Event) => {
       const target = event.target;
-      if ((target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) && !dirtyControls.has(target)) originals.set(target, valueOf(target));
+      if (isFormControl(target) && !dirtyControls.has(target)) originals.set(target, valueOf(target));
     };
     const onEdit = (event: Event) => {
       const target = event.target;
-      if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement)) return;
+      if (!isFormControl(target)) return;
       const initial = originals.get(target);
       if (initial !== undefined && valueOf(target) !== initial) dirtyControls.add(target);
       else dirtyControls.delete(target);
