@@ -1,0 +1,318 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(27, 34, 31, 0.62);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: caregiver-install-fade-in 180ms ease-out both;
+}
+
+.dialog {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  width: min(58rem, 100%);
+  max-height: min(90dvh, 48rem);
+  overflow: auto;
+  border: 1px solid rgba(61, 69, 67, 0.12);
+  border-radius: 1.35rem;
+  background: var(--solenos-paper, #F8F6F2);
+  color: var(--solenos-slate, #3D4543);
+  box-shadow: 0 28px 90px rgba(10, 18, 14, 0.28);
+  animation: caregiver-install-rise 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.imagePanel {
+  min-height: 100%;
+  overflow: hidden;
+  background: #e8e5df;
+}
+
+.imagePanel img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 35rem;
+  object-fit: cover;
+  object-position: center;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.95rem;
+  overflow: auto;
+  padding: clamp(1.5rem, 3.2vw, 2.7rem);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.4rem;
+  margin-bottom: 0.1rem;
+}
+
+.brandMark {
+  flex: 0 0 auto;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--solenos-muted, #6B7280);
+  font-family: var(--font-solenos-sans, Arial, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.content h2 {
+  margin: 0;
+  max-width: 31rem;
+  color: var(--solenos-slate, #3D4543);
+  font-family: var(--font-solenos-serif, Georgia, serif);
+  font-size: clamp(1.8rem, 2.55vw, 2.45rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.questionLead {
+  margin: 0;
+  color: var(--solenos-slate, #3D4543);
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.55;
+}
+
+.questions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 1rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--solenos-hairline, #D4D0C8);
+  border-bottom: 1px solid var(--solenos-hairline, #D4D0C8);
+  list-style: none;
+}
+
+.questions li {
+  position: relative;
+  padding-left: 0.9rem;
+  color: var(--solenos-slate, #3D4543);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.questions li::before {
+  position: absolute;
+  top: 0.53em;
+  left: 0;
+  width: 0.36rem;
+  height: 0.36rem;
+  border-radius: 50%;
+  background: var(--solenos-sage, #7D8B75);
+  content: "";
+}
+
+.description {
+  margin: 0;
+  color: color-mix(in srgb, var(--solenos-slate, #3D4543) 84%, transparent);
+  font-size: 0.94rem;
+  line-height: 1.62;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  width: 100%;
+  margin-top: 0.2rem;
+}
+
+.installButton,
+.laterButton,
+.close {
+  font: inherit;
+  cursor: pointer;
+}
+
+.installButton {
+  min-height: 3.15rem;
+  flex: 1 1 12rem;
+  border: 1px solid var(--solenos-sage, #7D8B75);
+  border-radius: 0.7rem;
+  background: var(--solenos-sage, #7D8B75);
+  color: #fff;
+  padding: 0.85rem 1.1rem;
+  font-size: 0.96rem;
+  font-weight: 700;
+  transition: background 140ms ease, transform 140ms ease;
+}
+
+.installButton:hover:not(:disabled) {
+  background: #687761;
+  transform: translateY(-1px);
+}
+
+.installButton:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.laterButton {
+  min-height: 2.8rem;
+  border: 0;
+  background: transparent;
+  color: var(--solenos-muted, #6B7280);
+  padding: 0.55rem 0.35rem;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.close {
+  position: absolute;
+  z-index: 2;
+  top: 0.85rem;
+  right: 0.85rem;
+  display: grid;
+  width: 2.55rem;
+  height: 2.55rem;
+  place-items: center;
+  border: 1px solid rgba(61, 69, 67, 0.14);
+  border-radius: 50%;
+  background: rgba(248, 246, 242, 0.94);
+  color: var(--solenos-slate, #3D4543);
+}
+
+.tagline {
+  margin: 0.15rem 0 0;
+  color: var(--solenos-muted, #6B7280);
+  font-size: 0.8rem;
+  letter-spacing: 0.015em;
+}
+
+.installMessage {
+  margin: 0;
+  color: var(--solenos-slate, #3D4543);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.installButton:focus-visible,
+.laterButton:focus-visible,
+.close:focus-visible {
+  outline: 3px solid var(--solenos-sage, #7D8B75);
+  outline-offset: 3px;
+}
+
+@keyframes caregiver-install-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes caregiver-install-rise {
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 720px) {
+  .backdrop {
+    align-items: center;
+    padding: 0.65rem;
+  }
+
+  .dialog {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(34rem, 100%);
+    max-height: 93dvh;
+    border-radius: 1.05rem;
+  }
+
+  .imagePanel {
+    height: clamp(8.5rem, 28dvh, 12.5rem);
+    min-height: 0;
+  }
+
+  .imagePanel img {
+    min-height: 0;
+    object-position: center 42%;
+  }
+
+  .content {
+    gap: 0.75rem;
+    padding: 1.2rem 1.25rem 1.3rem;
+  }
+
+  .content h2 {
+    max-width: none;
+    font-size: clamp(1.55rem, 6.3vw, 2rem);
+  }
+
+  .questionLead {
+    font-size: 0.94rem;
+  }
+
+  .questions {
+    gap: 0.5rem 0.7rem;
+    padding: 0.7rem 0;
+  }
+
+  .questions li {
+    font-size: 0.82rem;
+  }
+
+  .description {
+    font-size: 0.88rem;
+    line-height: 1.52;
+  }
+
+  .actions {
+    gap: 0.35rem 0.75rem;
+  }
+
+  .installButton {
+    min-height: 3rem;
+  }
+
+  .close {
+    top: 0.65rem;
+    right: 0.65rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .questions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+
+  .actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .installButton,
+  .laterButton {
+    width: 100%;
+    flex-basis: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .dialog,
+  .installButton {
+    animation: none;
+    transition: none;
+  }
+}

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Bell, ChevronDown, FileText, Home, Menu, MessageCircle, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Plus, Settings, X } from "lucide-react";
 import { CARE_INFORMATION_NAVIGATION, PRIMARY_CARE_INFORMATION_NAVIGATION, WORKSPACE_NAVIGATION, WORKSPACE_SECONDARY_NAVIGATION } from "@/lib/workspace-navigation";
 import { SolenosWordmark } from "@/components/brand";
+import { CaregiverInstallPrompt } from "@/components/app-shell/CaregiverInstallPrompt";
 const ShareCareSummaryPanel = dynamic(() => import("@/components/mvp-workspace/share/ShareCareSummaryPanel").then((module) => module.ShareCareSummaryPanel), { ssr: false });
 import { ensureAnonymousSession, getAnonymousAccessToken, getJSON, markAnonymousSessionRevokedLocally, revokeAnonymousSession } from "@/api/client";
 import { caregiverSafeErrorMessage } from "@/lib/caregiver-language";
@@ -79,6 +80,7 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
   const [isPinned, setIsPinned] = useState(false);
   const [isArchived, setIsArchived] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const handleInstallPromptConsumed = useCallback(() => setInstallPrompt(null), []);
   const [sharePanelContext, setSharePanelContext] = useState<SharePanelContext | null>(null);
   const [sharePanelIntent, setSharePanelIntent] = useState<"share" | "export">("share");
   const [recordDetailsOpen, setRecordDetailsOpen] = useState(false);
@@ -639,6 +641,7 @@ export function AppShell({ children, careContext, brandHref = "/workspace" }: Ap
             </section>
           ) : children}
         </main>
+        <CaregiverInstallPrompt promptEvent={installPrompt} onPromptConsumed={handleInstallPromptConsumed} />
         {recordDetailsOpen && (
           <div className="solenos-record-details-backdrop">
             <button type="button" className="solenos-record-details-dismiss" aria-hidden="true" tabIndex={-1} onClick={() => setRecordDetailsOpen(false)} />
