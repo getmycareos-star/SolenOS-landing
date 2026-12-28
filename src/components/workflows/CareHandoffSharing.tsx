@@ -80,11 +80,21 @@ type DraftPayload = {
   revision_number?: number;
   source_freshness?: { status: string; stale_source_count?: number; unknown_source_count?: number };
   dependency_reassessment_status?: "review_required" | "no_pending_reassessment" | "not_checked" | string;
-  generation?: { status: string; provider?: string | null; model?: string | null; interpretation_limit?: string | null; sources_considered?: number; sources_available?: number; sections: Array<{ section: string; text: string; summary?: string; supporting_quote?: string; source_ref: string; epistemic_status?: string; record_status?: string; event_at?: string | null; recorded_at?: string | null; stale_warning?: boolean; semantic_entailment_status?: string; source_attribution?: HandoffSourceAttribution | null }> };
+  generation?: {
+    status: string; provider?: string | null; model?: string | null; interpretation_limit?: string | null;
+    sources_considered?: number; sources_available?: number;
+    timeline_buckets?: Array<{ period_key: string; label: string; time_basis: string; record_count: number; source_refs: string[] }>;
+    previous_handoff_comparison?: {
+      status: string; counts?: { added: number; changed: number; unchanged: number; not_returned: number };
+      added_source_refs?: string[]; changed_source_refs?: string[]; unchanged_source_refs?: string[];
+      not_returned_in_current_selection_refs?: string[]; interpretation_limit?: string;
+    };
+    sections: Array<{ section: string; text: string; summary?: string; supporting_quote?: string; source_ref: string; epistemic_status?: string; record_status?: string; event_at?: string | null; recorded_at?: string | null; stale_warning?: boolean; semantic_entailment_status?: string; source_attribution?: HandoffSourceAttribution | null }>;
+  };
   caregiver_notes?: Array<{ text: string; attribution: string }>;
   audience?: "family" | "professional";
   prepared_at: string;
-  window: { days: number; from: string; to: string };
+  window: { days: number; from: string; to: string; mode?: "rolling" | "fixed" };
   sections: Array<{ title: string; items: DraftItem[] }>;
   template_sections?: Array<{ title: string; coverage_status: string; required_fields: string[]; coverage_note: string }>;
   source_statuses: Record<string, { status: string; reason?: string; label?: string; count: number; returned_count?: number; has_more?: boolean; retrieval_complete?: boolean; dependency_review_status?: string; withheld_record_count?: number }>;
@@ -1134,6 +1144,39 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
               ? "Allergy information could not be checked from a connected source. This does not mean there are no allergies."
               : `${readableSection(item.source)}: this information could not be fully checked (${readableStatus(item.status)}).`}
           </p>)}
+        </section>
+      )}
+      {draft?.generation?.timeline_buckets && draft.generation.timeline_buckets.length > 0 && (
+        <details style={{ ...panel, marginTop: 0 }} aria-label="Care timeline for this reporting period">
+          <summary style={{ cursor: "pointer", fontWeight: 650, fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>
+            Care timeline · {draft.window.days} days
+          </summary>
+          <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#667267", lineHeight: 1.45 }}>
+            Timeline groups use event dates only. Where an event date was not recorded, SolenOS keeps it in a separate unknown-time group rather than substituting the date it was saved.
+          </p>
+          {draft.generation.timeline_buckets.map(bucket => (
+            <p key={bucket.period_key} style={{ borderTop: "1px solid #e5ebe4", paddingTop: 7, margin: "7px 0", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
+              <strong>{bucket.label}</strong> · {bucket.record_count} {bucket.record_count === 1 ? "record" : "records"}
+              {bucket.time_basis === "unknown" ? " · event time not recorded" : ""}
+            </p>
+          ))}
+        </details>
+      )}
+      {draft?.generation?.previous_handoff_comparison && (
+        <section style={{ ...panel, marginTop: 0 }} aria-label="Changes since previous handoff">
+          <strong style={{ fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>Compared with the previous handoff</strong>
+          {draft.generation.previous_handoff_comparison.status === "compared" && draft.generation.previous_handoff_comparison.counts ? (
+            <>
+              <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5 }}>
+                {draft.generation.previous_handoff_comparison.counts.added} newly included · {draft.generation.previous_handoff_comparison.counts.changed} changed source records · {draft.generation.previous_handoff_comparison.counts.unchanged} unchanged · {draft.generation.previous_handoff_comparison.counts.not_returned} not returned in this selection.
+              </p>
+              <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#765b2b", lineHeight: 1.45, marginBottom: 0 }}>
+                A record not returned in this reporting period has not necessarily been deleted, resolved or disproven. This is a source comparison, not a clinical trend or outcome assessment.
+              </p>
+            </>
+          ) : (
+            <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", marginBottom: 0 }}>There is no earlier handoff for this caregiver, person, audience and purpose to compare.</p>
+          )}
         </section>
       )}
       {draft && audience === "professional" && (
