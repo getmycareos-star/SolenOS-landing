@@ -6202,6 +6202,72 @@ await record("Claim review with a saved care detail but no source evidence expla
   await context.close();
 });
 
+const encodeTaskContext = (value) => encodeURIComponent(JSON.stringify(value));
+
+{
+  const adaptiveQuick = await createBrowserPage(
+    session,
+    "/workspace/daily-care?task_context=" + encodeTaskContext({ quickUpdateMode: "photo" }),
+    { width: 390, height: 844 },
+  );
+  try {
+    await adaptiveQuick.page.getByRole("heading", { name: "Add a photograph", exact: true }).waitFor({ timeout: 20_000 });
+    assert.deepEqual(adaptiveQuick.pageErrors, [], "restoring the quick-update task must not cause hydration or browser errors");
+  } finally {
+    await adaptiveQuick.context.close();
+  }
+
+  const adaptiveEvidence = await createBrowserPage(
+    session,
+    "/workspace/care-continuity/clarification?task_context=" + encodeTaskContext({ evidenceOriginalsOpen: true }),
+    { width: 390, height: 844 },
+  );
+  try {
+    const originals = adaptiveEvidence.page.locator("details.lcr-question-view__details");
+    await originals.waitFor({ timeout: 20_000 });
+    await adaptiveEvidence.page.waitForFunction(() => document.querySelector("details.lcr-question-view__details")?.open === true, null, { timeout: 20_000 });
+    assert.deepEqual(adaptiveEvidence.pageErrors, [], "restoring the evidence view must not cause hydration or browser errors");
+  } finally {
+    await adaptiveEvidence.context.close();
+  }
+
+  const adaptiveAppointment = await createBrowserPage(
+    session,
+    "/workspace/appointments?task_context=" + encodeTaskContext({ appointmentStage: "during" }),
+    { width: 390, height: 844 },
+  );
+  try {
+    await adaptiveAppointment.page.waitForFunction(
+      () => document.querySelector(".guided-stages button[aria-pressed='true']")?.textContent?.trim() === "During",
+      null,
+      { timeout: 20_000 },
+    );
+    assert.deepEqual(adaptiveAppointment.pageErrors, [], "restoring appointment stage must not cause hydration or browser errors");
+  } finally {
+    await adaptiveAppointment.context.close();
+  }
+
+  const adaptiveHandoff = await createBrowserPage(
+    session,
+    "/workspace/handoffs?task_context=" + encodeTaskContext({
+      handoffPreparePurpose: "hospital_discharge",
+      handoffPrepareAudience: "professional",
+      handoffPrepareWindowDays: "60",
+    }),
+    { width: 390, height: 844 },
+  );
+  try {
+    await adaptiveHandoff.page.waitForFunction(() => {
+      const form = Array.from(document.querySelectorAll("form")).find(item => item.textContent?.includes("Who is this summary for?"));
+      const selects = form ? Array.from(form.querySelectorAll("select")) : [];
+      return selects[0]?.value === "professional" && selects[1]?.value === "hospital_discharge" && selects[2]?.value === "60";
+    }, null, { timeout: 20_000 });
+    assert.deepEqual(adaptiveHandoff.pageErrors, [], "restoring handoff preparation must not cause hydration or browser errors");
+  } finally {
+    await adaptiveHandoff.context.close();
+  }
+}
+
 const responsiveViewports = [
   { name: "small phone", width: 320, height: 568 },
   { name: "compact phone", width: 360, height: 640 },
