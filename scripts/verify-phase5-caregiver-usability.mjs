@@ -69,7 +69,7 @@ for (const [name, source] of [
 requireText(feature.settings, /aria-busy=\{!entryReady\}/, "Settings must expose initial preference loading to assistive technology");
 
 requireText(browserJourneys, /00b seven feature introductions lead to their real primary workflows on mobile/, "Phase 5 must be exercised in a real mobile browser journey");
-requireText(browserJourneys, /details\.feature-introduction-help[\s\S]*?helpSummary\.click\(\)/, "Browser acceptance must open contextual help on every feature route");
+requireText(browserJourneys, /details\.feature-introduction-help[\s\S]*?helpSummary\.focus\(\)[\s\S]*?page\.keyboard\.press\("Enter"\)/, "Browser acceptance must open contextual help on every feature route");
 requireText(browserJourneys, /api\/v1\/care-continuity\/situation-understanding/, "Open Loops failure acceptance must fail both the follow-up list and its assessment source");
 requireText(browserJourneys, /dataset\.solenosTheme = "dark"/, "Feature journeys must be checked in dark theme");
 requireText(browserJourneys, /setProperty\("--solenos-text-scale", "1\.25"\)/, "Feature journeys must be checked with enlarged text");
