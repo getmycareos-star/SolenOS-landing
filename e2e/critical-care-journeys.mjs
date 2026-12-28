@@ -6244,6 +6244,18 @@ const assertTaskHydrationClean = (result, label) => {
     await unsavedQuick.page.getByRole("link", { name: "Prepare for an appointment", exact: true }).click();
     await acceptWarning;
     await unsavedQuick.page.waitForURL(/\/workspace\/appointments(?:$|\?)/, { timeout: 20_000 });
+    await unsavedQuick.page.goBack();
+    await unsavedQuick.page.waitForURL(/\/workspace\/daily-care(?:$|\?)/, { timeout: 20_000 });
+    const browserBackText = "Browser-back guard check " + randomUUID();
+    await unsavedQuick.page.locator("textarea").first().fill(browserBackText);
+    const cancelBrowserForward = unsavedQuick.page.waitForEvent("dialog").then(async dialog => {
+      assert.match(dialog.message(), /unsaved changes in this task/i);
+      await dialog.dismiss();
+    });
+    await unsavedQuick.page.goForward();
+    await cancelBrowserForward;
+    await unsavedQuick.page.waitForFunction(() => location.pathname === "/workspace/daily-care", null, { timeout: 20_000 });
+    assert.equal(await unsavedQuick.page.locator("textarea").first().inputValue(), browserBackText, "cancelling browser-forward navigation preserves the unsaved care update");
     assert.deepEqual(unsavedQuick.pageErrors, [], "task switching with an unsaved-change warning must not throw browser errors");
   } finally {
     await unsavedQuick.context.close();
