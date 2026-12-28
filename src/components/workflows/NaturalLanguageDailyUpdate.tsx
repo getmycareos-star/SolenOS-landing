@@ -749,7 +749,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
             <CaptureAnalysisReview
               analysisId={reviewAnalysisId}
               onClose={() => setReviewAnalysisId(null)}
-              onReviewed={() => window.dispatchEvent(new Event("careRecordUpdated"))}
+              onReviewed={() => { window.dispatchEvent(new Event("careRecordUpdated")); window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "quick-update" } })); }}
             />
           </div>
         </div>

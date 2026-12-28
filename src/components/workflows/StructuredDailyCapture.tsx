@@ -1690,7 +1690,7 @@ export default function StructuredDailyCapture({ mode = "all" }: { mode?: DailyC
                   analysisId={qwenAnalysis.analysisId}
                   sourceAttributionOnly
                   onClose={() => setSourceAttributionReviewOpen(false)}
-                  onReviewed={() => window.dispatchEvent(new Event("careRecordUpdated"))}
+                  onReviewed={() => { window.dispatchEvent(new Event("careRecordUpdated")); window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "quick-update" } })); }}
                 />
               ) : null}
             </div>
