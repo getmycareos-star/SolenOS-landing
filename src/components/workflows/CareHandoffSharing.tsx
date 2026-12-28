@@ -12,6 +12,7 @@ import { ContextualHelp } from "@/components/ui/ContextualHelp";
 import { readTaskAdaptiveContext, updateTaskAdaptiveContext } from "@/lib/task-adaptive/context";
 
 type HandoffDraftPurpose = "family_transition" | "return_to_care" | "professional_appointment" | "hospital_discharge" | "period_summary";
+type HandoffWindowDays = "7" | "14" | "30" | "60" | "90";
 
 type DraftItem = {
   source_type: string;
@@ -441,7 +442,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
   const [showHistory, setShowHistory] = useState(false);
   const [preparePurpose, setPreparePurpose] = useState<HandoffDraftPurpose>("family_transition");
   const [prepareAudience, setPrepareAudience] = useState<"family" | "professional">("family");
-  const [prepareWindowDays, setPrepareWindowDays] = useState("30");
+  const [prepareWindowDays, setPrepareWindowDays] = useState<HandoffWindowDays>("30");
   const [appointmentOptions, setAppointmentOptions] = useState<AppointmentOption[]>([]);
   const [prepareAppointmentId, setPrepareAppointmentId] = useState("");
   const [taskContextRestored, setTaskContextRestored] = useState(false);
@@ -1049,7 +1050,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
           <label style={{ display: "grid", gap: 5, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
             How much care history should be included?
             <select value={prepareWindowDays} onChange={event => {
-              setPrepareWindowDays(event.target.value);
+              setPrepareWindowDays(event.target.value as HandoffWindowDays);
               prepareRequestId.current = null;
               setPrepareError("");
             }} style={field} disabled={preparing}>
