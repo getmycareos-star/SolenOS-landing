@@ -2,7 +2,7 @@
   "name": "SolenOS",
   "short_name": "SolenOS",
   "description": "The care journey, remembered.",
-  "start_url": "/?enter=1",
+  "start_url": "/workspace?enter=1",
   "display": "standalone",
   "background_color": "#F8F6F2",
   "theme_color": "#3D4543",
