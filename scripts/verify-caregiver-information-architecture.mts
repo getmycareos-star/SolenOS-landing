@@ -30,6 +30,7 @@ const history = read("src/app/workspace/timeline/page.tsx");
 const appointments = read("src/app/workspace/appointments/page.tsx");
 const reminders = read("src/app/workspace/reminders/page.tsx");
 const handoffs = read("src/app/workspace/handoffs/page.tsx");
+const featureIntroduction = read("src/components/ui/FeatureIntroduction.tsx");
 const needsAttention = read("src/app/workspace/open-loops/page.tsx");
 const companion = read("src/components/workflows/AICompanion.tsx");
 const notifications = read("src/app/workspace/notifications/page.tsx");
@@ -175,14 +176,14 @@ for (const [source, expected, label] of [
   [home, "<h1>Today</h1>", "Today"],
   [addUpdate, "<h1>Add an update</h1>", "Add an update"],
   [careInformation, "<h1>Living Care Record</h1>", "Living Care Record"],
-  [appointments, "<h1>Appointments</h1>", "Appointments"],
-  [reminders, "<h1>Reminders</h1>", "Reminders"],
+  [appointments, 'title="Appointments"', "Appointments"],
+  [reminders, 'title="Reminders"', "Reminders"],
   [handoffs, 'title="Handoffs"', "Handoffs"],
-  [needsAttention, "<h1>Follow-ups</h1>", "Follow-ups"],
+  [needsAttention, 'title="Things that still need attention"', "Follow-ups"],
   [companion, '<h1 className="companion-page-title">Care Assistant</h1>', "Care Assistant"],
   [more, "<h1>More</h1>", "More"],
 ] as const) {
-  assert.ok(source.includes(expected), `${label} page title matches its navigation label`);
+  assert.ok(source.includes(expected), `${label} page heading matches its caregiver-facing route purpose`);
 }
 assert.ok(careInformation.includes('<CareInformationQuestionNav activeId="current-understanding" />') && questionNav.includes("PRIMARY_CARE_INFORMATION_NAVIGATION.map"), "Care information presents the five caregiver questions through one shared navigation component");
 assert.ok(careInformation.includes('CARE_INFORMATION_NAVIGATION.filter((item) => ["documents", "appointments", "reminders", "care-sharing"].includes(item.id))'), "specific care tools remain available separately without competing with the five primary questions");
@@ -197,6 +198,10 @@ assert.ok(home.includes('viewMode="today"'), "Today uses the concise current-car
 assert.ok(appointments.includes('addEventListener("personIdChanged", resetAppointmentWorkspace)') && appointments.includes("<AppointmentWorkspace key={scopeEpoch}"), "appointment drafts and in-flight workspace state are discarded when the active care recipient changes");
 assert.ok(careInformation.includes("<LCRCurrentUnderstanding />"), "Care information retains the complete care-record view");
 assert.ok(handoffs.includes('titleId="care-handoffs-title"'), "Handoffs exposes the stable heading ID through the shared feature introduction");
+assert.ok(featureIntroduction.includes("<h1 id={titleId}>{title}</h1>"), "the shared feature introduction renders its supplied title as the page heading");
+for (const [source, label] of [[appointments, "Appointments"], [reminders, "Reminders"], [handoffs, "Handoffs"], [needsAttention, "Follow-ups"]] as const) {
+  assert.ok(source.includes("<FeatureIntroduction"), `${label} uses the shared feature heading and primary action`);
+}
 assert.ok(documents.includes("<h1>Documents</h1>") || documents.includes(">Documents<"), "Documents remains a directly reachable workspace page");
 assert.ok(history.includes("Care history"), "the history route retains its distinct historical responsibility");
 assert.ok(history.includes('import { RecordState }') && history.includes('kind="loading"') && history.includes('kind="error"') && history.includes('kind={events.length > 0'), "Care history uses the shared loading, error and empty-state component instead of parallel page-specific messages");
