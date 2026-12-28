@@ -88,7 +88,7 @@ assert.doesNotMatch(careContinuity, /situation\.openQuestions\.map/, "care quest
 assert.doesNotMatch(careContinuity, /Winner selected: no|Supporting information:/, "raw conflict evidence counts and audit flags are not shown in the default timeline");
 assert.doesNotMatch(careContinuity, /PersistedCareOrientation|ChangeIntelligencePanel/, "duplicate overview and standalone observation-coverage editor are not mounted on Care Continuity");
 
-assert.match(currentUnderstanding, /Reported by \{item\.reported_by_caregiver_id/, "the LCR labels the original reporter separately from the caregiver who saved the record");
+assert.match(currentUnderstanding, /Reported by: \{item\.reported_by_caregiver_id/, "the LCR labels the original reporter separately from the caregiver who saved the record");
 assert.match(currentUnderstanding, /First noticed by: \{observation\.observer_caregiver_id/, "extracted observations identify the original observer or reporter without calling them the uploader");
 assert.match(currentUnderstanding, /Saved by: \{item\.recorded_by_caregiver_id/, "the LCR separately identifies the authenticated recorder");
 assert.match(currentUnderstanding, /First noticed by: \\{item\\.observer_caregiver_id/, "the LCR preserves the observer separately from the reporter and recorder");
