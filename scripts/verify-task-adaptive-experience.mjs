@@ -101,6 +101,7 @@ assert.match(read("src/components/workflows/QuickDailyCheckIn.tsx"), /detail: \{
 const e2e = read("e2e/critical-care-journeys.mjs");
 assert.match(e2e, /encodeTaskContext/);
 assert.match(e2e, /Task-switch guard check/);
+assert.match(e2e, /optional reporter metadata stays out of the initial quick-capture view/);
 assert.match(e2e, /waitForEvent\("dialog"\)/);
 assert.match(e2e, /cancelling task navigation preserves the unsaved text/);
 assert.match(e2e, /quickUpdateMode: "photo"/);
