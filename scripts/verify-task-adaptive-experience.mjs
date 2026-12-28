@@ -28,6 +28,9 @@ assert.match(handoff, /<summary>Care team and responsibilities<\/summary>\s*<Car
 const globalStyles = read("src/app/globals.css");
 assert.match(globalStyles, /\.task-secondary-disclosure > summary:focus-visible/);
 assert.match(globalStyles, /min-height: 48px/);
+assert.match(globalStyles, /background: var\(--theme-panel-bg/);
+assert.match(globalStyles, /color: var\(--theme-panel-fg/);
+assert.match(globalStyles, /outline: 3px solid var\(--theme-action-border/);
 assert.match(component, /aria-current=\{isCurrent \? "page" : undefined\}/);
 assert.match(component, /Choose what you need right now/);
 assert.doesNotMatch(component, /localStorage|sessionStorage|lastSeen|lastActive|idleTime|useCaregiverAdaptationPolicy|useAdaptationPolicy/i,

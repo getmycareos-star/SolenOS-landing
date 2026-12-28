@@ -5399,7 +5399,7 @@ input[type="file"] { width: 100%; white-space: normal; }
 .settings-section-nav a:hover, .settings-section-nav a:focus-visible { background: #e4eee5; outline: 2px solid #7e9c84; outline-offset: 1px; }
 .settings-page-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; max-width: 58rem; margin-inline: auto; }
 .settings-accordion { gap: .65rem; }
-.settings-section-disclosure { overflow: clip; border: 1px solid var(--border, #dce5dc); border-radius: 14px; background: var(--card, #fff); }
+.settings-section-disclosure { overflow: hidden; border: 1px solid var(--border, #dce5dc); border-radius: 14px; background: var(--card, #fff); }
 .settings-section-summary { display: flex; align-items: center; gap: .8rem; min-height: 76px; padding: .85rem 1rem; cursor: pointer; list-style: none; }
 .settings-section-summary::-webkit-details-marker { display: none; }
 .settings-section-summary:focus-visible { outline: 3px solid #7e9c84; outline-offset: -3px; border-radius: 12px; }
@@ -6481,8 +6481,8 @@ html:not([data-solenos-theme="dark"]) [role="button"][style*="var(--trust)"]:hov
   margin: 10px 0 14px;
   border: 1px solid var(--theme-panel-border, #e1e9e1);
   border-radius: 12px;
-  background: var(--theme-panel, #fff);
-  color: var(--theme-text, #344d39);
+  background: var(--theme-panel-bg, #fff);
+  color: var(--theme-panel-fg, #344d39);
   overflow: clip;
 }
 .task-secondary-disclosure > summary {
@@ -6506,7 +6506,7 @@ html:not([data-solenos-theme="dark"]) [role="button"][style*="var(--trust)"]:hov
   padding: 12px;
 }
 .task-secondary-disclosure > summary:focus-visible {
-  outline: 3px solid var(--theme-focus, #648d70);
+  outline: 3px solid var(--theme-action-border, #648d70);
   outline-offset: -3px;
 }
 @media (prefers-reduced-motion: reduce) {
