@@ -27,7 +27,11 @@ const seedEventResponse = await fetch(new URL("/api/v1/daily/log", backend), {
     source: "workspace_first_screen_performance_ci",
   }),
 });
-assert.ok([200, 201].includes(seedEventResponse.status), "the returning-caregiver fixture must persist before timing begins");
+const seedEventBody = await seedEventResponse.text();
+assert.ok(
+  [200, 201].includes(seedEventResponse.status),
+  `the returning-caregiver fixture must persist before timing begins (status=${seedEventResponse.status} body=${seedEventBody})`,
+);
 
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({
