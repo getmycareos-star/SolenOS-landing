@@ -262,6 +262,15 @@ await record("00b seven feature introductions lead to their real primary workflo
     try {
       await page.getByRole("heading", { name: journey.heading, exact: true })
         .first().waitFor({ state: "visible", timeout: 30_000 });
+      const contextualHelp = page.locator("details.feature-introduction-help");
+      await contextualHelp.waitFor({ state: "visible", timeout: 15_000 });
+      const helpSummary = contextualHelp.locator("summary");
+      await helpSummary.click();
+      await page.waitForFunction(() => {
+        const details = document.querySelector("details.feature-introduction-help");
+        return details instanceof HTMLDetailsElement && details.open
+          && Boolean(details.querySelector(".contextual-help-content")?.textContent?.trim());
+      }, null, { timeout: 5_000 });
       const action = page.getByRole("link", { name: journey.action, exact: true });
       await action.waitFor({ state: "visible", timeout: 15_000 });
       assert.equal(await action.getAttribute("href"), "#" + journey.target,
