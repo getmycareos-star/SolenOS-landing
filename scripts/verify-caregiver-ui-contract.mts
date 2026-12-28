@@ -37,6 +37,7 @@ const assistPanel = fs.readFileSync(path.join(root, "src/components/qwen/QwenAss
 const qwenPanel = fs.readFileSync(path.join(root, "src/components/qwen/QwenAssistPanel.tsx"), "utf8");
 const workspaceComposer = fs.readFileSync(path.join(root, "src/components/mvp-workspace/CognitiveWorkspace.tsx"), "utf8");
 const lcrCurrentUnderstanding = fs.readFileSync(path.join(root, "src/components/mvp-workspace/LCRCurrentUnderstanding.tsx"), "utf8");
+const queuedCareWrite = fs.readFileSync(path.join(root, "src/lib/offline-sync/send-queued-care-write.ts"), "utf8");
 
 // Errors must be event-driven, dismissible through correction/reset, and not stale.
 assert.match(companion, /\{requestError && \(messages\.length > 0 \|\| pendingTurnId\.current !== null\) && <div className="companion-error" role="alert"/, "a retryable message error must only appear after a conversation message or pending turn exists");
@@ -285,6 +286,7 @@ assert.ok(dailyCapture.includes("jobId: typeof data?.qwen_job_id === 'string' ? 
 assert.ok(naturalDailyUpdate.includes('sendQueuedCareWrite("/daily-care/entries"'), "natural-language updates must use the existing persisted Daily Care endpoint");
 assert.ok(naturalDailyUpdate.includes("notes: report"), "the exact caregiver wording must be submitted as the source report");
 assert.ok(naturalDailyUpdate.includes("response.success !== true"), "the UI must require a backend save receipt before showing success");
+assert.match(queuedCareWrite, /!Array\.isArray\(response\.evidence_ids\)[\s\S]*?response\.evidence_ids\.length === 0/, "offline Daily Care writes must require persisted source evidence before the queue marks them delivered");
 assert.ok(naturalDailyUpdate.includes("No extracted details have been treated as confirmed or added to your Care Record."), "failed extraction must be exposed without implying interpretation succeeded");
 assert.ok(naturalDailyUpdate.includes("Your report suggests a medication may have changed"), "possible medication changes must be surfaced as unconfirmed");
 assert.ok(naturalDailyUpdate.includes("execution_status?.assessment"), "the caregiver must be told when extraction assessment fails after the source is saved");
