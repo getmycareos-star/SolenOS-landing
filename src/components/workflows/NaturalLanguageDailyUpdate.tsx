@@ -620,7 +620,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
         disabled={saving || pendingLocal}
         style={{ width: "100%", minHeight: 104, padding: 12, border: "1px solid var(--theme-panel-border)", borderRadius: 10, background: "var(--theme-field-bg)", color: "var(--theme-field-fg)", font: "inherit", resize: "vertical" }} />
       <details className="natural-daily-update-reporter-details">
-        <summary>Add who first noticed or reported this (optional)</summary>
+        <summary style={{ cursor: "pointer", fontWeight: 600 }}>Add who first noticed or reported this (optional)</summary>
         <div style={{ display: "grid", gap: 6, paddingTop: 8 }}>
           <label htmlFor="natural-daily-update-reporter" style={{ fontWeight: 650 }}>Who originally noticed or reported this?</label>
           <select id="natural-daily-update-reporter" value={reporterKind} onChange={(event) => { setReporterKind(event.target.value as typeof reporterKind); setReporterLabel(""); setRequestKey(null); }} disabled={saving || pendingLocal}
