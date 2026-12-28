@@ -6216,6 +6216,11 @@ const assertTaskHydrationClean = (result, label) => {
     { width: 390, height: 844 },
   );
   try {
+    const reporterDetails = unsavedQuick.page.locator("details.natural-daily-update-reporter-details");
+    await reporterDetails.waitFor({ state: "visible", timeout: 20_000 });
+    assert.equal(await reporterDetails.evaluate(element => element.open), false, "optional reporter metadata stays out of the initial quick-capture view");
+    await reporterDetails.locator("summary").click();
+    await unsavedQuick.page.getByLabel("Who originally noticed or reported this?").waitFor({ state: "visible" });
     const updateField = unsavedQuick.page.locator("textarea").first();
     await updateField.waitFor({ state: "visible", timeout: 20_000 });
     const unsavedText = "Task-switch guard check " + randomUUID();
