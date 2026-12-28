@@ -85,7 +85,7 @@ type DraftPayload = {
     sources_considered?: number; sources_available?: number;
     timeline_buckets?: Array<{ period_key: string; label: string; time_basis: string; record_count: number; source_refs: string[] }>;
     previous_handoff_comparison?: {
-      status: string; counts?: { added: number; changed: number; unchanged: number; not_returned: number };
+      status: string; counts?: { added: number; changed: number; unchanged: number; unverified?: number; not_returned: number };
       added_source_refs?: string[]; changed_source_refs?: string[]; unchanged_source_refs?: string[];
       not_returned_in_current_selection_refs?: string[]; interpretation_limit?: string;
     };
@@ -1168,7 +1168,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
           {draft.generation.previous_handoff_comparison.status === "compared" && draft.generation.previous_handoff_comparison.counts ? (
             <>
               <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5 }}>
-                {draft.generation.previous_handoff_comparison.counts.added} newly included · {draft.generation.previous_handoff_comparison.counts.changed} changed source records · {draft.generation.previous_handoff_comparison.counts.unchanged} unchanged · {draft.generation.previous_handoff_comparison.counts.not_returned} not returned in this selection.
+                {draft.generation.previous_handoff_comparison.counts.added} newly included · {draft.generation.previous_handoff_comparison.counts.changed} changed source records · {draft.generation.previous_handoff_comparison.counts.unchanged} unchanged · {draft.generation.previous_handoff_comparison.counts.not_returned} not returned in this selection{draft.generation.previous_handoff_comparison.counts.unverified ? " · " + draft.generation.previous_handoff_comparison.counts.unverified + " could not be compared" : ""}.
               </p>
               <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#765b2b", lineHeight: 1.45, marginBottom: 0 }}>
                 A record not returned in this reporting period has not necessarily been deleted, resolved or disproven. This is a source comparison, not a clinical trend or outcome assessment.
