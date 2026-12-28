@@ -52,6 +52,7 @@ export default function HandoffsPage() {
     <section className="mobile-screen workspace-handoffs-page" aria-label="Care handoffs">
       <FeatureIntroduction
         title="Handoffs"
+        titleId="care-handoffs-title"
         purpose="Help another caregiver understand what has happened and what still needs attention."
         actionLabel="Prepare a care summary"
         actionHref="#prepare-handoff-heading"
