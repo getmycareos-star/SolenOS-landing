@@ -207,3 +207,18 @@ assert.ok(component.includes("temporarily left out of this visit summary until t
 
 assert.ok(upcomingAppointmentSummary.includes('brief?.appointment_context_status?.dependency_review_required === true'), 'the home appointment summary must treat correction-withheld appointments as incomplete');
 assert.ok(upcomingAppointmentSummary.includes('Appointment details are temporarily withheld while a care-record correction is reviewed.'), 'the home summary must distinguish a correction review from a failed source check');
+
+
+const appointmentRequestPanel = readFileSync('src/components/workflows/AppointmentRequestPanel.tsx', 'utf8')
+assert.ok(appointmentsPage.includes('AppointmentRequestPanel'), 'the appointment request flow must be reachable from the appointments route')
+assert.ok(appointmentRequestPanel.includes("postJSON('/appointment-proposals/generate'"), 'appointment requests must use the server-governed proposal endpoint')
+assert.ok(appointmentRequestPanel.includes('provider_resolution.candidates'), 'provider selection must use only candidates returned from the care recipient scoped server context')
+assert.ok(appointmentRequestPanel.includes('booking_channel') && appointmentRequestPanel.includes('availability'), 'the UI must preserve unknown booking channel and availability rather than claiming external confirmation')
+assert.ok(appointmentRequestPanel.includes("parsed.protocol === 'https:' || parsed.protocol === 'http:'"), 'external booking links must reject non-web protocols')
+assert.ok(appointmentRequestPanel.includes("if (!confirmedByProvider)"), 'an appointment cannot be persisted until the caregiver reports provider confirmation')
+assert.ok(appointmentRequestPanel.includes("postJSON('/appointments'"), 'provider-confirmed appointments must use the existing governed appointment persistence route')
+assert.ok(appointmentRequestPanel.includes("status: appointmentDate ? 'scheduled' : 'date_unknown'"), 'a confirmed appointment without a known date must preserve date uncertainty')
+assert.ok(appointmentRequestPanel.includes('SolenOS did not book the appointment'), 'the caregiver UI must not imply that opening a provider contact completed a booking')
+assert.ok(!appointmentRequestPanel.includes('provider directory') && !appointmentRequestPanel.includes('insurance verification'), 'the MVP must not introduce provider discovery or insurance integration scope')
+
+console.log('PASS: caregiver-led appointment proposal, saved-provider selection, manual provider contact and explicit confirmation boundary')
