@@ -1018,6 +1018,16 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
         expires_at: expiresAt,
       }, { "X-Request-ID": requestId }) as { id: string };
       if (!created?.id) throw new Error("SolenOS could not confirm that the summary was shared.");
+      // The server has now marked the approved draft as shared. Refresh
+      // that authoritative lifecycle state instead of leaving the preview
+      // showing the earlier "Approved to share" state.
+      try {
+        const sharedDraft = await getJSON("/handoff-drafts/" + encodeURIComponent(draft.draft_id)) as DraftPayload;
+        onResumeDraft?.(sharedDraft);
+      } catch {
+        // The share itself is already confirmed; a failed draft refresh must
+        // not turn a successful share into a reported failure.
+      }
       window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "handoff" } }));
       setNotice("Your summary was shared with the selected caregivers. SolenOS checked the saved care information; sharing did not change your Care Record. Access ends " + formatDate(expiresAt) + ".");
       setReviewConfirmed(false);
