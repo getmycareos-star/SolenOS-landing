@@ -10,6 +10,7 @@ type ProviderCandidate = {
   facility_name?: string | null
   location?: string | null
   timezone?: string | null
+  prior_appointment_title?: string | null
   specialties?: string[]
   source_kind: string
 }
@@ -228,6 +229,7 @@ export default function AppointmentRequestPanel() {
                     <strong>{candidate.provider_name || candidate.facility_name || 'Saved provider'}</strong>
                     {candidate.provider_name && candidate.facility_name && <small>{candidate.facility_name}</small>}
                     {candidate.location && <small>{candidate.location}</small>}
+                    {candidate.prior_appointment_title && <small>Previously recorded: {candidate.prior_appointment_title}</small>}
                     {candidate.specialties?.length ? <small>{candidate.specialties.join(', ')}</small> : null}
                   </span>
                 </label>
