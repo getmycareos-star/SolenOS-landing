@@ -70,21 +70,13 @@ export default function AppointmentRequestPanel() {
       const suggestedProvider = result.proposal.provider_name || ''
       setProviderName(suggestedProvider)
       setProviderLocation(result.proposal.location || '')
-      if (result.provider_resolution.candidates.length === 1) {
-        const only = result.provider_resolution.candidates[0]
-        setSelectedSourceId(only.source_id)
-        setProviderName(only.provider_name || '')
-        setFacilityName(only.facility_name || '')
-        setProviderLocation(only.location || '')
-      } else {
-        const selectedId = result.provider_resolution.selected_candidate_source_id || ''
-        setSelectedSourceId(selectedId)
-        const selected = result.provider_resolution.candidates.find(item => item.source_id === selectedId)
-        if (selected) {
-          setProviderName(selected.provider_name || '')
-          setFacilityName(selected.facility_name || '')
-          setProviderLocation(selected.location || '')
-        }
+      const selectedId = result.provider_resolution.selected_candidate_source_id || ''
+      setSelectedSourceId(selectedId)
+      const selected = result.provider_resolution.candidates.find(item => item.source_id === selectedId)
+      if (selected) {
+        setProviderName(selected.provider_name || '')
+        setFacilityName(selected.facility_name || '')
+        setProviderLocation(selected.location || '')
       }
       setMessage(result.provider_resolution.candidates.length
         ? 'I found provider information already saved in this care record. Choose the right provider before continuing.'
