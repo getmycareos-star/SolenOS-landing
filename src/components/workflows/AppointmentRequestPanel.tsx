@@ -165,7 +165,6 @@ export default function AppointmentRequestPanel() {
         preparation_notes: generated?.proposal.purpose || requestText.trim(),
       }
       if (providerLocation.trim()) body.location_provenance = 'caregiver_selected_or_confirmed_provider'
-      if (appointmentTimezone.trim()) body.scheduled_at_timezone = appointmentTimezone.trim()
       if (appointmentDate && appointmentTime) {
         body.scheduled_at_local = appointmentDate + 'T' + appointmentTime + ':00'
         body.scheduled_at_timezone = appointmentTimezone.trim()
