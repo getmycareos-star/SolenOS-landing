@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import AppointmentWorkspace from "@/components/workflows/AppointmentWorkspace";
+import AppointmentRequestPanel from "@/components/workflows/AppointmentRequestPanel";
 import CareResponsibilitiesPanel from "@/components/workflows/CareResponsibilitiesPanel";
 import { recordProductUsageEvent } from "@/api/client";
 import { FeatureIntroduction } from "@/components/ui/FeatureIntroduction";
@@ -31,6 +32,7 @@ export default function AppointmentsPage() {
         <summary>Care team and responsibilities</summary>
         <CareResponsibilitiesPanel />
       </details>
+      <AppointmentRequestPanel key={scopeEpoch} />
       <div id="appointment-workspace" tabIndex={-1}><AppointmentWorkspace key={scopeEpoch} /></div>
     </section>
   );
