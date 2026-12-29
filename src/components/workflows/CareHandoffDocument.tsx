@@ -117,6 +117,14 @@ function dateLabel(value?: string | null): string {
   return Number.isNaN(date.getTime()) ? "Date not recorded" : date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
+function dateTimeLabel(value?: string | null): string {
+  if (!value) return "Date and time not recorded";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Date and time not recorded"
+    : date.toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+
 function purposeLabel(value: string): string {
   if (value === "family_transition" || value === "return_to_care") return "Taking over care";
   if (value === "professional_appointment") return "Appointment briefing";
@@ -191,15 +199,16 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
       <section aria-label="Handoff details" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(155px, 1fr))", gap: 14, padding: "17px 0", borderBottom: "1px solid #e4ebe4" }}>
         <div><div style={{ color: "#6b786c", fontSize: 11, marginBottom: 4 }}>Prepared for</div><div style={{ fontSize: 13, fontWeight: 650, lineHeight: 1.4 }}>{preparedFor}</div></div>
         <div><div style={{ color: "#6b786c", fontSize: 11, marginBottom: 4 }}>Care recipient</div><div style={{ fontSize: 13, fontWeight: 650 }}>{safeText(draft.person_name) ?? "Name not available in this summary"}</div></div>
+        <div><div style={{ color: "#6b786c", fontSize: 11, marginBottom: 4 }}>Recipient type</div><div style={{ fontSize: 13, fontWeight: 650 }}>{audience === "family" ? "Family caregiver" : "Healthcare professional"}</div></div>
         <div><div style={{ color: "#6b786c", fontSize: 11, marginBottom: 4 }}>Period covered</div><div style={{ fontSize: 13, fontWeight: 650 }}>{dateLabel(draft.window.from)} – {dateLabel(draft.window.to)} ({draft.window.days} days)</div></div>
-        <div><div style={{ color: "#6b786c", fontSize: 11, marginBottom: 4 }}>Prepared on</div><div style={{ fontSize: 13, fontWeight: 650 }}>{dateLabel(draft.prepared_at)}</div></div>
+        <div><div style={{ color: "#6b786c", fontSize: 11, marginBottom: 4 }}>Prepared on</div><div style={{ fontSize: 13, fontWeight: 650 }}>{dateTimeLabel(draft.prepared_at)}</div></div>
         <div><div style={{ color: "#6b786c", fontSize: 11, marginBottom: 4 }}>Reason</div><div style={{ fontSize: 13, fontWeight: 650 }}>{purposeLabel(draft.purpose)}</div></div>
       </section>
 
       {draft.selected_appointment && (
         <section style={{ padding: "14px 0", borderBottom: "1px solid #e4ebe4" }}>
           <h3 style={{ margin: "0 0 5px", fontSize: 14 }}>Appointment details</h3>
-          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5 }}>{safeText(draft.selected_appointment.title) ?? "Saved appointment"} · {dateLabel(draft.selected_appointment.scheduled_at)}{draft.selected_appointment.provider ? " · " + (safeText(draft.selected_appointment.provider) ?? "Provider recorded") : ""}</p>
+          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5 }}>{safeText(draft.selected_appointment.title) ?? "Saved appointment"} · {dateTimeLabel(draft.selected_appointment.scheduled_at)}{draft.selected_appointment.provider ? " · " + (safeText(draft.selected_appointment.provider) ?? "Provider recorded") : ""}</p>
         </section>
       )}
 
