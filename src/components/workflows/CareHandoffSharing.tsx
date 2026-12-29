@@ -1352,7 +1352,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
       )}
       {draft && audience && (
         <CareHandoffDocument
-          draft={confirmedSharedDraftId === draft.draft_id ? { ...draft, review_status: "shared" } : draft}
+          draft={confirmedSharedDraftId === draft.draft_id && draft.review_status !== "revoked" ? { ...draft, review_status: "shared" } : draft}
           audience={audience}
           sections={audience === "family" ? editedSections : undefined}
           professionalRecipientLabel={audience === "professional" ? draft.selected_appointment?.provider ?? null : null}
