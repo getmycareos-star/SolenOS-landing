@@ -218,6 +218,9 @@ assert.ok(appointmentRequestPanel.includes("parsed.protocol === 'https:' || pars
 assert.ok(appointmentRequestPanel.includes("if (!confirmedByProvider)"), 'an appointment cannot be persisted until the caregiver reports provider confirmation')
 assert.ok(appointmentRequestPanel.includes("postJSON('/appointments'"), 'provider-confirmed appointments must use the existing governed appointment persistence route')
 assert.ok(appointmentRequestPanel.includes("status: appointmentDate ? 'scheduled' : 'date_unknown'"), 'a confirmed appointment without a known date must preserve date uncertainty')
+assert.ok(appointmentRequestPanel.includes("body.scheduled_at_local = appointmentDate + 'T' + appointmentTime + ':00'"), 'exact appointment times must be sent as local wall times for server-side DST validation')
+assert.ok(appointmentRequestPanel.includes('scheduled_at_timezone = appointmentTimezone.trim()'), 'exact appointment times must carry an explicit IANA time zone')
+assert.ok(appointmentRequestPanel.includes('appointmentTime && !appointmentTimezone.trim()'), 'an exact appointment time cannot be saved without its time zone')
 assert.ok(appointmentRequestPanel.includes('SolenOS did not book the appointment'), 'the caregiver UI must not imply that opening a provider contact completed a booking')
 assert.ok(!appointmentRequestPanel.includes('provider directory') && !appointmentRequestPanel.includes('insurance verification'), 'the MVP must not introduce provider discovery or insurance integration scope')
 
