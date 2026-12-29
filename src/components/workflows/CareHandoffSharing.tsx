@@ -394,24 +394,6 @@ function buildShareText(draft: DraftPayload, audience: "family" | "professional"
     ...(draft.template_sections ?? []).filter(item => /medication/i.test(item.title)).map(item => caregiverSafeGeneratedText(item.coverage_note) || "Some medicine details could not be checked."),
     "",
   ];
-  const plainSummary = draft.generation?.plain_language_summary;
-  if (plainSummary?.status === "ready_for_caregiver_review" && plainSummary.overview) {
-    lines.push(
-      "\n## Short overview — check before sharing",
-      caregiverSafeGeneratedText(plainSummary.overview) ?? "The short overview could not be displayed.",
-    );
-    for (const point of plainSummary.key_points ?? []) {
-      const labels = [...new Set((point.source_refs ?? [])
-        .map(ref => draft.generation?.sections.find(item => item.source_ref === ref)?.section)
-        .filter((value): value is string => Boolean(value))
-        .map(readableSection))];
-      const wording = caregiverSafeGeneratedText(point.text);
-      if (wording) lines.push("- " + wording + (labels.length ? " (Based on: " + labels.join(", ") + ")" : ""));
-    }
-    lines.push("Check this overview against the original entries below before sharing.", "");
-  } else if (plainSummary?.reason) {
-    lines.push(caregiverSafeGeneratedText(plainSummary.reason) ?? "The original care entries are shown below.", "");
-  }
   let truncated = false;
   const includedSourceKeys = new Set(scopes.flatMap(scope => [...sourceKeysForScope(scope)]));
   const sourceTypes = new Map<string, string>();
@@ -422,6 +404,32 @@ function buildShareText(draft: DraftPayload, audience: "family" | "professional"
     sourceDetails.set(ref, source.details ?? {});
   }
   const generated = generationSections;
+  const selectedSourceRefs = new Set(generated
+    .filter(item => scopes.includes(scopeForSourceType(sourceTypes.get(item.source_ref) ?? "care_fact")))
+    .map(item => item.source_ref));
+  const plainSummary = draft.generation?.plain_language_summary;
+  const overviewRefs = plainSummary?.overview_source_refs ?? [];
+  const overviewInScope = overviewRefs.length > 0 && overviewRefs.every(ref => selectedSourceRefs.has(ref));
+  if (plainSummary?.status === "ready_for_caregiver_review" && plainSummary.overview && overviewInScope) {
+    lines.push(
+      "\n## Short overview — check before sharing",
+      caregiverSafeGeneratedText(plainSummary.overview) ?? "The short overview could not be displayed.",
+    );
+    for (const point of plainSummary.key_points ?? []) {
+      if (!point.source_refs?.length || !point.source_refs.every(ref => selectedSourceRefs.has(ref))) continue;
+      const labels = [...new Set(point.source_refs
+        .map(ref => draft.generation?.sections.find(item => item.source_ref === ref)?.section)
+        .filter((value): value is string => Boolean(value))
+        .map(readableSection))];
+      const wording = caregiverSafeGeneratedText(point.text);
+      if (wording) lines.push("- " + wording + (labels.length ? " (Based on: " + labels.join(", ") + ")" : ""));
+    }
+    lines.push("Check this overview against the original entries below before sharing.", "");
+  } else if (plainSummary?.status === "ready_for_caregiver_review" && plainSummary.overview && !overviewInScope) {
+    lines.push("The short overview is not included because it refers to care details you have not selected to share.", "");
+  } else if (plainSummary?.reason) {
+    lines.push(caregiverSafeGeneratedText(plainSummary.reason) ?? "The original care entries are shown below.", "");
+  }
   let displayedSourceNumber = 0;
   for (const item of generated) {
     if (!scopes.includes(scopeForSourceType(sourceTypes.get(item.source_ref) ?? "care_fact"))) continue;
