@@ -1361,7 +1361,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
       )}
 
       {draft && audience === "professional" && (
-        <section data-task-unsaved style={{ ...panel, marginTop: 0 }} aria-label="Professional sharing status">
+        <section id="professional-handoff-review" data-task-unsaved style={{ ...panel, marginTop: 0 }} aria-label="Professional sharing status">
           <strong>Before this is sent to a healthcare professional</strong>
           <p style={{ margin: "6px 0 0", fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.55 }}>
             You can review and print this care summary. SolenOS cannot yet confirm a healthcare professional’s identity and role, so sending it directly from SolenOS is not available. Nothing has been sent.
@@ -1370,7 +1370,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
       )}
 
       {draft && audience === "family" && (
-        <section data-task-unsaved style={panel} aria-labelledby="family-share-heading">
+        <section id="family-handoff-review" data-task-unsaved style={panel} aria-labelledby="family-share-heading">
           <h4 id="family-share-heading" style={{ margin: "0 0 8px", fontSize: "calc(15px * var(--solenos-text-scale, 1))" }}>Review and share with family</h4>
           <p style={{ marginTop: 0, fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.55 }}>Only caregivers who can access this Care Record are listed. You must review the summary before sharing. The link expires automatically, you can stop sharing it, and it does not change your Care Record.</p>
           {draft.generation?.status === "source_only_fallback" && <p role="status" style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5, padding: 10, borderRadius: 8, background: "#f5f6f1" }}>SolenOS could not prepare a summary. This draft uses the saved words without rewriting them. Check each detail and its date before sharing.</p>}
