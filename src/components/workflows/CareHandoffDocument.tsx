@@ -218,6 +218,7 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
           <span style={{ ...lifecycleStyle, borderRadius: 999, padding: "6px 10px", fontSize: 11, fontWeight: 700 }}>
             {lifecycleLabel}
           </span>
+          <button type="button" onClick={() => document.getElementById(audience === "family" ? "family-handoff-review" : "professional-handoff-review")?.scrollIntoView({ behavior: "smooth", block: "start" })} style={{ border: "1px solid #cbd8cb", background: "#fff", color: "#263d2a", borderRadius: 9, padding: "7px 11px", fontSize: 12, fontWeight: 650, cursor: "pointer" }}>Review handoff</button>
           <button type="button" onClick={() => window.print()} style={{ border: "1px solid #cbd8cb", background: "#fff", color: "#263d2a", borderRadius: 9, padding: "7px 11px", fontSize: 12, fontWeight: 650, cursor: "pointer" }}>Print</button>
         </div>
       </header>
