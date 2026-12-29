@@ -25,6 +25,12 @@ assert.match(sharing, /<CareHandoffDocument[\s\S]*?audience=\{audience\}/,
   "both audiences must use the same professional document presentation");
 assert.match(sharing, /recipientNames=\{audience === "family"/,
   "family recipient names must be reflected in the document");
+assert.match(sharing, /Review individual care details/,
+  "the detailed family review must stay collapsed until requested");
+assert.match(sharing, /plain_language_summary\?\.overview/,
+  "the received family handoff must show the source-linked plain-English overview");
+assert.match(sharing, /selectedSourceRefs/,
+  "the outgoing overview must respect the caregiver's selected sharing scope");
 assert.match(document, /details[\s\S]*?Where this information came from/,
   "source details must be available without crowding the main document");
 assert.match(document, /caregiverSafeGeneratedText|caregiverSafeAssistantText|caregiverReadableCaptureText/,
