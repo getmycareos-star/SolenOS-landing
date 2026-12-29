@@ -44,6 +44,7 @@ function safeBookingUrl(value: string): string | null {
 export default function AppointmentRequestPanel() {
   const [requestText, setRequestText] = useState('')
   const [generated, setGenerated] = useState<GeneratedProposal | null>(null)
+  const [reviewing, setReviewing] = useState(false)
   const [selectedSourceId, setSelectedSourceId] = useState('')
   const [providerName, setProviderName] = useState('')
   const [facilityName, setFacilityName] = useState('')
@@ -64,6 +65,7 @@ export default function AppointmentRequestPanel() {
     setMessage('')
     setGenerated(null)
     setSaved(null)
+    setReviewing(false)
     setConfirmedByProvider(false)
     setAppointmentDate('')
     setAppointmentTime('')
@@ -74,21 +76,13 @@ export default function AppointmentRequestPanel() {
         request_text: requestText.trim(),
       }) as GeneratedProposal
       setGenerated(result)
-      const suggestedProvider = result.proposal.provider_name || ''
-      setProviderName(suggestedProvider)
-      setProviderLocation(result.proposal.location || '')
       const selectedId = result.provider_resolution.selected_candidate_source_id || ''
       setSelectedSourceId(selectedId)
       const selected = result.provider_resolution.candidates.find(item => item.source_id === selectedId)
-      if (selected) {
-        setProviderName(selected.provider_name || '')
-        setFacilityName(selected.facility_name || '')
-        setProviderLocation(selected.location || '')
-        setAppointmentTimezone(selected.timezone || '')
-      }
-      setMessage(result.provider_resolution.candidates.length
-        ? 'I found provider information already saved in this care record. Choose the right provider before continuing.'
-        : 'No provider is saved in this care record. Enter the clinic or professional the family wants to contact.')
+      setProviderName(selected?.provider_name || result.proposal.provider_name || '')
+      setFacilityName(selected?.facility_name || '')
+      setProviderLocation(selected?.location || result.proposal.location || '')
+      setAppointmentTimezone(selected?.timezone || '')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'We could not prepare this appointment request. Try again.')
     } finally {
@@ -114,17 +108,17 @@ export default function AppointmentRequestPanel() {
     const url = safeBookingUrl(destination)
     if (url) {
       window.open(url, '_blank', 'noopener,noreferrer')
-      setMessage('The provider’s website was opened. Complete the booking with the provider, then return here to record its confirmation.')
+      setMessage('Provider contact opened. Complete the booking with them, then return here.')
       return
     }
     if (/^[+0-9().\-\s]{7,}$/.test(destination)) {
       window.location.href = 'tel:' + destination.replace(/[^+0-9]/g, '')
-      setMessage('Your phone app was opened. Contact the provider, then return here to record the outcome.')
+      setMessage('Your phone app was opened. Contact the provider, then return here.')
       return
     }
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destination)) {
       window.location.href = 'mailto:' + destination
-      setMessage('Your email app was opened. Send the request to the provider, then return here to record the outcome.')
+      setMessage('Your email app was opened. Contact the provider, then return here.')
       return
     }
     setError('Enter a complete website address, phone number or email address.')
@@ -173,7 +167,8 @@ export default function AppointmentRequestPanel() {
       }
       const result = await postJSON('/appointments', body) as SavedAppointment
       setSaved(result)
-      setMessage('The appointment details have been saved to the Care Record as caregiver-reported provider confirmation. SolenOS did not book the appointment.')
+      setReviewing(false)
+      setMessage('Saved to the Care Record as caregiver-reported provider confirmation. SolenOS did not book the appointment.')
       window.dispatchEvent(new Event('careRecordUpdated'))
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'We could not save the confirmed appointment. Your information has not been recorded.')
@@ -182,102 +177,142 @@ export default function AppointmentRequestPanel() {
     }
   }
 
+  const selectedCandidate = generated?.provider_resolution.candidates.find(item => item.source_id === selectedSourceId)
+  const displayProvider = selectedCandidate
+    ? [selectedCandidate.provider_name, selectedCandidate.facility_name].filter(Boolean).join(' · ')
+    : [providerName, facilityName].filter(Boolean).join(' · ')
+
   return (
     <section className={styles.guidedAppointmentRequest} aria-labelledby="appointment-request-title">
       <div className={styles.guidedAppointmentHeader}>
         <div>
-          <p className={styles.guidedAppointmentEyebrow}>ARRANGE AN APPOINTMENT</p>
-          <h2 id="appointment-request-title">Start an appointment request</h2>
-          <p>Describe what the family needs. SolenOS checks provider details already saved in this Care Record. It will not invent a clinic or claim a booking has been made.</p>
+          <p className={styles.guidedAppointmentEyebrow}>APPOINTMENTS</p>
+          <h2 id="appointment-request-title">Arrange an appointment</h2>
+          <p>Prepare a suggestion from the care update. Nothing is booked until the provider confirms it.</p>
         </div>
       </div>
 
-      <div className={styles.guidedAppointmentFields}>
-        <label htmlFor="appointment-request-text">What appointment does the family need?</label>
-        <textarea
-          id="appointment-request-text"
-          value={requestText}
-          onChange={event => setRequestText(event.target.value)}
-          rows={3}
-          maxLength={4000}
-          placeholder="For example: Please arrange a neurology appointment for my mother."
-        />
-        <button type="button" onClick={() => void generateProposal()} disabled={busy || requestText.trim().length < 2}>
-          {busy ? 'Preparing…' : 'Prepare appointment request'}
-        </button>
-      </div>
+      {!generated && (
+        <div className={styles.guidedAppointmentFields}>
+          <label htmlFor="appointment-request-text">What appointment does the family need?</label>
+          <textarea
+            id="appointment-request-text"
+            value={requestText}
+            onChange={event => setRequestText(event.target.value)}
+            rows={3}
+            maxLength={4000}
+            placeholder="For example: Please arrange a neurology appointment for my mother."
+          />
+          <button type="button" onClick={() => void generateProposal()} disabled={busy || requestText.trim().length < 2}>
+            {busy ? 'Preparing…' : 'Prepare appointment suggestion'}
+          </button>
+        </div>
+      )}
 
-      {generated && (
-        <div className={styles.guidedAppointmentResult} aria-live="polite">
-          <h3>{generated.proposal.title}</h3>
-          {generated.proposal.purpose && <p>{generated.proposal.purpose}</p>}
-          <p className={styles.guidedAppointmentBoundary}>This is a proposal, not a booking. Provider availability has not been checked.</p>
+      {generated && !reviewing && !saved && (
+        <section className={styles.suggestionSection} aria-labelledby="suggested-appointments-title" aria-live="polite">
+          <div className={styles.sectionHeading}>
+            <h3 id="suggested-appointments-title">Suggested appointments</h3>
+            <span className={styles.reviewStatus}>Needs your review</span>
+          </div>
+          <article className={styles.suggestionCard}>
+            <div className={styles.suggestionTopline}>APPOINTMENT SUGGESTION</div>
+            <h3>{generated.proposal.title}</h3>
+            <p className={styles.suggestionMeta}>For the person receiving care · Suggested from your care update</p>
+            <div className={styles.suggestionReason}>
+              <h4>Why this appointment?</h4>
+              <p>{generated.proposal.purpose || 'This appointment was suggested from the care update you provided. Review the reason and details before contacting a provider.'}</p>
+            </div>
+            <div className={styles.suggestionFacts}>
+              <div><span>Provider</span><strong>{displayProvider || 'Choose a provider or enter a preferred clinic'}</strong>{selectedCandidate?.location && <small>{selectedCandidate.location}</small>}</div>
+              <div><span>Appointment date</span><strong>Not booked</strong><small>No date or time has been confirmed.</small></div>
+            </div>
+            <div className={styles.suggestionNextStep}>
+              <span>Next step</span>
+              <p>{displayProvider ? 'Review the saved provider details and contact them to arrange the appointment.' : 'Choose a neurologist or enter a preferred clinic, then contact them to arrange the appointment.'}</p>
+            </div>
+            <div className={styles.suggestionActions}>
+              <button type="button" onClick={() => { setReviewing(true); setError(''); setMessage('') }}>Review appointment</button>
+              <button type="button" className={styles.textAction} onClick={() => { setGenerated(null); setReviewing(false); setError(''); setMessage('') }}>Not now</button>
+            </div>
+            <p className={styles.suggestionFootnote}>This is a suggestion, not a live appointment or confirmed booking. Provider availability has not been checked.</p>
+          </article>
+        </section>
+      )}
+
+      {generated && reviewing && (
+        <section className={styles.reviewScreen} aria-labelledby="review-appointment-title">
+          <button type="button" className={styles.backAction} onClick={() => { setReviewing(false); setError(''); setMessage('') }}>← Back to suggestion</button>
+          <div>
+            <p className={styles.guidedAppointmentEyebrow}>REVIEW SUGGESTION</p>
+            <h3 id="review-appointment-title">{generated.proposal.title}</h3>
+            <p className={styles.reviewIntro}>Check the provider details, then contact them directly. SolenOS will not send care details or book the appointment for you.</p>
+          </div>
 
           {generated.provider_resolution.candidates.length > 0 && (
-            <fieldset className={styles.guidedAppointmentCandidates}>
-              <legend>Provider details already saved in this Care Record</legend>
+            <fieldset className={styles.providerChoices}>
+              <legend>Previously saved providers</legend>
               {generated.provider_resolution.candidates.map(candidate => (
                 <label key={candidate.source_id}>
-                  <input
-                    type="radio"
-                    name="appointment-provider-candidate"
-                    checked={selectedSourceId === candidate.source_id}
-                    onChange={() => chooseCandidate(candidate)}
-                  />
-                  <span>
-                    <strong>{candidate.provider_name || candidate.facility_name || 'Saved provider'}</strong>
+                  <input type="radio" name="appointment-provider-candidate" checked={selectedSourceId === candidate.source_id} onChange={() => chooseCandidate(candidate)} />
+                  <span><strong>{candidate.provider_name || candidate.facility_name || 'Saved provider'}</strong>
                     {candidate.provider_name && candidate.facility_name && <small>{candidate.facility_name}</small>}
                     {candidate.location && <small>{candidate.location}</small>}
                     {candidate.prior_appointment_title && <small>Previously recorded: {candidate.prior_appointment_title}</small>}
-                    {candidate.specialties?.length ? <small>{candidate.specialties.join(', ')}</small> : null}
                   </span>
                 </label>
               ))}
             </fieldset>
           )}
 
-          <div className={styles.guidedAppointmentFields}>
+          <div className={styles.reviewFields}>
+            <h4>Provider and contact</h4>
             <label htmlFor="appointment-provider-name">Professional or clinician</label>
-            <input id="appointment-provider-name" value={providerName} onChange={event => { setProviderName(event.target.value); setSelectedSourceId('') }} placeholder="Name, if known" />
-            <label htmlFor="appointment-facility-name">Hospital, clinic or service</label>
-            <input id="appointment-facility-name" value={facilityName} onChange={event => { setFacilityName(event.target.value); setSelectedSourceId('') }} placeholder="Provider or facility name" />
-            <label htmlFor="appointment-provider-location">Address or location</label>
-            <input id="appointment-provider-location" value={providerLocation} onChange={event => setProviderLocation(event.target.value)} placeholder="Address, city or virtual" />
-            <label htmlFor="appointment-booking-destination">Booking website, phone number or scheduling email</label>
-            <input id="appointment-booking-destination" value={bookingDestination} onChange={event => setBookingDestination(event.target.value)} placeholder="Enter a provider contact or booking destination" />
-            <p>Confirm this contact belongs to the chosen provider before using it. SolenOS does not verify the destination or send care details automatically.</p>
-            <button type="button" onClick={openBookingDestination} disabled={busy}>Open provider contact</button>
+            <input id="appointment-provider-name" value={providerName} onChange={event => { setProviderName(event.target.value); setSelectedSourceId('') }} placeholder="Choose or enter a provider" />
+            <label htmlFor="appointment-facility-name">Clinic or facility</label>
+            <input id="appointment-facility-name" value={facilityName} onChange={event => { setFacilityName(event.target.value); setSelectedSourceId('') }} placeholder="Preferred clinic or facility" />
+            <label htmlFor="appointment-provider-location">Address or attendance location</label>
+            <input id="appointment-provider-location" value={providerLocation} onChange={event => setProviderLocation(event.target.value)} placeholder="Only if known" />
+            <label htmlFor="appointment-booking-destination">Provider website, phone number or scheduling email</label>
+            <input id="appointment-booking-destination" value={bookingDestination} onChange={event => setBookingDestination(event.target.value)} placeholder="Enter contact details supplied by the family" />
+            <p className={styles.contactBoundary}>Use a destination only if you know it belongs to this provider. SolenOS has not verified it.</p>
+            <button type="button" className={styles.primaryAction} onClick={openBookingDestination} disabled={busy}>Open provider contact</button>
+            <div className={styles.bookingPrompt}>
+              <strong>What to ask when booking</strong>
+              <p>Ask whether the provider can arrange this appointment, what dates are available, whether a referral or records are needed, and how the visit will take place.</p>
+            </div>
           </div>
 
-          <div className={styles.guidedAppointmentConfirmation}>
-            <h4>After the provider responds</h4>
-            <p>Only use this section after the provider has actually accepted the booking. A website opening or message being sent is not confirmation.</p>
-            <label className={styles.guidedAppointmentCheck}>
-              <input type="checkbox" checked={confirmedByProvider} onChange={event => setConfirmedByProvider(event.target.checked)} />
-              <span>The provider confirmed this appointment.</span>
-            </label>
-            <label htmlFor="appointment-confirmed-date">Appointment date (leave blank if the provider confirmed a booking but did not give a date)</label>
-            <input id="appointment-confirmed-date" type="date" value={appointmentDate} onChange={event => setAppointmentDate(event.target.value)} />
-            <label htmlFor="appointment-confirmed-time">Appointment time (optional)</label>
-            <input id="appointment-confirmed-time" type="time" value={appointmentTime} onChange={event => setAppointmentTime(event.target.value)} />
-            {appointmentTime && (
-              <>
-                <label htmlFor="appointment-confirmed-timezone">Clinic or appointment time zone (IANA)</label>
+          <details className={styles.confirmationDetails}>
+            <summary>Already received confirmation from the provider?</summary>
+            <div className={styles.confirmationFields}>
+              <p>Only save this appointment after the provider has accepted the booking. Opening a website or sending a message is not confirmation.</p>
+              <label className={styles.confirmationCheck}><input type="checkbox" checked={confirmedByProvider} onChange={event => setConfirmedByProvider(event.target.checked)} /> The provider confirmed this appointment.</label>
+              <label htmlFor="appointment-confirmed-date">Appointment date (if provided)</label>
+              <input id="appointment-confirmed-date" type="date" value={appointmentDate} onChange={event => setAppointmentDate(event.target.value)} />
+              <label htmlFor="appointment-confirmed-time">Appointment time (optional)</label>
+              <input id="appointment-confirmed-time" type="time" value={appointmentTime} onChange={event => setAppointmentTime(event.target.value)} />
+              {appointmentTime && <>
+                <label htmlFor="appointment-confirmed-timezone">Provider’s time zone (IANA)</label>
                 <input id="appointment-confirmed-timezone" value={appointmentTimezone} onChange={event => setAppointmentTimezone(event.target.value)} placeholder="For example, America/Chicago" />
-              </>
-            )}
-            <button type="button" onClick={() => void saveConfirmedAppointment()} disabled={busy || !confirmedByProvider || (!providerName.trim() && !facilityName.trim())}>
-              {busy ? 'Saving…' : 'Save confirmed appointment to Care Record'}
-            </button>
-          </div>
-        </div>
+              </>}
+              <button type="button" className={styles.primaryAction} onClick={() => void saveConfirmedAppointment()} disabled={busy || !confirmedByProvider || (!providerName.trim() && !facilityName.trim())}>
+                {busy ? 'Saving…' : 'Save confirmed appointment'}
+              </button>
+            </div>
+          </details>
+        </section>
       )}
 
+      {saved && (
+        <div className={styles.savedConfirmation} role="status">
+          <strong>Appointment added to your appointments</strong>
+          <p>{saved.title || generated?.proposal.title || 'Appointment'} · Provider confirmation recorded as a caregiver report.</p>
+          <p>The date or time will remain marked as unknown if the provider did not supply it.</p>
+        </div>
+      )}
       {error && <p className={styles.guidedAppointmentError} role="alert">{error}</p>}
       {message && <p className={styles.guidedAppointmentMessage} role="status">{message}</p>}
-      {saved && <p className={styles.guidedAppointmentSaved}>Saved appointment: {saved.title || generated?.proposal.title || 'Appointment'}.</p>}
-
-
     </section>
   )
 }
