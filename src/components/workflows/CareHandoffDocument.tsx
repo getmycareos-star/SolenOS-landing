@@ -22,6 +22,7 @@ type HandoffItem = {
 
 type HandoffDocumentDraft = {
   draft_id: string;
+  person_name?: string | null;
   purpose: string;
   audience?: "family" | "professional";
   prepared_at: string;
@@ -165,7 +166,7 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
 
       <section aria-label="Handoff details" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(155px, 1fr))", gap: 14, padding: "17px 0", borderBottom: "1px solid #e4ebe4" }}>
         <div><div style={{ color: "#6b786c", fontSize: 11, marginBottom: 4 }}>Prepared for</div><div style={{ fontSize: 13, fontWeight: 650, lineHeight: 1.4 }}>{preparedFor}</div></div>
-        <div><div style={{ color: "#6b786c", fontSize: 11, marginBottom: 4 }}>Care recipient</div><div style={{ fontSize: 13, fontWeight: 650 }}>Person in this Care Record</div></div>
+        <div><div style={{ color: "#6b786c", fontSize: 11, marginBottom: 4 }}>Care recipient</div><div style={{ fontSize: 13, fontWeight: 650 }}>{safeText(draft.person_name) ?? "Name not available in this summary"}</div></div>
         <div><div style={{ color: "#6b786c", fontSize: 11, marginBottom: 4 }}>Period covered</div><div style={{ fontSize: 13, fontWeight: 650 }}>{dateLabel(draft.window.from)} – {dateLabel(draft.window.to)} ({draft.window.days} days)</div></div>
         <div><div style={{ color: "#6b786c", fontSize: 11, marginBottom: 4 }}>Prepared on</div><div style={{ fontSize: 13, fontWeight: 650 }}>{dateLabel(draft.prepared_at)}</div></div>
         <div><div style={{ color: "#6b786c", fontSize: 11, marginBottom: 4 }}>Reason</div><div style={{ fontSize: 13, fontWeight: 650 }}>{purposeLabel(draft.purpose)}</div></div>
