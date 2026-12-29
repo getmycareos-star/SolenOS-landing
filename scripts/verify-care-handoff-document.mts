@@ -42,7 +42,7 @@ assert.match(document, /caregiverSafeGeneratedText|caregiverSafeAssistantText|ca
   "displayed source wording must pass through caregiver-safe language filters");
 assert.doesNotMatch(document, /source_ref\}|source_id\}|person_id|caregiver_id|epistemic_status:/,
   "internal identifiers and field names must not be displayed as document copy");
-assert.match(document, /family report is not a medical finding/i,
+assert.match(document, /family report is not a healthcare professional's finding/i,
   "family reports must remain distinct from professional findings");
 assert.match(document, /Nothing has been sent|not yet confirmed|recipient not yet confirmed/i,
   "the document must not imply that generation sends the handoff");
