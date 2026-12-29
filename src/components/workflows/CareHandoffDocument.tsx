@@ -338,7 +338,13 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
       )}
 
       <footer style={{ marginTop: 20, paddingTop: 13, borderTop: "1px solid #dfe7df", color: "#657166", fontSize: 11, lineHeight: 1.6 }}>
-        SolenOS brings together information saved in the Care Record. A family report is not a medical finding. Unclear, older or conflicting information should be checked with its source. This document helps people share care information. It is not medical advice and does not replace a conversation with a healthcare professional.
+        SolenOS brings together information saved in the Care Record. A family report is not a healthcare professional's finding. Unclear, older or conflicting information should be checked with its source. This document helps people share care information. It is not medical advice and does not replace a conversation with a healthcare professional.
+        {" "}
+        {draft.review_status === "shared"
+          ? "This handoff has been shared. The receiving caregiver may still need to acknowledge it."
+          : draft.review_status === "approved_for_sharing"
+            ? "This handoff has been approved but has not yet been shared."
+            : "Preparing this document does not send it. Sharing happens only after the caregiver reviews, approves and confirms it."}
       </footer>
     </article>
   );
