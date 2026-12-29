@@ -106,6 +106,7 @@ type DraftPayload = {
   dependency_reassessment_status?: "review_required" | "no_pending_reassessment" | "not_checked" | string;
   generation?: {
     status: string; provider?: string | null; model?: string | null; interpretation_limit?: string | null;
+    plain_language_summary?: { status: string; overview?: string; overview_source_refs?: string[]; key_points?: Array<{ text: string; source_refs: string[] }>; reason?: string; source_count?: number; review_required?: boolean };
     sources_considered?: number; sources_available?: number;
     timeline_buckets?: Array<{ period_key: string; label: string; time_basis: string; record_count: number; source_refs: string[] }>;
     previous_handoff_comparison?: {
