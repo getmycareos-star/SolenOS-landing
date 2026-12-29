@@ -21,6 +21,9 @@ for (const phrase of [
   "Some information could not be included or checked",
   "Missing information must not be taken to mean",
   "window.print()",
+  "Approved to share",
+  "This handoff has been shared",
+  "Preparing this document does not send it",
 ]) assert.ok(document.includes(phrase), `care handoff document is missing: ${phrase}`);
 
 assert.match(sharing, /<CareHandoffDocument[\s\S]*?audience=\{audience\}/,
