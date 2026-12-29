@@ -204,7 +204,8 @@ type DraftRevision = {
 };
 type Snapshot = {
   person_name?: string | null;
-  plain_language_summary?: {
+  caregiver_reviewed?: boolean;
+  plain_language_summary?:
     overview?: string;
     overview_source_refs?: string[];
     key_points?: Array<{ text: string; source_refs: string[] }>;
@@ -1529,6 +1530,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
               <article style={{ ...panel, margin: "12px 0" }}>
                 <h5 style={{ marginTop: 0 }}>Care summary for {caregiverSafeAssistantText(activeSnapshot.person_name) ?? "the person in this Care Record"}</h5>
                 <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5 }}>From {activeInbox.from_caregiver_name || "a linked caregiver"}. Another caregiver shared this summary. A healthcare professional has not confirmed every detail.</p>
+                {activeSnapshot.caregiver_reviewed && <p style={{ margin: "5px 0", color: "#526b55", fontSize: "calc(11px * var(--solenos-text-scale, 1))" }}>Reviewed by the sending caregiver before sharing.</p>}
                 {activeSnapshot.plain_language_summary?.overview && (
                   <section style={{ margin: "10px 0 14px", padding: 13, border: "1px solid #dce7dc", borderRadius: 10, background: "#f7faf6" }}>
                     <strong style={{ display: "block", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>Short overview</strong>
