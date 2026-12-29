@@ -411,7 +411,7 @@ function buildShareText(draft: DraftPayload, audience: "family" | "professional"
     audience === "family" ? "SolenOS Family Care Summary — Care Record" : "SolenOS Care Summary for Healthcare Professionals — Care Record",
     "Care recipient: " + (caregiverSafeAssistantText(draft.person_name) ?? "Person in this Care Record"),
     "Purpose: " + handoffPurposeLabel(purpose),
-    "Prepared at: " + formatDate(draft.prepared_at),
+    "Prepared on: " + formatDate(draft.prepared_at),
     "Period covered: " + draft.window.days + " days (" + draft.window.from + " to " + draft.window.to + ")",
     ...(draft.selected_appointment ? [
       "Appointment: " + draft.selected_appointment.title,
@@ -419,7 +419,7 @@ function buildShareText(draft: DraftPayload, audience: "family" | "professional"
       ...(draft.selected_appointment.provider ? ["Provider: " + draft.selected_appointment.provider] : []),
     ] : []),
     "",
-    "Important: Information that has not been checked, was not accepted, or may be out of date is labelled. This summary is not a medical opinion.",
+    "Some details have not been checked or may be out of date. This document is for sharing care information, not medical advice.",
     ...(draft.generation?.sources_available && draft.generation.sources_considered !== undefined && draft.generation.sources_available > draft.generation.sources_considered ? ["This summary includes " + draft.generation.sources_considered + " of " + draft.generation.sources_available + " available care notes and updates. It is not the full Care Record."] : []),
     caregiverSafeGeneratedText(draft.warning) ?? "Some information may be incomplete. Review the details before sharing.",
     ...(draft.template_sections ?? []).filter(item => /medication/i.test(item.title)).map(item => caregiverSafeGeneratedText(item.coverage_note) || "Some medicine details could not be checked."),
@@ -470,13 +470,13 @@ function buildShareText(draft: DraftPayload, audience: "family" | "professional"
     lines.push(sectionHeader);
     const itemText = [
       "- " + ((draft.generation?.status === "source_only_fallback" ? caregiverReadableCaptureText(item.summary || item.text) ?? caregiverSafeAssistantText(item.summary || item.text) : caregiverSafeGeneratedText(item.summary || item.text)) ?? "Some details are not available in this preview."),
-      ...(item.supporting_quote ? ["Source wording: " + (caregiverReadableCaptureText(item.supporting_quote) ?? "Source wording is unavailable in this preview.")] : []),
+      ...(item.supporting_quote ? ["Original words: " + (caregiverReadableCaptureText(item.supporting_quote) ?? "Original wording is unavailable in this preview.")] : []),
       ...(item.source_attribution?.person_voice_context ? [
-        "Person-centred information: " + personVoiceCategoryLabel(item.source_attribution?.person_voice_context?.category),
-        "Attribution: " + personVoiceSourceKindLabel(item.source_attribution?.person_voice_context?.source_kind),
+        "What the person said or chose: " + personVoiceCategoryLabel(item.source_attribution?.person_voice_context?.category),
+        "Who shared this information: " + personVoiceSourceKindLabel(item.source_attribution?.person_voice_context?.source_kind),
         ...(item.source_attribution?.person_voice_context?.contributor_label ? ["Contributor: " + (caregiverSafeGeneratedText(item.source_attribution?.person_voice_context?.contributor_label) ?? "Not recorded")] : []),
-        ...(personVoiceCommunicationLabel(item.source_attribution?.person_voice_context?.communication_method) ? ["Communication method: " + personVoiceCommunicationLabel(item.source_attribution?.person_voice_context?.communication_method)] : []),
-        ...(item.source_attribution?.person_voice_context?.support_used ? ["Communication support: " + (caregiverSafeGeneratedText(item.source_attribution?.person_voice_context?.support_used) ?? "Not recorded")] : []),
+        ...(personVoiceCommunicationLabel(item.source_attribution?.person_voice_context?.communication_method) ? ["How the person communicated: " + personVoiceCommunicationLabel(item.source_attribution?.person_voice_context?.communication_method)] : []),
+        ...(item.source_attribution?.person_voice_context?.support_used ? ["Help used to communicate: " + (caregiverSafeGeneratedText(item.source_attribution?.person_voice_context?.support_used) ?? "Not recorded")] : []),
         ...(item.source_attribution?.person_voice_context?.record_kind === "care_decision_participation" ? [
           "Decision considered: " + (caregiverSafeGeneratedText(item.source_attribution?.person_voice_context?.decision_under_consideration) ?? "Not recorded"),
           "How the person took part: " + readableStatus(item.source_attribution?.person_voice_context?.participation || "not_recorded"),
