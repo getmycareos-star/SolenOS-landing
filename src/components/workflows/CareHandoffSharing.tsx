@@ -400,7 +400,7 @@ function plainLanguageSummaryForSections(
   return {
     ...summary,
     key_points: (summary.key_points ?? []).filter(point =>
-      point.source_refs?.length > 0 && point.source_refs.every(ref => included.has(ref))
+      Array.isArray(point.source_refs) && point.source_refs.length > 0 && point.source_refs.every(ref => included.has(ref))
     ),
   };
 }
