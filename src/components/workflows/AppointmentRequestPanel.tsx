@@ -9,6 +9,7 @@ type ProviderCandidate = {
   provider_name?: string | null
   facility_name?: string | null
   location?: string | null
+  timezone?: string | null
   specialties?: string[]
   source_kind: string
 }
@@ -49,6 +50,8 @@ export default function AppointmentRequestPanel() {
   const [bookingDestination, setBookingDestination] = useState('')
   const [confirmedByProvider, setConfirmedByProvider] = useState(false)
   const [appointmentDate, setAppointmentDate] = useState('')
+  const [appointmentTime, setAppointmentTime] = useState('')
+  const [appointmentTimezone, setAppointmentTimezone] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
@@ -61,6 +64,9 @@ export default function AppointmentRequestPanel() {
     setGenerated(null)
     setSaved(null)
     setConfirmedByProvider(false)
+    setAppointmentDate('')
+    setAppointmentTime('')
+    setAppointmentTimezone('')
     try {
       await ensureAnonymousSession()
       const result = await postJSON('/appointment-proposals/generate', {
@@ -77,6 +83,7 @@ export default function AppointmentRequestPanel() {
         setProviderName(selected.provider_name || '')
         setFacilityName(selected.facility_name || '')
         setProviderLocation(selected.location || '')
+        setAppointmentTimezone(selected.timezone || '')
       }
       setMessage(result.provider_resolution.candidates.length
         ? 'I found provider information already saved in this care record. Choose the right provider before continuing.'
@@ -130,6 +137,14 @@ export default function AppointmentRequestPanel() {
       setError('Enter the professional or facility that confirmed the appointment.')
       return
     }
+    if (appointmentTime && !appointmentDate) {
+      setError('Choose the appointment date before adding a time.')
+      return
+    }
+    if (appointmentTime && !appointmentTimezone.trim()) {
+      setError('Enter the clinic’s IANA time zone before saving an exact appointment time.')
+      return
+    }
     setBusy(true)
     setError('')
     setMessage('')
@@ -143,12 +158,17 @@ export default function AppointmentRequestPanel() {
         healthcare_org: facilityName.trim(),
         location: providerLocation.trim(),
         status: appointmentDate ? 'scheduled' : 'date_unknown',
-        time_precision: appointmentDate ? 'date_only' : 'unknown',
-        location_provenance: 'caregiver_selected_or_confirmed_provider',
+        time_precision: appointmentTime ? 'exact' : appointmentDate ? 'date_only' : 'unknown',
+        location_provenance: providerLocation.trim() ? 'caregiver_selected_or_confirmed_provider' : '',
         time_provenance: appointmentDate ? 'caregiver_reported_provider_confirmation' : 'provider_confirmation_date_not_recorded',
         preparation_notes: generated?.proposal.purpose || requestText.trim(),
       }
-      if (appointmentDate) body.scheduled_date = appointmentDate
+      if (appointmentDate && appointmentTime) {
+        body.scheduled_at_local = appointmentDate + 'T' + appointmentTime + ':00'
+        body.scheduled_at_timezone = appointmentTimezone.trim()
+      } else if (appointmentDate) {
+        body.scheduled_date = appointmentDate
+      }
       const result = await postJSON('/appointments', body) as SavedAppointment
       setSaved(result)
       setMessage('The appointment details have been saved to the Care Record as caregiver-reported provider confirmation. SolenOS did not book the appointment.')
@@ -234,6 +254,14 @@ export default function AppointmentRequestPanel() {
             </label>
             <label htmlFor="appointment-confirmed-date">Appointment date (leave blank if the provider confirmed a booking but did not give a date)</label>
             <input id="appointment-confirmed-date" type="date" value={appointmentDate} onChange={event => setAppointmentDate(event.target.value)} />
+            <label htmlFor="appointment-confirmed-time">Appointment time (optional)</label>
+            <input id="appointment-confirmed-time" type="time" value={appointmentTime} onChange={event => setAppointmentTime(event.target.value)} />
+            {appointmentTime && (
+              <>
+                <label htmlFor="appointment-confirmed-timezone">Clinic or appointment time zone (IANA)</label>
+                <input id="appointment-confirmed-timezone" value={appointmentTimezone} onChange={event => setAppointmentTimezone(event.target.value)} placeholder="For example, America/Chicago" />
+              </>
+            )}
             <button type="button" onClick={() => void saveConfirmedAppointment()} disabled={busy || !confirmedByProvider || (!providerName.trim() && !facilityName.trim())}>
               {busy ? 'Saving…' : 'Save confirmed appointment to Care Record'}
             </button>
