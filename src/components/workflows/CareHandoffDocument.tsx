@@ -33,6 +33,15 @@ type HandoffDocumentDraft = {
     sources_available?: number;
     sources_considered?: number;
     interpretation_limit?: string;
+    plain_language_summary?: {
+      status: string;
+      overview?: string;
+      overview_source_refs?: string[];
+      key_points?: Array<{ text: string; source_refs: string[] }>;
+      reason?: string;
+      source_count?: number;
+      review_required?: boolean;
+    };
   };
   sections: Array<{ title: string; items: Array<{ source_type: string; source_table: string; source_id: string; text: string; recorded_at: string | null; event_at?: string | null; details?: Record<string, unknown> }> }>;
   partial_sources?: Array<{ source: string; returned_count: number }>;
@@ -185,6 +194,33 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
           This document brings together the relevant information saved in the Care Record for the period above. Each report remains linked to who provided it and when it was recorded. It does not replace a conversation with the family or a healthcare professional.
         </p>
       </section>
+
+      {draft.generation?.plain_language_summary?.status === "ready_for_caregiver_review" && (
+        <section aria-label="At a glance" style={{ margin: "10px 0 16px", padding: 16, border: "1px solid #dce7dc", borderRadius: 12, background: "#f7faf6" }}>
+          <div style={{ color: "#526b55", fontSize: 10, fontWeight: 750, letterSpacing: "0.1em" }}>AT A GLANCE</div>
+          <h3 style={{ margin: "6px 0 8px", fontSize: 17 }}>The main points</h3>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.7, color: "#263428" }}>
+            {safeText(draft.generation.plain_language_summary.overview) ?? "A short overview could not be displayed. Please use the saved entries below."}
+          </p>
+          {(draft.generation.plain_language_summary.key_points ?? []).map((point, index) => {
+            const labels = [...new Set(point.source_refs.map((ref) => allItems.find((item) => item.source_ref === ref)?.section).filter((value): value is string => Boolean(value)).map(plainSectionName))];
+            return (
+              <div key={index} style={{ marginTop: 10, paddingTop: 9, borderTop: "1px solid #e1e9e1" }}>
+                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>{safeText(point.text) ?? "A saved care detail needs to be checked in the entries below."}</p>
+                {labels.length > 0 && <p style={{ margin: "4px 0 0", color: "#667267", fontSize: 10 }}>Based on: {labels.join(", ")}</p>}
+              </div>
+            );
+          })}
+          <p style={{ margin: "12px 0 0", color: "#667267", fontSize: 11, lineHeight: 1.5 }}>
+            Please check this short overview against the original entries below before sharing. It is a summary of recorded information, not a medical assessment.
+          </p>
+        </section>
+      )}
+      {draft.generation?.plain_language_summary && draft.generation.plain_language_summary.status !== "ready_for_caregiver_review" && (
+        <p role="note" style={{ margin: "8px 0 14px", padding: "10px 12px", borderRadius: 9, background: "#f6f8f5", color: "#5d6b5e", fontSize: 12, lineHeight: 1.5 }}>
+          {safeText(draft.generation.plain_language_summary.reason) ?? "A short overview could not be prepared. The original care entries are still shown below."}
+        </p>
+      )}
 
       {groups.length > 0 ? groups.map(([title, items]) => (
         <section key={title} style={{ padding: "14px 0 5px", borderTop: "1px solid #e7ede7" }}>
