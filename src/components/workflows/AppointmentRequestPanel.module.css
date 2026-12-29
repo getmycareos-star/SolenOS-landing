@@ -44,6 +44,9 @@
 .suggestionMeta { margin: -7px 0 0; color: var(--muted-foreground, #667466); font-size: 12px; }
 .suggestionReason h4, .reviewFields h4 { margin: 0 0 5px; font-size: 13px; }
 .suggestionReason p, .suggestionNextStep p { margin: 0; color: var(--muted-foreground, #4f5c50); font-size: 13px; line-height: 1.55; }
+.suggestionReason p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.reviewReason { display: grid; gap: 5px; padding: 11px; border-radius: 9px; background: var(--muted, #f5f6f3); font-size: 12px; }
+.reviewReason p { margin: 0; color: var(--muted-foreground, #536653); line-height: 1.5; }
 .suggestionFacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 13px 0; border-top: 1px solid var(--border, #e8ebe7); border-bottom: 1px solid var(--border, #e8ebe7); }
 .suggestionFacts div { display: grid; align-content: start; gap: 4px; min-width: 0; }
 .suggestionFacts span, .suggestionNextStep span { color: var(--muted-foreground, #667466); font-size: 11px; font-weight: 700; }
