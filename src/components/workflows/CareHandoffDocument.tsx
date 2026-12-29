@@ -1,0 +1,239 @@
+"use client";
+
+import { caregiverReadableCaptureText, caregiverSafeGeneratedText, caregiverSafeAssistantText } from "@/lib/caregiver-language";
+
+type HandoffItem = {
+  section: string;
+  text?: string;
+  summary?: string;
+  supporting_quote?: string;
+  source_ref: string;
+  epistemic_status?: string;
+  record_status?: string;
+  event_at?: string | null;
+  recorded_at?: string | null;
+  stale_warning?: boolean;
+  source_attribution?: {
+    source_label?: string | null;
+    source_attribution?: string | null;
+    person_voice_context?: { contributor_label?: string | null } | null;
+  } | null;
+};
+
+type HandoffDocumentDraft = {
+  draft_id: string;
+  purpose: string;
+  audience?: "family" | "professional";
+  prepared_at: string;
+  window: { days: number; from: string; to: string };
+  generation?: {
+    status: string;
+    sections?: HandoffItem[];
+    sources_available?: number;
+    sources_considered?: number;
+    interpretation_limit?: string;
+  };
+  sections: Array<{ title: string; items: Array<{ source_type: string; source_table: string; source_id: string; text: string; recorded_at: string | null; event_at?: string | null; details?: Record<string, unknown> }> }>;
+  partial_sources?: Array<{ source: string; returned_count: number }>;
+  limitations?: Array<{ source: string; status: string; reason?: string }>;
+  retrieval_complete?: boolean;
+  warning?: string;
+  selected_appointment?: { title: string; scheduled_at: string | null; provider?: string | null } | null;
+};
+
+type Props = {
+  draft: HandoffDocumentDraft;
+  audience: "family" | "professional";
+  recipientNames?: string[];
+  professionalRecipientLabel?: string | null;
+};
+
+const sectionNames: Record<string, string> = {
+  "What matters most right now": "What matters most",
+  "How the person is doing": "How they have been doing",
+  "How to care for them": "Daily care and preferences",
+  "Health and medication information": "Health and medicines",
+  "What needs to happen next": "What needs to happen next",
+  "Safety and documented contingencies": "Safety information",
+  "Family coordination": "Family and care arrangements",
+  "Executive summary and current situation": "Current situation",
+  "Relevant history and baseline": "Relevant background",
+  "Evidence and provenance register": "Reports and records",
+  "Medication information and reconciliation status": "Medicine information",
+  "Documented clinical and functional observations": "Health and daily-life observations",
+  "Open concerns, conflicts and uncertainty": "Concerns and unanswered questions",
+  "Recorded care decisions and actions": "Decisions and actions",
+  "Action register and accountability": "Follow-up actions",
+  "Person-centred and family context": "The person's preferences and family context",
+  "Transition-specific information": "Care transition",
+  "Documented contingency information": "Existing care instructions",
+  "Record integrity and coverage": "What information was available",
+  "Recent observations and changes": "Recent changes and observations",
+  "Recent observations": "Recent observations",
+  "Appointment purpose and context": "Reason for the appointment",
+  "Questions for the healthcare professional": "Questions for the healthcare professional",
+  "What the caregiver reported": "What the family has reported",
+  "Relevant care history": "Relevant care history",
+  "Information from documents": "Information from saved documents",
+  "Existing decisions and recorded outcomes": "Previous decisions and outcomes",
+  "Current concerns and unresolved questions": "Concerns and questions still open",
+  "Upcoming care commitments": "Upcoming appointments and care",
+  "Relevant historical context": "Earlier care history",
+  "Missing information and information gaps": "Information still needed",
+  "Conflicting or uncertain information": "Information that needs checking",
+  "Care preferences": "Care preferences",
+  "Person's perspective and wishes": "The person's wishes and preferences",
+  "Third-party reports": "Information reported by others",
+  "Caregiver-reported observations": "Family observations",
+  "Medication information and review status": "Medicine information",
+  "Care actions and outcomes": "Care actions and outcomes",
+  "Open questions": "Questions still open",
+  "Appointments": "Appointments",
+};
+
+function plainSectionName(value: string): string {
+  return sectionNames[value] ?? value.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function safeText(value?: string | null): string | null {
+  return caregiverSafeGeneratedText(value) ?? caregiverSafeAssistantText(value) ?? caregiverReadableCaptureText(value) ?? null;
+}
+
+function dateLabel(value?: string | null): string {
+  if (!value) return "Date not recorded";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Date not recorded" : date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
+
+function purposeLabel(value: string): string {
+  if (value === "family_transition" || value === "return_to_care") return "Taking over care";
+  if (value === "professional_appointment") return "Appointment briefing";
+  if (value === "hospital_discharge") return "Leaving hospital";
+  if (value === "period_summary") return "Care overview";
+  return "Care handoff";
+}
+
+function sourceLabel(item: HandoffItem): string {
+  const value = item.source_attribution?.source_label;
+  return safeText(value) ?? "Saved care information";
+}
+
+export function CareHandoffDocument({ draft, audience, recipientNames = [], professionalRecipientLabel }: Props) {
+  const allItems = (draft.generation?.sections ?? []).filter((item) => Boolean(item.source_ref));
+  const grouped = new Map<string, HandoffItem[]>();
+  for (const item of allItems) {
+    const title = plainSectionName(item.section);
+    grouped.set(title, [...(grouped.get(title) ?? []), item]);
+  }
+  const groups = [...grouped.entries()];
+  const incomplete = draft.retrieval_complete === false || (draft.partial_sources?.length ?? 0) > 0
+    || (draft.limitations ?? []).some((item) => ["partial", "unavailable", "failed", "restricted"].includes(item.status));
+  const preparedFor = audience === "family"
+    ? recipientNames.length ? recipientNames.join(", ") : "Family caregiver — choose who will receive this below"
+    : professionalRecipientLabel || "Healthcare professional — recipient not yet confirmed";
+
+  return (
+    <article id="care-handoff-document" className="care-handoff-document" style={{ width: "100%", maxWidth: 920, margin: "0 auto 16px", padding: "clamp(18px, 3vw, 34px)", background: "#fff", color: "#202820", border: "1px solid #dce5dc", borderRadius: 16, boxShadow: "0 8px 28px rgba(22, 42, 25, 0.06)", fontFamily: "inherit" }}>
+      <style jsx global>{`
+        @media print {
+          body * { visibility: hidden !important; }
+          #care-handoff-document, #care-handoff-document * { visibility: visible !important; }
+          #care-handoff-document { position: absolute !important; inset: 0 auto auto 0 !important; width: 100% !important; max-width: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+          #care-handoff-document .care-handoff-document-actions { display: none !important; }
+          #care-handoff-document details:not([open]) > :not(summary) { display: block !important; }
+          #care-handoff-document { break-inside: auto; }
+          #care-handoff-document article { break-inside: avoid; }
+        }
+      `}</style>
+      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, flexWrap: "wrap", paddingBottom: 18, borderBottom: "2px solid #263d2a" }}>
+        <div>
+          <div style={{ color: "#526b55", fontSize: 11, fontWeight: 750, letterSpacing: "0.13em" }}>SOLENOS · CARE HANDOFF</div>
+          <h2 style={{ margin: "10px 0 4px", fontSize: "clamp(25px, 4vw, 34px)", lineHeight: 1.12, letterSpacing: "-0.035em", fontWeight: 750 }}>
+            {audience === "family" ? "Family Care Summary" : "Professional Care Summary"}
+          </h2>
+          <p style={{ margin: 0, color: "#617064", fontSize: 13 }}>
+            {audience === "family" ? "A clear guide for the person taking over care." : "A concise account of the care information recorded so far."}
+          </p>
+        </div>
+        <div className="care-handoff-document-actions" style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <span style={{ border: "1px solid #b9d3bd", background: "#f0f7f0", color: "#315b38", borderRadius: 999, padding: "6px 10px", fontSize: 11, fontWeight: 700 }}>
+            {draft.generation?.status === "generated" ? "Ready for review" : "Review saved information"}
+          </span>
+          <button type="button" onClick={() => window.print()} style={{ border: "1px solid #cbd8cb", background: "#fff", color: "#263d2a", borderRadius: 9, padding: "7px 11px", fontSize: 12, fontWeight: 650, cursor: "pointer" }}>Print</button>
+        </div>
+      </header>
+
+      <section aria-label="Handoff details" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(155px, 1fr))", gap: 14, padding: "17px 0", borderBottom: "1px solid #e4ebe4" }}>
+        <div><div style={{ color: "#6b786c", fontSize: 11, marginBottom: 4 }}>Prepared for</div><div style={{ fontSize: 13, fontWeight: 650, lineHeight: 1.4 }}>{preparedFor}</div></div>
+        <div><div style={{ color: "#6b786c", fontSize: 11, marginBottom: 4 }}>Care recipient</div><div style={{ fontSize: 13, fontWeight: 650 }}>Person in this Care Record</div></div>
+        <div><div style={{ color: "#6b786c", fontSize: 11, marginBottom: 4 }}>Period covered</div><div style={{ fontSize: 13, fontWeight: 650 }}>{dateLabel(draft.window.from)} – {dateLabel(draft.window.to)} ({draft.window.days} days)</div></div>
+        <div><div style={{ color: "#6b786c", fontSize: 11, marginBottom: 4 }}>Prepared on</div><div style={{ fontSize: 13, fontWeight: 650 }}>{dateLabel(draft.prepared_at)}</div></div>
+        <div><div style={{ color: "#6b786c", fontSize: 11, marginBottom: 4 }}>Reason</div><div style={{ fontSize: 13, fontWeight: 650 }}>{purposeLabel(draft.purpose)}</div></div>
+      </section>
+
+      {draft.selected_appointment && (
+        <section style={{ padding: "14px 0", borderBottom: "1px solid #e4ebe4" }}>
+          <h3 style={{ margin: "0 0 5px", fontSize: 14 }}>Appointment details</h3>
+          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5 }}>{safeText(draft.selected_appointment.title) ?? "Saved appointment"} · {dateLabel(draft.selected_appointment.scheduled_at)}{draft.selected_appointment.provider ? " · " + (safeText(draft.selected_appointment.provider) ?? "Provider recorded") : ""}</p>
+        </section>
+      )}
+
+      <section style={{ padding: "18px 0 8px" }}>
+        <h3 style={{ margin: "0 0 7px", fontSize: 17 }}>What this handoff covers</h3>
+        <p style={{ margin: 0, color: "#526052", fontSize: 13, lineHeight: 1.65 }}>
+          This document brings together the relevant information saved in the Care Record for the period above. Each report remains linked to who provided it and when it was recorded. It does not replace a conversation with the family or a healthcare professional.
+        </p>
+      </section>
+
+      {groups.length > 0 ? groups.map(([title, items]) => (
+        <section key={title} style={{ padding: "14px 0 5px", borderTop: "1px solid #e7ede7" }}>
+          <h3 style={{ margin: "0 0 8px", fontSize: 15, color: "#263d2a" }}>{title}</h3>
+          {items.map((item, index) => {
+            const wording = safeText(item.summary || item.text);
+            const original = caregiverReadableCaptureText(item.supporting_quote || "") ?? safeText(item.supporting_quote);
+            return (
+              <article key={item.source_ref + index} style={{ padding: "8px 0 11px", borderBottom: index < items.length - 1 ? "1px solid #edf1ed" : 0 }}>
+                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.65, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                  {wording ?? "This detail is saved in the Care Record, but its wording needs to be checked in the original entry."}
+                </p>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 6, color: "#68766a", fontSize: 11 }}>
+                  {item.event_at && <span>Happened: {dateLabel(item.event_at)}</span>}
+                  {item.source_attribution?.source_label && <span>· {sourceLabel(item)}</span>}
+                  {item.stale_warning && <span style={{ color: "#8a5a18", fontWeight: 650 }}>· Older information — check before relying on it</span>}
+                </div>
+                <details style={{ marginTop: 5 }}>
+                  <summary style={{ cursor: "pointer", color: "#405c44", fontSize: 11, fontWeight: 650 }}>Where this information came from</summary>
+                  <div style={{ marginTop: 7, padding: "9px 11px", borderRadius: 8, background: "#f6f8f5", color: "#536154", fontSize: 11, lineHeight: 1.6 }}>
+                    <div>Saved on: {dateLabel(item.recorded_at)}</div>
+                    {item.source_attribution?.source_attribution && <div>Provided by: {safeText(item.source_attribution.source_attribution) ?? "Source details recorded"}</div>}
+                    {item.source_attribution?.person_voice_context?.contributor_label && <div>Person involved: {safeText(item.source_attribution.person_voice_context.contributor_label) ?? "Not recorded"}</div>}
+                    {original && <div style={{ marginTop: 5 }}><strong>Words from the original entry:</strong><br />{original}</div>}
+                    {item.epistemic_status === "caregiver_reported" || item.epistemic_status === "reported" ? <div>This was reported by a caregiver; it is not presented as a healthcare professional's finding.</div> : null}
+                    {item.record_status && !["accepted", "verified", "recorded"].includes(item.record_status) ? <div>This entry may need checking: {item.record_status.replace(/_/g, " ")}.</div> : null}
+                  </div>
+                </details>
+              </article>
+            );
+          })}
+        </section>
+      )) : (
+        <section style={{ padding: "18px 0", borderTop: "1px solid #e7ede7" }}>
+          <h3 style={{ margin: "0 0 6px", fontSize: 15 }}>No care details could be included</h3>
+          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: "#59675a" }}>There are no matching entries available for this summary. This does not mean that nothing happened. Check the full Care Record before relying on this document.</p>
+        </section>
+      )}
+
+      {incomplete && (
+        <section style={{ marginTop: 16, padding: 13, border: "1px solid #e4d6b6", borderRadius: 10, background: "#fffaf0" }}>
+          <h3 style={{ margin: "0 0 6px", fontSize: 14, color: "#664d20" }}>Some information could not be included or checked</h3>
+          <p style={{ margin: "0 0 7px", color: "#695b40", fontSize: 12, lineHeight: 1.55 }}>This summary may be incomplete. Missing information must not be taken to mean that a problem or event did not happen.</p>
+          {[...(draft.partial_sources ?? []).map((item) => plainSectionName(item.source)), ...(draft.limitations ?? []).filter((item) => ["partial", "unavailable", "failed", "restricted"].includes(item.status)).map((item) => plainSectionName(item.source))].filter((value, index, all) => all.indexOf(value) === index).map((value) => <div key={value} style={{ fontSize: 12, color: "#695b40", marginTop: 4 }}>• {value}</div>)}
+        </section>
+      )}
+
+      <footer style={{ marginTop: 20, paddingTop: 13, borderTop: "1px solid #dfe7df", color: "#657166", fontSize: 11, lineHeight: 1.6 }}>
+        SolenOS brings together information saved in the Care Record. A family report is not a medical finding. Unclear, older or conflicting information should be checked with its source. This document is for communication and continuity; it is not a diagnosis or treatment instruction.
+      </footer>
+    </article>
+  );
+}
