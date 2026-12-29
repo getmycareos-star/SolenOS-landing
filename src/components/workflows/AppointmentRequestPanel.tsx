@@ -159,10 +159,10 @@ export default function AppointmentRequestPanel() {
         location: providerLocation.trim(),
         status: appointmentDate ? 'scheduled' : 'date_unknown',
         time_precision: appointmentTime ? 'exact' : appointmentDate ? 'date_only' : 'unknown',
-        location_provenance: providerLocation.trim() ? 'caregiver_selected_or_confirmed_provider' : '',
         time_provenance: appointmentDate ? 'caregiver_reported_provider_confirmation' : 'provider_confirmation_date_not_recorded',
         preparation_notes: generated?.proposal.purpose || requestText.trim(),
       }
+      if (providerLocation.trim()) body.location_provenance = 'caregiver_selected_or_confirmed_provider'
       if (appointmentDate && appointmentTime) {
         body.scheduled_at_local = appointmentDate + 'T' + appointmentTime + ':00'
         body.scheduled_at_timezone = appointmentTimezone.trim()
