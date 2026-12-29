@@ -12,7 +12,7 @@ for (const phrase of [
   "Period covered",
   "Prepared on",
   "What this handoff covers",
-  "AT A GLANCE",
+  "DRAFT OVERVIEW · PLEASE REVIEW",
   "plain_language_summary",
   "Based on:",
   "Where this information came from",
