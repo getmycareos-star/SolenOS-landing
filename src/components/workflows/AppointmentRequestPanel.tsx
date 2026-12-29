@@ -249,6 +249,7 @@ export default function AppointmentRequestPanel() {
             <p className={styles.guidedAppointmentEyebrow}>REVIEW SUGGESTION</p>
             <h3 id="review-appointment-title">{generated.proposal.title}</h3>
             <p className={styles.reviewIntro}>Check the provider details, then contact them directly. SolenOS will not send care details or book the appointment for you.</p>
+            {generated.proposal.purpose && <div className={styles.reviewReason}><strong>Reason for the suggestion</strong><p>{generated.proposal.purpose}</p></div>}
           </div>
 
           {generated.provider_resolution.candidates.length > 0 && (
