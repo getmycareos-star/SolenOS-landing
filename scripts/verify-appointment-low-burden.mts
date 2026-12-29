@@ -222,6 +222,7 @@ assert.ok(appointmentRequestPanel.includes("body.scheduled_at_local = appointmen
 assert.ok(appointmentRequestPanel.includes('scheduled_at_timezone = appointmentTimezone.trim()'), 'exact appointment times must carry an explicit IANA time zone')
 assert.ok(appointmentRequestPanel.includes('appointmentTime && !appointmentTimezone.trim()'), 'an exact appointment time cannot be saved without its time zone')
 assert.ok(appointmentRequestPanel.includes('SolenOS did not book the appointment'), 'the caregiver UI must not imply that opening a provider contact completed a booking')
+assert.ok(appointmentRequestPanel.includes('does not verify the destination or send care details automatically'), 'manual contact must not be presented as a verified provider integration or automatic data transmission')
 assert.ok(!appointmentRequestPanel.includes('provider directory') && !appointmentRequestPanel.includes('insurance verification'), 'the MVP must not introduce provider discovery or insurance integration scope')
 
 console.log('PASS: caregiver-led appointment proposal, saved-provider selection, manual provider contact and explicit confirmation boundary')
