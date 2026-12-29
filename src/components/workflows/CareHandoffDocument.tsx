@@ -55,6 +55,7 @@ type HandoffDocumentDraft = {
 type Props = {
   draft: HandoffDocumentDraft;
   audience: "family" | "professional";
+  sections?: HandoffItem[];
   recipientNames?: string[];
   professionalRecipientLabel?: string | null;
 };
@@ -129,8 +130,13 @@ function sourceLabel(item: HandoffItem): string {
   return safeText(value) ?? "Saved care information";
 }
 
-export function CareHandoffDocument({ draft, audience, recipientNames = [], professionalRecipientLabel }: Props) {
-  const allItems = (draft.generation?.sections ?? []).filter((item) => Boolean(item.source_ref));
+export function CareHandoffDocument({ draft, audience, recipientNames = [], professionalRecipientLabel, sections }: Props) {
+  const allItems = (sections ?? draft.generation?.sections ?? []).filter((item) => Boolean(item.source_ref));
+  const plainSummary = draft.generation?.plain_language_summary;
+  const overviewRefs = plainSummary?.overview_source_refs ?? [];
+  const summaryIsComplete = plainSummary?.status === "ready_for_caregiver_review"
+    && overviewRefs.length > 0
+    && overviewRefs.every((ref) => allItems.some((item) => item.source_ref === ref));
   const grouped = new Map<string, HandoffItem[]>();
   for (const item of allItems) {
     const title = plainSectionName(item.section);
@@ -204,15 +210,15 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
         </p>
       </section>
 
-      {draft.generation?.plain_language_summary?.status === "ready_for_caregiver_review" && (
+      {summaryIsComplete && plainSummary?.overview && (
         <section aria-label="At a glance" style={{ margin: "10px 0 16px", padding: 16, border: "1px solid #dce7dc", borderRadius: 12, background: "#f7faf6" }}>
           <div style={{ color: "#526b55", fontSize: 10, fontWeight: 750, letterSpacing: "0.1em" }}>DRAFT OVERVIEW · PLEASE REVIEW</div>
           <h3 style={{ margin: "6px 0 8px", fontSize: 17 }}>The main points</h3>
           <p style={{ margin: 0, fontSize: 14, lineHeight: 1.7, color: "#263428" }}>
-            {safeText(draft.generation.plain_language_summary.overview) ?? "A short overview could not be displayed. Please use the saved entries below."}
+            {safeText(plainSummary.overview) ?? "A short overview could not be displayed. Please use the saved entries below."}
           </p>
           {overviewSourceLabels.length > 0 && <p style={{ margin: "6px 0 0", color: "#667267", fontSize: 10 }}>Based on: {overviewSourceLabels.join(", ")}</p>}
-          {(draft.generation.plain_language_summary.key_points ?? []).map((point, index) => {
+          {(plainSummary.key_points ?? []).filter((point) => point.source_refs.length > 0 && point.source_refs.every((ref) => allItems.some((item) => item.source_ref === ref))).map((point, index) => {
             const labels = [...new Set(point.source_refs.map((ref) => allItems.find((item) => item.source_ref === ref)?.section).filter((value): value is string => Boolean(value)).map(plainSectionName))];
             return (
               <div key={index} style={{ marginTop: 10, paddingTop: 9, borderTop: "1px solid #e1e9e1" }}>
@@ -226,9 +232,9 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
           </p>
         </section>
       )}
-      {draft.generation?.plain_language_summary && draft.generation.plain_language_summary.status !== "ready_for_caregiver_review" && (
+      {plainSummary && !summaryIsComplete && (
         <p role="note" style={{ margin: "8px 0 14px", padding: "10px 12px", borderRadius: 9, background: "#f6f8f5", color: "#5d6b5e", fontSize: 12, lineHeight: 1.5 }}>
-          {safeText(draft.generation.plain_language_summary.reason) ?? "A short overview could not be prepared. The original care entries are still shown below."}
+          {plainSummary.status === "ready_for_caregiver_review" ? "The short overview is not shown because it refers to care details removed from this draft." : safeText(plainSummary.reason) ?? "A short overview could not be prepared. The original care entries are still shown below."}
         </p>
       )}
 
