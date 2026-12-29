@@ -137,6 +137,12 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
     grouped.set(title, [...(grouped.get(title) ?? []), item]);
   }
   const groups = [...grouped.entries()];
+  const overviewSourceLabels = [...new Set(
+    (draft.generation?.plain_language_summary?.overview_source_refs ?? [])
+      .map((ref) => allItems.find((item) => item.source_ref === ref)?.section)
+      .filter((value): value is string => Boolean(value))
+      .map(plainSectionName),
+  )];
   const templateGaps = (draft.template_sections ?? []).filter((item) => !["available", "complete"].includes(item.coverage_status));
   const incomplete = draft.retrieval_complete === false || (draft.partial_sources?.length ?? 0) > 0
     || templateGaps.length > 0
@@ -205,6 +211,7 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
           <p style={{ margin: 0, fontSize: 14, lineHeight: 1.7, color: "#263428" }}>
             {safeText(draft.generation.plain_language_summary.overview) ?? "A short overview could not be displayed. Please use the saved entries below."}
           </p>
+          {overviewSourceLabels.length > 0 && <p style={{ margin: "6px 0 0", color: "#667267", fontSize: 10 }}>Based on: {overviewSourceLabels.join(", ")}</p>}
           {(draft.generation.plain_language_summary.key_points ?? []).map((point, index) => {
             const labels = [...new Set(point.source_refs.map((ref) => allItems.find((item) => item.source_ref === ref)?.section).filter((value): value is string => Boolean(value)).map(plainSectionName))];
             return (
