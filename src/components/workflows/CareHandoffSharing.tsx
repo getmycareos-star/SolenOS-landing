@@ -194,6 +194,15 @@ type DraftRevision = {
   source_snapshot?: { source_records?: unknown[] };
 };
 type Snapshot = {
+  person_name?: string | null;
+  plain_language_summary?: {
+    overview?: string;
+    overview_source_refs?: string[];
+    key_points?: Array<{ text: string; source_refs: string[] }>;
+    review_required?: boolean;
+    language?: string;
+  } | null;
+  plain_language_summary_note?: string | null;
   purpose?: string;
   audience?: string;
   window?: { days: number; from: string; to: string };
@@ -1460,8 +1469,29 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
             ))}
             {activeInbox && activeSnapshot && (
               <article style={{ ...panel, margin: "12px 0" }}>
-                <h5 style={{ marginTop: 0 }}>Open shared summary</h5>
+                <h5 style={{ marginTop: 0 }}>Care summary for {caregiverSafeAssistantText(activeSnapshot.person_name) ?? "the person in this Care Record"}</h5>
                 <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5 }}>From {activeInbox.from_caregiver_name || "a linked caregiver"}. Another caregiver shared this summary. A healthcare professional has not confirmed every detail.</p>
+                {activeSnapshot.plain_language_summary?.overview && (
+                  <section style={{ margin: "10px 0 14px", padding: 13, border: "1px solid #dce7dc", borderRadius: 10, background: "#f7faf6" }}>
+                    <strong style={{ display: "block", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>Short overview</strong>
+                    <p style={{ margin: "6px 0", fontSize: "calc(13px * var(--solenos-text-scale, 1))", lineHeight: 1.6 }}>
+                      {caregiverSafeGeneratedText(activeSnapshot.plain_language_summary.overview) ?? "The short overview could not be displayed. Please read the care details below."}
+                    </p>
+                    {(activeSnapshot.plain_language_summary.key_points ?? []).map((point, index) => (
+                      <p key={index} style={{ margin: "6px 0", fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.55 }}>
+                        • {caregiverSafeGeneratedText(point.text) ?? "A saved detail needs to be checked below."}
+                      </p>
+                    ))}
+                    <p style={{ margin: "8px 0 0", color: "#667267", fontSize: "calc(10px * var(--solenos-text-scale, 1))" }}>
+                      This is a short summary of saved care information. Check the original details below; it is not a medical assessment.
+                    </p>
+                  </section>
+                )}
+                {activeSnapshot.plain_language_summary_note && (
+                  <p role="note" style={{ margin: "8px 0", color: "#667267", fontSize: "calc(11px * var(--solenos-text-scale, 1))", lineHeight: 1.5 }}>
+                    {caregiverSafeGeneratedText(activeSnapshot.plain_language_summary_note) ?? "The original care details are shown below."}
+                  </p>
+                )}
                 {activeSnapshot.source_freshness?.status === "stale" && <section data-task-unsaved role="alert" style={{ margin: "10px 0", padding: 10, border: "1px solid #d8c9a5", borderRadius: 8, background: "#fbf8ef" }}>
                   <strong style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Some care information has changed since this summary was shared</strong>
                   <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "5px 0" }}>This is an earlier copy. Do not treat it as the current care information. Ask the sending caregiver to review and share an updated summary.</p>
