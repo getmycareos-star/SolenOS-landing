@@ -297,7 +297,7 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
                     {item.source_attribution?.source_attribution && <div>Provided by: {safeText(item.source_attribution.source_attribution) ?? "Source details recorded"}</div>}
                     {item.source_attribution?.person_voice_context?.contributor_label && <div>Person involved: {safeText(item.source_attribution.person_voice_context.contributor_label) ?? "Not recorded"}</div>}
                     {original && <div style={{ marginTop: 5 }}><strong>Words from the original entry:</strong><br />{original}</div>}
-                    {item.epistemic_status === "caregiver_reported" ? <div>This was reported by a caregiver; it is not presented as a healthcare professional's finding.</div> : item.epistemic_status === "reported" ? <div>This information was reported and has not been confirmed as a healthcare professional's finding.</div> : null}
+                    {item.epistemic_status === "conflicting" || item.record_status === "conflicting" ? <div>Reports differ. Check the original entries before relying on either account.</div> : item.epistemic_status === "caregiver_reported" ? <div>This was reported by a caregiver; it is not presented as a healthcare professional's finding.</div> : item.epistemic_status === "reported" ? <div>This information was reported and has not been confirmed as a healthcare professional's finding.</div> : null}
                     {item.record_status && !["accepted", "verified", "recorded"].includes(item.record_status) ? <div>This entry may need checking: {caregiverStatusLabel(item.record_status) ?? "Needs review"}.</div> : null}
                   </div>
                 </details>
