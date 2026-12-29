@@ -1352,6 +1352,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
           draft={draft}
           audience={audience}
           sections={audience === "family" ? editedSections : undefined}
+          professionalRecipientLabel={audience === "professional" ? draft.selected_appointment?.provider ?? null : null}
           recipientNames={audience === "family" ? directory.filter(item => selectedRecipients.includes(item.caregiver_id)).map(item => caregiverSafeAssistantText(item.name) || "Family caregiver") : []}
         />
       )}
