@@ -43,6 +43,7 @@ function safeBookingUrl(value: string): string | null {
 
 export default function AppointmentRequestPanel() {
   const [requestText, setRequestText] = useState('')
+  const [personName, setPersonName] = useState('')
   const [generated, setGenerated] = useState<GeneratedProposal | null>(null)
   const [reviewing, setReviewing] = useState(false)
   const [selectedSourceId, setSelectedSourceId] = useState('')
@@ -71,7 +72,8 @@ export default function AppointmentRequestPanel() {
     setAppointmentTime('')
     setAppointmentTimezone('')
     try {
-      await ensureAnonymousSession()
+      const session = await ensureAnonymousSession()
+      setPersonName(session.person.name || '')
       const result = await postJSON('/appointment-proposals/generate', {
         request_text: requestText.trim(),
       }) as GeneratedProposal
@@ -218,7 +220,7 @@ export default function AppointmentRequestPanel() {
           <article className={styles.suggestionCard}>
             <div className={styles.suggestionTopline}>APPOINTMENT SUGGESTION</div>
             <h3>{generated.proposal.title}</h3>
-            <p className={styles.suggestionMeta}>For the person receiving care · Suggested from your care update</p>
+            <p className={styles.suggestionMeta}>For {personName.trim() || 'the person receiving care'} · Suggested from your care update</p>
             <div className={styles.suggestionReason}>
               <h4>Why this appointment?</h4>
               <p>{generated.proposal.purpose || 'This appointment was suggested from the care update you provided. Review the reason and details before contacting a provider.'}</p>
