@@ -22,6 +22,8 @@ type HandoffItem = {
 
 type HandoffDocumentDraft = {
   draft_id: string;
+  review_status?: string;
+  generation_status?: string;
   person_name?: string | null;
   purpose: string;
   audience?: "family" | "professional";
@@ -161,6 +163,18 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
   const incomplete = draft.retrieval_complete === false || (draft.partial_sources?.length ?? 0) > 0
     || templateGaps.length > 0
     || (draft.limitations ?? []).some((item) => ["partial", "unavailable", "failed", "restricted"].includes(item.status));
+  const lifecycleLabel = draft.review_status === "shared"
+    ? "Shared"
+    : draft.review_status === "approved_for_sharing"
+      ? "Approved to share"
+      : draft.review_status === "revoked"
+        ? "Sharing stopped"
+        : draft.generation?.status === "generated"
+          ? "Ready for review"
+          : "Review saved information";
+  const lifecycleStyle = draft.review_status === "shared"
+    ? { border: "1px solid #b9d3bd", background: "#f0f7f0", color: "#315b38" }
+    : { border: "1px solid #d5dfd5", background: "#f7f9f6", color: "#526052" };
   const preparedFor = audience === "family"
     ? recipientNames.length ? recipientNames.join(", ") : "Family caregiver — choose who will receive this below"
     : professionalRecipientLabel || "Healthcare professional — recipient not yet confirmed";
@@ -189,8 +203,8 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
           </p>
         </div>
         <div className="care-handoff-document-actions" style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <span style={{ border: "1px solid #b9d3bd", background: "#f0f7f0", color: "#315b38", borderRadius: 999, padding: "6px 10px", fontSize: 11, fontWeight: 700 }}>
-            {draft.generation?.status === "generated" ? "Ready for review" : "Review saved information"}
+          <span style={{ ...lifecycleStyle, borderRadius: 999, padding: "6px 10px", fontSize: 11, fontWeight: 700 }}>
+            {lifecycleLabel}
           </span>
           <button type="button" onClick={() => window.print()} style={{ border: "1px solid #cbd8cb", background: "#fff", color: "#263d2a", borderRadius: 9, padding: "7px 11px", fontSize: 12, fontWeight: 650, cursor: "pointer" }}>Print</button>
         </div>
