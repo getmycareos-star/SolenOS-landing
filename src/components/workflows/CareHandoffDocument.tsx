@@ -197,7 +197,7 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
 
       {draft.generation?.plain_language_summary?.status === "ready_for_caregiver_review" && (
         <section aria-label="At a glance" style={{ margin: "10px 0 16px", padding: 16, border: "1px solid #dce7dc", borderRadius: 12, background: "#f7faf6" }}>
-          <div style={{ color: "#526b55", fontSize: 10, fontWeight: 750, letterSpacing: "0.1em" }}>AT A GLANCE</div>
+          <div style={{ color: "#526b55", fontSize: 10, fontWeight: 750, letterSpacing: "0.1em" }}>DRAFT OVERVIEW · PLEASE REVIEW</div>
           <h3 style={{ margin: "6px 0 8px", fontSize: 17 }}>The main points</h3>
           <p style={{ margin: 0, fontSize: 14, lineHeight: 1.7, color: "#263428" }}>
             {safeText(draft.generation.plain_language_summary.overview) ?? "A short overview could not be displayed. Please use the saved entries below."}
@@ -212,7 +212,7 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
             );
           })}
           <p style={{ margin: "12px 0 0", color: "#667267", fontSize: 11, lineHeight: 1.5 }}>
-            Please check this short overview against the original entries below before sharing. It is a summary of recorded information, not a medical assessment.
+            This short overview was written from the saved entries below. Check that it matches them before sharing. It is not a medical assessment.
           </p>
         </section>
       )}
