@@ -189,7 +189,7 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
     : { border: "1px solid #d5dfd5", background: "#f7f9f6", color: "#526052" };
   const preparedFor = audience === "family"
     ? recipientNames.length ? recipientNames.join(", ") : "Family caregiver — choose who will receive this below"
-    : professionalRecipientLabel || "Healthcare professional — recipient not yet confirmed";
+    : professionalRecipientLabel ? "Appointment provider: " + (safeText(professionalRecipientLabel) ?? "Healthcare professional") + " — not confirmed as the recipient" : "Healthcare professional — recipient not yet confirmed";
 
   return (
     <article id="care-handoff-document" className="care-handoff-document" style={{ width: "100%", maxWidth: 920, margin: "0 auto 16px", padding: "clamp(18px, 3vw, 34px)", background: "#fff", color: "#202820", border: "1px solid #dce5dc", borderRadius: 16, boxShadow: "0 8px 28px rgba(22, 42, 25, 0.06)", fontFamily: "inherit" }}>
