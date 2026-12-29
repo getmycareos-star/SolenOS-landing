@@ -9,7 +9,7 @@ import { FeatureIntroduction } from "@/components/ui/FeatureIntroduction";
 
 const Companion = dynamic(() => import("@/components/workflows/AICompanion"), {
   ssr: false,
-  loading: () => <BrandLoading animate message="Opening your Care Assistant…" />,
+  loading: () => <BrandLoading animate message="Opening your Care Companion…" />,
 });
 
 function WorkspaceHomeInner() {
@@ -33,8 +33,8 @@ function WorkspaceHomeInner() {
     <div className="mobile-screen feature-page companion-route solenos-companion-home">
       <FeatureIntroduction
         className="companion-feature-introduction"
-        title="Care Assistant"
-        purpose="Ask questions about the care information your family has saved. See what is recorded, what is uncertain and what still needs checking."
+        title="Care Companion"
+        purpose="A clearer view of the care information your family has saved. Start with one question; we’ll help you find what matters."
         actionLabel="Ask a question"
         actionHref="#companion-message-input"
         help={<p>Try: “What changed since the last appointment?”, “What questions remain unanswered?” or “What have we recorded about recent falls?”</p>}
