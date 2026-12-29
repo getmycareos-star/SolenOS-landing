@@ -88,6 +88,8 @@
 .solenos-chat-app .solenos-companion-home .feature-introduction-action:hover { background: #344d3d; border-color: #344d3d; }
 .solenos-chat-app .solenos-chat-main .companion-shell {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
   flex: 1 1 auto;
   width: min(100%, 1080px);
   max-width: 1080px;
