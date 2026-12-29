@@ -14,6 +14,7 @@ for (const phrase of [
   "Period covered",
   "Prepared on",
   "What this handoff covers",
+  "Reports differ. Check the original entries",
   "DRAFT OVERVIEW · PLEASE REVIEW",
   "plain_language_summary",
   "Based on:",
