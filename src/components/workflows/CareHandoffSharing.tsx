@@ -557,6 +557,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
   const prepareRequestId = useRef<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [confirmedSharedDraftId, setConfirmedSharedDraftId] = useState<string | null>(null);
   const [directory, setDirectory] = useState<Recipient[]>([]);
   const [inbox, setInbox] = useState<InboxItem[]>([]);
   const [outbox, setOutbox] = useState<OutboxItem[]>([]);
@@ -1019,6 +1020,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
         expires_at: expiresAt,
       }, { "X-Request-ID": requestId }) as { id: string };
       if (!created?.id) throw new Error("SolenOS could not confirm that the summary was shared.");
+      setConfirmedSharedDraftId(draft.draft_id);
       // The server has now marked the approved draft as shared. Refresh
       // that authoritative lifecycle state instead of leaving the preview
       // showing the earlier "Approved to share" state.
@@ -1350,7 +1352,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
       )}
       {draft && audience && (
         <CareHandoffDocument
-          draft={draft}
+          draft={confirmedSharedDraftId === draft.draft_id ? { ...draft, review_status: "shared" } : draft}
           audience={audience}
           sections={audience === "family" ? editedSections : undefined}
           professionalRecipientLabel={audience === "professional" ? draft.selected_appointment?.provider ?? null : null}
