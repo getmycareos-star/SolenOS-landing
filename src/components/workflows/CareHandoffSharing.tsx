@@ -90,6 +90,7 @@ type HandoffSourceAttribution = {
 };
 type DraftPayload = {
   draft_id: string;
+  person_name?: string | null;
   purpose: string;
   appointment_id?: string | null;
   selected_appointment?: { id: string; title: string; scheduled_at: string | null; provider?: string | null; healthcare_org?: string | null; status?: string | null } | null;
