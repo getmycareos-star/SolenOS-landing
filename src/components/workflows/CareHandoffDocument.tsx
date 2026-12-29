@@ -326,7 +326,7 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
       )}
 
       <footer style={{ marginTop: 20, paddingTop: 13, borderTop: "1px solid #dfe7df", color: "#657166", fontSize: 11, lineHeight: 1.6 }}>
-        SolenOS brings together information saved in the Care Record. A family report is not a medical finding. Unclear, older or conflicting information should be checked with its source. This document is for communication and continuity; it is not a diagnosis or treatment instruction.
+        SolenOS brings together information saved in the Care Record. A family report is not a medical finding. Unclear, older or conflicting information should be checked with its source. This document helps people share care information. It is not medical advice and does not replace a conversation with a healthcare professional.
       </footer>
     </article>
   );
