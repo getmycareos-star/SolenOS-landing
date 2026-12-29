@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { ensureAnonymousSession, postJSON } from '@/api/client'
 import styles from './AppointmentRequestPanel.module.css'
 
@@ -53,11 +53,6 @@ export default function AppointmentRequestPanel() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [saved, setSaved] = useState<SavedAppointment | null>(null)
-
-  const selectedCandidate = useMemo(
-    () => generated?.provider_resolution.candidates.find(item => item.source_id === selectedSourceId) || null,
-    [generated, selectedSourceId],
-  )
 
   const generateProposal = async () => {
     setBusy(true)
