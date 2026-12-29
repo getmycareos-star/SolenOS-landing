@@ -1337,6 +1337,15 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
           )}
         </section>
       )}
+      {draft && audience && (
+        <CareHandoffDocument
+          draft={draft}
+          audience={audience}
+          sections={audience === "family" ? editedSections : undefined}
+          recipientNames={audience === "family" ? directory.filter(item => selectedRecipients.includes(item.caregiver_id)).map(item => caregiverSafeAssistantText(item.name) || "Family caregiver") : []}
+        />
+      )}
+
       {draft && audience === "professional" && (
         <section data-task-unsaved style={{ ...panel, marginTop: 0 }} aria-label="Professional sharing status">
           <strong>Before this is sent to a healthcare professional</strong>
