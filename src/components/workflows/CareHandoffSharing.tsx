@@ -1314,9 +1314,9 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
           <select id="companion-handoff-expiry" value={expiryDays} onChange={event => { setExpiryDays(event.target.value); setReviewConfirmed(false); shareRequestId.current = null; shareExpiry.current = null; }} style={{ ...field, maxWidth: 240 }}>
             <option value="1">24 hours</option><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option>
           </select>
-          <label htmlFor="companion-handoff-share-text" style={{ display: "block", fontWeight: 650, margin: "12px 0 6px", fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>Full summary</label>
-          <div style={{ margin: "12px 0" }}>
-            <strong style={{ display: "block", fontSize: "calc(13px * var(--solenos-text-scale, 1))", marginBottom: 8 }}>Check what will be shared</strong>
+          <details style={{ margin: "12px 0", border: "1px solid #e2e9e1", borderRadius: 10, padding: 11 }}>
+            <summary style={{ cursor: "pointer", fontWeight: 650, fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>Review individual care details ({editedSections.length})</summary>
+            <div style={{ marginTop: 10 }}>
             <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#667267", margin: "0 0 8px" }}>Each detail stays linked to the information it came from. Remove anything you do not want to share. If something is old or needs correcting, explain it in your note below. Your note will be clearly marked as yours, not as something confirmed by a healthcare professional. Update the Care Record separately when needed.</p>
             {editedSections.map((item, index) => (
               <div key={item.source_ref + index} style={{ border: "1px solid #e2e9e1", borderRadius: 8, padding: 10, marginBottom: 9 }}>
@@ -1352,8 +1352,12 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
                 }}>Remove section from this draft</button>
               </div>
             ))}
-          </div>
-          <textarea id="companion-handoff-share-text" value={summaryText} readOnly rows={12} style={{ ...field, resize: "vertical", lineHeight: 1.5, background: "#f8faf7" }} />
+            </div>
+          </details>
+          <details style={{ margin: "10px 0", border: "1px solid #e2e9e1", borderRadius: 10, padding: 11 }}>
+            <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>View plain-text copy</summary>
+            <textarea id="companion-handoff-share-text" value={summaryText} readOnly rows={12} style={{ ...field, marginTop: 10, resize: "vertical", lineHeight: 1.5, background: "#f8faf7" }} />
+          </details>
           <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", lineHeight: 1.5, color: "#667267" }}>Each detail stays connected to the information it came from. The summary shows when something happened and when it was saved.</p>
           <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", lineHeight: 1.5, color: "#667267" }}>Saved versions: {revisionHistory.length || 1} · Last check: {sourceFreshness ? readableStatus(sourceFreshness.status) : "Checking"}</p>
           {revisionHistory.length > 0 && <details style={{ marginBottom: 10 }}><summary style={{ cursor: "pointer", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Previous saved versions</summary>{revisionHistory.map(item => (
