@@ -6,6 +6,7 @@ import { ApiResponseError, ensureAnonymousSession, getJSON, postJSON, putJSON } 
 import { beginProductUsageTask, completeProductUsageTask, failProductUsageTask, isDefinitiveProductUsageFailure } from "@/lib/product-usage-task";
 import { useCaregiverAdaptationPolicy } from "@/lib/adaptation-engine/use-adaptation-policy";
 import Link from "next/link";
+import { CareHandoffDocument } from "@/components/workflows/CareHandoffDocument";
 import { caregiverReadableCaptureText, caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText, caregiverStatusLabel } from "@/lib/caregiver-language";
 import { RecordState } from "@/components/ui/RecordState";
 import { ContextualHelp } from "@/components/ui/ContextualHelp";
@@ -1269,48 +1270,12 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
         </section>
       )}
       {draft && audience === "professional" && (
-        <>
-          <div style={{ ...panel, marginTop: 0, background: "#f7f8f4" }}>
-            <strong>Healthcare professional briefing — private review only</strong>
-            <p style={{ marginBottom: 0, fontSize: "calc(13px * var(--solenos-text-scale, 1))", lineHeight: 1.55 }}>This briefing is prepared from the saved Care Record. SolenOS cannot yet confirm a professional recipient's identity and role, so professional sharing is not available from this screen.</p>
-            {draft.generation?.interpretation_limit && <p style={{ margin: "8px 0 0", fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5 }}>{caregiverSafeGeneratedText(draft.generation.interpretation_limit) ?? "Check each summary detail against the saved note or document."}</p>}
-            {typeof draft.generation?.sources_available === "number" && typeof draft.generation?.sources_considered === "number" && draft.generation.sources_available > draft.generation.sources_considered && <p style={{ margin: "8px 0 0", fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5 }}>This summary includes {draft.generation.sources_considered} of {draft.generation.sources_available} available care notes and updates. It does not replace the full Care Record.</p>}
-          </div>
-          <section data-task-unsaved style={{ ...panel, marginTop: 0 }} aria-label="Professional briefing review">
-            <h4 style={{ marginTop: 0 }}>Professional briefing</h4>
-            {(caregiverVisibleBriefingSections(draft)).map((item, index) => (
-              <article key={item.source_ref + index} style={{ borderTop: "1px solid #e5ebe4", padding: "10px 0" }}>
-                <strong style={{ fontSize: "calc(13px * var(--solenos-text-scale, 1))" }}>{readableSection(item.section)}</strong>
-                <p style={{ fontSize: "calc(13px * var(--solenos-text-scale, 1))", lineHeight: 1.5, margin: "6px 0" }}>{(draft.generation?.status === "source_only_fallback" ? caregiverReadableCaptureText(item.summary || item.text) ?? caregiverSafeAssistantText(item.summary || item.text) : caregiverSafeGeneratedText(item.summary || item.text)) ?? "Some details could not be shown."}</p>
-                {item.supporting_quote && <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", lineHeight: 1.45, color: "#667267", margin: "4px 0" }}>Original wording from the saved note or document: {caregiverReadableCaptureText(item.supporting_quote) ?? "Original wording is not available."}</p>}
-                {item.source_text_truncated && <p role="note" style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", lineHeight: 1.45, color: "#765b2b", margin: "4px 0" }}>This saved detail is longer than the excerpt shown here. Check the full original record before sharing.</p>}
-                <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", lineHeight: 1.45, margin: "4px 0", color: "#765b2b" }}>{item.semantic_entailment_status === "source_text_only_no_paraphrase" ? "This uses the exact words saved in your Care Record. They have not been rewritten." : "The original wording matches, but please check that the summary says the same thing before sharing."}</p>
-                <small style={{ color: "#667267" }}>{readableStatus(item.epistemic_status ?? "not_recorded")} · {readableStatus(item.record_status ?? "not_recorded")} · happened {formatDate(item.event_at)} · saved {formatDate(item.recorded_at)}</small>
-                {item.source_attribution?.person_voice_context && <div style={{ margin: "7px 0", padding: "8px 10px", borderRadius: 8, background: "#f3f6f1" }}>
-                  <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", margin: "0 0 4px", color: "#344335" }}><strong>{personVoiceCategoryLabel(item.source_attribution?.person_voice_context?.category)}</strong> · {personVoiceSourceKindLabel(item.source_attribution?.person_voice_context?.source_kind)}</p>
-                  {item.source_attribution?.person_voice_context?.contributor_label && <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0", color: "#667267" }}>Contributor: {caregiverSafeGeneratedText(item.source_attribution?.person_voice_context?.contributor_label) || "Not recorded"}</p>}
-                  {personVoiceCommunicationLabel(item.source_attribution?.person_voice_context?.communication_method) && <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0", color: "#667267" }}>Communication: {personVoiceCommunicationLabel(item.source_attribution?.person_voice_context?.communication_method)}</p>}
-                  {item.source_attribution?.person_voice_context?.support_used && <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0", color: "#667267" }}>Support used: {caregiverSafeGeneratedText(item.source_attribution?.person_voice_context?.support_used) || "Not recorded"}</p>}
-                  {item.source_attribution?.person_voice_context?.record_kind === "care_decision_participation" && <div style={{ marginTop: 6, paddingTop: 6, borderTop: "1px solid #dce4da" }}>
-                    <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0" }}><strong>Decision considered:</strong> {caregiverSafeGeneratedText(item.source_attribution?.person_voice_context?.decision_under_consideration) || "Not recorded"}</p>
-                    <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0" }}>How the person took part: {readableStatus(item.source_attribution?.person_voice_context?.participation || "not_recorded")} · What happened: {readableStatus(item.source_attribution?.person_voice_context?.outcome || "not_recorded")}</p>
-                    {item.source_attribution?.person_voice_context?.person_expression && <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0" }}>What the caregiver says the person communicated: {caregiverReadableCaptureText(item.source_attribution?.person_voice_context?.person_expression) || "Not available"}</p>}
-                    <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0" }}>How this relates to what the person wants: {readableStatus(item.source_attribution?.person_voice_context?.relationship_to_wishes || "not_assessed")}</p>
-                    <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0", color: "#765b2b" }}>This record does not prove that the person agreed. No response does not mean yes.</p>
-                  </div>}
-                  <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "3px 0", color: "#765b2b" }}>This may not reflect what the person wants now. The exact wording has not been independently checked.</p>
-                </div>}
-                {claimSourceFor(draft, item, index)?.reporter_label && <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#667267", margin: "4px 0" }}>Reported by: {claimSourceFor(draft, item, index)?.reporter_label}</p>}
-                {claimSourceFor(draft, item, index)?.source_state_label && <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#765b2b", margin: "4px 0" }}>{caregiverSafeGeneratedText(claimSourceFor(draft, item, index)?.source_state_label) || "Status not available."}</p>}
-                {claimSourceFor(draft, item, index)?.corrections?.[0]?.corrected_text && <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#667267", margin: "4px 0" }}>Updated account: {caregiverSourceText(claimSourceFor(draft, item, index)?.corrections?.[0]?.corrected_text) || "Updated wording is not available."}</p>}
-                {claimSourceFor(draft, item, index)?.pending_corrections?.[0]?.corrected_text && <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#765b2b", margin: "4px 0" }}>Correction waiting to be checked: {caregiverSourceText(claimSourceFor(draft, item, index)?.pending_corrections?.[0]?.corrected_text) || "Updated wording is not available."}</p>}
-                {(claimSourceFor(draft, item, index)?.related_evidence?.length ?? 0) > 0 && <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#667267", margin: "4px 0" }}>Related notes and documents: {claimSourceFor(draft, item, index)?.related_evidence?.map(source => readableEvidenceType(source.type || source.source_type)).join(", ")}</p>}
-              </article>
-            ))}
-            {draft.generation?.status === "source_only_fallback" && <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5 }}>SolenOS could not prepare a summary. This draft uses the saved words without rewriting them. Check each detail and its date before using it.</p>}
-            {draft.generation?.status !== "generated" && draft.generation?.status !== "source_only_fallback" && <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>We couldn’t prepare this summary. You can still review the saved care information and decide what to share.</p>}
-          </section>
-        </>
+        <section data-task-unsaved style={{ ...panel, marginTop: 0 }} aria-label="Professional sharing status">
+          <strong>Before this is sent to a healthcare professional</strong>
+          <p style={{ margin: "6px 0 0", fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.55 }}>
+            You can review and print this care summary. SolenOS cannot yet confirm a healthcare professional’s identity and role, so sending it directly from SolenOS is not available. Nothing has been sent.
+          </p>
+        </section>
       )}
 
       {draft && audience === "family" && (
