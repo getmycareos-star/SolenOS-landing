@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { ensureAnonymousSession, postJSON } from '@/api/client'
+import styles from './AppointmentRequestPanel.module.css'
 
 type ProviderCandidate = {
   source_id: string
@@ -24,6 +25,7 @@ type GeneratedProposal = {
     caregiver_selection_required: boolean
     booking_channel: string
     availability: string
+    selected_candidate_source_id?: string | null
   }
 }
 type SavedAppointment = { id: string; title: string }
@@ -80,7 +82,14 @@ export default function AppointmentRequestPanel() {
         setFacilityName(only.facility_name || '')
         setProviderLocation(only.location || '')
       } else {
-        setSelectedSourceId('')
+        const selectedId = result.provider_resolution.selected_candidate_source_id || ''
+        setSelectedSourceId(selectedId)
+        const selected = result.provider_resolution.candidates.find(item => item.source_id === selectedId)
+        if (selected) {
+          setProviderName(selected.provider_name || '')
+          setFacilityName(selected.facility_name || '')
+          setProviderLocation(selected.location || '')
+        }
       }
       setMessage(result.provider_resolution.candidates.length
         ? 'I found provider information already saved in this care record. Choose the right provider before continuing.'
@@ -165,16 +174,16 @@ export default function AppointmentRequestPanel() {
   }
 
   return (
-    <section className="guided-appointment-request" aria-labelledby="appointment-request-title">
-      <div className="guided-appointment-header">
+    <section className={styles.guidedAppointmentRequest} aria-labelledby="appointment-request-title">
+      <div className={styles.guidedAppointmentHeader}>
         <div>
-          <p className="guided-appointment-eyebrow">ARRANGE AN APPOINTMENT</p>
+          <p className={styles.guidedAppointmentEyebrow}>ARRANGE AN APPOINTMENT</p>
           <h2 id="appointment-request-title">Start an appointment request</h2>
           <p>Describe what the family needs. SolenOS checks provider details already saved in this Care Record. It will not invent a clinic or claim a booking has been made.</p>
         </div>
       </div>
 
-      <div className="guided-appointment-fields">
+      <div className={styles.guidedAppointmentFields}>
         <label htmlFor="appointment-request-text">What appointment does the family need?</label>
         <textarea
           id="appointment-request-text"
@@ -190,13 +199,13 @@ export default function AppointmentRequestPanel() {
       </div>
 
       {generated && (
-        <div className="guided-appointment-result" aria-live="polite">
+        <div className={styles.guidedAppointmentResult} aria-live="polite">
           <h3>{generated.proposal.title}</h3>
           {generated.proposal.purpose && <p>{generated.proposal.purpose}</p>}
-          <p className="guided-appointment-boundary">This is a proposal, not a booking. Provider availability has not been checked.</p>
+          <p className={styles.guidedAppointmentBoundary}>This is a proposal, not a booking. Provider availability has not been checked.</p>
 
           {generated.provider_resolution.candidates.length > 0 && (
-            <fieldset className="guided-appointment-candidates">
+            <fieldset className={styles.guidedAppointmentCandidates}>
               <legend>Provider details already saved in this Care Record</legend>
               {generated.provider_resolution.candidates.map(candidate => (
                 <label key={candidate.source_id}>
@@ -217,7 +226,7 @@ export default function AppointmentRequestPanel() {
             </fieldset>
           )}
 
-          <div className="guided-appointment-fields">
+          <div className={styles.guidedAppointmentFields}>
             <label htmlFor="appointment-provider-name">Professional or clinician</label>
             <input id="appointment-provider-name" value={providerName} onChange={event => { setProviderName(event.target.value); setSelectedSourceId('') }} placeholder="Name, if known" />
             <label htmlFor="appointment-facility-name">Hospital, clinic or service</label>
@@ -229,10 +238,10 @@ export default function AppointmentRequestPanel() {
             <button type="button" onClick={openBookingDestination} disabled={busy}>Open provider contact</button>
           </div>
 
-          <div className="guided-appointment-confirmation">
+          <div className={styles.guidedAppointmentConfirmation}>
             <h4>After the provider responds</h4>
             <p>Only use this section after the provider has actually accepted the booking. A website opening or message being sent is not confirmation.</p>
-            <label className="guided-appointment-check">
+            <label className={styles.guidedAppointmentCheck}>
               <input type="checkbox" checked={confirmedByProvider} onChange={event => setConfirmedByProvider(event.target.checked)} />
               <span>The provider confirmed this appointment.</span>
             </label>
@@ -245,36 +254,11 @@ export default function AppointmentRequestPanel() {
         </div>
       )}
 
-      {error && <p className="guided-appointment-error" role="alert">{error}</p>}
-      {message && <p className="guided-appointment-message" role="status">{message}</p>}
-      {saved && <p className="guided-appointment-saved">Saved appointment: {saved.title || generated?.proposal.title || 'Appointment'}.</p>}
+      {error && <p className={styles.guidedAppointmentError} role="alert">{error}</p>}
+      {message && <p className={styles.guidedAppointmentMessage} role="status">{message}</p>}
+      {saved && <p className={styles.guidedAppointmentSaved}>Saved appointment: {saved.title || generated?.proposal.title || 'Appointment'}.</p>}
 
-      <style jsx>{`
-        .guided-appointment-request { display:grid; gap:16px; padding:18px; border:1px solid var(--border, #dce5dc); border-radius:16px; background:var(--card, #fff); }
-        .guided-appointment-eyebrow { margin:0 0 5px; color:var(--muted-foreground, #667466); font-size:10px; font-weight:800; letter-spacing:.12em; }
-        .guided-appointment-header h2 { margin:0; font-size:19px; }
-        .guided-appointment-header p:last-child { margin:7px 0 0; color:var(--muted-foreground, #667466); font-size:13px; line-height:1.55; }
-        .guided-appointment-fields { display:grid; gap:9px; }
-        .guided-appointment-fields label,.guided-appointment-confirmation label { font-size:12px; font-weight:700; }
-        .guided-appointment-fields input,.guided-appointment-fields textarea,.guided-appointment-confirmation input[type=date] { width:100%; min-width:0; padding:10px 11px; border:1px solid var(--border, #dce5dc); border-radius:9px; background:var(--background, #fff); color:inherit; font:inherit; font-size:13px; }
-        .guided-appointment-fields button,.guided-appointment-confirmation button { justify-self:start; min-height:40px; padding:9px 13px; border:1px solid var(--border, #cbd8ca); border-radius:9px; background:var(--primary, #e8f0e6); color:var(--primary-foreground, #203b27); font:inherit; font-size:12px; font-weight:750; cursor:pointer; }
-        .guided-appointment-fields button:disabled,.guided-appointment-confirmation button:disabled { opacity:.55; cursor:not-allowed; }
-        .guided-appointment-result { display:grid; gap:12px; padding-top:14px; border-top:1px solid var(--border, #e5e9e4); }
-        .guided-appointment-result h3,.guided-appointment-confirmation h4 { margin:0; font-size:15px; }
-        .guided-appointment-result p { margin:0; font-size:13px; line-height:1.55; }
-        .guided-appointment-boundary { padding:10px; border-radius:9px; background:var(--muted, #f4f6f2); color:var(--muted-foreground, #5d6b5d); }
-        .guided-appointment-candidates { display:grid; gap:8px; margin:0; padding:12px; border:1px solid var(--border, #dce5dc); border-radius:10px; }
-        .guided-appointment-candidates legend { padding:0 5px; font-size:12px; font-weight:750; }
-        .guided-appointment-candidates label { display:flex; align-items:flex-start; gap:9px; padding:8px; border:1px solid var(--border, #e5e9e4); border-radius:8px; cursor:pointer; }
-        .guided-appointment-candidates label span { display:grid; gap:3px; font-size:12px; }
-        .guided-appointment-candidates small { color:var(--muted-foreground, #667466); font-size:11px; }
-        .guided-appointment-confirmation { display:grid; gap:10px; padding:13px; border:1px solid var(--border, #dce5dc); border-radius:11px; }
-        .guided-appointment-confirmation p { color:var(--muted-foreground, #667466); font-size:12px; }
-        .guided-appointment-check { display:flex; align-items:center; gap:8px; }
-        .guided-appointment-error { margin:0; color:var(--destructive, #a22); font-size:12px; }
-        .guided-appointment-message,.guided-appointment-saved { margin:0; color:var(--muted-foreground, #536653); font-size:12px; }
-        @media(max-width:600px) { .guided-appointment-request { padding:14px; } .guided-appointment-fields button,.guided-appointment-confirmation button { width:100%; } }
-      `}</style>
+
     </section>
   )
 }
