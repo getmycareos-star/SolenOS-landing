@@ -285,7 +285,7 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
                   {wording ?? "This detail is saved in the Care Record, but its wording needs to be checked in the original entry."}
                 </p>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 6, color: "#68766a", fontSize: 11 }}>
-                  {item.event_at && <span>Happened: {dateLabel(item.event_at)}</span>}
+                  {item.event_at ? <span>Happened: {dateLabel(item.event_at)}</span> : item.recorded_at ? <span>Saved: {dateLabel(item.recorded_at)}</span> : null}
                   {item.source_attribution?.source_label && <span>· {sourceLabel(item)}</span>}
                   {item.stale_warning && <span style={{ color: "#8a5a18", fontWeight: 650 }}>· Older information — check before relying on it</span>}
                 </div>
