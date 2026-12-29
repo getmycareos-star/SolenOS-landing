@@ -107,3 +107,14 @@ Supported standard reporting periods are 7, 30, 60, 90, 120, 240 and 365 days. T
 Period presentation profiles move from detailed event-level continuity (7 days) through event chronology/recurrence (30–90 days), longitudinal milestones (120 days), major events/open threads (240 days), and annual milestones/open threads (365 days). Individual source records remain individually traceable; repeated events are not converted into diagnoses. Partial or unavailable source coverage is disclosed. No records returned is never described as proof that nothing happened.
 
 Preparation remains read-only. Review, approval, recipient authorization, delivery, receipt, acknowledgement and revocation remain separate operations. A prepared or delivered snapshot is not the LCR and is not silently rewritten.
+
+
+## Generated handoff document experience
+
+The generated document is the centre of the review experience for both family and professional audiences. It is a readable, printable care document rather than a chat transcript or dashboard. Its opening details identify the care recipient, intended recipient, recipient type, reporting period, preparation date and time, and purpose.
+
+The document begins with a short plain-English overview when the complete selected source set can be safely summarized. Family wording prioritizes practical care, recent changes and follow-up. Professional wording prioritizes a neutral chronology, who reported each change, recorded information and unanswered questions. The original source-linked entries remain available below the overview. Source dates, reporter details, corrections and other supporting information are available in expandable details instead of being placed in every paragraph.
+
+The document must disclose when a short overview could not be prepared. It must never summarize only part of the selected source set while implying that it covered everything. Empty or unavailable sections are disclosed in a compact expandable area; missing information is never described as proof that nothing happened.
+
+The visible lifecycle is explicit: **Ready for review**, **Approved to share**, and **Shared**. Preparing a document does not send it. A shared document says that recipient acknowledgement may still be pending. Professional documents can be reviewed and printed, but direct delivery remains disabled until the recipient's identity and professional role can be confirmed.
