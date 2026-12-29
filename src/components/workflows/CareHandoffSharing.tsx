@@ -369,6 +369,7 @@ function sourceKeysForScope(scope: string): Set<string> {
 function buildShareText(draft: DraftPayload, audience: "family" | "professional", purpose: string, scopes: string[] = requiredHandoffScopes(draft), caregiverNote = "", generationSections = caregiverVisibleBriefingSections(draft)) {
   const lines = [
     audience === "family" ? "SolenOS Family Care Summary — Care Record" : "SolenOS Care Summary for Healthcare Professionals — Care Record",
+    "Care recipient: " + (caregiverSafeAssistantText(draft.person_name) ?? "Person in this Care Record"),
     "Purpose: " + handoffPurposeLabel(purpose),
     "Prepared at: " + formatDate(draft.prepared_at),
     "Period covered: " + draft.window.days + " days (" + draft.window.from + " to " + draft.window.to + ")",
@@ -384,6 +385,24 @@ function buildShareText(draft: DraftPayload, audience: "family" | "professional"
     ...(draft.template_sections ?? []).filter(item => /medication/i.test(item.title)).map(item => caregiverSafeGeneratedText(item.coverage_note) || "Some medicine details could not be checked."),
     "",
   ];
+  const plainSummary = draft.generation?.plain_language_summary;
+  if (plainSummary?.status === "ready_for_caregiver_review" && plainSummary.overview) {
+    lines.push(
+      "\\n## Short overview — check before sharing",
+      caregiverSafeGeneratedText(plainSummary.overview) ?? "The short overview could not be displayed.",
+    );
+    for (const point of plainSummary.key_points ?? []) {
+      const labels = [...new Set((point.source_refs ?? [])
+        .map(ref => draft.generation?.sections.find(item => item.source_ref === ref)?.section)
+        .filter((value): value is string => Boolean(value))
+        .map(readableSection))];
+      const wording = caregiverSafeGeneratedText(point.text);
+      if (wording) lines.push("- " + wording + (labels.length ? " (Based on: " + labels.join(", ") + ")" : ""));
+    }
+    lines.push("Check this overview against the original entries below before sharing.", "");
+  } else if (plainSummary?.reason) {
+    lines.push(caregiverSafeGeneratedText(plainSummary.reason) ?? "The original care entries are shown below.", "");
+  }
   let truncated = false;
   const includedSourceKeys = new Set(scopes.flatMap(scope => [...sourceKeysForScope(scope)]));
   const sourceTypes = new Map<string, string>();
