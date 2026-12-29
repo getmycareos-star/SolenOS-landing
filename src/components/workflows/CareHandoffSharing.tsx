@@ -388,7 +388,7 @@ function buildShareText(draft: DraftPayload, audience: "family" | "professional"
   const plainSummary = draft.generation?.plain_language_summary;
   if (plainSummary?.status === "ready_for_caregiver_review" && plainSummary.overview) {
     lines.push(
-      "\\n## Short overview — check before sharing",
+      "\n## Short overview — check before sharing",
       caregiverSafeGeneratedText(plainSummary.overview) ?? "The short overview could not be displayed.",
     );
     for (const point of plainSummary.key_points ?? []) {
