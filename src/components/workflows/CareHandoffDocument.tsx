@@ -44,6 +44,7 @@ type HandoffDocumentDraft = {
     };
   };
   sections: Array<{ title: string; items: Array<{ source_type: string; source_table: string; source_id: string; text: string; recorded_at: string | null; event_at?: string | null; details?: Record<string, unknown> }> }>;
+  template_sections?: Array<{ title: string; coverage_status: string; coverage_note: string }>;
   partial_sources?: Array<{ source: string; returned_count: number }>;
   limitations?: Array<{ source: string; status: string; reason?: string }>;
   retrieval_complete?: boolean;
@@ -136,7 +137,9 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
     grouped.set(title, [...(grouped.get(title) ?? []), item]);
   }
   const groups = [...grouped.entries()];
+  const templateGaps = (draft.template_sections ?? []).filter((item) => !["available", "complete"].includes(item.coverage_status));
   const incomplete = draft.retrieval_complete === false || (draft.partial_sources?.length ?? 0) > 0
+    || templateGaps.length > 0
     || (draft.limitations ?? []).some((item) => ["partial", "unavailable", "failed", "restricted"].includes(item.status));
   const preparedFor = audience === "family"
     ? recipientNames.length ? recipientNames.join(", ") : "Family caregiver — choose who will receive this below"
@@ -266,6 +269,24 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
           <p style={{ margin: "0 0 7px", color: "#695b40", fontSize: 12, lineHeight: 1.55 }}>This summary may be incomplete. Missing information must not be taken to mean that a problem or event did not happen.</p>
           {[...(draft.partial_sources ?? []).map((item) => plainSectionName(item.source)), ...(draft.limitations ?? []).filter((item) => ["partial", "unavailable", "failed", "restricted"].includes(item.status)).map((item) => plainSectionName(item.source))].filter((value, index, all) => all.indexOf(value) === index).map((value) => <div key={value} style={{ fontSize: 12, color: "#695b40", marginTop: 4 }}>• {value}</div>)}
         </section>
+      )}
+
+      {templateGaps.length > 0 && (
+        <details style={{ marginTop: 12, padding: "11px 13px", border: "1px solid #e4eae4", borderRadius: 10 }}>
+          <summary style={{ cursor: "pointer", fontSize: 12, fontWeight: 650, color: "#405c44" }}>What could not be confirmed ({templateGaps.length})</summary>
+          <div style={{ marginTop: 8 }}>
+            {templateGaps.map((item) => (
+              <div key={item.title} style={{ padding: "7px 0", borderTop: "1px solid #e7ede7" }}>
+                <strong style={{ fontSize: 12 }}>{plainSectionName(item.title)}</strong>
+                <p style={{ margin: "3px 0 0", color: "#5f6d60", fontSize: 11, lineHeight: 1.5 }}>
+                  {item.coverage_status === "no_records_returned"
+                    ? "No matching details were found in the saved entries for this period. This does not mean that nothing happened."
+                    : safeText(item.coverage_note) ?? "This information could not be confirmed from the saved entries."}
+                </p>
+              </div>
+            ))}
+          </div>
+        </details>
       )}
 
       <footer style={{ marginTop: 20, paddingTop: 13, borderTop: "1px solid #dfe7df", color: "#657166", fontSize: 11, lineHeight: 1.6 }}>
