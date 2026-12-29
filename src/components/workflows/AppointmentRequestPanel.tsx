@@ -243,6 +243,7 @@ export default function AppointmentRequestPanel() {
             <input id="appointment-provider-location" value={providerLocation} onChange={event => setProviderLocation(event.target.value)} placeholder="Address, city or virtual" />
             <label htmlFor="appointment-booking-destination">Booking website, phone number or scheduling email</label>
             <input id="appointment-booking-destination" value={bookingDestination} onChange={event => setBookingDestination(event.target.value)} placeholder="Enter a provider contact or booking destination" />
+            <p>Confirm this contact belongs to the chosen provider before using it. SolenOS does not verify the destination or send care details automatically.</p>
             <button type="button" onClick={openBookingDestination} disabled={busy}>Open provider contact</button>
           </div>
 
