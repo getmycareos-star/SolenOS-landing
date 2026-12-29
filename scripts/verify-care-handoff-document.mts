@@ -9,6 +9,8 @@ for (const phrase of [
   "Professional Care Summary",
   "Prepared for",
   "Care recipient",
+  "Recipient type",
+  "dateTimeLabel",
   "Period covered",
   "Prepared on",
   "What this handoff covers",
