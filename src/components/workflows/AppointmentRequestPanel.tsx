@@ -100,6 +100,7 @@ export default function AppointmentRequestPanel() {
     setProviderName(candidate.provider_name || '')
     setFacilityName(candidate.facility_name || '')
     setProviderLocation(candidate.location || '')
+    setAppointmentTimezone(candidate.timezone || '')
   }
 
   const openBookingDestination = () => {
