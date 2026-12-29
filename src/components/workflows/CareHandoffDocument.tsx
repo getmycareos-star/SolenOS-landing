@@ -152,7 +152,19 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
     const title = plainSectionName(item.section);
     grouped.set(title, [...(grouped.get(title) ?? []), item]);
   }
-  const groups = [...grouped.entries()];
+  const groups = [...grouped.entries()].map(([title, items]) => {
+    const ordered = [...items].sort((left, right) => {
+      const leftTime = left.event_at ? new Date(left.event_at).getTime() : Number.NaN;
+      const rightTime = right.event_at ? new Date(right.event_at).getTime() : Number.NaN;
+      const leftValid = Number.isFinite(leftTime);
+      const rightValid = Number.isFinite(rightTime);
+      if (!leftValid && !rightValid) return 0;
+      if (!leftValid) return 1;
+      if (!rightValid) return -1;
+      return audience === "professional" ? leftTime - rightTime : rightTime - leftTime;
+    });
+    return [title, ordered] as const;
+  });
   const overviewSourceLabels = [...new Set(
     (draft.generation?.plain_language_summary?.overview_source_refs ?? [])
       .map((ref) => allItems.find((item) => item.source_ref === ref)?.section)
