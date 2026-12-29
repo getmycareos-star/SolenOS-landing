@@ -1,6 +1,6 @@
 "use client";
 
-import { caregiverReadableCaptureText, caregiverSafeGeneratedText, caregiverSafeAssistantText } from "@/lib/caregiver-language";
+import { caregiverReadableCaptureText, caregiverSafeGeneratedText, caregiverSafeAssistantText, caregiverStatusLabel } from "@/lib/caregiver-language";
 
 type HandoffItem = {
   section: string;
@@ -210,7 +210,7 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
                     {item.source_attribution?.person_voice_context?.contributor_label && <div>Person involved: {safeText(item.source_attribution.person_voice_context.contributor_label) ?? "Not recorded"}</div>}
                     {original && <div style={{ marginTop: 5 }}><strong>Words from the original entry:</strong><br />{original}</div>}
                     {item.epistemic_status === "caregiver_reported" || item.epistemic_status === "reported" ? <div>This was reported by a caregiver; it is not presented as a healthcare professional's finding.</div> : null}
-                    {item.record_status && !["accepted", "verified", "recorded"].includes(item.record_status) ? <div>This entry may need checking: {item.record_status.replace(/_/g, " ")}.</div> : null}
+                    {item.record_status && !["accepted", "verified", "recorded"].includes(item.record_status) ? <div>This entry may need checking: {caregiverStatusLabel(item.record_status) ?? "Needs review"}.</div> : null}
                   </div>
                 </details>
               </article>
