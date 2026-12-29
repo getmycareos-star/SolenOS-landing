@@ -88,6 +88,15 @@ type HandoffSourceAttribution = {
   source_context_kind?: string | null;
   person_voice_context?: PersonVoiceAttribution | null;
 };
+type PlainLanguageHandoffSummary = {
+  status: string;
+  overview?: string;
+  overview_source_refs?: string[];
+  key_points?: Array<{ text: string; source_refs: string[] }>;
+  reason?: string;
+  source_count?: number;
+  review_required?: boolean;
+};
 type DraftPayload = {
   draft_id: string;
   person_name?: string | null;
@@ -106,7 +115,7 @@ type DraftPayload = {
   dependency_reassessment_status?: "review_required" | "no_pending_reassessment" | "not_checked" | string;
   generation?: {
     status: string; provider?: string | null; model?: string | null; interpretation_limit?: string | null;
-    plain_language_summary?: { status: string; overview?: string; overview_source_refs?: string[]; key_points?: Array<{ text: string; source_refs: string[] }>; reason?: string; source_count?: number; review_required?: boolean };
+    plain_language_summary?: PlainLanguageHandoffSummary;
     sources_considered?: number; sources_available?: number;
     timeline_buckets?: Array<{ period_key: string; label: string; time_basis: string; record_count: number; source_refs: string[] }>;
     previous_handoff_comparison?: {
@@ -373,6 +382,27 @@ function sourceKeysForScope(scope: string): Set<string> {
   if (scope === "appointments") return new Set(["appointments"]);
   if (scope === "open_loops") return new Set(["actions", "care_action_outcomes", "open_questions", "information_gaps", "uncertainty_assessments"]);
   return new Set(["care_facts", "care_assertions", "care_events", "care_decisions", "decision_outcomes", "care_transitions", "care_timeline_entries", "daily_care"]);
+}
+
+function plainLanguageSummaryForSections(
+  summary: PlainLanguageHandoffSummary | undefined,
+  sections: Array<{ source_ref: string }>,
+): PlainLanguageHandoffSummary | undefined {
+  if (summary?.status !== "ready_for_caregiver_review") return summary;
+  const included = new Set(sections.map(item => item.source_ref));
+  const overviewRefs = summary.overview_source_refs ?? [];
+  if (!overviewRefs.length || overviewRefs.some(ref => !included.has(ref))) {
+    return {
+      status: "not_available",
+      reason: "The short overview was removed because it referred to care details removed from this draft.",
+    };
+  }
+  return {
+    ...summary,
+    key_points: (summary.key_points ?? []).filter(point =>
+      point.source_refs?.length > 0 && point.source_refs.every(ref => included.has(ref))
+    ),
+  };
 }
 
 function buildShareText(draft: DraftPayload, audience: "family" | "professional", purpose: string, scopes: string[] = requiredHandoffScopes(draft), caregiverNote = "", generationSections = caregiverVisibleBriefingSections(draft)) {
@@ -887,7 +917,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
       const content = {
         template_sections: draft.template_sections ?? [],
         sections: draft.sections,
-        generation: draft.generation ? { ...draft.generation, sections: editedSections } : draft.generation,
+        generation: draft.generation ? { ...draft.generation, sections: editedSections, plain_language_summary: plainLanguageSummaryForSections(draft.generation.plain_language_summary, editedSections) } : draft.generation,
         caregiver_notes: caregiverNote.trim()
           ? [{ text: caregiverNote.trim(), attribution: "caregiver_authored_unverified" }]
           : [],
@@ -958,7 +988,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
       const content = {
         template_sections: draft.template_sections ?? [],
         sections: draft.sections,
-        generation: draft.generation ? { ...draft.generation, sections: editedSections } : draft.generation,
+        generation: draft.generation ? { ...draft.generation, sections: editedSections, plain_language_summary: plainLanguageSummaryForSections(draft.generation.plain_language_summary, editedSections) } : draft.generation,
         caregiver_notes: caregiverNote.trim() ? [caregiverNote.trim()] : [],
       };
       await putJSON("/handoff-drafts/" + encodeURIComponent(draft.draft_id), { content });
