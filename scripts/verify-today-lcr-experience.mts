@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { isOutstandingFollowUp } from "../src/components/app-shell/today-follow-up";
+import { isOutstandingFollowUp, sortTodayFollowUps } from "../src/components/app-shell/today-follow-up";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const home = read("src/app/workspace/page.tsx");
@@ -83,6 +83,19 @@ assert.equal(
   true,
   "an unrecognized status must remain visible rather than being silently treated as complete",
 );
+const rankedFollowUps = sortTodayFollowUps([
+  { id: "later", title: "Later", status: "open", review_at: null, deadline_at: "2027-01-03T12:00:00Z" },
+  { id: "overdue", title: "Overdue", status: "open", overdue: true, review_at: null, deadline_at: "2027-01-10T12:00:00Z" },
+  { id: "earlier", title: "Earlier", status: "open", review_at: null, deadline_at: "2027-01-01T12:00:00Z" },
+]);
+assert.deepEqual(rankedFollowUps.map((item) => item.id), ["overdue", "earlier", "later"],
+  "Today must rank explicit overdue commitments first, then the earliest recorded due date");
+assert.match(recentActivity, /caregiverStatusLabel\(item\.status\)/, "Today must show the persisted follow-up state");
+assert.match(recentActivity, /item\.owner_label/, "Today must show the recorded responsible person when one exists");
+assert.match(recentActivity, /item\.overdue === true/, "Today must identify server-classified overdue commitments without inferring urgency");
+assert.match(recentActivity, /item\.dependency_blocked === true/, "Today must explain when a follow-up is waiting on a prerequisite");
+assert.match(recentActivity, /item\.deadline_at/, "Today must show an explicitly recorded due date");
+
 assert.match(recentActivity, /dependency_review_required === true/, "completed follow-ups that need dependency review must remain visible on Today");
 assert.match(recentActivity, /This completed step needs another check/, "a completed follow-up awaiting dependency review must not be presented as an ordinary open task");
 assert.match(recentActivity, /item\.dependency_review_required === true/, "dependency-review explanation must not depend on a particular closed-state spelling");
