@@ -7,7 +7,7 @@ import styles from "./TodayAttentionQueue.module.css";
 
 type AttentionItem = {
   id: string;
-  source: "open_loop" | "care_reminder" | "responsibility_transfer" | "care_handoff";
+  source: "open_loop" | "care_reminder" | "responsibility_transfer" | "care_handoff" | "appointment";
   title: string;
   description: string | null;
   why: string | null;
@@ -22,6 +22,9 @@ type AttentionItem = {
   owner_role: string | null;
   due_at: string | null;
   expires_at?: string | null;
+  provider?: string | null;
+  healthcare_org?: string | null;
+  location?: string | null;
   review_at: string | null;
   priority: string | null;
   missing_information: string[];
@@ -70,6 +73,7 @@ function sourceLabel(source: AttentionItem["source"]): string {
   if (source === "care_reminder") return "Reminder";
   if (source === "responsibility_transfer") return "Delegated responsibility";
   if (source === "care_handoff") return "Incoming care handoff";
+  if (source === "appointment") return "Appointment";
   return "Follow-up";
 }
 
@@ -113,7 +117,7 @@ export function TodayAttentionQueue() {
           !item ||
           typeof item.id !== "string" ||
           !item.id ||
-          !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff"].includes(item.source) ||
+          !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff", "appointment"].includes(item.source) ||
           typeof item.title !== "string" ||
           typeof item.attention_state !== "string" ||
           !["assigned", "named_owner", "unassigned", "pending_acceptance", "waiting_for_acceptance"].includes(item.ownership_status)
@@ -201,7 +205,7 @@ export function TodayAttentionQueue() {
   }, [retry]);
 
   const notIntegrated = Object.entries(sources)
-    .filter(([, source]) => source.status === "not_integrated")
+    .filter(([, source]) => source.status === "not_integrated" || source.status === "partially_available")
     .map(([name]) => name.replaceAll("_", " "));
   const unavailableSources = Object.entries(sources)
     .filter(([, source]) => source.status === "unavailable")
@@ -246,6 +250,9 @@ export function TodayAttentionQueue() {
               {item.source === "care_handoff" && item.from_caregiver_name && (
                 <p className={styles.why}>Shared by {item.from_caregiver_name}. Review the snapshot and freshness before accepting.</p>
               )}
+              {item.source === "appointment" && (item.provider || item.healthcare_org || item.location) && (
+                <p className={styles.why}>{[item.provider, item.healthcare_org, item.location].filter(Boolean).join(" · ")}</p>
+              )}
               {item.missing_information.length > 0 && (
                 <p className={styles.missing}>Missing: {item.missing_information.join(", ")}</p>
               )}
@@ -273,7 +280,7 @@ export function TodayAttentionQueue() {
 
       {notIntegrated.length > 0 && (
         <p className={styles.coverage} role="note">
-          This is not yet the complete SolenOS attention queue. Direct coverage is still missing for: {notIntegrated.join(", ")}. Existing follow-ups created by some of these workflows may already appear above.
+          This is not yet the complete SolenOS attention queue. Direct coverage is missing or partial for: {notIntegrated.join(", ")}. Existing follow-ups created by some of these workflows may already appear above.
         </p>
       )}
       {unavailableSources.length > 0 && (
@@ -285,6 +292,7 @@ export function TodayAttentionQueue() {
         <Link href="/workspace/open-loops">All follow-ups</Link>
         <Link href="/workspace/reminders">All reminders</Link>
         <Link href="/workspace/handoffs">Care handoffs</Link>
+        <Link href="/workspace/appointments">Appointments</Link>
       </nav>
     </section>
   );
