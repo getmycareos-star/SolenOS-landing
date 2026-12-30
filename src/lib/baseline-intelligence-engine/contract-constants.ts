@@ -34,7 +34,7 @@ export const BASELINE_PATTERNS: { domain: (typeof BASELINE_DOMAINS)[number]; pat
   { domain: "mobility", pattern: /\b(walk(?:ing|s|ed)?|mobility|balance|unsteady|fall(?:s|en)?(?! asleep)|fell|gait|transfer(?:s|red)?|wheelchair|stairs|standing|stand(?:s|ing)?|moving around)\b/i },
   { domain: "daily_function_independence", pattern: /\b(bath(?:e|ing)|dress(?:ing)?|toilet(?:ing)?|hygiene|personal care|meal preparation|cooking|daily activit(?:y|ies)|independent|independence|needed help|needs assistance|requires assistance|unable to)\b/i },
   { domain: "treatment_health", pattern: /\b(medication|medicine|prescription|dose|treatment|therapy|diagnos(?:is|ed)|hospital|procedure|side effect|test result|clinical review)\b/i },
-  { domain: "physical_condition", pattern: /\b(pain|ache|discomfort|appetite|eat(?:ing|s)?|meal|sleep|nap|insomnia|fatigue|energy|breath(?:ing)?|cough|fever|dizz(?:y|iness)|nausea|hydration|weight|symptom|physical condition)\b/i },
+  { domain: "physical_condition", pattern: /\b(pain|ache|discomfort|appetite|eat(?:ing|s)?|meal|sleep(?:ing|s)?|nap|insomnia|fatigue|energy|breath(?:ing)?|cough|fever|dizz(?:y|iness)|nausea|hydration|weight|symptom|physical condition)\b/i },
   { domain: "lived_experience", pattern: /\b(routine|morning|evening|habit|schedule|visit(?:or|s)?|friend|family|lonely|social|alone|isolated|activit(?:y|ies)|hobb(?:y|ies)|interest|participat(?:e|ion)|environment|home|preference|enjoy(?:s|ed|ing)?|community)\b/i },
 
 ];
