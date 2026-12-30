@@ -14,6 +14,9 @@ type AttentionItem = {
   workflow_status: string;
   attention_state: string;
   assigned_caregiver_id: string | null;
+  assigned_caregiver_name?: string | null;
+  blocking_reason?: string | null;
+  dependency_blocked?: boolean;
   ownership_status: "assigned" | "unassigned";
   owner_label: string | null;
   due_at: string | null;
@@ -44,6 +47,7 @@ const STATE_LABELS: Record<string, string> = {
   awaiting_review: "Awaiting review",
   waiting_for_another_person: "Waiting for another person",
   blocked_by_missing_information: "Blocked by missing information",
+  blocked_by_dependency: "Blocked by an earlier step",
   in_progress: "In progress",
 };
 
@@ -213,8 +217,9 @@ export function TodayAttentionQueue() {
               {item.missing_information.length > 0 && (
                 <p className={styles.missing}>Missing: {item.missing_information.join(", ")}</p>
               )}
+              {item.blocking_reason && <p className={styles.missing}>{item.blocking_reason}</p>}
               <div className={styles.meta}>
-                <span>{item.ownership_status === "assigned" ? (item.owner_label || "Assigned caregiver") : "Not assigned"}</span>
+                <span>{item.ownership_status === "assigned" ? (item.owner_label || item.assigned_caregiver_name || "Assigned caregiver") : "Not assigned"}</span>
                 <span>{dateLabel(item.due_at || item.review_at)}</span>
               </div>
               <Link className={styles.open} href={item.review_path}>Open original record</Link>
