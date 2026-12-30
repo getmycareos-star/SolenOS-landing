@@ -73,9 +73,8 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
     return properties;
   };
 
-  useEffect(() => {
-    savingRef.current = saving;
-  }, [saving]);
+  // savingRef is managed synchronously by saveUpdate; mirroring React state
+  // in an effect could overwrite the lock during rapid successive submissions.
 
   useEffect(() => {
     pendingLocalRef.current = pendingLocal;
