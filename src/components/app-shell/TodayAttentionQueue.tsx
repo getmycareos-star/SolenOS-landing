@@ -323,10 +323,25 @@ export function TodayAttentionQueue() {
       {items.length > 0 && (
         <ul className={styles.list}>
           {items.map((item) => (
-            <li className={styles.item} key={`${item.source}:${item.id}`}>
+            <li className={styles.item} key={item.source + ":" + item.id}>
               <div className={styles.itemTop}>
-                <span className={styles.source}>{item.source === "care_handoff" && item.transfer_direction === "outgoing" ? (item.workflow_status === "accepted" ? `Accepted by ${item.assigned_caregiver_name || "recipient"} · awaiting acknowledgement` : `Waiting for ${item.assigned_caregiver_name || "recipient"} to accept`) : item.source === "care_handoff" && item.workflow_status === "accepted" ? "You accepted the shared snapshot · acknowledge receipt; no care task ownership is transferred" : item.ownership_status === "pending_acceptance" ? "Proposed to you · not yet accepted" : item.ownership_status === "waiting_for_acceptance" ? `Waiting for ${item.assigned_caregiver_name || "the receiving caregiver"} to accept` : item.ownership_status === "assigned" ? (item.owner_label || item.assigned_caregiver_name || "Assigned caregiver") : item.ownership_status === "named_owner" ? (item.owner_label || item.owner_role || "Named owner; caregiver assignment not recorded") : "Not assigned"}</span>
-                <span>{item.source === "care_handoff" && item.expires_at ? `Expires ${dateLabel(item.expires_at, displayTimezone)}` : item.scheduled_date ? `Date: ${item.scheduled_date}` : dateLabel(item.due_at || item.review_at, displayTimezone)}</span>
+                <span className={styles.source}>{item.source === "care_handoff" && item.transfer_direction === "outgoing" ? "Shared care handoff" : sourceLabel(item.source)}</span>
+                <span className={styles.state + (item.attention_state === "overdue" ? " " + styles.overdue : "")}>{STATE_LABELS[item.attention_state] || "Status needs review"}</span>
+              </div>
+              <h3>{item.title}</h3>
+              {item.description && <p className={styles.why}>{item.description}</p>}
+              {item.why && <p className={styles.why}>{item.why}</p>}
+              {item.source_type && <p className={styles.meta}>Origin: {item.source_type.replaceAll("_", " ")}</p>}
+              {item.completion_rule && <p className={styles.meta}>Complete when: {item.completion_rule}</p>}
+              {item.source === "responsibility_transfer" && item.from_caregiver_name && item.to_caregiver_name && <p className={styles.why}>{item.from_caregiver_name} → {item.to_caregiver_name}</p>}
+              {item.source === "care_handoff" && item.from_caregiver_name && <p className={styles.why}>Shared by {item.from_caregiver_name}.</p>}
+              {(item.source === "daily_care_review" || item.source === "document_review") && (item.pending_candidate_count || 0) > 0 && <p className={styles.why}>{item.pending_candidate_count} extracted observation(s) await caregiver review. AI extraction is not accepted care-record information until reviewed.</p>}
+              {item.source === "appointment" && (item.provider || item.healthcare_org || item.location) && <p className={styles.why}>{[item.provider, item.healthcare_org, item.location].filter(Boolean).join(" · ")}</p>}
+              {item.missing_information.length > 0 && <p className={styles.missing}>Missing: {item.missing_information.join(", ")}</p>}
+              {item.blocking_reason && <p className={styles.missing}>{item.blocking_reason}</p>}
+              <div className={styles.meta}>
+                <span>{item.source === "care_handoff" && item.transfer_direction === "outgoing" ? (item.workflow_status === "accepted" ? "Accepted by " + (item.assigned_caregiver_name || "recipient") + " · awaiting acknowledgement" : "Waiting for " + (item.assigned_caregiver_name || "recipient") + " to accept") : item.source === "care_handoff" && item.workflow_status === "accepted" ? "You accepted the shared snapshot · acknowledge receipt; no care task ownership is transferred" : item.ownership_status === "pending_acceptance" ? "Proposed to you · not yet accepted" : item.ownership_status === "waiting_for_acceptance" ? "Waiting for " + (item.assigned_caregiver_name || "the receiving caregiver") + " to accept" : item.ownership_status === "assigned" ? (item.owner_label || item.assigned_caregiver_name || "Assigned caregiver") : item.ownership_status === "named_owner" ? (item.owner_label || item.owner_role || "Named owner; caregiver assignment not recorded") : "Not assigned"}</span>
+                <span>{item.source === "care_handoff" && item.expires_at ? "Expires " + dateLabel(item.expires_at, displayTimezone) : item.scheduled_date ? "Date: " + item.scheduled_date : dateLabel(item.due_at || item.review_at, displayTimezone)}</span>
               </div>
               <div className={styles.actions}>
                 {item.source === "care_reminder" && <>
@@ -340,7 +355,7 @@ export function TodayAttentionQueue() {
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "withdraw")}>No longer applicable</button>
                 </>}
                 {item.source === "care_handoff" && item.transfer_direction !== "outgoing" && item.workflow_status === "pending" && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "accept")}>Accept handoff</button>}
-{item.source === "care_handoff" && item.transfer_direction !== "outgoing" && item.workflow_status === "accepted" && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "acknowledge")}>Acknowledge receipt</button>}
+                {item.source === "care_handoff" && item.transfer_direction !== "outgoing" && item.workflow_status === "accepted" && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "acknowledge")}>Acknowledge receipt</button>}
                 {item.source === "responsibility_transfer" && item.transfer_direction === "incoming" && <>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "accept")}>Accept responsibility</button>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "decline")}>Decline</button>
@@ -362,7 +377,7 @@ export function TodayAttentionQueue() {
                   <button type="button" onClick={() => setEditingId(null)}>Cancel</button>
                 </div>}
               </div>
-            </li>
+            </li>       </li>
           ))}
         </ul>
       )}
