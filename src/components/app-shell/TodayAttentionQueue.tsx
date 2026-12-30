@@ -101,6 +101,7 @@ export function TodayAttentionQueue() {
   const [actionId, setActionId] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState("");
   const [actionError, setActionError] = useState("");
+  const [withdrawConfirmId, setWithdrawConfirmId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
@@ -239,6 +240,7 @@ export function TodayAttentionQueue() {
       if (item.source === "care_reminder") {
         if (action === "complete") await patchJSON("/reminders/" + item.id + "/complete", { completion_note: "Completed from the daily attention queue." });
         else if (action === "defer") await patchJSON("/reminders/" + item.id + "/snooze", { snooze_until: new Date(Date.now() + 86400000).toISOString(), idempotency_key: idempotencyKey });
+        else if (action === "withdraw") await patchJSON("/reminders/" + item.id + "/cancel", {});
       } else if (item.source === "open_loop") {
         if (!item.version) throw new Error("This follow-up has no current version. Open the original record before changing it.");
         if (action === "defer") await patchJSON("/open-loops/" + item.id, { status: "deferred", review_at: new Date(Date.now() + 86400000).toISOString(), deferred_reason: "Caregiver deferred from the daily attention queue.", expected_version: item.version, idempotency_key: idempotencyKey, reason: "Caregiver deferred from the daily attention queue." });
@@ -376,13 +378,20 @@ export function TodayAttentionQueue() {
                 {item.source === "care_reminder" && <>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "complete")}>Complete</button>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
+                  {withdrawConfirmId === item.id ? <>
+                    <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setWithdrawConfirmId(null); void performAction(item, "withdraw"); }}>Confirm withdrawal</button>
+                    <button type="button" onClick={() => setWithdrawConfirmId(null)}>Keep reminder</button>
+                  </> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => setWithdrawConfirmId(item.id)}>Withdraw</button>}
                   {item.can_assign && <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void beginReminderAssignment(item)}>Assign</button>}
                 </>}
                 {item.source === "open_loop" && <>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setEditingId(item.id); setEditTitle(item.title); setEditDescription(item.description || ""); }}>Correct details</button>
                   {item.can_delegate && <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void beginDelegation(item)}>Delegate</button>}
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
-                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "withdraw")}>Withdraw</button>
+                  {withdrawConfirmId === item.id ? <>
+                    <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setWithdrawConfirmId(null); void performAction(item, "withdraw"); }}>Confirm withdrawal</button>
+                    <button type="button" onClick={() => setWithdrawConfirmId(null)}>Keep follow-up</button>
+                  </> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => setWithdrawConfirmId(item.id)}>Withdraw</button>}
                 </>}
                 {item.source === "care_handoff" && item.transfer_direction !== "outgoing" && item.workflow_status === "pending" && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "accept")}>Accept handoff</button>}
                 {item.source === "care_handoff" && item.transfer_direction !== "outgoing" && item.workflow_status === "accepted" && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "acknowledge")}>Acknowledge receipt</button>}
