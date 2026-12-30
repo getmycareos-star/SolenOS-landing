@@ -1089,10 +1089,10 @@ export default function AppointmentWorkspace() {
         : status === 'completed'
           ? 'You told us the visit took place. This does not mean the clinic has confirmed it.'
           : rescheduleDate
-            ? 'The new date and time are saved in the Care Record. SolenOS has not booked or confirmed them with the provider.'
+            ? 'The new date and time are saved in the Care Record. SolenOS has not contacted the provider; check the booking status above before treating the replacement slot as confirmed.'
             : rescheduleDateOnly
-              ? 'The new calendar date is saved. The appointment time is still unknown, and SolenOS has not booked or confirmed it with the provider.'
-              : 'The appointment is marked rescheduled, but its new date is still unknown.')
+              ? 'The new calendar date is saved. The appointment time is still unknown. SolenOS has not contacted the provider; check the booking status above before treating the replacement slot as confirmed.'
+              : 'The appointment is marked rescheduled, but its new date is still unknown. Confirmation of a replacement slot is still separate.')
       setReloadToken(value => value + 1)
       completeProductUsageTask(measuredTask)
     } catch (cause) {
