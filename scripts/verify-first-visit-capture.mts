@@ -23,6 +23,7 @@ assert.match(companion, /params\.delete\('prompt'\)/, "Companion must clear the 
 assert.match(companion, /history\.replaceState\(window\.history\.state, '', nextUrl\)/, "Companion prompt cleanup must preserve browser navigation state");
 assert.match(naturalCapture, /if \(savingRef\.current \|\| saving \|\| !report\.trim\(\)\) return;/, "daily capture must synchronously reject a second submission before React rerenders");
 assert.match(naturalCapture, /savingRef\.current = true;/, "daily capture must acquire its synchronous submission lock before duplicate checking or writing");
+assert.doesNotMatch(naturalCapture, /useEffect\(\(\) => \{\s*savingRef\.current = saving;/, "an effect must not overwrite the synchronous submission lock with a stale React state value");
 assert.match(naturalCapture, /savingRef\.current = false;\s*return;/, "a duplicate-review pause must release the submission lock so the caregiver can decide what to do");
 assert.match(naturalCapture, /finally \{\s*savingRef\.current = false;\s*setSaving\(false\);/, "all completed or failed save attempts must release the submission lock");
 
