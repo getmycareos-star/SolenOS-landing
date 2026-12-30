@@ -201,6 +201,9 @@ export function TodayAttentionQueue() {
   const notIntegrated = Object.entries(sources)
     .filter(([, source]) => source.status === "not_integrated")
     .map(([name]) => name.replaceAll("_", " "));
+  const unavailableSources = Object.entries(sources)
+    .filter(([, source]) => source.status === "unavailable")
+    .map(([name]) => name.replaceAll("_", " "));
 
   return (
     <section className={styles.panel} aria-labelledby="today-attention-title" aria-busy={loading || loadingMore}>
@@ -266,6 +269,11 @@ export function TodayAttentionQueue() {
       {notIntegrated.length > 0 && (
         <p className={styles.coverage} role="note">
           This is not yet the complete SolenOS attention queue. Direct coverage is still missing for: {notIntegrated.join(", ")}. Existing follow-ups created by some of these workflows may already appear above.
+        </p>
+      )}
+      {unavailableSources.length > 0 && (
+        <p className={styles.coverage} role="alert">
+          SolenOS could not confirm coverage for: {unavailableSources.join(", ")}. Do not treat their absence here as proof that nothing is outstanding.
         </p>
       )}
       <nav className={styles.links} aria-label="Manage responsibilities">
