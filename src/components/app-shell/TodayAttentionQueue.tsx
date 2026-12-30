@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { getJSON } from "@/api/client";
+import { getJSON, patchJSON, postJSON } from "@/api/client";
 import styles from "./TodayAttentionQueue.module.css";
 
 type AttentionItem = {
   id: string;
-  source: "open_loop" | "care_reminder" | "responsibility_transfer" | "care_handoff" | "appointment";
+  source: "open_loop" | "care_reminder" | "responsibility_transfer" | "care_handoff" | "appointment" | "daily_care_review" | "document_review";
   title: string;
   description: string | null;
   why: string | null;
@@ -74,6 +74,8 @@ function sourceLabel(source: AttentionItem["source"]): string {
   if (source === "responsibility_transfer") return "Delegated responsibility";
   if (source === "care_handoff") return "Incoming care handoff";
   if (source === "appointment") return "Appointment";
+  if (source === "daily_care_review") return "Daily Care review";
+  if (source === "document_review") return "Document review";
   return "Follow-up";
 }
 
@@ -88,6 +90,9 @@ export function TodayAttentionQueue() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
+  const [actionId, setActionId] = useState<string | null>(null);
+  const [actionMessage, setActionMessage] = useState("");
+  const [actionError, setActionError] = useState("");
 
   const loadPage = useCallback(async (offset: number, append: boolean) => {
     if (append) setLoadingMore(true);
@@ -117,7 +122,7 @@ export function TodayAttentionQueue() {
           !item ||
           typeof item.id !== "string" ||
           !item.id ||
-          !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff", "appointment"].includes(item.source) ||
+          !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff", "appointment", "daily_care_review", "document_review"].includes(item.source) ||
           typeof item.title !== "string" ||
           typeof item.attention_state !== "string" ||
           !["assigned", "named_owner", "unassigned", "pending_acceptance", "waiting_for_acceptance"].includes(item.ownership_status)
@@ -174,7 +179,7 @@ export function TodayAttentionQueue() {
         const seen = new Set<string>();
         for (const item of response.items) {
           if (!item || typeof item.id !== "string" || !item.id ||
-              !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff"].includes(item.source) ||
+              !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff", "appointment", "daily_care_review", "document_review"].includes(item.source) ||
               typeof item.title !== "string" || typeof item.attention_state !== "string" ||
               !["assigned", "named_owner", "unassigned", "pending_acceptance", "waiting_for_acceptance"].includes(item.ownership_status)) {
             throw new Error("Invalid queue item");
@@ -204,6 +209,29 @@ export function TodayAttentionQueue() {
     };
   }, [retry]);
 
+  const performAction = useCallback(async (item: AttentionItem, action: "complete" | "defer" | "withdraw" | "accept" | "decline") => {
+    const key = item.source + ":" + item.id;
+    setActionId(key); setActionError(""); setActionMessage("");
+    try {
+      const idempotencyKey = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + "-queue-action";
+      if (item.source === "care_reminder") {
+        if (action === "complete") await patchJSON("/reminders/" + item.id + "/complete", { completion_note: "Completed from the daily attention queue." });
+        else if (action === "defer") await patchJSON("/reminders/" + item.id + "/snooze", { snooze_until: new Date(Date.now() + 86400000).toISOString() });
+      } else if (item.source === "open_loop") {
+        if (!item.version) throw new Error("This follow-up has no current version. Open the original record before changing it.");
+        if (action === "defer") await patchJSON("/open-loops/" + item.id, { status: "deferred", review_at: new Date(Date.now() + 86400000).toISOString(), deferred_reason: "Caregiver deferred from the daily attention queue.", expected_version: item.version, idempotency_key: idempotencyKey, reason: "Caregiver deferred from the daily attention queue." });
+        else if (action === "withdraw") await postJSON("/open-loops/" + item.id + "/cancel", { text: "Caregiver marked this responsibility no longer applicable from the daily attention queue.", expected_version: item.version, idempotency_key: idempotencyKey });
+      } else if (item.source === "care_handoff" && action === "accept") {
+        await postJSON("/handoffs/" + item.source_id + "/accept", {});
+      } else if (item.source === "responsibility_transfer" && item.transfer_direction === "incoming") {
+        if (action === "accept") await postJSON("/caregiver-access/responsibility-transfers/" + item.id + "/accept", {});
+        else if (action === "decline") await postJSON("/caregiver-access/responsibility-transfers/" + item.id + "/reject", { reason: "Declined from the daily attention queue." });
+      } else throw new Error("This action must be completed in the original workflow.");
+      setActionMessage("The source workflow confirmed the change. Refreshing the attention queue.");
+      await loadPage(0, false);
+    } catch (error) { setActionError(error instanceof Error ? error.message : "The action could not be completed. The saved source record has not been assumed to change."); }
+    finally { setActionId(null); }
+  }, [loadPage]);
   const notIntegrated = Object.entries(sources)
     .filter(([, source]) => source.status === "not_integrated" || source.status === "partially_available")
     .map(([name]) => name.replaceAll("_", " "));
@@ -217,7 +245,7 @@ export function TodayAttentionQueue() {
         <div>
           <p className={styles.eyebrow}>YOUR NEXT STEPS</p>
           <h2 id="today-attention-title">What needs attention</h2>
-          <p>Outstanding follow-ups and reminders from saved care workflows.</p>
+          <p>One view of persisted responsibilities and reviews across connected care workflows.</p>
         </div>
         <button type="button" className={styles.refresh} onClick={() => setRetry((value) => value + 1)} disabled={loading}>
           Refresh
@@ -226,6 +254,8 @@ export function TodayAttentionQueue() {
 
       {count !== null && <p className={styles.count}>{count} outstanding {count === 1 ? "item" : "items"}{!timezoneConfigured ? " · Dates use UTC because no caregiver timezone is configured." : ""}</p>}
       {loading && <p className={styles.message} role="status">Loading saved responsibilities…</p>}
+      {actionMessage && <p className={styles.message} role="status">{actionMessage}</p>}
+      {actionError && <p className={styles.error} role="alert">{actionError}</p>}
       {error && <div className={styles.error} role="alert"><p>{error}</p><button type="button" onClick={() => setRetry((value) => value + 1)}>Try again</button></div>}
 
       {!loading && !error && items.length === 0 && (
@@ -250,6 +280,7 @@ export function TodayAttentionQueue() {
               {item.source === "care_handoff" && item.from_caregiver_name && (
                 <p className={styles.why}>Shared by {item.from_caregiver_name}. Review the snapshot and freshness before accepting.</p>
               )}
+              {(item.source === "daily_care_review" || item.source === "document_review") && item.pending_candidate_count && <p className={styles.why}>{item.pending_candidate_count} extracted observation(s) await caregiver review. AI extraction is not accepted care-record information until reviewed.</p>}
               {item.source === "appointment" && (item.provider || item.healthcare_org || item.location) && (
                 <p className={styles.why}>{[item.provider, item.healthcare_org, item.location].filter(Boolean).join(" · ")}</p>
               )}
@@ -259,9 +290,24 @@ export function TodayAttentionQueue() {
               {item.blocking_reason && <p className={styles.missing}>{item.blocking_reason}</p>}
               <div className={styles.meta}>
                 <span>{item.ownership_status === "pending_acceptance" ? "Proposed to you · not yet accepted" : item.ownership_status === "waiting_for_acceptance" ? `Waiting for ${item.assigned_caregiver_name || "the receiving caregiver"} to accept` : item.ownership_status === "assigned" ? (item.owner_label || item.assigned_caregiver_name || "Assigned caregiver") : item.ownership_status === "named_owner" ? (item.owner_label || item.owner_role || "Named owner; caregiver assignment not recorded") : "Not assigned"}</span>
-                <span>{item.source === "care_handoff" && item.expires_at ? `Expires ${dateLabel(item.expires_at, displayTimezone)}` : dateLabel(item.due_at || item.review_at, displayTimezone)}</span>
+                <span>{item.source === "care_handoff" && item.expires_at ? `Expires ${dateLabel(item.expires_at, displayTimezone)}` : item.scheduled_date ? `Date: ${item.scheduled_date}` : dateLabel(item.due_at || item.review_at, displayTimezone)}</span>
               </div>
-              <Link className={styles.open} href={item.review_path}>Open original record</Link>
+              <div className={styles.actions}>
+                {item.source === "care_reminder" && <>
+                  <button type="button" disabled={actionId === key} onClick={() => void performAction(item, "complete")}>Complete</button>
+                  <button type="button" disabled={actionId === key} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
+                </>}
+                {item.source === "open_loop" && <>
+                  <button type="button" disabled={actionId === key} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
+                  <button type="button" disabled={actionId === key} onClick={() => void performAction(item, "withdraw")}>No longer applicable</button>
+                </>}
+                {item.source === "care_handoff" && item.ownership_status === "pending_acceptance" && <button type="button" disabled={actionId === key} onClick={() => void performAction(item, "accept")}>Accept handoff</button>}
+                {item.source === "responsibility_transfer" && item.transfer_direction === "incoming" && <>
+                  <button type="button" disabled={actionId === key} onClick={() => void performAction(item, "accept")}>Accept responsibility</button>
+                  <button type="button" disabled={actionId === key} onClick={() => void performAction(item, "decline")}>Decline</button>
+                </>}
+                <Link className={styles.open} href={item.review_path}>Review source</Link>
+              </div>
             </li>
           ))}
         </ul>
