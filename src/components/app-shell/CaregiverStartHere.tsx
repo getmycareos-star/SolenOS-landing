@@ -50,7 +50,7 @@ export function CaregiverStartHere() {
       <header className={styles.intro}>
         <p className={styles.eyebrow}>START WITH WHAT YOU NEED</p>
         <h2 id="caregiver-start-heading">What would help right now?</h2>
-        <p>You do not need to know where something belongs. Start with what is happening, and take it one step at a time.</p>
+        <p>You do not need to sort it into a category. Start with one thing you noticed or need to do.</p>
       </header>
 
       <Link className={styles.primary} href="/workspace/daily-care">
