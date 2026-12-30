@@ -174,6 +174,8 @@ export function TodayAttentionQueue() {
         setCount(response.count);
         setHasMore(response.has_more);
         setSources(response.sources);
+        setDisplayTimezone(response.display_timezone);
+        setTimezoneConfigured(response.timezone_configured);
       } catch {
         if (active) setError("We couldn’t load the complete attention list. No empty state is being assumed. Try again.");
       } finally {
