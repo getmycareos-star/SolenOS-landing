@@ -4,13 +4,12 @@ import dynamic from "next/dynamic";
 import { Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { BrandLoading } from "@/components/brand";
-import Link from "next/link";
 import styles from "@/components/app-shell/today-home.module.css";
 import { LCRCurrentUnderstanding } from "@/components/mvp-workspace/LCRCurrentUnderstanding";
 import { UpcomingAppointmentSummary } from "@/components/app-shell/UpcomingAppointmentSummary";
 import { FirstUseOrientation } from "@/components/onboarding/FirstUseOrientation";
 import { TodayRecentActivity } from "@/components/app-shell/TodayRecentActivity";
-import { TaskAdaptiveNavigation } from "@/components/app-shell/TaskAdaptiveNavigation";
+import { CaregiverStartHere } from "@/components/app-shell/CaregiverStartHere";
 
 const Companion = dynamic(() => import("@/components/workflows/AICompanion"), {
   ssr: false,
@@ -42,31 +41,16 @@ function WorkspaceHomeInner() {
       <header className={`solenos-workspace-page-heading ${styles.heading}`}>
         <p className="solenos-home-eyebrow">TODAY</p>
         <h1>Today</h1>
-        <p>See what has changed, what may need your attention, and where to go next.</p>
+        <p>Start with what is happening. You do not need to decide where it belongs.</p>
       </header>
+
+      <CaregiverStartHere />
+
       <LCRCurrentUnderstanding
         showNextStep
         viewMode="today"
         todayActivity={<TodayRecentActivity />}
-        todayQuickActions={
-          <>
-            <TaskAdaptiveNavigation variant="launch" />
-            <nav className={styles.quickActions} aria-label="Other care tools">
-              <Link className={styles.quickAction} href="/workspace/documents">
-                <span className={styles.quickActionTitle}>Find a document</span>
-                <span className={styles.quickActionDescription}>Open a letter, report or other care document.</span>
-              </Link>
-              <Link className={styles.quickAction} href="/workspace/companion">
-                <span className={styles.quickActionTitle}>Ask about the care record</span>
-                <span className={styles.quickActionDescription}>Ask a question about saved care information.</span>
-              </Link>
-            </nav>
-            <p className={styles.activityFootnote}>
-              <Link href="/workspace/care-continuity">View all care information</Link>
-            </p>
-            <UpcomingAppointmentSummary />
-          </>
-        }
+        todayQuickActions={<UpcomingAppointmentSummary />}
       />
 
       {prompt && (
