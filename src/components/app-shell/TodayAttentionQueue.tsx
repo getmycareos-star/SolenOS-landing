@@ -95,6 +95,9 @@ export function TodayAttentionQueue() {
   const [actionId, setActionId] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState("");
   const [actionError, setActionError] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
 
   const loadPage = useCallback(async (offset: number, append: boolean) => {
     if (append) setLoadingMore(true);
@@ -234,6 +237,18 @@ export function TodayAttentionQueue() {
     } catch (error) { setActionError(error instanceof Error ? error.message : "The action could not be completed. The saved source record has not been assumed to change."); }
     finally { setActionId(null); }
   }, [loadPage]);
+  const saveCorrection = useCallback(async (item: AttentionItem) => {
+    if (!item.version || !editTitle.trim()) { setActionError("A current version and non-empty title are required to correct this follow-up."); return; }
+    const key = item.source + ":" + item.id;
+    setActionId(key); setActionError(""); setActionMessage("");
+    try {
+      const idempotencyKey = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + "-queue-correction";
+      await patchJSON("/open-loops/" + item.id, { title: editTitle.trim(), description: editDescription.trim() || editTitle.trim(), expected_version: item.version, idempotency_key: idempotencyKey, reason: "Caregiver corrected this follow-up from the daily attention queue." });
+      setEditingId(null); setActionMessage("The corrected follow-up was saved by the backend. Refreshing the queue.");
+      await loadPage(0, false);
+    } catch (error) { setActionError(error instanceof Error ? error.message : "The correction could not be saved. The original record remains unchanged."); }
+    finally { setActionId(null); }
+  }, [editTitle, editDescription, loadPage]);
   const notIntegrated = Object.entries(sources)
     .filter(([, source]) => source.status === "not_integrated" || source.status === "partially_available")
     .map(([name]) => name.replaceAll("_", " "));
@@ -304,6 +319,7 @@ export function TodayAttentionQueue() {
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
                 </>}
                 {item.source === "open_loop" && <>
+                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setEditingId(item.id); setEditTitle(item.title); setEditDescription(item.description || ""); }}>Correct details</button>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "withdraw")}>No longer applicable</button>
                 </>}
@@ -313,6 +329,12 @@ export function TodayAttentionQueue() {
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "decline")}>Decline</button>
                 </>}
                 <Link className={styles.open} href={item.review_path}>Review source</Link>
+                {editingId === item.id && item.source === "open_loop" && <div className={styles.editor}>
+                  <label>Corrected title<input value={editTitle} onChange={(event) => setEditTitle(event.target.value)} maxLength={240} /></label>
+                  <label>Corrected details<textarea value={editDescription} onChange={(event) => setEditDescription(event.target.value)} rows={3} maxLength={12000} /></label>
+                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void saveCorrection(item)}>Save correction</button>
+                  <button type="button" onClick={() => setEditingId(null)}>Cancel</button>
+                </div>}
               </div>
             </li>
           ))}
