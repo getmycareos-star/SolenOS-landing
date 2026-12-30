@@ -65,7 +65,7 @@ assert.match(recentActivity, /typeof data\.activity_complete !== "boolean"/, "th
 assert.match(recentActivity, /typeof data\.documents_visible !== "boolean"/, "document visibility must be explicit before an empty activity state is shown");
 assert.match(recentActivity, /typeof data\.requires_acknowledgement !== "boolean"/, "the frontend must require the visit acknowledgement contract");
 assert.match(recentActivity, /Follow-ups to review/, "Today must show the full unresolved follow-up list separately from last-visit activity");
-assert.match(recentActivity, /\/open-loops\?status=open&limit=/, "Today must ask the backend for unresolved work instead of paging through the full closed history");
+assert.match(recentActivity, /\/open-loops\\?status=open&sort=attention&limit=/, "Today must ask the backend for unresolved work instead of paging through the full closed history");
 assert.match(recentActivity, /refreshForPersonChange[\s\S]*?setResult\(null\)[\s\S]*?setOutstandingFollowUps\(null\)[\s\S]*?setLoading\(true\)/, "Today clears the previous recipient’s activity and follow-ups before loading the next care scope");
 assert.deepEqual(
   ["resolved", "closed", "completed", "answered", "reconciled", "withdrawn", "retracted", "superseded", "cancelled", "canceled", "dismissed", "not_applicable", "known"]
