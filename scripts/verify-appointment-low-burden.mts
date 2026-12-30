@@ -125,6 +125,7 @@ assert.ok(component.includes("status: manualAppointmentDate ? 'scheduled' : 'dat
 assert.ok(component.includes("updateAppointmentBookingStatus('booking_requested')"), 'caregivers must be able to record a booking request after leaving the proposal flow')
 assert.ok(component.includes("updateAppointmentBookingStatus('confirmed')"), 'provider confirmation must be an explicit caregiver action in the persistent workspace')
 assert.ok(component.includes('Current booking status:'), 'the appointment workspace must show the actual booking state')
+assert.ok(component.includes('Organize, prepare, track and follow through on healthcare appointments without losing important care information.'), 'the appointment workspace must express the MVP product promise')
 assert.ok(component.includes('Record provider confirmation'), 'the workspace must collect provider confirmation separately from appointment attendance')
 assert.ok(component.includes('Manage this appointment'), 'caregivers must be able to select an appointment other than the next upcoming visit')
 assert.ok(component.includes('refreshSavedWorkspace(created.id)'), 'a newly created manual appointment must become the selected preparation record')
