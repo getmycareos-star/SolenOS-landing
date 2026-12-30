@@ -14,6 +14,7 @@ type AttentionItem = {
   workflow_status: string;
   attention_state: string;
   assigned_caregiver_id: string | null;
+  can_delegate?: boolean;
   assigned_caregiver_name?: string | null;
   blocking_reason?: string | null;
   dependency_blocked?: boolean;
@@ -352,7 +353,7 @@ export function TodayAttentionQueue() {
                 </>}
                 {item.source === "open_loop" && <>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setEditingId(item.id); setEditTitle(item.title); setEditDescription(item.description || ""); }}>Correct details</button>
-                  {item.assigned_caregiver_id && <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void beginDelegation(item)}>Delegate</button>}
+                  {item.can_delegate && <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void beginDelegation(item)}>Delegate</button>}
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "withdraw")}>No longer applicable</button>
                 </>}
