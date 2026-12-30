@@ -19,6 +19,7 @@ type AttentionItem = {
   dependency_blocked?: boolean;
   ownership_status: "assigned" | "named_owner" | "unassigned" | "pending_acceptance" | "waiting_for_acceptance";
   owner_label: string | null;
+  owner_role: string | null;
   due_at: string | null;
   review_at: string | null;
   priority: string | null;
