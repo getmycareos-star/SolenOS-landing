@@ -198,6 +198,15 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.followUpList li > span {
+  display: grid;
+  gap: 0.22rem;
+}
+.followUpList li small {
+  color: var(--sn-muted, #59665d);
+  font-size: calc(0.8rem * var(--solenos-text-scale, 1));
+  line-height: 1.45;
+}
 
 .activityRetry {
   min-height: 2.75rem;
@@ -220,6 +229,19 @@
 }
 
 @media (max-width: 720px) {
+  .followUpList li {
+    align-items: flex-start;
+    gap: 0.45rem;
+  }
+
+  .followUpList li > span {
+    flex: 1 1 auto;
+  }
+
+  .followUpList a {
+    align-self: flex-start;
+  }
+
   .activityPanel {
     margin: 0.8rem 0 1rem;
     padding: 0.9rem;
