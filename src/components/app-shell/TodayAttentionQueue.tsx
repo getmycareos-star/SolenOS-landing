@@ -234,29 +234,6 @@ export function TodayAttentionQueue() {
     } catch (error) { setActionError(error instanceof Error ? error.message : "The action could not be completed. The saved source record has not been assumed to change."); }
     finally { setActionId(null); }
   }, [loadPage]);
-  const performAction = useCallback(async (item: AttentionItem, action: "complete" | "defer" | "withdraw" | "accept" | "decline") => {
-    const key = item.source + ":" + item.id;
-    setActionId(key); setActionError(""); setActionMessage("");
-    try {
-      const idempotencyKey = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + "-queue-action";
-      if (item.source === "care_reminder") {
-        if (action === "complete") await patchJSON("/reminders/" + item.id + "/complete", { completion_note: "Completed from the daily attention queue." });
-        else if (action === "defer") await patchJSON("/reminders/" + item.id + "/snooze", { snooze_until: new Date(Date.now() + 86400000).toISOString() });
-      } else if (item.source === "open_loop") {
-        if (!item.version) throw new Error("This follow-up has no current version. Open the original record before changing it.");
-        if (action === "defer") await patchJSON("/open-loops/" + item.id, { status: "deferred", review_at: new Date(Date.now() + 86400000).toISOString(), deferred_reason: "Caregiver deferred from the daily attention queue.", expected_version: item.version, idempotency_key: idempotencyKey, reason: "Caregiver deferred from the daily attention queue." });
-        else if (action === "withdraw") await postJSON("/open-loops/" + item.id + "/cancel", { text: "Caregiver marked this responsibility no longer applicable from the daily attention queue.", expected_version: item.version, idempotency_key: idempotencyKey });
-      } else if (item.source === "care_handoff" && action === "accept") {
-        await postJSON("/handoffs/" + item.source_id + "/accept", {});
-      } else if (item.source === "responsibility_transfer" && item.transfer_direction === "incoming") {
-        if (action === "accept") await postJSON("/caregiver-access/responsibility-transfers/" + item.id + "/accept", {});
-        else if (action === "decline") await postJSON("/caregiver-access/responsibility-transfers/" + item.id + "/reject", { reason: "Declined from the daily attention queue." });
-      } else throw new Error("This action must be completed in the original workflow.");
-      setActionMessage("The source workflow confirmed the change. Refreshing the attention queue.");
-      await loadPage(0, false);
-    } catch (error) { setActionError(error instanceof Error ? error.message : "The action could not be completed. The saved source record has not been assumed to change."); }
-    finally { setActionId(null); }
-  }, [loadPage]);
   const notIntegrated = Object.entries(sources)
     .filter(([, source]) => source.status === "not_integrated" || source.status === "partially_available")
     .map(([name]) => name.replaceAll("_", " "));
@@ -322,16 +299,16 @@ export function TodayAttentionQueue() {
               <div className={styles.actions}>
                 {item.source === "care_reminder" && <>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "complete")}>Complete</button>
-                  <button type="button" disabled={actionId === key} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
+                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
                 </>}
                 {item.source === "open_loop" && <>
-                  <button type="button" disabled={actionId === key} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
-                  <button type="button" disabled={actionId === key} onClick={() => void performAction(item, "withdraw")}>No longer applicable</button>
+                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
+                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "withdraw")}>No longer applicable</button>
                 </>}
-                {item.source === "care_handoff" && item.ownership_status === "pending_acceptance" && <button type="button" disabled={actionId === key} onClick={() => void performAction(item, "accept")}>Accept handoff</button>}
+                {item.source === "care_handoff" && item.ownership_status === "pending_acceptance" && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "accept")}>Accept handoff</button>}
                 {item.source === "responsibility_transfer" && item.transfer_direction === "incoming" && <>
-                  <button type="button" disabled={actionId === key} onClick={() => void performAction(item, "accept")}>Accept responsibility</button>
-                  <button type="button" disabled={actionId === key} onClick={() => void performAction(item, "decline")}>Decline</button>
+                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "accept")}>Accept responsibility</button>
+                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "decline")}>Decline</button>
                 </>}
                 <Link className={styles.open} href={item.review_path}>Review source</Link>
               </div>
