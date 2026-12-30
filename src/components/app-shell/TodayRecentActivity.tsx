@@ -280,7 +280,9 @@ export function TodayRecentActivity() {
                     <small>Status: {caregiverStatusLabel(item.status) || "Status not available"}</small>
                     {item.owner_label
                       ? <small>Responsible: {caregiverSourceText(item.owner_label) || "Not available"}</small>
-                      : <small>No responsible person is recorded.</small>}
+                      : {item.assigned_caregiver_id
+                        ? <small>A caregiver is assigned, but their name is not available here.</small>
+                        : <small>No responsible person is named in this record.</small>}}
                     {item.overdue === true
                       ? <small>Past due</small>
                       : item.deadline_at
