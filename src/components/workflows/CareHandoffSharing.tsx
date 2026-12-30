@@ -190,7 +190,7 @@ type OutboxItem = {
   id: string; status: string; scope: string[]; created_at: string | null;
   expires_at: string | null; has_summary: boolean; is_expired?: boolean;
   source_freshness?: string; requires_review?: boolean;
-  recipients?: Array<{ caregiver_id: string; name?: string; status?: string }>;
+  recipients?: Array<{ caregiver_id: string; name?: string; status?: string; acknowledged?: boolean; acknowledged_at?: string | null }>;
 };
 type DraftRevision = {
   revision_number: number;
@@ -1602,7 +1602,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
                 <p style={{ margin: "4px 0", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Status: {readableStatus(item.status)}{item.is_expired ? " · Expired" : ""} · Expires: {formatDate(item.expires_at)}</p>
                 <p style={{ margin: "4px 0 8px", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Information shared: {item.scope.map(readableScope).join(", ")} · {item.has_summary ? "Summary attached" : "No summary attached"}</p>
                 {item.requires_review && <p role="status" style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#8a5a18" }}>The information in this shared summary has changed or could not be checked. Review it and share an updated summary.</p>}
-                {item.recipients?.map(recipient => <p key={recipient.caregiver_id} style={{ margin: "3px 0", fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#667267" }}>{caregiverSafeAssistantText(recipient.name) || "Recipient"}: {recipient.status ? readableStatus(recipient.status) : "We couldn't confirm whether they received it."}</p>)}
+                {item.recipients?.map(recipient => <p key={recipient.caregiver_id} style={{ margin: "3px 0", fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#667267" }}>{caregiverSafeAssistantText(recipient.name) || "Recipient"}: {recipient.acknowledged ? "Confirmed receipt" + (recipient.acknowledged_at ? " · " + formatDate(recipient.acknowledged_at) : "") : recipient.status === "accepted" ? "Accepted access · receipt not yet confirmed" : recipient.status ? readableStatus(recipient.status) + " · receipt not yet confirmed" : "Receipt status unavailable"}</p>)}
                 {item.status !== "revoked" && !item.is_expired && <button type="button" style={quietButton} disabled={busy} onClick={() => void revoke(item)}>Remove access</button>}
               </article>
             ))}
