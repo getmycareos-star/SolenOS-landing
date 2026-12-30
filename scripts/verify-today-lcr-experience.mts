@@ -17,6 +17,8 @@ const recentActivity = read("src/components/app-shell/TodayRecentActivity.tsx");
 assert.match(home, /<h1>How can we help today\?<\/h1>/, "the caregiver landing page opens with the immediate question");
 assert.match(home, /Start with what is happening\. You do not need to know where it belongs\./, "caregivers can begin without learning the product structure");
 assert.match(home, /<TaskAdaptiveNavigation variant="launch" \/>/, "the four primary intentions are offered from the landing page");
+assert.ok(home.indexOf("<h1>How can we help today?</h1>") < home.indexOf('<TaskAdaptiveNavigation variant="launch" />') && home.indexOf('<TaskAdaptiveNavigation variant="launch" />') < home.indexOf("<FirstUseOrientation />"), "caregivers see useful actions before optional first-use orientation");
+assert.ok(home.indexOf("<FirstUseOrientation />") < home.indexOf("<LCRCurrentUnderstanding"), "first-use orientation remains inline before the care record");
 assert.ok(home.indexOf('<TaskAdaptiveNavigation variant="launch" />') < home.indexOf("<LCRCurrentUnderstanding"), "the next useful action appears before the detailed care record");
 assert.match(home, /More ways to find information/, "specialist destinations remain available through progressive disclosure");
 assert.match(home, /href="\/workspace\/documents"/, "Today retains direct access to original documents");
