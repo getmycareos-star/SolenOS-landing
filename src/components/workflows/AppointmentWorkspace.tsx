@@ -12,6 +12,7 @@ import AppointmentCoveragePanel from '@/components/workflows/AppointmentCoverage
 import { ContextualHelp } from '@/components/ui/ContextualHelp'
 
 type Stage = 'prepare' | 'during' | 'after'
+const newAppointmentCreateKey = () => `appointment-create-${Date.now()}-${Math.random().toString(36).slice(2)}`
 type LinkedCalendarEvent = { id: string; title: string; is_removed?: boolean; removed_at?: string | null; status?: string; timezone?: string | null; understanding_status?: string; caregiver_note?: string | null; start?: { dateTime?: string; date?: string; timeZone?: string }; end?: { dateTime?: string; date?: string; timeZone?: string }; location?: string; source: string; verification: string; schedule_mismatch?: boolean; last_successful_sync_at?: string | null; sync_status?: string }
 type PreparationBrief = {
   snapshot_at: string
@@ -458,6 +459,16 @@ export default function AppointmentWorkspace() {
   const [bookingConfirmationNote, setBookingConfirmationNote] = useState('')
   const [bookingConfirmedDate, setBookingConfirmedDate] = useState('')
   const [bookingConfirmedTime, setBookingConfirmedTime] = useState('')
+  const [manualAppointmentTitle, setManualAppointmentTitle] = useState('')
+  const [manualAppointmentProvider, setManualAppointmentProvider] = useState('')
+  const [manualAppointmentOrg, setManualAppointmentOrg] = useState('')
+  const [manualAppointmentLocation, setManualAppointmentLocation] = useState('')
+  const [manualAppointmentDate, setManualAppointmentDate] = useState('')
+  const [manualAppointmentTime, setManualAppointmentTime] = useState('')
+  const [manualAppointmentTimezone, setManualAppointmentTimezone] = useState('')
+  const [manualBookingContact, setManualBookingContact] = useState('')
+  const [manualBookingInstructions, setManualBookingInstructions] = useState('')
+  const [manualAppointmentIdempotencyKey, setManualAppointmentIdempotencyKey] = useState(() => newAppointmentCreateKey())
   const [rescheduleDateOnly, setRescheduleDateOnly] = useState('')
   const [linkedCalendarEvents, setLinkedCalendarEvents] = useState<LinkedCalendarEvent[]>([])
   const [linkedCalendarStatus, setLinkedCalendarStatus] = useState<'idle' | 'loaded' | 'unavailable'>('idle')
@@ -1103,6 +1114,67 @@ export default function AppointmentWorkspace() {
     }
   }
 
+  const createManualAppointment = async () => {
+    if (!manualAppointmentTitle.trim()) {
+      setError('Add an appointment name before saving.')
+      return
+    }
+    if (manualAppointmentTime && (!manualAppointmentDate || !manualAppointmentTimezone.trim())) {
+      setError("Enter the appointment date and the clinic's IANA time zone when adding an exact time.")
+      return
+    }
+    setProposalBusy(true)
+    setError('')
+    setMessage('')
+    const measuredTask = beginProductUsageTask("appointments", "appointment_action", { action: "create_manual_appointment", ...usageVersionProperties })
+    try {
+      const session = await ensureAnonymousSession()
+      const body: Record<string, string> = {
+        person_id: session.person.id,
+        created_by_caregiver_id: session.caregiver.id,
+        title: manualAppointmentTitle.trim(),
+        provider: manualAppointmentProvider.trim(),
+        healthcare_org: manualAppointmentOrg.trim(),
+        location: manualAppointmentLocation.trim(),
+        booking_contact: manualBookingContact.trim(),
+        booking_instructions: manualBookingInstructions.trim(),
+        status: manualAppointmentDate ? 'scheduled' : 'date_unknown',
+        time_precision: manualAppointmentTime ? 'exact' : manualAppointmentDate ? 'date_only' : 'unknown',
+        time_provenance: manualAppointmentDate ? 'caregiver_reported' : 'not_recorded',
+        preparation_notes: '',
+        idempotency_key: manualAppointmentIdempotencyKey,
+      }
+      if (manualAppointmentLocation.trim()) body.location_provenance = 'caregiver_reported'
+      if (manualAppointmentTime) {
+        body.scheduled_at_local = manualAppointmentDate + 'T' + manualAppointmentTime + ':00'
+        body.scheduled_at_timezone = manualAppointmentTimezone.trim()
+      } else if (manualAppointmentDate) {
+        body.scheduled_date = manualAppointmentDate
+        if (manualAppointmentTimezone.trim()) body.scheduled_at_timezone = manualAppointmentTimezone.trim()
+      }
+      await postJSON('/appointments', body)
+      setManualAppointmentTitle('')
+      setManualAppointmentProvider('')
+      setManualAppointmentOrg('')
+      setManualAppointmentLocation('')
+      setManualAppointmentDate('')
+      setManualAppointmentTime('')
+      setManualAppointmentTimezone('')
+      setManualBookingContact('')
+      setManualBookingInstructions('')
+      setManualAppointmentIdempotencyKey(newAppointmentCreateKey())
+      window.dispatchEvent(new Event('careRecordUpdated'))
+      setMessage('Appointment saved to the Care Record as Not Booked. SolenOS has not contacted the provider or confirmed the booking.')
+      setReloadToken(value => value + 1)
+      completeProductUsageTask(measuredTask)
+    } catch (cause) {
+      if (isDefinitiveProductUsageFailure(cause)) failProductUsageTask(measuredTask, "server_rejected")
+      setError(cause instanceof Error ? cause.message : 'The appointment could not be saved. Retry with the same details to avoid creating a duplicate.')
+    } finally {
+      setProposalBusy(false)
+    }
+  }
+
   const updateAppointmentBookingStatus = async (status: 'booking_requested' | 'confirmed') => {
     if (!appointmentId) return
     if (appointmentRevision === null) {
@@ -1318,6 +1390,38 @@ export default function AppointmentWorkspace() {
 
         {stage === 'prepare' && <div className="guided-panel">
           <div className="guided-panel-heading"><div><h4>Your visit summary</h4><p>Prepared from information already in your Care Record. Nothing to fill in.</p></div><span className="guided-state">For reference</span></div>
+          <details className="guided-optional-capture">
+            <summary>Manually record an appointment</summary>
+            <p>Save the details you know. This creates a Not Booked appointment record; it does not contact the provider or confirm a booking.</p>
+            <label className="guided-capture-label">Appointment name
+              <input value={manualAppointmentTitle} onChange={event => setManualAppointmentTitle(event.target.value)} maxLength={180} placeholder="e.g. Neurology follow-up" />
+            </label>
+            <label className="guided-capture-label">Healthcare professional
+              <input value={manualAppointmentProvider} onChange={event => setManualAppointmentProvider(event.target.value)} maxLength={180} placeholder="Name, if known" />
+            </label>
+            <label className="guided-capture-label">Clinic or facility
+              <input value={manualAppointmentOrg} onChange={event => setManualAppointmentOrg(event.target.value)} maxLength={180} placeholder="Clinic or hospital, if known" />
+            </label>
+            <label className="guided-capture-label">Location
+              <input value={manualAppointmentLocation} onChange={event => setManualAppointmentLocation(event.target.value)} maxLength={500} placeholder="Address or area, if known" />
+            </label>
+            <label className="guided-capture-label">Date (if already provided)
+              <input type="date" value={manualAppointmentDate} onChange={event => setManualAppointmentDate(event.target.value)} />
+            </label>
+            <label className="guided-capture-label">Exact time (optional)
+              <input type="time" value={manualAppointmentTime} onChange={event => setManualAppointmentTime(event.target.value)} />
+            </label>
+            {manualAppointmentTime && <label className="guided-capture-label">Clinic time zone (IANA)
+              <input value={manualAppointmentTimezone} onChange={event => setManualAppointmentTimezone(event.target.value)} placeholder="e.g. America/New_York" autoComplete="off" />
+            </label>}
+            <label className="guided-capture-label">Provider contact details
+              <input value={manualBookingContact} onChange={event => setManualBookingContact(event.target.value)} maxLength={1000} placeholder="Phone, email or website supplied by the family" />
+            </label>
+            <label className="guided-capture-label">Booking instructions
+              <textarea value={manualBookingInstructions} onChange={event => setManualBookingInstructions(event.target.value)} maxLength={5000} rows={3} placeholder="What to say, ask for, or prepare before contacting the provider." />
+            </label>
+            <button type="button" className="guided-secondary" disabled={proposalBusy || !manualAppointmentTitle.trim()} onClick={() => void createManualAppointment()}>Save appointment · Not Booked</button>
+          </details>
           {!brief && <p className="guided-muted">Your care history could not be loaded. Missing information is not treated as proof that it does not exist.</p>}
           {brief && <>
             
