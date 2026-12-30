@@ -19,7 +19,9 @@ assert.match(panel, /reported fall/);
 assert.match(panel, /reported near-fall/);
 assert.match(panel, /kind === "near_fall" \? "Near-fall"/);
 assert.match(panel, /caregivers\.find\(\(caregiver\) => caregiver\.id === reportedById\)/);
-assert.match(panel, /record\.observer_caregiver_id \|\| record\.created_by_caregiver_id/);
+assert.match(panel, /const observerId = record\.observer_caregiver_id/);
+assert.match(panel, /const reportedById = record\.reported_by_caregiver_id/);
+assert.match(panel, /const recorderId = record\.recorded_by_caregiver_id \|\| record\.created_by_caregiver_id/);
 assert.match(panel, /Some care information could not be checked for this review/);
 assert.match(panel, /do not treat missing results as confirmation that no concern exists/);
 assert.doesNotMatch(
