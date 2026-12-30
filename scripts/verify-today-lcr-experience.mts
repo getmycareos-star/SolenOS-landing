@@ -14,6 +14,7 @@ const companion = read("src/components/workflows/AICompanion.tsx");
 const homeStyles = read("src/components/app-shell/today-home.module.css");
 const taskNavigationStyles = read("src/components/app-shell/TaskAdaptiveNavigation.module.css");
 const recentActivity = read("src/components/app-shell/TodayRecentActivity.tsx");
+const todayStyles = read("src/components/app-shell/today-home.module.css");
 const settings = read("src/app/workspace/settings/page.tsx");
 
 
@@ -102,6 +103,9 @@ assert.match(recentActivity, /Responsible: \{caregiverSourceText\(item\.owner_la
 assert.doesNotMatch(recentActivity, /: \{item\.assigned_caregiver_id/, "owner fallback rendering must not emit an object as JSX");
 
 assert.match(recentActivity, /item\.dependency_blocked === true/, "Today must explain when a follow-up is waiting on a prerequisite");
+assert.match(todayStyles, /\.followUpList li > span\s*\{\s*display: grid/s, "follow-up context must be vertically scannable instead of compressed into one line");
+assert.match(todayStyles, /@media \(max-width: 720px\)[\s\S]*?\.followUpList li\s*\{\s*align-items: flex-start/s, "the follow-up action and context must remain readable on narrow mobile screens");
+
 assert.match(recentActivity, /item\.deadline_at/, "Today must show an explicitly recorded due date");
 
 assert.match(recentActivity, /dependency_review_required === true/, "completed follow-ups that need dependency review must remain visible on Today");
