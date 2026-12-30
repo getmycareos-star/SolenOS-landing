@@ -10,6 +10,7 @@ export type TodayFollowUp = {
   assigned_caregiver_id?: string | null;
   overdue?: boolean;
   priority?: string | null;
+  priority_reasons?: string[] | null;
   dependency_blocked?: boolean;
   description?: string | null;
 };
