@@ -215,10 +215,15 @@ export function TodayAttentionQueue() {
     };
     void run();
     const refresh = () => setRetry((value) => value + 1);
+    const refreshWhenVisible = () => { if (document.visibilityState === "visible") refresh(); };
     window.addEventListener("personIdChanged", refresh);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
     return () => {
       active = false;
       window.removeEventListener("personIdChanged", refresh);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
     };
   }, [retry]);
 
