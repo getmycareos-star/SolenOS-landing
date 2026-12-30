@@ -50,4 +50,9 @@ assert.match(document, /family report is not a healthcare professional's finding
   "family reports must remain distinct from professional findings");
 assert.match(document, /Nothing has been sent|not yet confirmed|recipient not yet confirmed/i,
   "the document must not imply that generation sends the handoff");
+assert.match(document, /dependency_reassessment_status/, "the document must consume backend dependency reassessment state");
+assert.match(document, /source_freshness/, "the document must consume backend source freshness state");
+assert.match(document, /Check this handoff before sharing/, "stale or reassessment-required source state must be explained in caregiver language");
+assert.match(document, /lifecycleLabel = dependencyReviewRequired \|\| sourceFreshnessNeedsReview/, "a stale or reassessment-required draft must not be presented as simply ready for review");
+assert.match(sharing, /sourceFreshness\?\.status !== "current".*draft\.dependency_reassessment_status === "review_required"/s, "the share action must remain blocked when source freshness is not current or dependency reassessment is required");
 console.log("Care handoff document presentation contract verified.");
