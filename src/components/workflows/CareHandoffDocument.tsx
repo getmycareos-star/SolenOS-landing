@@ -175,7 +175,9 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
   )];
   const templateGaps = (draft.template_sections ?? []).filter((item) => !["available", "complete"].includes(item.coverage_status));
   const dependencyReviewRequired = draft.dependency_reassessment_status === "review_required";
-  const sourceFreshnessNeedsReview = ["stale", "unknown", "review_required"].includes(draft.source_freshness?.status ?? "");
+  // Sharing requires a current source snapshot. Missing freshness metadata is
+  // unknown, not evidence that the snapshot is current.
+  const sourceFreshnessNeedsReview = draft.source_freshness?.status !== "current";
   const incomplete = draft.retrieval_complete === false || (draft.partial_sources?.length ?? 0) > 0
     || templateGaps.length > 0
     || dependencyReviewRequired
