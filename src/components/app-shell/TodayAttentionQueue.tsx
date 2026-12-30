@@ -375,6 +375,7 @@ export function TodayAttentionQueue() {
                 {item.source === "care_reminder" && <>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "complete")}>Complete</button>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
+                  {item.can_assign && <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void beginReminderAssignment(item)}>Assign</button>}
                 </>}
                 {item.source === "open_loop" && <>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setEditingId(item.id); setEditTitle(item.title); setEditDescription(item.description || ""); }}>Correct details</button>
@@ -389,6 +390,15 @@ export function TodayAttentionQueue() {
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "decline")}>Decline</button>
                 </>}
                 <Link className={styles.open} href={item.review_path}>Review source</Link>
+                {assignmentItemId === item.id && item.source === "care_reminder" && <div className={styles.editor}>
+                  <label>Assign to caregiver<select value={selectedRecipientId} onChange={(event) => setSelectedRecipientId(event.target.value)} disabled={loadingMembers}>
+                    <option value="">Choose an authorised caregiver</option>
+                    {delegateMembers.map((member) => <option key={member.caregiver_id} value={member.caregiver_id}>{member.name} · {member.role}</option>)}
+                  </select></label>
+                  <p className={styles.why}>Assignment does not prove that the receiving caregiver has accepted the reminder.</p>
+                  <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void saveReminderAssignment(item)}>Save assignment</button>
+                  <button type="button" onClick={() => setAssignmentItemId(null)}>Cancel</button>
+                </div>}
                 {delegateItemId === item.id && item.source === "open_loop" && <div className={styles.editor}>
                   <label>Receiving caregiver<select value={selectedRecipientId} onChange={(event) => setSelectedRecipientId(event.target.value)} disabled={loadingMembers}>
                     <option value="">Choose an authorised caregiver</option>
