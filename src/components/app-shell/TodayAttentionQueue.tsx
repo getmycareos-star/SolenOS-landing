@@ -7,7 +7,7 @@ import styles from "./TodayAttentionQueue.module.css";
 
 type AttentionItem = {
   id: string;
-  source: "open_loop" | "care_reminder";
+  source: "open_loop" | "care_reminder" | "responsibility_transfer";
   title: string;
   description: string | null;
   why: string | null;
@@ -17,14 +17,17 @@ type AttentionItem = {
   assigned_caregiver_name?: string | null;
   blocking_reason?: string | null;
   dependency_blocked?: boolean;
-  ownership_status: "assigned" | "unassigned";
+  ownership_status: "assigned" | "unassigned" | "pending_acceptance" | "waiting_for_acceptance";
   owner_label: string | null;
   due_at: string | null;
   review_at: string | null;
   priority: string | null;
   missing_information: string[];
   review_path: string;
-  version: number;
+  version: number | null;
+  transfer_direction?: "incoming" | "outgoing";
+  from_caregiver_name?: string;
+  to_caregiver_name?: string;
 };
 
 type QueueResponse = {
@@ -47,6 +50,7 @@ const STATE_LABELS: Record<string, string> = {
   due_soon: "Due soon",
   overdue: "Overdue",
   awaiting_review: "Awaiting review",
+  awaiting_acceptance: "Awaiting your response",
   waiting_for_another_person: "Waiting for another person",
   blocked_by_missing_information: "Blocked by missing information",
   blocked_by_dependency: "Blocked by an earlier step",
@@ -61,7 +65,9 @@ function dateLabel(value: string | null, timeZone: string): string {
 }
 
 function sourceLabel(source: AttentionItem["source"]): string {
-  return source === "care_reminder" ? "Reminder" : "Follow-up";
+  if (source === "care_reminder") return "Reminder";
+  if (source === "responsibility_transfer") return "Delegated responsibility";
+  return "Follow-up";
 }
 
 export function TodayAttentionQueue() {
@@ -104,10 +110,10 @@ export function TodayAttentionQueue() {
           !item ||
           typeof item.id !== "string" ||
           !item.id ||
-          !["open_loop", "care_reminder"].includes(item.source) ||
+          !["open_loop", "care_reminder", "responsibility_transfer"].includes(item.source) ||
           typeof item.title !== "string" ||
           typeof item.attention_state !== "string" ||
-          !["assigned", "unassigned"].includes(item.ownership_status)
+          !["assigned", "unassigned", "pending_acceptance", "waiting_for_acceptance"].includes(item.ownership_status)
         ) {
           throw new Error("An attention item was missing required persisted fields.");
         }
@@ -228,12 +234,15 @@ export function TodayAttentionQueue() {
               </div>
               <h3>{item.title}</h3>
               {item.why && <p className={styles.why}>{item.why}</p>}
+              {item.source === "responsibility_transfer" && item.from_caregiver_name && item.to_caregiver_name && (
+                <p className={styles.why}>{item.from_caregiver_name} → {item.to_caregiver_name}</p>
+              )}
               {item.missing_information.length > 0 && (
                 <p className={styles.missing}>Missing: {item.missing_information.join(", ")}</p>
               )}
               {item.blocking_reason && <p className={styles.missing}>{item.blocking_reason}</p>}
               <div className={styles.meta}>
-                <span>{item.ownership_status === "assigned" ? (item.owner_label || item.assigned_caregiver_name || "Assigned caregiver") : "Not assigned"}</span>
+                <span>{item.ownership_status === "pending_acceptance" ? "Proposed to you · not yet accepted" : item.ownership_status === "waiting_for_acceptance" ? `Waiting for ${item.assigned_caregiver_name || "the receiving caregiver"} to accept` : item.ownership_status === "assigned" ? (item.owner_label || item.assigned_caregiver_name || "Assigned caregiver") : "Not assigned"}</span>
                 <span>{dateLabel(item.due_at || item.review_at, displayTimezone)}</span>
               </div>
               <Link className={styles.open} href={item.review_path}>Open original record</Link>
