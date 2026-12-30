@@ -167,9 +167,9 @@ export function TodayAttentionQueue() {
         const seen = new Set<string>();
         for (const item of response.items) {
           if (!item || typeof item.id !== "string" || !item.id ||
-              !["open_loop", "care_reminder"].includes(item.source) ||
+              !["open_loop", "care_reminder", "responsibility_transfer"].includes(item.source) ||
               typeof item.title !== "string" || typeof item.attention_state !== "string" ||
-              !["assigned", "unassigned"].includes(item.ownership_status)) {
+              !["assigned", "unassigned", "pending_acceptance", "waiting_for_acceptance"].includes(item.ownership_status)) {
             throw new Error("Invalid queue item");
           }
           const key = `${item.source}:${item.id}`;
