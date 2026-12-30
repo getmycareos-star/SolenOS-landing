@@ -278,6 +278,8 @@ export function TodayAttentionQueue() {
               </div>
               <h3>{item.title}</h3>
               {item.why && <p className={styles.why}>{item.why}</p>}
+              {item.source_type && <p className={styles.meta}>Origin: {item.source_type.replaceAll("_", " ")}</p>}
+              {item.completion_rule && <p className={styles.meta}>Complete when: {item.completion_rule}</p>}
               {item.source === "responsibility_transfer" && item.from_caregiver_name && item.to_caregiver_name && (
                 <p className={styles.why}>{item.from_caregiver_name} → {item.to_caregiver_name}</p>
               )}
