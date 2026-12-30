@@ -288,6 +288,12 @@ export function TodayRecentActivity() {
                   <span>
                     <strong>{caregiverSourceText(item.title) || "Care follow-up"}</strong>
                     <small>Status: {caregiverStatusLabel(item.status) || "Status not available"}</small>
+                    {item.priority && item.priority !== "normal" ? (
+                      <small>Saved priority: {caregiverStatusLabel(item.priority) || item.priority}</small>
+                    ) : null}
+                    {item.priority_reasons?.filter(Boolean).slice(0, 2).map((reason, index) => (
+                      <small key={index}>{caregiverSourceText(reason)}</small>
+                    ))}
                     {item.owner_label ? (
                       <small>Responsible: {caregiverSourceText(item.owner_label) || "Not available"}</small>
                     ) : item.assigned_caregiver_id ? (
