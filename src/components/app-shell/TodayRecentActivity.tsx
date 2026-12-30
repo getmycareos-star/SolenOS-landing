@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getJSON, postJSON } from "@/api/client";
+import { caregiverStatusLabel, caregiverSourceText } from "@/lib/caregiver-language";
 import styles from "./today-home.module.css";
 import { isOutstandingFollowUp, sortTodayFollowUps, type TodayFollowUp } from "./today-follow-up";
 
@@ -275,7 +276,19 @@ export function TodayRecentActivity() {
               {outstandingFollowUps.slice(0, 3).map((item) => (
                 <li key={item.id}>
                   <span>
-                    <strong>{item.title}</strong>
+                    <strong>{caregiverSourceText(item.title) || "Care follow-up"}</strong>
+                    <small>Status: {caregiverStatusLabel(item.status) || "Status not available"}</small>
+                    {item.owner_label
+                      ? <small>Responsible: {caregiverSourceText(item.owner_label) || "Not available"}</small>
+                      : <small>No responsible person is recorded.</small>}
+                    {item.overdue === true
+                      ? <small>Past due</small>
+                      : item.deadline_at
+                        ? <small>Due {displayDate(item.deadline_at)}</small>
+                        : item.review_at
+                          ? <small>Review {displayDate(item.review_at)}</small>
+                          : null}
+                    {item.dependency_blocked === true && <small>Waiting for a required earlier step.</small>}
                     {item.dependency_review_required === true && <small>This completed step needs another check.</small>}
                   </span>
                   <Link href="/workspace/open-loops">Review</Link>
