@@ -157,6 +157,7 @@ export default function AppointmentRequestPanel() {
     setBusy(true)
     setError('')
     setMessage('')
+    let appointmentWasCreated = Boolean(saved)
     try {
       const session = await ensureAnonymousSession()
       let appointment = saved
@@ -183,6 +184,7 @@ export default function AppointmentRequestPanel() {
           body.scheduled_date = appointmentDate
         }
         appointment = await postJSON('/appointments', body) as SavedAppointment
+        appointmentWasCreated = true
         // Preserve the created appointment ID before the separate confirmation
         // request. If confirmation fails, retry this step instead of creating a duplicate.
         setSaved(appointment)
@@ -200,7 +202,7 @@ export default function AppointmentRequestPanel() {
       setMessage('Saved as Confirmed based on your report that the provider confirmed the booking. SolenOS did not contact or verify the provider.')
       window.dispatchEvent(new Event('careRecordUpdated'))
     } catch (cause) {
-      setError(saved
+      setError(appointmentWasCreated
         ? 'The appointment details are saved, but the booking confirmation was not recorded. It remains unconfirmed in SolenOS. Retry this confirmation; do not create another appointment.'
         : cause instanceof Error
           ? cause.message
