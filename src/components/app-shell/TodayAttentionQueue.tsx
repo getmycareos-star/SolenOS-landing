@@ -17,7 +17,7 @@ type AttentionItem = {
   assigned_caregiver_name?: string | null;
   blocking_reason?: string | null;
   dependency_blocked?: boolean;
-  ownership_status: "assigned" | "unassigned" | "pending_acceptance" | "waiting_for_acceptance";
+  ownership_status: "assigned" | "named_owner" | "unassigned" | "pending_acceptance" | "waiting_for_acceptance";
   owner_label: string | null;
   due_at: string | null;
   review_at: string | null;
@@ -113,7 +113,7 @@ export function TodayAttentionQueue() {
           !["open_loop", "care_reminder", "responsibility_transfer"].includes(item.source) ||
           typeof item.title !== "string" ||
           typeof item.attention_state !== "string" ||
-          !["assigned", "unassigned", "pending_acceptance", "waiting_for_acceptance"].includes(item.ownership_status)
+          !["assigned", "named_owner", "unassigned", "pending_acceptance", "waiting_for_acceptance"].includes(item.ownership_status)
         ) {
           throw new Error("An attention item was missing required persisted fields.");
         }
@@ -169,7 +169,7 @@ export function TodayAttentionQueue() {
           if (!item || typeof item.id !== "string" || !item.id ||
               !["open_loop", "care_reminder", "responsibility_transfer"].includes(item.source) ||
               typeof item.title !== "string" || typeof item.attention_state !== "string" ||
-              !["assigned", "unassigned", "pending_acceptance", "waiting_for_acceptance"].includes(item.ownership_status)) {
+              !["assigned", "named_owner", "unassigned", "pending_acceptance", "waiting_for_acceptance"].includes(item.ownership_status)) {
             throw new Error("Invalid queue item");
           }
           const key = `${item.source}:${item.id}`;
@@ -242,7 +242,7 @@ export function TodayAttentionQueue() {
               )}
               {item.blocking_reason && <p className={styles.missing}>{item.blocking_reason}</p>}
               <div className={styles.meta}>
-                <span>{item.ownership_status === "pending_acceptance" ? "Proposed to you · not yet accepted" : item.ownership_status === "waiting_for_acceptance" ? `Waiting for ${item.assigned_caregiver_name || "the receiving caregiver"} to accept` : item.ownership_status === "assigned" ? (item.owner_label || item.assigned_caregiver_name || "Assigned caregiver") : "Not assigned"}</span>
+                <span>{item.ownership_status === "pending_acceptance" ? "Proposed to you · not yet accepted" : item.ownership_status === "waiting_for_acceptance" ? `Waiting for ${item.assigned_caregiver_name || "the receiving caregiver"} to accept` : item.ownership_status === "assigned" ? (item.owner_label || item.assigned_caregiver_name || "Assigned caregiver") : item.ownership_status === "named_owner" ? (item.owner_label || item.owner_role || "Named owner; caregiver assignment not recorded") : "Not assigned"}</span>
                 <span>{dateLabel(item.due_at || item.review_at, displayTimezone)}</span>
               </div>
               <Link className={styles.open} href={item.review_path}>Open original record</Link>
