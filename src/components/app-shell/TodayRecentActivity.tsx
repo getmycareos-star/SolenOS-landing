@@ -284,7 +284,7 @@ export function TodayRecentActivity() {
                 <li key={item.id}>
                   <span>
                     <strong>{item.title}</strong>
-                    {item.status === "closed" && item.dependency_review_required === true && <small>This completed step needs another check.</small>}
+                    {item.dependency_review_required === true && <small>This completed step needs another check.</small>}
                   </span>
                   <Link href="/workspace/open-loops">Review</Link>
                 </li>
