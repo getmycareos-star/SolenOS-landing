@@ -17,29 +17,29 @@ const TASKS: Array<{
   {
     id: "quick-update",
     href: "/workspace/daily-care",
-    title: "Add a care update",
-    description: "Record something that happened or something you noticed.",
+    title: "Tell us what’s happening",
+    description: "Write a quick update in your own words. It does not need a category.",
     icon: MessageSquarePlus,
   },
   {
     id: "evidence",
-    href: "/workspace/care-continuity/clarification",
-    title: "Investigate information",
-    description: "Compare reports, review uncertainty and open original evidence.",
+    href: "/workspace/timeline",
+    title: "Find something from the past",
+    description: "Look for an earlier update, document or decision.",
     icon: FileSearch,
   },
   {
     id: "appointment",
     href: "/workspace/appointments",
     title: "Prepare for an appointment",
-    description: "Bring relevant history, changes and unanswered questions together.",
+    description: "Bring together details and questions for the next visit.",
     icon: CalendarDays,
   },
   {
     id: "handoff",
     href: "/workspace/handoffs",
-    title: "Prepare a care handoff",
-    description: "Help the next caregiver understand what happened and what remains open.",
+    title: "Help someone take over care",
+    description: "Give the next caregiver a clear picture of recent events and open questions.",
     icon: UsersRound,
   },
 ];
@@ -145,7 +145,7 @@ export function TaskAdaptiveNavigation({
   if (variant === "switch") {
     return (
       <details className={styles.switchDetails}>
-        <summary>Switch to another care task</summary>
+        <summary>Go to another task</summary>
         <nav className={styles.switchNav} aria-label="Choose another care task">
           {TASKS.map((task) => {
             const Icon = task.icon;
@@ -171,8 +171,8 @@ export function TaskAdaptiveNavigation({
   return (
     <section className={styles.launch} aria-labelledby="task-adaptive-heading">
       <div className={styles.launchIntro}>
-        <h2 id="task-adaptive-heading">What would you like to do?</h2>
-        <p>Choose what you need right now. Each task opens the information and tools for that job.</p>
+        <h2 id="task-adaptive-heading">How can we help today?</h2>
+        <p>Start with what is happening. You do not need to know where it belongs.</p>
       </div>
       <nav className={styles.taskGrid} aria-label="Choose a care task">
         {TASKS.map((task) => {
