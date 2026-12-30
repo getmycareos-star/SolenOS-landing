@@ -21,6 +21,7 @@ type AttentionItem = {
   owner_label: string | null;
   owner_role: string | null;
   due_at: string | null;
+  scheduled_date?: string | null;
   expires_at?: string | null;
   provider?: string | null;
   healthcare_org?: string | null;
@@ -52,6 +53,13 @@ const PAGE_SIZE = 30;
 
 const STATE_LABELS: Record<string, string> = {
   due_today: "Due today",
+  due_soon: "Due soon",
+  overdue: "Overdue",
+  awaiting_review: "Awaiting review",
+  waiting_for_another_person: "Waiting for another person",
+  blocked_by_missing_information: "Blocked by missing information",
+  blocked_by_dependency: "Blocked by an earlier step",
+  in_progress: "In progress",
   due_soon: "Due soon",
   overdue: "Overdue",
   awaiting_review: "Awaiting review",
@@ -284,6 +292,8 @@ export function TodayAttentionQueue() {
       {loading && <p className={styles.message} role="status">Loading saved responsibilities…</p>}
       {actionMessage && <p className={styles.message} role="status">{actionMessage}</p>}
       {actionError && <p className={styles.error} role="alert">{actionError}</p>}
+      {actionMessage && <p className={styles.message} role="status">{actionMessage}</p>}
+      {actionError && <p className={styles.error} role="alert">{actionError}</p>}
       {error && <div className={styles.error} role="alert"><p>{error}</p><button type="button" onClick={() => setRetry((value) => value + 1)}>Try again</button></div>}
 
       {!loading && !error && items.length === 0 && (
@@ -309,7 +319,6 @@ export function TodayAttentionQueue() {
                 <p className={styles.why}>Shared by {item.from_caregiver_name}. Review the snapshot and freshness before accepting.</p>
               )}
               {(item.source === "daily_care_review" || item.source === "document_review") && item.pending_candidate_count && <p className={styles.why}>{item.pending_candidate_count} extracted observation(s) await caregiver review. AI extraction is not accepted care-record information until reviewed.</p>}
-              {(item.source === "daily_care_review" || item.source === "document_review") && item.pending_candidate_count && <p className={styles.why}>{item.pending_candidate_count} extracted observation(s) await caregiver review. AI extraction is not accepted care-record information until reviewed.</p>}
               {item.source === "appointment" && (item.provider || item.healthcare_org || item.location) && (
                 <p className={styles.why}>{[item.provider, item.healthcare_org, item.location].filter(Boolean).join(" · ")}</p>
               )}
@@ -323,7 +332,7 @@ export function TodayAttentionQueue() {
               </div>
               <div className={styles.actions}>
                 {item.source === "care_reminder" && <>
-                  <button type="button" disabled={actionId === key} onClick={() => void performAction(item, "complete")}>Complete</button>
+                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "complete")}>Complete</button>
                   <button type="button" disabled={actionId === key} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
                 </>}
                 {item.source === "open_loop" && <>
