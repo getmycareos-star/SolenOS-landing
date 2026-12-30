@@ -227,7 +227,7 @@ export function TodayAttentionQueue() {
     };
   }, [retry]);
 
-  const performAction = useCallback(async (item: AttentionItem, action: "complete" | "defer" | "withdraw" | "accept" | "decline") => {
+  const performAction = useCallback(async (item: AttentionItem, action: "complete" | "defer" | "withdraw" | "accept" | "acknowledge" | "decline") => {
     const key = item.source + ":" + item.id;
     setActionId(key); setActionError(""); setActionMessage("");
     try {
@@ -239,8 +239,9 @@ export function TodayAttentionQueue() {
         if (!item.version) throw new Error("This follow-up has no current version. Open the original record before changing it.");
         if (action === "defer") await patchJSON("/open-loops/" + item.id, { status: "deferred", review_at: new Date(Date.now() + 86400000).toISOString(), deferred_reason: "Caregiver deferred from the daily attention queue.", expected_version: item.version, idempotency_key: idempotencyKey, reason: "Caregiver deferred from the daily attention queue." });
         else if (action === "withdraw") await postJSON("/open-loops/" + item.id + "/cancel", { text: "Caregiver marked this responsibility no longer applicable from the daily attention queue.", expected_version: item.version, idempotency_key: idempotencyKey });
-      } else if (item.source === "care_handoff" && action === "accept") {
-        await postJSON("/handoffs/" + item.source_id + "/accept", {});
+      } else if (item.source === "care_handoff") {
+        if (action === "accept") await postJSON("/handoffs/" + item.source_id + "/accept", {});
+        else if (action === "acknowledge") await postJSON("/handoffs/" + item.source_id + "/acknowledge", { acknowledgement: "received" });
       } else if (item.source === "responsibility_transfer" && item.transfer_direction === "incoming") {
         if (action === "accept") await postJSON("/caregiver-access/responsibility-transfers/" + item.id + "/accept", {});
         else if (action === "decline") await postJSON("/caregiver-access/responsibility-transfers/" + item.id + "/reject", { reason: "Declined from the daily attention queue." });
@@ -324,31 +325,7 @@ export function TodayAttentionQueue() {
           {items.map((item) => (
             <li className={styles.item} key={`${item.source}:${item.id}`}>
               <div className={styles.itemTop}>
-                <span className={styles.source}>{item.source === "care_handoff" && item.transfer_direction === "outgoing" ? "Shared care handoff" : sourceLabel(item.source)}</span>
-                <span className={`${styles.state} ${item.attention_state === "overdue" ? styles.overdue : ""}`}>
-                  {STATE_LABELS[item.attention_state] || "Status needs review"}
-                </span>
-              </div>
-              <h3>{item.title}</h3>
-              {item.why && <p className={styles.why}>{item.why}</p>}
-              {item.source_type && <p className={styles.meta}>Origin: {item.source_type.replaceAll("_", " ")}</p>}
-              {item.completion_rule && <p className={styles.meta}>Complete when: {item.completion_rule}</p>}
-              {item.source === "responsibility_transfer" && item.from_caregiver_name && item.to_caregiver_name && (
-                <p className={styles.why}>{item.from_caregiver_name} → {item.to_caregiver_name}</p>
-              )}
-              {item.source === "care_handoff" && item.from_caregiver_name && (
-                <p className={styles.why}>Shared by {item.from_caregiver_name}. Review the snapshot and freshness before accepting.</p>
-              )}
-              {(item.source === "daily_care_review" || item.source === "document_review") && item.pending_candidate_count && <p className={styles.why}>{item.pending_candidate_count} extracted observation(s) await caregiver review. AI extraction is not accepted care-record information until reviewed.</p>}
-              {item.source === "appointment" && (item.provider || item.healthcare_org || item.location) && (
-                <p className={styles.why}>{[item.provider, item.healthcare_org, item.location].filter(Boolean).join(" · ")}</p>
-              )}
-              {item.missing_information.length > 0 && (
-                <p className={styles.missing}>Missing: {item.missing_information.join(", ")}</p>
-              )}
-              {item.blocking_reason && <p className={styles.missing}>{item.blocking_reason}</p>}
-              <div className={styles.meta}>
-                <span>{item.source === "care_handoff" && item.transfer_direction === "outgoing" ? (item.workflow_status === "accepted" ? `Accepted by ${item.assigned_caregiver_name || "recipient"} · awaiting acknowledgement` : `Waiting for ${item.assigned_caregiver_name || "recipient"} to accept`) : item.ownership_status === "pending_acceptance" ? "Proposed to you · not yet accepted" : item.ownership_status === "waiting_for_acceptance" ? `Waiting for ${item.assigned_caregiver_name || "the receiving caregiver"} to accept` : item.ownership_status === "assigned" ? (item.owner_label || item.assigned_caregiver_name || "Assigned caregiver") : item.ownership_status === "named_owner" ? (item.owner_label || item.owner_role || "Named owner; caregiver assignment not recorded") : "Not assigned"}</span>
+                <span className={styles.source}>{item.source === "care_handoff" && item.transfer_direction === "outgoing" ? (item.workflow_status === "accepted" ? `Accepted by ${item.assigned_caregiver_name || "recipient"} · awaiting acknowledgement` : `Waiting for ${item.assigned_caregiver_name || "recipient"} to accept`) : item.source === "care_handoff" && item.workflow_status === "accepted" ? "You accepted the shared snapshot · acknowledge receipt; no care task ownership is transferred" : item.ownership_status === "pending_acceptance" ? "Proposed to you · not yet accepted" : item.ownership_status === "waiting_for_acceptance" ? `Waiting for ${item.assigned_caregiver_name || "the receiving caregiver"} to accept` : item.ownership_status === "assigned" ? (item.owner_label || item.assigned_caregiver_name || "Assigned caregiver") : item.ownership_status === "named_owner" ? (item.owner_label || item.owner_role || "Named owner; caregiver assignment not recorded") : "Not assigned"}</span>
                 <span>{item.source === "care_handoff" && item.expires_at ? `Expires ${dateLabel(item.expires_at, displayTimezone)}` : item.scheduled_date ? `Date: ${item.scheduled_date}` : dateLabel(item.due_at || item.review_at, displayTimezone)}</span>
               </div>
               <div className={styles.actions}>
@@ -362,7 +339,8 @@ export function TodayAttentionQueue() {
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "withdraw")}>No longer applicable</button>
                 </>}
-                {item.source === "care_handoff" && item.ownership_status === "pending_acceptance" && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "accept")}>Accept handoff</button>}
+                {item.source === "care_handoff" && item.transfer_direction !== "outgoing" && item.workflow_status === "pending" && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "accept")}>Accept handoff</button>}
+{item.source === "care_handoff" && item.transfer_direction !== "outgoing" && item.workflow_status === "accepted" && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "acknowledge")}>Acknowledge receipt</button>}
                 {item.source === "responsibility_transfer" && item.transfer_direction === "incoming" && <>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "accept")}>Accept responsibility</button>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "decline")}>Decline</button>
