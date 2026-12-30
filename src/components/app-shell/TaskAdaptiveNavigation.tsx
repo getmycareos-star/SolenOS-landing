@@ -29,18 +29,18 @@ const TASKS: Array<{
     icon: CalendarDays,
   },
   {
-    id: "history",
-    href: "/workspace/timeline",
-    title: "Find something from the past",
-    description: "Look for an earlier update, document or decision.",
-    icon: FileSearch,
-  },
-  {
     id: "handoff",
     href: "/workspace/handoffs",
     title: "Help someone take over care",
     description: "Give the next caregiver a clear picture of recent events and open questions.",
     icon: UsersRound,
+  },
+  {
+    id: "history",
+    href: "/workspace/timeline",
+    title: "Find something from the past",
+    description: "Look for an earlier update, document or decision.",
+    icon: FileSearch,
   },
 ];
 
