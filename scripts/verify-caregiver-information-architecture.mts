@@ -26,6 +26,8 @@ const workspaceContext = read("src/lib/workspace-context.tsx");
 const apiClient = read("src/api/client.ts");
 const breadcrumbs = read("src/components/app-shell/WorkspaceRouteBreadcrumbs.tsx");
 const home = read("src/app/workspace/page.tsx");
+const caregiverStartHere = read("src/components/app-shell/CaregiverStartHere.tsx");
+const caregiverStartHereStyles = read("src/components/app-shell/CaregiverStartHere.module.css");
 const addUpdate = read("src/app/workspace/daily-care/page.tsx");
 const careInformation = read("src/app/workspace/care-continuity/page.tsx");
   "src/app/workspace/care-continuity/changes/page.tsx",
@@ -312,7 +314,15 @@ assert.ok(reminders.includes('href="/workspace/care-continuity"'), "Reminders re
 assert.ok(reminders.includes('addEventListener("personIdChanged", refreshForSessionChange)') && reminders.includes("scopeSequenceRef.current += 1") && reminders.includes("setReminders([])"), "Reminders clears previous-recipient data and reloads on an active care-record change");
 assert.ok(reminders.includes("isCurrentScope(requestPersonId, requestCaregiverId, requestScopeSequence)"), "reminder writes and feedback remain bound to the initiating caregiver and care recipient");
 
-assert.ok(home.includes('href="/workspace/care-continuity"') && home.includes("View all care information"), "Today links to Care information using the canonical destination name");
+assert.ok(home.includes("<CaregiverStartHere />"), "Today presents caregiver intentions before the detailed care projection");
+assert.ok(caregiverStartHere.includes('href="/workspace/daily-care"') && caregiverStartHere.includes("Tell us what is happening"), "the primary Today action opens the existing natural-language capture workflow");
+assert.ok(caregiverStartHere.includes('href="/workspace/care-continuity"') && caregiverStartHere.includes("Understand the care picture"), "care understanding remains reachable through a plain-language intention");
+assert.ok(caregiverStartHere.includes('href="/workspace/appointments"') && caregiverStartHere.includes("Prepare for an appointment"), "appointment preparation remains reachable through a caregiver intention");
+assert.ok(caregiverStartHere.includes('href="/workspace/handoffs"') && caregiverStartHere.includes("Help someone take over care"), "care handoffs remain reachable through a caregiver intention");
+assert.ok(caregiverStartHere.includes('href="/workspace/documents"') && caregiverStartHere.includes("Find or add a document"), "document retrieval and intake remain directly reachable");
+assert.ok(caregiverStartHere.includes('href="/workspace/companion"') && caregiverStartHere.includes("Ask the Care Assistant"), "record questions remain directly reachable without becoming the primary entry point");
+assert.ok(caregiverStartHereStyles.includes("@media (max-width: 640px)") && caregiverStartHereStyles.includes("grid-template-columns: 1fr"), "the caregiver entry surface collapses to a single readable column on mobile");
+assert.ok(!home.includes("TaskAdaptiveNavigation"), "Today does not repeat the task-switcher beneath the caregiver-first entry surface");
 assert.ok(!more.includes("HistoryDrawer") && !more.includes("Recent care history"), "More does not duplicate core care browsing");
 assert.ok(addUpdate.includes('href="/workspace/documents"'), "document upload remains discoverable from Add an update");
 assert.ok(addUpdate.includes("Upload a medical document"), "medical document upload is a visible Add an update action");
