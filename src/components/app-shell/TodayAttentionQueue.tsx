@@ -360,6 +360,7 @@ export function TodayAttentionQueue() {
               {item.description && <p className={styles.why}>{item.description}</p>}
               {item.why && <p className={styles.why}>{item.why}</p>}
               {item.source_type && <p className={styles.meta}>Origin: {item.source_type.replaceAll("_", " ")}</p>}
+              {item.priority && <p className={styles.meta}>Priority: {item.priority}</p>}
               {item.completion_rule && <p className={styles.meta}>Complete when: {item.completion_rule}</p>}
               {item.source === "responsibility_transfer" && item.from_caregiver_name && item.to_caregiver_name && <p className={styles.why}>{item.from_caregiver_name} → {item.to_caregiver_name}</p>}
               {item.source === "care_handoff" && item.from_caregiver_name && <p className={styles.why}>Shared by {item.from_caregiver_name}.</p>}
