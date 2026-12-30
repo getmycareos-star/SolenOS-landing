@@ -76,6 +76,8 @@ function sourceLabel(source: AttentionItem["source"]): string {
   if (source === "appointment") return "Appointment";
   if (source === "daily_care_review") return "Daily Care review";
   if (source === "document_review") return "Document review";
+  if (source === "daily_care_review") return "Daily Care review";
+  if (source === "document_review") return "Document review";
   return "Follow-up";
 }
 
@@ -90,6 +92,9 @@ export function TodayAttentionQueue() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
+  const [actionId, setActionId] = useState<string | null>(null);
+  const [actionMessage, setActionMessage] = useState("");
+  const [actionError, setActionError] = useState("");
   const [actionId, setActionId] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState("");
   const [actionError, setActionError] = useState("");
@@ -280,6 +285,7 @@ export function TodayAttentionQueue() {
               {item.source === "care_handoff" && item.from_caregiver_name && (
                 <p className={styles.why}>Shared by {item.from_caregiver_name}. Review the snapshot and freshness before accepting.</p>
               )}
+              {(item.source === "daily_care_review" || item.source === "document_review") && item.pending_candidate_count && <p className={styles.why}>{item.pending_candidate_count} extracted observation(s) await caregiver review. AI extraction is not accepted care-record information until reviewed.</p>}
               {(item.source === "daily_care_review" || item.source === "document_review") && item.pending_candidate_count && <p className={styles.why}>{item.pending_candidate_count} extracted observation(s) await caregiver review. AI extraction is not accepted care-record information until reviewed.</p>}
               {item.source === "appointment" && (item.provider || item.healthcare_org || item.location) && (
                 <p className={styles.why}>{[item.provider, item.healthcare_org, item.location].filter(Boolean).join(" · ")}</p>
