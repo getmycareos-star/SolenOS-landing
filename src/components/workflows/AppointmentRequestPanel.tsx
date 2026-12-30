@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ensureAnonymousSession, postJSON } from '@/api/client'
+import { ensureAnonymousSession, postJSON, patchJSON } from '@/api/client'
 import styles from './AppointmentRequestPanel.module.css'
 
 type ProviderCandidate = {
@@ -30,7 +30,7 @@ type GeneratedProposal = {
     selected_candidate_source_id?: string | null
   }
 }
-type SavedAppointment = { id: string; title: string }
+type SavedAppointment = { id: string; title: string; revision: number; booking_status?: string }
 
 function safeBookingUrl(value: string): string | null {
   try {
@@ -52,6 +52,9 @@ export default function AppointmentRequestPanel() {
   const [providerLocation, setProviderLocation] = useState('')
   const [bookingDestination, setBookingDestination] = useState('')
   const [confirmedByProvider, setConfirmedByProvider] = useState(false)
+  const [confirmationMethod, setConfirmationMethod] = useState<'phone' | 'provider_portal' | 'provider_email' | 'in_person' | 'other'>('phone')
+  const [confirmationNote, setConfirmationNote] = useState('')
+  const [bookingInstructions, setBookingInstructions] = useState('')
   const [appointmentDate, setAppointmentDate] = useState('')
   const [appointmentTime, setAppointmentTime] = useState('')
   const [appointmentTimezone, setAppointmentTimezone] = useState('')
@@ -68,6 +71,10 @@ export default function AppointmentRequestPanel() {
     setSaved(null)
     setReviewing(false)
     setConfirmedByProvider(false)
+    setConfirmationMethod('phone')
+    setConfirmationNote('')
+    setBookingInstructions('')
+    setBookingDestination('')
     setAppointmentDate('')
     setAppointmentTime('')
     setAppointmentTimezone('')
@@ -135,8 +142,12 @@ export default function AppointmentRequestPanel() {
       setError('Enter the professional or facility that confirmed the appointment.')
       return
     }
-    if (appointmentTime && !appointmentDate) {
-      setError('Choose the appointment date before adding a time.')
+    if (!appointmentDate) {
+      setError('A provider-confirmed appointment needs the date the provider gave you. If the date is still unknown, do not mark it confirmed.')
+      return
+    }
+    if (!confirmationNote.trim() || confirmationNote.trim().length < 5) {
+      setError('Briefly record what the provider confirmed before saving this booking.')
       return
     }
     if (appointmentTime && !appointmentTimezone.trim()) {
@@ -148,32 +159,52 @@ export default function AppointmentRequestPanel() {
     setMessage('')
     try {
       const session = await ensureAnonymousSession()
-      const body: Record<string, string> = {
-        person_id: session.person.id,
-        created_by_caregiver_id: session.caregiver.id,
-        title: generated?.proposal.title || 'Care appointment',
-        provider: providerName.trim(),
-        healthcare_org: facilityName.trim(),
-        location: providerLocation.trim(),
-        status: appointmentDate ? 'scheduled' : 'date_unknown',
-        time_precision: appointmentTime ? 'exact' : appointmentDate ? 'date_only' : 'unknown',
-        time_provenance: appointmentDate ? 'caregiver_reported_provider_confirmation' : 'provider_confirmation_date_not_recorded',
-        preparation_notes: generated?.proposal.purpose || requestText.trim(),
+      let appointment = saved
+      if (!appointment) {
+        const body: Record<string, string> = {
+          person_id: session.person.id,
+          created_by_caregiver_id: session.caregiver.id,
+          title: generated?.proposal.title || 'Care appointment',
+          provider: providerName.trim(),
+          healthcare_org: facilityName.trim(),
+          location: providerLocation.trim(),
+          booking_contact: bookingDestination.trim(),
+          booking_instructions: bookingInstructions.trim(),
+          status: 'scheduled',
+          time_precision: appointmentTime ? 'exact' : 'date_only',
+          time_provenance: 'caregiver_reported_provider_confirmation',
+          preparation_notes: generated?.proposal.purpose || requestText.trim(),
+        }
+        if (providerLocation.trim()) body.location_provenance = 'caregiver_selected_or_confirmed_provider'
+        if (appointmentTime) {
+          body.scheduled_at_local = appointmentDate + 'T' + appointmentTime + ':00'
+          body.scheduled_at_timezone = appointmentTimezone.trim()
+        } else {
+          body.scheduled_date = appointmentDate
+        }
+        appointment = await postJSON('/appointments', body) as SavedAppointment
+        // Preserve the created appointment ID before the separate confirmation
+        // request. If confirmation fails, retry this step instead of creating a duplicate.
+        setSaved(appointment)
       }
-      if (providerLocation.trim()) body.location_provenance = 'caregiver_selected_or_confirmed_provider'
-      if (appointmentDate && appointmentTime) {
-        body.scheduled_at_local = appointmentDate + 'T' + appointmentTime + ':00'
-        body.scheduled_at_timezone = appointmentTimezone.trim()
-      } else if (appointmentDate) {
-        body.scheduled_date = appointmentDate
-      }
-      const result = await postJSON('/appointments', body) as SavedAppointment
-      setSaved(result)
+
+      const confirmation = await patchJSON('/appointments/' + encodeURIComponent(appointment.id) + '/booking-status', {
+        expected_revision: appointment.revision,
+        status: 'confirmed',
+        confirmation_method: confirmationMethod,
+        confirmation_note: confirmationNote.trim(),
+        change_reason: 'Caregiver recorded the provider confirmation.',
+      }) as { revision?: number; booking_status?: string }
+      setSaved({ ...appointment, revision: confirmation.revision ?? appointment.revision, booking_status: confirmation.booking_status || 'confirmed' })
       setReviewing(false)
-      setMessage('Saved to the Care Record as caregiver-reported provider confirmation. SolenOS did not book the appointment.')
+      setMessage('Saved as Confirmed based on your report that the provider confirmed the booking. SolenOS did not contact or verify the provider.')
       window.dispatchEvent(new Event('careRecordUpdated'))
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'We could not save the confirmed appointment. Your information has not been recorded.')
+      setError(saved
+        ? 'The appointment details are saved, but the booking confirmation was not recorded. It remains unconfirmed in SolenOS. Retry this confirmation; do not create another appointment.'
+        : cause instanceof Error
+          ? cause.message
+          : 'We could not save the appointment. Your information has not been recorded.')
     } finally {
       setBusy(false)
     }
@@ -278,7 +309,9 @@ export default function AppointmentRequestPanel() {
             <input id="appointment-provider-location" value={providerLocation} onChange={event => setProviderLocation(event.target.value)} placeholder="Only if known" />
             <label htmlFor="appointment-booking-destination">Provider website, phone number or scheduling email</label>
             <input id="appointment-booking-destination" value={bookingDestination} onChange={event => setBookingDestination(event.target.value)} placeholder="Enter contact details supplied by the family" />
-            <p className={styles.contactBoundary}>Use a destination only if you know it belongs to this provider. SolenOS has not verified it.</p>
+            <label htmlFor="appointment-booking-instructions">Booking instructions</label>
+            <textarea id="appointment-booking-instructions" value={bookingInstructions} onChange={event => setBookingInstructions(event.target.value)} placeholder="For example: ask for the neurology referral desk; have the referral letter ready." rows={3} />
+            <p className={styles.contactBoundary}>Contact details and instructions are caregiver-supplied. SolenOS has not verified them.</p>
             <button type="button" className={styles.primaryAction} onClick={openBookingDestination} disabled={busy}>Open provider contact</button>
             <div className={styles.bookingPrompt}>
               <strong>What to ask when booking</strong>
@@ -291,15 +324,25 @@ export default function AppointmentRequestPanel() {
             <div className={styles.confirmationFields}>
               <p>Only save this appointment after the provider has accepted the booking. Opening a website or sending a message is not confirmation.</p>
               <label className={styles.confirmationCheck}><input type="checkbox" checked={confirmedByProvider} onChange={event => setConfirmedByProvider(event.target.checked)} /> The provider confirmed this appointment.</label>
-              <label htmlFor="appointment-confirmed-date">Appointment date (if provided)</label>
-              <input id="appointment-confirmed-date" type="date" value={appointmentDate} onChange={event => setAppointmentDate(event.target.value)} />
+              <label htmlFor="appointment-confirmed-date">Appointment date</label>
+              <input id="appointment-confirmed-date" type="date" value={appointmentDate} onChange={event => setAppointmentDate(event.target.value)} required />
+              <label htmlFor="appointment-confirmation-method">How did the provider confirm?</label>
+              <select id="appointment-confirmation-method" value={confirmationMethod} onChange={event => setConfirmationMethod(event.target.value as typeof confirmationMethod)}>
+                <option value="phone">Phone call</option>
+                <option value="provider_portal">Provider portal</option>
+                <option value="provider_email">Email from provider</option>
+                <option value="in_person">In person</option>
+                <option value="other">Other</option>
+              </select>
+              <label htmlFor="appointment-confirmation-note">What did the provider confirm?</label>
+              <textarea id="appointment-confirmation-note" value={confirmationNote} onChange={event => setConfirmationNote(event.target.value)} placeholder="Briefly record the confirmation you received." rows={3} required />
               <label htmlFor="appointment-confirmed-time">Appointment time (optional)</label>
               <input id="appointment-confirmed-time" type="time" value={appointmentTime} onChange={event => setAppointmentTime(event.target.value)} />
               {appointmentTime && <>
                 <label htmlFor="appointment-confirmed-timezone">Provider’s time zone (IANA)</label>
                 <input id="appointment-confirmed-timezone" value={appointmentTimezone} onChange={event => setAppointmentTimezone(event.target.value)} placeholder="For example, America/Chicago" />
               </>}
-              <button type="button" className={styles.primaryAction} onClick={() => void saveConfirmedAppointment()} disabled={busy || !confirmedByProvider || (!providerName.trim() && !facilityName.trim())}>
+              <button type="button" className={styles.primaryAction} onClick={() => void saveConfirmedAppointment()} disabled={busy || !confirmedByProvider || !appointmentDate || !confirmationNote.trim() || (!providerName.trim() && !facilityName.trim())}>
                 {busy ? 'Saving…' : 'Save confirmed appointment'}
               </button>
             </div>
@@ -310,7 +353,7 @@ export default function AppointmentRequestPanel() {
       {saved && (
         <div className={styles.savedConfirmation} role="status">
           <strong>Appointment added to your appointments</strong>
-          <p>{saved.title || generated?.proposal.title || 'Appointment'} · Provider confirmation recorded as a caregiver report.</p>
+          <p>{saved.title || generated?.proposal.title || 'Appointment'} · {saved.booking_status === 'confirmed' ? 'Confirmed based on your report of provider confirmation.' : 'Appointment details saved; provider confirmation is not yet recorded.'}</p>
           <p>The date or time will remain marked as unknown if the provider did not supply it.</p>
         </div>
       )}
