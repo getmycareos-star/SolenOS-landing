@@ -13,6 +13,7 @@ const companion = read("src/components/workflows/AICompanion.tsx");
 const homeStyles = read("src/components/app-shell/today-home.module.css");
 const taskNavigationStyles = read("src/components/app-shell/TaskAdaptiveNavigation.module.css");
 const recentActivity = read("src/components/app-shell/TodayRecentActivity.tsx");
+const { isOutstandingFollowUp } = await import("../src/components/app-shell/TodayRecentActivity");
 
 assert.match(home, /<h1>How can we help today\?<\/h1>/, "the caregiver landing page opens with the immediate question");
 assert.match(home, /Start with what is happening\. You do not need to know where it belongs\./, "caregivers can begin without learning the product structure");
@@ -60,6 +61,22 @@ assert.match(recentActivity, /typeof data\.documents_visible !== "boolean"/, "do
 assert.match(recentActivity, /typeof data\.requires_acknowledgement !== "boolean"/, "the frontend must require the visit acknowledgement contract");
 assert.match(recentActivity, /Follow-ups to review/, "Today must show the full unresolved follow-up list separately from last-visit activity");
 assert.match(recentActivity, /refreshForPersonChange[\s\S]*?setResult\(null\)[\s\S]*?setOutstandingFollowUps\(null\)[\s\S]*?setLoading\(true\)/, "Today clears the previous recipient’s activity and follow-ups before loading the next care scope");
+assert.deepEqual(
+  ["resolved", "closed", "completed", "answered", "reconciled", "withdrawn", "retracted", "superseded", "cancelled", "canceled", "dismissed", "not_applicable", "known"]
+    .map((status) => isOutstandingFollowUp({ id: status, title: status, status, review_at: null, deadline_at: null })),
+  Array(13).fill(false),
+  "resolved and otherwise closed responsibilities must not reappear as outstanding work",
+);
+assert.equal(
+  isOutstandingFollowUp({ id: "dependency-review", title: "Review dependency", status: "completed", dependency_review_required: true, review_at: null, deadline_at: null }),
+  true,
+  "a completed responsibility with a pending dependency review must remain visible",
+);
+assert.equal(
+  isOutstandingFollowUp({ id: "unknown", title: "Unknown state", status: "legacy_unknown", review_at: null, deadline_at: null }),
+  true,
+  "an unrecognized status must remain visible rather than being silently treated as complete",
+);
 assert.match(recentActivity, /dependency_review_required === true/, "completed follow-ups that need dependency review must remain visible on Today");
 assert.match(recentActivity, /This completed step needs another check/, "a completed follow-up awaiting dependency review must not be presented as an ordinary open task");
 assert.match(recentActivity, /outstandingFollowUps\.slice\(0, 3\)/, "Today must keep the follow-up preview deliberately short");
