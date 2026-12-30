@@ -50,6 +50,8 @@ type HandoffDocumentDraft = {
   partial_sources?: Array<{ source: string; returned_count: number }>;
   limitations?: Array<{ source: string; status: string; reason?: string }>;
   retrieval_complete?: boolean;
+  source_freshness?: { status: string; stale_source_count?: number; unknown_source_count?: number };
+  dependency_reassessment_status?: "review_required" | "no_pending_reassessment" | "not_checked" | string;
   warning?: string;
   selected_appointment?: { title: string; scheduled_at: string | null; provider?: string | null } | null;
 };
@@ -172,10 +174,16 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
       .map(plainSectionName),
   )];
   const templateGaps = (draft.template_sections ?? []).filter((item) => !["available", "complete"].includes(item.coverage_status));
+  const dependencyReviewRequired = draft.dependency_reassessment_status === "review_required";
+  const sourceFreshnessNeedsReview = ["stale", "unknown", "review_required"].includes(draft.source_freshness?.status ?? "");
   const incomplete = draft.retrieval_complete === false || (draft.partial_sources?.length ?? 0) > 0
     || templateGaps.length > 0
+    || dependencyReviewRequired
+    || sourceFreshnessNeedsReview
     || (draft.limitations ?? []).some((item) => ["partial", "unavailable", "failed", "restricted"].includes(item.status));
-  const lifecycleLabel = draft.review_status === "shared"
+  const lifecycleLabel = dependencyReviewRequired || sourceFreshnessNeedsReview
+    ? "Review needed"
+    : draft.review_status === "shared"
     ? "Shared"
     : draft.review_status === "approved_for_sharing"
       ? "Approved to share"
@@ -309,6 +317,19 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
         <section style={{ padding: "18px 0", borderTop: "1px solid #e7ede7" }}>
           <h3 style={{ margin: "0 0 6px", fontSize: 15 }}>No care details could be included</h3>
           <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: "#59675a" }}>There are no matching entries available for this summary. This does not mean that nothing happened. Check the full Care Record before relying on this document.</p>
+        </section>
+      )}
+
+      {(dependencyReviewRequired || sourceFreshnessNeedsReview || draft.warning) && (
+        <section role="alert" aria-label="Handoff needs review" style={{ marginTop: 16, padding: 13, border: "1px solid #e4d6b6", borderRadius: 10, background: "#fffaf0" }}>
+          <h3 style={{ margin: "0 0 6px", fontSize: 14, color: "#664d20" }}>Check this handoff before sharing</h3>
+          <p style={{ margin: 0, color: "#695b40", fontSize: 12, lineHeight: 1.55 }}>
+            {dependencyReviewRequired
+              ? "Information used to prepare this handoff has changed or needs reassessment. Review the affected care details and prepare an updated handoff before sharing."
+              : sourceFreshnessNeedsReview
+                ? "Some source information may be out of date or its current status could not be confirmed. Check the Care Record before sharing."
+                : safeText(draft.warning) ?? "The handoff has a warning that needs your attention before sharing."}
+          </p>
         </section>
       )}
 
