@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getJSON, postJSON } from "@/api/client";
 import styles from "./today-home.module.css";
-import { isOutstandingFollowUp, type TodayFollowUp } from "./today-follow-up";
+import { isOutstandingFollowUp, sortTodayFollowUps, type TodayFollowUp } from "./today-follow-up";
 
 type TodayActivityItem = {
   type: "care_update" | "care_update_corrected" | "document_added";
@@ -40,15 +40,7 @@ async function loadOutstandingFollowUps(): Promise<TodayFollowUp[]> {
       records.push(row);
     }
     if (records.length === expectedCount) {
-      return records
-        .filter(isOutstandingFollowUp)
-        .sort((a, b) => {
-          const aDueValue = a.deadline_at || a.review_at;
-          const bDueValue = b.deadline_at || b.review_at;
-          const aDue = aDueValue ? Date.parse(aDueValue) : Number.POSITIVE_INFINITY;
-          const bDue = bDueValue ? Date.parse(bDueValue) : Number.POSITIVE_INFINITY;
-          return (Number.isFinite(aDue) ? aDue : Number.POSITIVE_INFINITY) - (Number.isFinite(bDue) ? bDue : Number.POSITIVE_INFINITY);
-        });
+      return sortTodayFollowUps(records.filter(isOutstandingFollowUp));
     }
     if (rows.length === 0) throw new Error("The saved follow-up list could not be completely checked.");
   }
