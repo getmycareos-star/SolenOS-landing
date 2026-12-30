@@ -12,11 +12,13 @@ const rootLayout = read("src/app/layout.tsx");
 const base = read("src/app/workspace/experience-design-system.css");
 const v2 = read("src/app/workspace/experience-design-system-v2.css");
 const navigation = read("src/app/workspace/navigation-accessibility.css");
+const companion = read("src/app/workspace/companion-design-standard.css");
 
 const baseImport = layout.indexOf('import "./experience-design-system.css";');
 const v2Import = layout.indexOf('import "./experience-design-system-v2.css";');
 const navigationImport = layout.indexOf('import "./navigation-accessibility.css";');
-assert.ok(baseImport >= 0 && baseImport < v2Import && v2Import < navigationImport,
+const companionImport = layout.indexOf('import "./companion-design-standard.css";');
+assert.ok(baseImport >= 0 && baseImport < v2Import && v2Import < navigationImport && navigationImport < companionImport,
   "workspace foundation, design-system refinements and navigation accessibility must load in explicit order");
 assert.match(rootLayout, /import "\.\/accessibility-overrides\.css";/,
   "product-wide accessibility preferences are loaded by the root layout");
@@ -58,6 +60,12 @@ assert.match(navigation, /:focus-visible|:focus-within/,
   "navigation must retain visible keyboard focus treatment");
 assert.match(navigation, /prefers-reduced-motion/,
   "navigation must retain reduced-motion support");
+assert.doesNotMatch(companion, /\.solenos-chat-(?:sidebar|workspace|topbar)(?:\b|[-.])/,
+  "Companion styles must not restyle shared navigation, workspace canvas, or topbar surfaces");
+assert.doesNotMatch(companion, /\.solenos-chat-app\s*\{/, "Companion styles must not redefine shared theme tokens");
+assert.doesNotMatch(companion, /#[0-9a-fA-F]{3,8}\b/, "Companion colors must resolve through the authoritative theme tokens");
+assert.match(companion, /var\(--sn-surface\)/, "Companion surfaces must follow the active light or dark theme");
+assert.match(companion, /@media \(prefers-reduced-motion: reduce\)/, "Companion transitions must respect reduced motion");
 assert.match(v2, /\.solenos-chat-app \.solenos-chat-nav-item\s*\{\s*min-height: 48px;/,
   "workspace navigation overrides must preserve 48px touch targets after the v2 cascade");
 assert.match(v2, /\.solenos-chat-app \.solenos-sidebar-icon-button\s*\{\s*min-width: 44px;\s*min-height: 44px;/,
