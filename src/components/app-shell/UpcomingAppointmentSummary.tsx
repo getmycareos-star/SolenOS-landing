@@ -17,6 +17,10 @@ type AppointmentBrief = {
     provider?: string | null;
     location?: string | null;
     status: string;
+    booking_status?: 'not_booked' | 'booking_requested' | 'confirmed' | 'cancelled' | 'rescheduled';
+    booking_confirmation_method?: string | null;
+    booking_contact?: string | null;
+    booking_instructions?: string | null;
   } | null;
   appointments?: Array<{
     source_id: string;
@@ -203,8 +207,10 @@ export function UpcomingAppointmentSummary() {
               <p>{displayDate(appointment.scheduled_at)} · {caregiverStatusLabel(appointment.status) || "Status not recorded"}</p>
               {appointment.provider && <p>{caregiverSourceText(appointment.provider)}</p>}
               {appointment.location && <p>{caregiverSourceText(appointment.location)}</p>}
+              {appointment.booking_contact && <p>Provider contact: {caregiverSourceText(appointment.booking_contact)}</p>}
+              {appointment.booking_instructions && <p>Booking instructions: {caregiverSourceText(appointment.booking_instructions)}</p>}
               {appointmentCanBePrepared && <p><Link className="solenos-upcoming-appointment__prepare" href="/workspace/appointments">{appointmentActionLabel}</Link></p>}
-              <small>This is a Care Record entry. SolenOS has not booked or confirmed it with a provider.</small>
+              <small>{appointment.booking_status === 'confirmed' ? 'You recorded that the provider confirmed this booking. SolenOS has not independently verified it.' : appointment.booking_status === 'booking_requested' ? 'A booking request is recorded; provider confirmation has not been recorded.' : appointment.booking_status === 'rescheduled' ? 'A replacement date is recorded; confirmation of the new time is still separate.' : appointment.booking_status === 'cancelled' ? 'This booking is recorded as cancelled.' : 'This is a Care Record entry. SolenOS has not booked or confirmed it with a provider.'}</small>
             </div>
           ) : (brief?.appointments?.length ?? 0) > 0 ? (
             <ul className="solenos-upcoming-appointment__list">
