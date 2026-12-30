@@ -366,7 +366,10 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
   }
 
   async function saveUpdate() {
-    if (saving || !report.trim()) return;
+    // React state updates are asynchronous. Lock synchronously so a rapid
+    // double-click cannot start two duplicate checks or two durable writes
+    // before the disabled button is rendered.
+    if (savingRef.current || saving || !report.trim()) return;
     const personId = getPersonId();
     const caregiverId = getCaregiverId();
     if (!personId || !caregiverId) {
@@ -377,6 +380,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
       setError("Add the date or time you selected, or choose “Not sure”.");
       return;
     }
+    savingRef.current = true;
     const normalizedForDuplicateCheck = report.trim().replace(/\s+/g, " ").toLocaleLowerCase();
     if (
       typeof navigator !== "undefined"
@@ -398,6 +402,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
         if (matches.length) {
           setDuplicateMatches(matches);
           setSaving(false);
+          savingRef.current = false;
           return;
         }
         if (historyTruncated) {
@@ -652,6 +657,7 @@ export default function NaturalLanguageDailyUpdate({ adaptationVersion = null }:
         );
       }
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   }
