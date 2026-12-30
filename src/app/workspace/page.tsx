@@ -40,18 +40,20 @@ function WorkspaceHomeInner() {
     <div className="mobile-screen feature-page solenos-lcr-home">
       <FirstUseOrientation />
       <header className={`solenos-workspace-page-heading ${styles.heading}`}>
-        <p className="solenos-home-eyebrow">TODAY</p>
-        <h1>Today</h1>
-        <p>See what has changed, what may need your attention, and where to go next.</p>
+        <p className="solenos-home-eyebrow">YOUR CARE WORKSPACE</p>
+        <h1>How can we help today?</h1>
+        <p>Start with what is happening. You do not need to know where it belongs.</p>
       </header>
+      <TaskAdaptiveNavigation variant="launch" />
       <LCRCurrentUnderstanding
         showNextStep
         viewMode="today"
         todayActivity={<TodayRecentActivity />}
         todayQuickActions={
           <>
-            <TaskAdaptiveNavigation variant="launch" />
-            <nav className={styles.quickActions} aria-label="Other care tools">
+            <details className={styles.secondaryTools}>
+              <summary>More ways to find information</summary>
+              <nav className={styles.quickActions} aria-label="More care information tools">
               <Link className={styles.quickAction} href="/workspace/documents">
                 <span className={styles.quickActionTitle}>Find a document</span>
                 <span className={styles.quickActionDescription}>Open a letter, report or other care document.</span>
@@ -60,10 +62,12 @@ function WorkspaceHomeInner() {
                 <span className={styles.quickActionTitle}>Ask about the care record</span>
                 <span className={styles.quickActionDescription}>Ask a question about saved care information.</span>
               </Link>
-            </nav>
-            <p className={styles.activityFootnote}>
-              <Link href="/workspace/care-continuity">View all care information</Link>
-            </p>
+              <Link className={styles.quickAction} href="/workspace/care-continuity">
+                <span className={styles.quickActionTitle}>See the full care picture</span>
+                <span className={styles.quickActionDescription}>Review what is known, what changed and what remains unclear.</span>
+              </Link>
+              </nav>
+            </details>
             <UpcomingAppointmentSummary />
           </>
         }
