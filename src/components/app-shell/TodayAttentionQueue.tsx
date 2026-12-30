@@ -21,6 +21,7 @@ type AttentionItem = {
   owner_label: string | null;
   owner_role: string | null;
   due_at: string | null;
+  pending_candidate_count?: number;
   scheduled_date?: string | null;
   expires_at?: string | null;
   provider?: string | null;
@@ -56,13 +57,6 @@ const STATE_LABELS: Record<string, string> = {
   due_soon: "Due soon",
   overdue: "Overdue",
   awaiting_review: "Awaiting review",
-  waiting_for_another_person: "Waiting for another person",
-  blocked_by_missing_information: "Blocked by missing information",
-  blocked_by_dependency: "Blocked by an earlier step",
-  in_progress: "In progress",
-  due_soon: "Due soon",
-  overdue: "Overdue",
-  awaiting_review: "Awaiting review",
   awaiting_acceptance: "Awaiting your response",
   waiting_for_another_person: "Waiting for another person",
   blocked_by_missing_information: "Blocked by missing information",
@@ -84,8 +78,6 @@ function sourceLabel(source: AttentionItem["source"]): string {
   if (source === "appointment") return "Appointment";
   if (source === "daily_care_review") return "Daily Care review";
   if (source === "document_review") return "Document review";
-  if (source === "daily_care_review") return "Daily Care review";
-  if (source === "document_review") return "Document review";
   return "Follow-up";
 }
 
@@ -100,9 +92,6 @@ export function TodayAttentionQueue() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
-  const [actionId, setActionId] = useState<string | null>(null);
-  const [actionMessage, setActionMessage] = useState("");
-  const [actionError, setActionError] = useState("");
   const [actionId, setActionId] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState("");
   const [actionError, setActionError] = useState("");
