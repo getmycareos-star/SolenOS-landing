@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { isOutstandingFollowUp } from "../src/components/app-shell/today-follow-up";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const home = read("src/app/workspace/page.tsx");
@@ -13,7 +14,7 @@ const companion = read("src/components/workflows/AICompanion.tsx");
 const homeStyles = read("src/components/app-shell/today-home.module.css");
 const taskNavigationStyles = read("src/components/app-shell/TaskAdaptiveNavigation.module.css");
 const recentActivity = read("src/components/app-shell/TodayRecentActivity.tsx");
-const { isOutstandingFollowUp } = await import("../src/components/app-shell/TodayRecentActivity");
+
 
 assert.match(home, /<h1>How can we help today\?<\/h1>/, "the caregiver landing page opens with the immediate question");
 assert.match(home, /Start with what is happening\. You do not need to know where it belongs\./, "caregivers can begin without learning the product structure");
