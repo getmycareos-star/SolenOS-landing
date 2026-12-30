@@ -16,6 +16,7 @@ The `/workspace` route layout then loads:
 1. `src/app/workspace/experience-design-system.css`
 2. `src/app/workspace/experience-design-system-v2.css`
 3. `src/app/workspace/navigation-accessibility.css`
+4. `src/app/workspace/companion-design-standard.css`
 
 The product-wide accessibility stylesheet is imported once by the root layout. The workspace layout must not import it again.
 
@@ -30,6 +31,7 @@ The product-wide accessibility stylesheet is imported once by the root layout. T
 | `experience-design-system.css` | Existing workspace structural and compatibility styles | Treat as a compatibility foundation; avoid adding new visual variants |
 | `experience-design-system-v2.css` | Authoritative workspace tokens and final visual refinements | Put new workspace visual tokens and component refinements here |
 | `navigation-accessibility.css` | Workspace navigation, breadcrumb presentation, drawer behavior and navigation focus | Keep navigation-specific behavior here |
+| `companion-design-standard.css` | Care Companion page and conversation presentation only | Scope selectors to Companion-owned roots/classes; consume v2 tokens; never restyle the shared shell or redefine theme tokens |
 | `WorkspaceShellContent.tsx` | Visual composition, care-context presentation and entry-gate presentation | Must not bootstrap identity or become a care-data source of truth |
 | `WorkspaceProvider` | Session bootstrap, authorized care-record read and workspace runtime state | Use the shared API client for protected reads |
 | `WorkspaceErrorFallback.tsx` | Interactive recovery UI | Never claim an operation was saved without server confirmation |
@@ -48,6 +50,7 @@ The CSS system is not yet fully consolidated:
 - `mobile-app.css`, `globals.css`, and the workspace styles contain overlapping mobile and workspace presentation rules.
 - `accessibility-overrides.css` and `dark-mode-remediation.css` both contain dark-theme corrections for some surfaces.
 - The v1 workspace foundation and v2 visual layer intentionally share selectors; v2 is loaded later and supplies final visual values.
+- The Companion stylesheet is a feature-scoped layer loaded after navigation styles. It must not override sidebar, topbar, workspace canvas, global component tokens, or theme values. Light/dark values must come from the authoritative v2 token mapping.
 
 These overlaps are not permission to delete the older rules. Some are compatibility rules and some are deliberate cascade overrides. A later migration must move one component family at a time, retain the same effective computed styles in light and dark themes, and run route-level visual regression before removing the source rules.
 
