@@ -37,6 +37,8 @@ type AttentionItem = {
   to_caregiver_name?: string;
 };
 
+type AssignableMember = { caregiver_id: string; name: string; role: string; can_complete_assigned_reminders?: boolean };
+
 type QueueResponse = {
   items: AttentionItem[];
   limit: number;
@@ -98,6 +100,11 @@ export function TodayAttentionQueue() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
+  const [delegateItemId, setDelegateItemId] = useState<string | null>(null);
+  const [delegateMembers, setDelegateMembers] = useState<AssignableMember[]>([]);
+  const [selectedRecipientId, setSelectedRecipientId] = useState("");
+  const [delegateReason, setDelegateReason] = useState("");
+  const [loadingMembers, setLoadingMembers] = useState(false);
 
   const loadPage = useCallback(async (offset: number, append: boolean) => {
     if (append) setLoadingMore(true);
@@ -249,6 +256,31 @@ export function TodayAttentionQueue() {
     } catch (error) { setActionError(error instanceof Error ? error.message : "The correction could not be saved. The original record remains unchanged."); }
     finally { setActionId(null); }
   }, [editTitle, editDescription, loadPage]);
+  const beginDelegation = useCallback(async (item: AttentionItem) => {
+    setDelegateItemId(item.id); setDelegateMembers([]); setSelectedRecipientId(""); setDelegateReason(""); setActionError("");
+    setLoadingMembers(true);
+    try {
+      const members = await getJSON("/caregiver-access/assignable-members") as AssignableMember[];
+      if (!Array.isArray(members)) throw new Error("The authorised caregiver list could not be verified.");
+      const eligible = members.filter((member) => member && typeof member.caregiver_id === "string" && member.caregiver_id !== item.assigned_caregiver_id);
+      setDelegateMembers(eligible);
+      if (eligible.length === 0) setActionError("No other authorised caregiver is currently eligible to receive this responsibility.");
+    } catch (error) { setActionError(error instanceof Error ? error.message : "The authorised caregiver list could not be loaded."); setDelegateItemId(null); }
+    finally { setLoadingMembers(false); }
+  }, []);
+
+  const saveDelegation = useCallback(async (item: AttentionItem) => {
+    if (!item.version || !selectedRecipientId || !delegateReason.trim()) { setActionError("Choose an authorised caregiver and provide a reason for delegation."); return; }
+    const key = item.source + ":" + item.id;
+    setActionId(key); setActionError(""); setActionMessage("");
+    try {
+      const idempotencyKey = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + "-queue-delegation";
+      await postJSON("/open-loops/" + item.id + "/delegate", { to_caregiver_id: selectedRecipientId, reason: delegateReason.trim(), expected_version: item.version, idempotency_key: idempotencyKey });
+      setDelegateItemId(null); setActionMessage("Delegation request saved. The receiving caregiver must accept it before ownership changes.");
+      await loadPage(0, false);
+    } catch (error) { setActionError(error instanceof Error ? error.message : "The delegation request could not be saved."); }
+    finally { setActionId(null); }
+  }, [selectedRecipientId, delegateReason, loadPage]);
   const notIntegrated = Object.entries(sources)
     .filter(([, source]) => source.status === "not_integrated" || source.status === "partially_available")
     .map(([name]) => name.replaceAll("_", " "));
@@ -320,6 +352,7 @@ export function TodayAttentionQueue() {
                 </>}
                 {item.source === "open_loop" && <>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setEditingId(item.id); setEditTitle(item.title); setEditDescription(item.description || ""); }}>Correct details</button>
+                  {item.assigned_caregiver_id && <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void beginDelegation(item)}>Delegate</button>}
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "withdraw")}>No longer applicable</button>
                 </>}
@@ -329,6 +362,15 @@ export function TodayAttentionQueue() {
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "decline")}>Decline</button>
                 </>}
                 <Link className={styles.open} href={item.review_path}>Review source</Link>
+                {delegateItemId === item.id && item.source === "open_loop" && <div className={styles.editor}>
+                  <label>Receiving caregiver<select value={selectedRecipientId} onChange={(event) => setSelectedRecipientId(event.target.value)} disabled={loadingMembers}>
+                    <option value="">Choose an authorised caregiver</option>
+                    {delegateMembers.map((member) => <option key={member.caregiver_id} value={member.caregiver_id}>{member.name} · {member.role}</option>)}
+                  </select></label>
+                  <label>Why are you delegating this? <textarea value={delegateReason} onChange={(event) => setDelegateReason(event.target.value)} rows={2} maxLength={2000} /></label>
+                  <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void saveDelegation(item)}>Send delegation request</button>
+                  <button type="button" onClick={() => setDelegateItemId(null)}>Cancel</button>
+                </div>}
                 {editingId === item.id && item.source === "open_loop" && <div className={styles.editor}>
                   <label>Corrected title<input value={editTitle} onChange={(event) => setEditTitle(event.target.value)} maxLength={240} /></label>
                   <label>Corrected details<textarea value={editDescription} onChange={(event) => setEditDescription(event.target.value)} rows={3} maxLength={12000} /></label>
