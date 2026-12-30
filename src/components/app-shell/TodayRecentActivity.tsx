@@ -18,7 +18,7 @@ type TodayActivityResponse = {
   previous_visit_at: string | null;
   first_visit: boolean;
   activity: TodayActivityItem[];
-  follow_ups: TodayFollowUp[];
+  follow_ups: unknown[];
   activity_complete: boolean;
   activity_truncated: boolean;
   documents_visible: boolean;
