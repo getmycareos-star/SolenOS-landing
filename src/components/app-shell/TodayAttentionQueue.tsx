@@ -32,6 +32,8 @@ type AttentionItem = {
   priority: string | null;
   missing_information: string[];
   review_path: string;
+  source_type?: string | null;
+  completion_rule?: string | null;
   version: number | null;
   transfer_direction?: "incoming" | "outgoing";
   from_caregiver_name?: string;
