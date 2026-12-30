@@ -10,6 +10,7 @@ import { LCRCurrentUnderstanding } from "@/components/mvp-workspace/LCRCurrentUn
 import { UpcomingAppointmentSummary } from "@/components/app-shell/UpcomingAppointmentSummary";
 import { FirstUseOrientation } from "@/components/onboarding/FirstUseOrientation";
 import { TodayRecentActivity } from "@/components/app-shell/TodayRecentActivity";
+import { TodayAttentionQueue } from "@/components/app-shell/TodayAttentionQueue";
 import { TaskAdaptiveNavigation } from "@/components/app-shell/TaskAdaptiveNavigation";
 
 const Companion = dynamic(() => import("@/components/workflows/AICompanion"), {
@@ -48,7 +49,7 @@ function WorkspaceHomeInner() {
       <LCRCurrentUnderstanding
         showNextStep
         viewMode="today"
-        todayActivity={<TodayRecentActivity />}
+        todayActivity={<><TodayAttentionQueue /><TodayRecentActivity /></>}
         todayQuickActions={
           <>
             <details className={styles.secondaryTools}>
