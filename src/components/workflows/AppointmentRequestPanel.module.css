@@ -24,7 +24,7 @@
 .guidedAppointmentFields, .reviewFields, .confirmationFields { display: grid; gap: 10px; }
 .guidedAppointmentFields label, .reviewFields label, .confirmationFields label { font-size: 12px; font-weight: 700; }
 .guidedAppointmentFields input, .guidedAppointmentFields textarea,
-.reviewFields input, .confirmationFields input[type="date"], .confirmationFields input[type="time"], .confirmationFields input:not([type]) {
+.reviewFields input, .reviewFields textarea, .reviewFields select, .confirmationFields input[type="date"], .confirmationFields input[type="time"], .confirmationFields input:not([type]), .confirmationFields textarea, .confirmationFields select {
   width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid var(--border, #dce5dc);
   border-radius: 9px; background: var(--background, #fff); color: inherit; font: inherit; font-size: 13px;
 }
