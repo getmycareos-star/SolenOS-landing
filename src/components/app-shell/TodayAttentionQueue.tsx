@@ -7,7 +7,7 @@ import styles from "./TodayAttentionQueue.module.css";
 
 type AttentionItem = {
   id: string;
-  source: "open_loop" | "care_reminder" | "responsibility_transfer";
+  source: "open_loop" | "care_reminder" | "responsibility_transfer" | "care_handoff";
   title: string;
   description: string | null;
   why: string | null;
@@ -21,6 +21,7 @@ type AttentionItem = {
   owner_label: string | null;
   owner_role: string | null;
   due_at: string | null;
+  expires_at?: string | null;
   review_at: string | null;
   priority: string | null;
   missing_information: string[];
@@ -68,6 +69,7 @@ function dateLabel(value: string | null, timeZone: string): string {
 function sourceLabel(source: AttentionItem["source"]): string {
   if (source === "care_reminder") return "Reminder";
   if (source === "responsibility_transfer") return "Delegated responsibility";
+  if (source === "care_handoff") return "Incoming care handoff";
   return "Follow-up";
 }
 
@@ -111,7 +113,7 @@ export function TodayAttentionQueue() {
           !item ||
           typeof item.id !== "string" ||
           !item.id ||
-          !["open_loop", "care_reminder", "responsibility_transfer"].includes(item.source) ||
+          !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff"].includes(item.source) ||
           typeof item.title !== "string" ||
           typeof item.attention_state !== "string" ||
           !["assigned", "named_owner", "unassigned", "pending_acceptance", "waiting_for_acceptance"].includes(item.ownership_status)
@@ -168,7 +170,7 @@ export function TodayAttentionQueue() {
         const seen = new Set<string>();
         for (const item of response.items) {
           if (!item || typeof item.id !== "string" || !item.id ||
-              !["open_loop", "care_reminder", "responsibility_transfer"].includes(item.source) ||
+              !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff"].includes(item.source) ||
               typeof item.title !== "string" || typeof item.attention_state !== "string" ||
               !["assigned", "named_owner", "unassigned", "pending_acceptance", "waiting_for_acceptance"].includes(item.ownership_status)) {
             throw new Error("Invalid queue item");
@@ -241,13 +243,16 @@ export function TodayAttentionQueue() {
               {item.source === "responsibility_transfer" && item.from_caregiver_name && item.to_caregiver_name && (
                 <p className={styles.why}>{item.from_caregiver_name} → {item.to_caregiver_name}</p>
               )}
+              {item.source === "care_handoff" && item.from_caregiver_name && (
+                <p className={styles.why}>Shared by {item.from_caregiver_name}. Review the snapshot and freshness before accepting.</p>
+              )}
               {item.missing_information.length > 0 && (
                 <p className={styles.missing}>Missing: {item.missing_information.join(", ")}</p>
               )}
               {item.blocking_reason && <p className={styles.missing}>{item.blocking_reason}</p>}
               <div className={styles.meta}>
                 <span>{item.ownership_status === "pending_acceptance" ? "Proposed to you · not yet accepted" : item.ownership_status === "waiting_for_acceptance" ? `Waiting for ${item.assigned_caregiver_name || "the receiving caregiver"} to accept` : item.ownership_status === "assigned" ? (item.owner_label || item.assigned_caregiver_name || "Assigned caregiver") : item.ownership_status === "named_owner" ? (item.owner_label || item.owner_role || "Named owner; caregiver assignment not recorded") : "Not assigned"}</span>
-                <span>{dateLabel(item.due_at || item.review_at, displayTimezone)}</span>
+                <span>{item.source === "care_handoff" && item.expires_at ? `Expires ${dateLabel(item.expires_at, displayTimezone)}` : dateLabel(item.due_at || item.review_at, displayTimezone)}</span>
               </div>
               <Link className={styles.open} href={item.review_path}>Open original record</Link>
             </li>
@@ -279,6 +284,7 @@ export function TodayAttentionQueue() {
       <nav className={styles.links} aria-label="Manage responsibilities">
         <Link href="/workspace/open-loops">All follow-ups</Link>
         <Link href="/workspace/reminders">All reminders</Link>
+        <Link href="/workspace/handoffs">Care handoffs</Link>
       </nav>
     </section>
   );
