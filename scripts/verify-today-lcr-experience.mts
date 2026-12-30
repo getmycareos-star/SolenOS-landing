@@ -26,6 +26,8 @@ assert.match(home, /More ways to find information/, "specialist destinations rem
 assert.match(home, /href="\/workspace\/documents"/, "Today retains direct access to original documents");
 assert.match(home, /href="\/workspace\/companion"/, "Today retains access to questions about saved care information");
 assert.match(home, /See the full care picture/, "Today retains access to the complete care record");
+assert.match(home, /href="\/workspace\/settings#settings-caregiver-adaptation"/, "Today exposes the existing caregiver workload and support experience without making it mandatory");
+assert.match(home, /Nothing is reassigned automatically/, "the caregiver support entry must not imply automatic delegation");
 assert.match(home, /<UpcomingAppointmentSummary \/>/, "upcoming appointment context remains available");
 const taskNavigation = read("src/components/app-shell/TaskAdaptiveNavigation.tsx");
 assert.match(taskNavigation, /Tell us what.s happening/);
