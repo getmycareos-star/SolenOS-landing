@@ -319,7 +319,7 @@ export function TodayAttentionQueue() {
           {items.map((item) => (
             <li className={styles.item} key={`${item.source}:${item.id}`}>
               <div className={styles.itemTop}>
-                <span className={styles.source}>{sourceLabel(item.source)}</span>
+                <span className={styles.source}>{item.source === "care_handoff" && item.transfer_direction === "outgoing" ? "Shared care handoff" : sourceLabel(item.source)}</span>
                 <span className={`${styles.state} ${item.attention_state === "overdue" ? styles.overdue : ""}`}>
                   {STATE_LABELS[item.attention_state] || "Status needs review"}
                 </span>
@@ -343,7 +343,7 @@ export function TodayAttentionQueue() {
               )}
               {item.blocking_reason && <p className={styles.missing}>{item.blocking_reason}</p>}
               <div className={styles.meta}>
-                <span>{item.ownership_status === "pending_acceptance" ? "Proposed to you · not yet accepted" : item.ownership_status === "waiting_for_acceptance" ? `Waiting for ${item.assigned_caregiver_name || "the receiving caregiver"} to accept` : item.ownership_status === "assigned" ? (item.owner_label || item.assigned_caregiver_name || "Assigned caregiver") : item.ownership_status === "named_owner" ? (item.owner_label || item.owner_role || "Named owner; caregiver assignment not recorded") : "Not assigned"}</span>
+                <span>{item.source === "care_handoff" && item.transfer_direction === "outgoing" ? (item.workflow_status === "accepted" ? `Accepted by ${item.assigned_caregiver_name || "recipient"} · awaiting acknowledgement` : `Waiting for ${item.assigned_caregiver_name || "recipient"} to accept`) : item.ownership_status === "pending_acceptance" ? "Proposed to you · not yet accepted" : item.ownership_status === "waiting_for_acceptance" ? `Waiting for ${item.assigned_caregiver_name || "the receiving caregiver"} to accept` : item.ownership_status === "assigned" ? (item.owner_label || item.assigned_caregiver_name || "Assigned caregiver") : item.ownership_status === "named_owner" ? (item.owner_label || item.owner_role || "Named owner; caregiver assignment not recorded") : "Not assigned"}</span>
                 <span>{item.source === "care_handoff" && item.expires_at ? `Expires ${dateLabel(item.expires_at, displayTimezone)}` : item.scheduled_date ? `Date: ${item.scheduled_date}` : dateLabel(item.due_at || item.review_at, displayTimezone)}</span>
               </div>
               <div className={styles.actions}>
