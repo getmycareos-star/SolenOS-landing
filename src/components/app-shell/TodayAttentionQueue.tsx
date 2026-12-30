@@ -218,7 +218,7 @@ export function TodayAttentionQueue() {
       const idempotencyKey = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + "-queue-action";
       if (item.source === "care_reminder") {
         if (action === "complete") await patchJSON("/reminders/" + item.id + "/complete", { completion_note: "Completed from the daily attention queue." });
-        else if (action === "defer") await patchJSON("/reminders/" + item.id + "/snooze", { snooze_until: new Date(Date.now() + 86400000).toISOString() });
+        else if (action === "defer") await patchJSON("/reminders/" + item.id + "/snooze", { snooze_until: new Date(Date.now() + 86400000).toISOString(), idempotency_key: idempotencyKey });
       } else if (item.source === "open_loop") {
         if (!item.version) throw new Error("This follow-up has no current version. Open the original record before changing it.");
         if (action === "defer") await patchJSON("/open-loops/" + item.id, { status: "deferred", review_at: new Date(Date.now() + 86400000).toISOString(), deferred_reason: "Caregiver deferred from the daily attention queue.", expected_version: item.version, idempotency_key: idempotencyKey, reason: "Caregiver deferred from the daily attention queue." });
