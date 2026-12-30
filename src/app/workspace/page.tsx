@@ -41,7 +41,7 @@ function WorkspaceHomeInner() {
       <header className={`solenos-workspace-page-heading ${styles.heading}`}>
         <p className="solenos-home-eyebrow">TODAY</p>
         <h1>Today</h1>
-        <p>Start with what is happening. You do not need to decide where it belongs.</p>
+        <p>A place to start, find information or continue from before.</p>
       </header>
 
       <CaregiverStartHere />
