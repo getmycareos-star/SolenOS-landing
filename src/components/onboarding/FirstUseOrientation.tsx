@@ -188,7 +188,7 @@ export function FirstUseOrientation() {
         <button type="button" className="workspace-primary first-use-continue" disabled={saving} onClick={() => void startWithUpdate()}>
           {saving ? "Opening…" : "Add your first care update"}
         </button>
-        <p className="first-use-hint">Start in your own words. You do not need to choose a category or complete these optional details.</p>
+        <p className="first-use-hint">Start in your own words. You do not need to choose a category or complete these optional details. Nothing else is required.</p>
         <button type="button" className="workspace-secondary first-use-skip" disabled={saving} onClick={() => void finish()}>
           Continue to Today
         </button>
