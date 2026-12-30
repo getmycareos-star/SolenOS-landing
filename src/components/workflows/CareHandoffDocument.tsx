@@ -192,9 +192,11 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
         : draft.generation?.status === "generated"
           ? "Ready for review"
           : "Review saved information";
-  const lifecycleStyle = draft.review_status === "shared"
-    ? { border: "1px solid #b9d3bd", background: "#f0f7f0", color: "#315b38" }
-    : { border: "1px solid #d5dfd5", background: "#f7f9f6", color: "#526052" };
+  const lifecycleStyle = dependencyReviewRequired || sourceFreshnessNeedsReview
+    ? { border: "1px solid #e2c98f", background: "#fff8e9", color: "#72531d" }
+    : draft.review_status === "shared"
+      ? { border: "1px solid #b9d3bd", background: "#f0f7f0", color: "#315b38" }
+      : { border: "1px solid #d5dfd5", background: "#f7f9f6", color: "#526052" };
   const preparedFor = audience === "family"
     ? recipientNames.length ? recipientNames.join(", ") : "Family caregiver — choose who will receive this below"
     : professionalRecipientLabel ? "Appointment provider: " + (safeText(professionalRecipientLabel) ?? "Healthcare professional") + " — not confirmed as the recipient" : "Healthcare professional — recipient not yet confirmed";
