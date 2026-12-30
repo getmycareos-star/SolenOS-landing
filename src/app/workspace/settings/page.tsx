@@ -976,7 +976,7 @@ export default function WorkspaceSettingsPage() {
   const [activeCategory, setActiveCategory] = useState<"appearance" | "personal" | "notifications" | "access" | "privacy">("personal");
   useEffect(() => {
     const categoryForSection: Record<string, typeof activeCategory> = {
-      "settings-appearance": "appearance", "settings-profile": "personal", "settings-caregiver-preferences": "personal",
+      "settings-appearance": "appearance", "settings-profile": "personal", "settings-caregiver-preferences": "personal", "settings-caregiver-adaptation": "personal",
       "settings-notifications": "notifications", "settings-account": "access",
       "settings-caregivers": "access", "settings-security": "access",
       "settings-privacy": "privacy", "settings-help": "privacy",
