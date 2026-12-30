@@ -34,7 +34,7 @@ type HandoffDocumentDraft = {
     sections?: HandoffItem[];
     sources_available?: number;
     sources_considered?: number;
-    interpretation_limit?: string;
+    interpretation_limit?: string | null;
     plain_language_summary?: {
       status: string;
       overview?: string;
