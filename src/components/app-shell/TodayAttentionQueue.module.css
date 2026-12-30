@@ -1,0 +1,33 @@
+.panel {
+  margin: 1rem 0 1.5rem;
+  padding: 1.1rem;
+  border: 1px solid var(--border, #dedede);
+  border-radius: 16px;
+  background: var(--card, #fff);
+  color: var(--foreground, #202020);
+}
+.header { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; }
+.header h2 { margin:.2rem 0; font-size:1.2rem; line-height:1.35; }
+.header p { margin:.25rem 0 0; color:var(--muted-foreground,#626262); font-size:.92rem; }
+.eyebrow { font-size:.7rem !important; letter-spacing:.08em; font-weight:700; }
+.refresh,.more,.error button { border:1px solid var(--border,#ccc); border-radius:9px; background:transparent; padding:.55rem .8rem; min-height:42px; font:inherit; cursor:pointer; }
+.refresh:disabled,.more:disabled { opacity:.55; cursor:wait; }
+.count { margin:.8rem 0; font-size:.84rem; color:var(--muted-foreground,#626262); }
+.message,.error,.coverage { margin:.8rem 0; padding:.8rem; border-radius:10px; background:var(--muted,#f4f4f4); font-size:.9rem; line-height:1.5; }
+.error { border:1px solid #b65c4b; }
+.error p { margin:0 0 .5rem; }
+.list { list-style:none; margin:.75rem 0; padding:0; display:grid; gap:.7rem; }
+.item { border:1px solid var(--border,#e2e2e2); border-radius:12px; padding:.85rem; min-width:0; }
+.itemTop { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.45rem; }
+.source { font-size:.72rem; color:var(--muted-foreground,#626262); text-transform:uppercase; letter-spacing:.05em; }
+.state { font-size:.76rem; border-radius:999px; background:var(--muted,#f2f2f2); padding:.25rem .55rem; }
+.overdue { color:#a32920; background:#fff0ed; }
+.item h3 { font-size:1rem; line-height:1.4; margin:.55rem 0 .3rem; }
+.why,.missing { font-size:.88rem; line-height:1.5; margin:.35rem 0; overflow-wrap:anywhere; }
+.missing { color:#9a3b24; }
+.meta { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.4rem; margin:.65rem 0; color:var(--muted-foreground,#626262); font-size:.78rem; }
+.open,.links a { display:inline-block; font-size:.88rem; text-decoration:underline; text-underline-offset:3px; }
+.more { width:100%; margin:.4rem 0; }
+.coverage { color:var(--muted-foreground,#555); }
+.links { display:flex; flex-wrap:wrap; gap:1rem; margin-top:.85rem; }
+@media (max-width:520px) { .panel { padding:.9rem; } .header { gap:.5rem; } .header h2 { font-size:1.1rem; } .refresh { padding:.45rem .6rem; } }
