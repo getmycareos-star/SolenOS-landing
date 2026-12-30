@@ -22,18 +22,18 @@ const TASKS: Array<{
     icon: MessageSquarePlus,
   },
   {
-    id: "history",
-    href: "/workspace/timeline",
-    title: "Find something from the past",
-    description: "Look for an earlier update, document or decision.",
-    icon: FileSearch,
-  },
-  {
     id: "appointment",
     href: "/workspace/appointments",
     title: "Prepare for an appointment",
     description: "Bring together details and questions for the next visit.",
     icon: CalendarDays,
+  },
+  {
+    id: "history",
+    href: "/workspace/timeline",
+    title: "Find something from the past",
+    description: "Look for an earlier update, document or decision.",
+    icon: FileSearch,
   },
   {
     id: "handoff",
