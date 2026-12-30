@@ -32,6 +32,8 @@ type GeneratedProposal = {
 }
 type SavedAppointment = { id: string; title: string; revision: number; booking_status?: string }
 
+const newAppointmentCreateKey = () => `appointment-create-${typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`}`
+
 function safeBookingUrl(value: string): string | null {
   try {
     const parsed = new URL(value.trim())
@@ -62,6 +64,7 @@ export default function AppointmentRequestPanel() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [saved, setSaved] = useState<SavedAppointment | null>(null)
+  const [createIdempotencyKey, setCreateIdempotencyKey] = useState(() => newAppointmentCreateKey())
 
   const generateProposal = async () => {
     setBusy(true)
@@ -69,6 +72,7 @@ export default function AppointmentRequestPanel() {
     setMessage('')
     setGenerated(null)
     setSaved(null)
+    setCreateIdempotencyKey(newAppointmentCreateKey())
     setReviewing(false)
     setConfirmedByProvider(false)
     setConfirmationMethod('phone')
@@ -171,6 +175,7 @@ export default function AppointmentRequestPanel() {
           location: providerLocation.trim(),
           booking_contact: bookingDestination.trim(),
           booking_instructions: bookingInstructions.trim(),
+          idempotency_key: createIdempotencyKey,
           status: 'scheduled',
           time_precision: appointmentTime ? 'exact' : 'date_only',
           time_provenance: 'caregiver_reported_provider_confirmation',
