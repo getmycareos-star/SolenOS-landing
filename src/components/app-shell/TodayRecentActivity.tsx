@@ -259,7 +259,7 @@ export function TodayRecentActivity() {
         <p>Open care matters and completed steps that need another check.</p>
         {outstandingFollowUpCount !== null && outstandingFollowUpCount > 0 && (
           <p className={styles.activityFootnote}>
-            Showing the highest-priority saved items first. {outstandingFollowUpCount} outstanding {outstandingFollowUpCount === 1 ? "follow-up" : "follow-ups"} in the record.
+            Showing overdue items and the earliest recorded deadlines first. Saved priority is shown where recorded. {outstandingFollowUpCount} outstanding {outstandingFollowUpCount === 1 ? "follow-up" : "follow-ups"} in the record.
             {outstandingFollowUpCount > 100 ? " Open the full list to review the remaining items." : ""}
           </p>
         )}
