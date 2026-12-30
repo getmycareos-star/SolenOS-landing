@@ -14,6 +14,7 @@ const companion = read("src/components/workflows/AICompanion.tsx");
 const homeStyles = read("src/components/app-shell/today-home.module.css");
 const taskNavigationStyles = read("src/components/app-shell/TaskAdaptiveNavigation.module.css");
 const recentActivity = read("src/components/app-shell/TodayRecentActivity.tsx");
+const settings = read("src/app/workspace/settings/page.tsx");
 
 
 assert.match(home, /<h1>How can we help today\?<\/h1>/, "the caregiver landing page opens with the immediate question");
@@ -28,6 +29,7 @@ assert.match(home, /href="\/workspace\/companion"/, "Today retains access to que
 assert.match(home, /See the full care picture/, "Today retains access to the complete care record");
 assert.match(home, /href="\/workspace\/settings#settings-caregiver-adaptation"/, "Today exposes the existing caregiver workload and support experience without making it mandatory");
 assert.match(home, /Nothing is reassigned automatically/, "the caregiver support entry must not imply automatic delegation");
+assert.match(settings, /"settings-caregiver-adaptation": "personal"/, "the caregiver support deep link must activate the Personal settings panel before scrolling to the card");
 assert.match(home, /<UpcomingAppointmentSummary \/>/, "upcoming appointment context remains available");
 const taskNavigation = read("src/components/app-shell/TaskAdaptiveNavigation.tsx");
 assert.match(taskNavigation, /Tell us what.s happening/);
