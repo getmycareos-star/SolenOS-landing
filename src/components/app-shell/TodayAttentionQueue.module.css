@@ -31,3 +31,7 @@
 .coverage { color:var(--muted-foreground,#555); }
 .links { display:flex; flex-wrap:wrap; gap:1rem; margin-top:.85rem; }
 @media (max-width:520px) { .panel { padding:.9rem; } .header { gap:.5rem; } .header h2 { font-size:1.1rem; } .refresh { padding:.45rem .6rem; } }
+
+.actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-top:.65rem; }
+.actions button { min-height:40px; border:1px solid var(--border,#cfcfcf); border-radius:9px; padding:.45rem .7rem; background:var(--muted,#f5f5f5); color:inherit; font:inherit; font-size:.84rem; cursor:pointer; }
+.actions button:disabled { opacity:.55; cursor:wait; }
