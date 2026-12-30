@@ -77,10 +77,12 @@ assert(
 );
 assert(
   source.includes("candidateNeedsRewrite") &&
-  source.includes("disabled={busy !== null || candidateNeedsRewrite || sourcePageUnresolved}") &&
-  source.includes("disabled={busy !== null || !hasCorrectionSubject || sourcePageUnresolved}") &&
+  source.includes("disabled={busy !== null || candidateNeedsRewrite || sourcePageUnresolved || understandingConfirmed[key] !== true}") &&
+  source.includes("disabled={busy !== null || !hasCorrectionSubject || sourcePageUnresolved || understandingConfirmed[key] !== true}") &&
+  source.includes("understandingConfirmed[key] === true") &&
+  source.includes("understanding_confirmed: decision !== \"reject\" && understandingConfirmed[key] === true") &&
   source.includes("Check the original document and add a short label in plain words. The text SolenOS read will stay unchanged."),
-  "an unreadable generated suggestion must be corrected using the preserved original wording before it can be accepted",
+  "acceptance and correction must remain blocked until the caregiver explicitly confirms they reviewed the generated wording and exact source quotation",
 );
 assert(
   source.includes("corrected_observation: sourceQuote") &&
