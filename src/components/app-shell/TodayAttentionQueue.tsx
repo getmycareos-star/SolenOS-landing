@@ -36,6 +36,8 @@ type QueueResponse = {
   sources: Record<string, { status: string; count: number | null }>;
   generated_at: string;
   clinical_urgency_assessed: false;
+  display_timezone: string;
+  timezone_configured: boolean;
 };
 
 const PAGE_SIZE = 30;
@@ -51,11 +53,11 @@ const STATE_LABELS: Record<string, string> = {
   in_progress: "In progress",
 };
 
-function dateLabel(value: string | null): string {
+function dateLabel(value: string | null, timeZone: string): string {
   if (!value) return "No deadline recorded";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Date unavailable";
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short", timeZone }).format(date);
 }
 
 function sourceLabel(source: AttentionItem["source"]): string {
@@ -67,6 +69,8 @@ export function TodayAttentionQueue() {
   const [count, setCount] = useState<number | null>(null);
   const [hasMore, setHasMore] = useState(false);
   const [sources, setSources] = useState<QueueResponse["sources"]>({});
+  const [displayTimezone, setDisplayTimezone] = useState("UTC");
+  const [timezoneConfigured, setTimezoneConfigured] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
@@ -88,7 +92,9 @@ export function TodayAttentionQueue() {
         response.items.length > PAGE_SIZE ||
         typeof response.has_more !== "boolean" ||
         !response.sources ||
-        response.clinical_urgency_assessed !== false
+        response.clinical_urgency_assessed !== false ||
+        typeof response.display_timezone !== "string" ||
+        typeof response.timezone_configured !== "boolean"
       ) {
         throw new Error("The attention queue response was incomplete.");
       }
@@ -109,22 +115,25 @@ export function TodayAttentionQueue() {
         if (ids.has(key)) throw new Error("The attention queue contained duplicate items.");
         ids.add(key);
       }
-      setItems((previous) => {
-        const merged = append ? [...previous, ...response.items] : response.items;
-        const unique = new Map<string, AttentionItem>();
-        for (const item of merged) unique.set(`${item.source}:${item.id}`, item);
-        return [...unique.values()];
-      });
+      if (append) {
+        const existing = new Set(items.map((item) => `${item.source}:${item.id}`));
+        if (response.items.some((item) => existing.has(`${item.source}:${item.id}`))) {
+          throw new Error("The attention queue repeated an item across pages.");
+        }
+      }
+      setItems((previous) => append ? [...previous, ...response.items] : response.items);
       setCount(response.count);
       setHasMore(response.has_more);
       setSources(response.sources);
+      setDisplayTimezone(response.display_timezone);
+      setTimezoneConfigured(response.timezone_configured);
     } catch {
       setError("We couldn’t load the complete attention list. Your previous results, if any, are retained. Try again.");
     } finally {
       setLoading(false);
       setLoadingMore(false);
     }
-  }, []);
+  }, [items]);
 
   useEffect(() => {
     let active = true;
@@ -132,6 +141,8 @@ export function TodayAttentionQueue() {
     setCount(null);
     setHasMore(false);
     setSources({});
+    setDisplayTimezone("UTC");
+    setTimezoneConfigured(false);
     setLoading(true);
     setError("");
     const run = async () => {
@@ -144,7 +155,8 @@ export function TodayAttentionQueue() {
           !response || !Array.isArray(response.items) ||
           !Number.isInteger(response.count) || response.count < 0 ||
           response.items.length > PAGE_SIZE || typeof response.has_more !== "boolean" ||
-          !response.sources || response.clinical_urgency_assessed !== false
+          !response.sources || response.clinical_urgency_assessed !== false ||
+          typeof response.display_timezone !== "string" || typeof response.timezone_configured !== "boolean"
         ) throw new Error("Incomplete queue response");
         const seen = new Set<string>();
         for (const item of response.items) {
@@ -194,7 +206,7 @@ export function TodayAttentionQueue() {
         </button>
       </header>
 
-      {count !== null && <p className={styles.count}>{count} outstanding {count === 1 ? "item" : "items"}</p>}
+      {count !== null && <p className={styles.count}>{count} outstanding {count === 1 ? "item" : "items"}{!timezoneConfigured ? " · Dates use UTC because no caregiver timezone is configured." : ""}</p>}
       {loading && <p className={styles.message} role="status">Loading saved responsibilities…</p>}
       {error && <div className={styles.error} role="alert"><p>{error}</p><button type="button" onClick={() => setRetry((value) => value + 1)}>Try again</button></div>}
 
@@ -220,7 +232,7 @@ export function TodayAttentionQueue() {
               {item.blocking_reason && <p className={styles.missing}>{item.blocking_reason}</p>}
               <div className={styles.meta}>
                 <span>{item.ownership_status === "assigned" ? (item.owner_label || item.assigned_caregiver_name || "Assigned caregiver") : "Not assigned"}</span>
-                <span>{dateLabel(item.due_at || item.review_at)}</span>
+                <span>{dateLabel(item.due_at || item.review_at, displayTimezone)}</span>
               </div>
               <Link className={styles.open} href={item.review_path}>Open original record</Link>
             </li>
