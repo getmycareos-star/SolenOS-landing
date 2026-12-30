@@ -14,38 +14,37 @@ type TodayActivityItem = {
   recorded_at: string | null;
 };
 
-async function loadOutstandingFollowUps(): Promise<TodayFollowUp[]> {
+async function loadOutstandingFollowUps(): Promise<{ items: TodayFollowUp[]; total: number }> {
   const pageSize = 100;
-  const maximumPages = 100;
-  const records: TodayFollowUp[] = [];
-  const seenIds = new Set<string>();
-  let expectedCount: number | null = null;
-
-  for (let page = 0; page < maximumPages; page += 1) {
-    const response = await getJSON(`/open-loops?status=open&sort=attention&limit=${pageSize}&offset=${page * pageSize}`) as {
-      items?: unknown;
-      count?: unknown;
-    };
-    if (!Array.isArray(response.items) || typeof response.count !== "number" || !Number.isInteger(response.count) || response.count < 0) {
-      throw new Error("The saved follow-ups could not be completely checked.");
-    }
-    if (expectedCount === null) expectedCount = response.count;
-    else if (response.count !== expectedCount) throw new Error("The follow-up list changed while it was loading.");
-    const rows = response.items as TodayFollowUp[];
-    if (rows.some((row) => !row || typeof row.id !== "string" || !row.id || typeof row.title !== "string" || typeof row.status !== "string")) {
-      throw new Error("The saved follow-up list contained an incomplete record.");
-    }
-    for (const row of rows) {
-      if (seenIds.has(row.id)) throw new Error("The follow-up list changed while it was loading.");
-      seenIds.add(row.id);
-      records.push(row);
-    }
-    if (records.length === expectedCount) {
-      return sortTodayFollowUps(records.filter(isOutstandingFollowUp));
-    }
-    if (rows.length === 0) throw new Error("The saved follow-up list could not be completely checked.");
+  const response = await getJSON(
+    `/open-loops?status=open&sort=attention&limit=${pageSize}&offset=0`,
+  ) as { items?: unknown; count?: unknown };
+  if (
+    !Array.isArray(response.items) ||
+    typeof response.count !== "number" ||
+    !Number.isInteger(response.count) ||
+    response.count < 0 ||
+    response.items.length > pageSize ||
+    response.items.length > response.count
+  ) {
+    throw new Error("The saved follow-ups could not be checked completely.");
   }
-  throw new Error("The saved follow-up list is larger than the available page limit.");
+  const rows = response.items as TodayFollowUp[];
+  if (rows.some((row) =>
+    !row ||
+    typeof row.id !== "string" ||
+    !row.id ||
+    typeof row.title !== "string" ||
+    typeof row.status !== "string"
+  )) {
+    throw new Error("The saved follow-up list contained an incomplete record.");
+  }
+  const seenIds = new Set<string>();
+  for (const row of rows) {
+    if (seenIds.has(row.id)) throw new Error("The saved follow-up list contained duplicate records.");
+    seenIds.add(row.id);
+  }
+  return { items: sortTodayFollowUps(rows.filter(isOutstandingFollowUp)), total: response.count };
 }
 
 type TodayActivityResponse = {
@@ -81,6 +80,7 @@ export function TodayRecentActivity() {
   const visitId = useRef<string | null>(null);
   const [result, setResult] = useState<TodayActivityResponse | null>(null);
   const [outstandingFollowUps, setOutstandingFollowUps] = useState<TodayFollowUp[] | null>(null);
+  const [outstandingFollowUpCount, setOutstandingFollowUpCount] = useState<number | null>(null);
   const [followUpsFailed, setFollowUpsFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -107,7 +107,10 @@ export function TodayRecentActivity() {
     setFollowUpsFailed(false);
     loadOutstandingFollowUps()
       .then((all) => {
-        if (active) setOutstandingFollowUps(all);
+        if (active) {
+          setOutstandingFollowUps(all.items);
+          setOutstandingFollowUpCount(all.total);
+        }
       })
       .catch(() => { if (active) setFollowUpsFailed(true); });
 
@@ -159,6 +162,7 @@ export function TodayRecentActivity() {
         : null;
       setResult(null);
       setOutstandingFollowUps(null);
+      setOutstandingFollowUpCount(null);
       setFollowUpsFailed(false);
       setLoading(true);
       setFailed(false);
