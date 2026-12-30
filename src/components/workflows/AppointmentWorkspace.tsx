@@ -866,7 +866,7 @@ export default function AppointmentWorkspace() {
     setMessage('Appointment information refreshed from your saved records.')
   }
 
-  const refreshSavedWorkspace = async () => {
+  const refreshSavedWorkspace = async (preferredAppointmentId?: string) => {
     await ensureAnonymousSession()
     const [briefResult, workspaceResult] = await Promise.all([
       getJSON('/appointment-workspaces/preparation-brief?window_days=90') as Promise<PreparationBrief>,
@@ -874,8 +874,18 @@ export default function AppointmentWorkspace() {
     ])
     setBrief(briefResult)
     const nextAppointment = selectNextAppointment(briefResult)
-    const selectedAppointmentId = nextAppointment?.source_id || null
+    const preferredAppointment = preferredAppointmentId
+      ? briefResult.appointments.find(item => item.source_id === preferredAppointmentId) || (briefResult.next_appointment?.source_id === preferredAppointmentId ? briefResult.next_appointment : null)
+      : null
+    const selectedAppointment = preferredAppointment || nextAppointment
+    const selectedAppointmentId = selectedAppointment?.source_id || null
     setAppointmentId(selectedAppointmentId || '')
+    setAppointmentRevision(typeof selectedAppointment?.revision === 'number' ? selectedAppointment.revision : null)
+    setAppointmentTimezone(typeof selectedAppointment?.scheduled_at_timezone === 'string' ? selectedAppointment.scheduled_at_timezone : '')
+    setBookingConfirmationNote('')
+    setBookingConfirmedDate('')
+    setBookingConfirmedTime('')
+    setBookingConfirmationMethod('phone')
 
     const items = workspaceResult.items || []
     const latest = selectedAppointmentId
@@ -1152,7 +1162,8 @@ export default function AppointmentWorkspace() {
         body.scheduled_date = manualAppointmentDate
         if (manualAppointmentTimezone.trim()) body.scheduled_at_timezone = manualAppointmentTimezone.trim()
       }
-      await postJSON('/appointments', body)
+      const created = await postJSON('/appointments', body) as { id: string }
+      await refreshSavedWorkspace(created.id)
       setManualAppointmentTitle('')
       setManualAppointmentProvider('')
       setManualAppointmentOrg('')
@@ -1165,7 +1176,6 @@ export default function AppointmentWorkspace() {
       setManualAppointmentIdempotencyKey(newAppointmentCreateKey())
       window.dispatchEvent(new Event('careRecordUpdated'))
       setMessage('Appointment saved to the Care Record as Not Booked. SolenOS has not contacted the provider or confirmed the booking.')
-      setReloadToken(value => value + 1)
       completeProductUsageTask(measuredTask)
     } catch (cause) {
       if (isDefinitiveProductUsageFailure(cause)) failProductUsageTask(measuredTask, "server_rejected")
@@ -1521,7 +1531,7 @@ export default function AppointmentWorkspace() {
                       <strong>{caregiverSourceText(item.title) || "Appointment"}</strong>
                       <small>{appointmentTimeLabel(item.scheduled_at, item.scheduled_at_timezone, item.scheduled_date)} · Visit: {caregiverStatusLabel(item.status) || "Not recorded"} · Booking: {caregiverStatusLabel(item.booking_status || 'not_booked') || "Not Booked"}</small>
                       {item.booking_contact && <small>Provider contact: {caregiverSourceText(item.booking_contact)}</small>}
-                      <button type="button" className="guided-secondary" disabled={proposalBusy} onClick={() => { setAppointmentId(item.source_id); setAppointmentRevision(item.revision ?? null); setBookingConfirmationNote(''); setBookingConfirmedDate(''); setBookingConfirmedTime(''); setBookingConfirmationMethod('phone'); setStage('prepare') }}>Manage this appointment</button>
+                      <button type="button" className="guided-secondary" disabled={proposalBusy} onClick={() => { setStage('prepare'); void refreshSavedWorkspace(item.source_id) }}>Manage this appointment</button>
                     </li>)}</ul></section> : null}
                     {brief.open_loops?.length ? <section><h6>Still being followed up</h6><ul>{brief.open_loops.slice(0, 3).map(item => <li key={item.source_id}><strong>{caregiverSourceText(item.title) || "Follow-up"}</strong>{item.description && item.description !== item.title && <p>{caregiverSourceText(item.description)}</p>}<small>{caregiverStatusLabel(item.status) || "Not recorded"}{item.deadline_at ? ` · Due ${new Date(item.deadline_at).toLocaleDateString()}` : ""}{item.owner_label ? ` · ${caregiverSourceText(item.owner_label)}` : ""}{item.appointment_id ? ` · Linked to ${caregiverSourceText(brief.appointments.find(appointment => appointment.source_id === item.appointment_id)?.title) || 'a recorded appointment'}` : ""}</small>
                       {item.task_context?.configured && item.task_context.plan?.expectations?.length ? <div><strong>What needs to be true:</strong>{item.task_context.plan.expectations.map(expectation => <p key={expectation.id}>{caregiverSourceText(expectation.outcome)} · {expectation.status === "satisfied" && item.task_context?.evaluation?.completion_is_proven ? "Evidence currently supports this outcome" : "Still needs to be addressed"}</p>)}{item.task_context.deviations?.slice(0, 2).map((deviation, index) => <p key={index}>{caregiverSafeGeneratedText(deviation.detail)}</p>)}</div> : <p>The intended outcome and success conditions have not yet been defined.</p>}
