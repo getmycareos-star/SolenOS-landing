@@ -23,7 +23,7 @@ assert.match(home, /<TaskAdaptiveNavigation variant="launch" \/>/, "the four pri
 assert.ok(home.indexOf("<h1>How can we help today?</h1>") < home.indexOf('<TaskAdaptiveNavigation variant="launch" />') && home.indexOf('<TaskAdaptiveNavigation variant="launch" />') < home.indexOf("<FirstUseOrientation />"), "caregivers see useful actions before optional first-use orientation");
 assert.ok(home.indexOf("<FirstUseOrientation />") < home.indexOf("<LCRCurrentUnderstanding"), "first-use orientation remains inline before the care record");
 assert.ok(home.indexOf('<TaskAdaptiveNavigation variant="launch" />') < home.indexOf("<LCRCurrentUnderstanding"), "the next useful action appears before the detailed care record");
-assert.match(home, /More ways to find information/, "specialist destinations remain available through progressive disclosure");
+assert.match(home, /More care tools and support/, "secondary care tools and caregiver support remain available through progressive disclosure");
 assert.match(home, /href="\/workspace\/documents"/, "Today retains direct access to original documents");
 assert.match(home, /href="\/workspace\/companion"/, "Today retains access to questions about saved care information");
 assert.match(home, /See the full care picture/, "Today retains access to the complete care record");
