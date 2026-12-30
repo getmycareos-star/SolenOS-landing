@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { getJSON, postJSON } from "@/api/client";
+import { postJSON } from "@/api/client";
 import styles from "./today-home.module.css";
 
 type TodayActivityItem = {
