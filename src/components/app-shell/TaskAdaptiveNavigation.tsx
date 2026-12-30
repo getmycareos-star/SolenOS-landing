@@ -174,7 +174,7 @@ export function TaskAdaptiveNavigation({
         <h2 id="task-adaptive-heading">How can we help today?</h2>
         <p>Start with what is happening. You do not need to know where it belongs.</p>
       </div>
-      <nav className={styles.taskGrid} aria-label="Choose a care task">
+      <nav className={styles.taskGrid} aria-label="Choose what you need help with">
         {TASKS.map((task) => {
           const Icon = task.icon;
           const isCurrent = task.id === activeTask;
