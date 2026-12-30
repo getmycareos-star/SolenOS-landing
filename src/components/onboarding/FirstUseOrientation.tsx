@@ -91,6 +91,32 @@ export function FirstUseOrientation() {
     }
   }, [profile, recipientName, relationship, router, saving]);
 
+  const startWithUpdate = useCallback(async () => {
+    if (saving) return;
+    setSaving(true);
+    setError("");
+    try {
+      const name = recipientName.trim();
+      const relation = relationship.trim();
+      if (name || relation) {
+        const saved = await putJSON("/care-profile", {
+          name: name || profile?.name || "Care recipient",
+          relationship: relation,
+          condition: profile?.condition ?? null,
+        }) as CareProfile;
+        setProfile((current) => ({ ...current, ...saved }));
+      }
+      // A caregiver can begin recording care without first completing
+      // orientation. The existing capture workflow remains responsible for
+      // reviewing and confirming any proposed care information.
+      router.push("/workspace/daily-care");
+    } catch {
+      setError("We couldn't save those details yet. Your information is still here. Try again, or continue without adding them.");
+    } finally {
+      setSaving(false);
+    }
+  }, [profile, recipientName, relationship, router, saving]);
+
   if (!entryReady) return null;
 
   if (recordLoadError) {
@@ -159,10 +185,13 @@ export function FirstUseOrientation() {
       </section>
 
       <div className="first-use-primary-action">
-        <button type="button" className="workspace-primary first-use-continue" disabled={saving} onClick={() => void finish()}>
-          {saving ? "Saving…" : "Continue to Today"}
+        <button type="button" className="workspace-primary first-use-continue" disabled={saving} onClick={() => void startWithUpdate()}>
+          {saving ? "Opening…" : "Add your first care update"}
         </button>
-        <p className="first-use-hint">You can start with one small update. Nothing else is required.</p>
+        <p className="first-use-hint">Start in your own words. You do not need to choose a category or complete these optional details.</p>
+        <button type="button" className="workspace-secondary first-use-skip" disabled={saving} onClick={() => void finish()}>
+          Continue to Today
+        </button>
       </div>
 
       <details className="first-use-disclosure">
