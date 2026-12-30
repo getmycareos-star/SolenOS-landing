@@ -11,7 +11,7 @@ const handoff = read("src/app/workspace/handoffs/page.tsx");
 
 for (const route of [
   "/workspace/daily-care",
-  "/workspace/care-continuity/clarification",
+  "/workspace/timeline",
   "/workspace/appointments",
   "/workspace/handoffs",
 ]) {
@@ -32,7 +32,14 @@ assert.match(globalStyles, /background: var\(--theme-panel-bg/);
 assert.match(globalStyles, /color: var\(--theme-panel-fg/);
 assert.match(globalStyles, /outline: 3px solid var\(--theme-action-border/);
 assert.match(component, /aria-current=\{isCurrent \? "page" : undefined\}/);
-assert.match(component, /Choose what you need right now/);
+assert.match(component, /Start with what is happening/);
+assert.match(component, /Tell us what.s happening/);
+assert.match(component, /Find something from the past/);
+assert.match(component, /Help someone take over care/);
+assert.match(home, /How can we help today\?/);
+assert.match(home, /More ways to find information/);
+assert.ok(home.indexOf('<TaskAdaptiveNavigation variant="launch" />') < home.indexOf("<LCRCurrentUnderstanding"), "caregiver intentions must be offered before the detailed care record");
+assert.ok(home.indexOf("<details className={styles.secondaryTools}>") >= 0, "secondary specialist destinations must be progressively disclosed");
 assert.doesNotMatch(component, /localStorage|sessionStorage|lastSeen|lastActive|idleTime|useCaregiverAdaptationPolicy|useAdaptationPolicy/i,
   "task navigation must not infer caregiver capacity, willingness or emotional state");
 assert.doesNotMatch(component, /useCaregiverAdaptationPolicy|useAdaptationPolicy/);
