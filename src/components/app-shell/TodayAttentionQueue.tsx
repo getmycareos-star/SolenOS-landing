@@ -1,0 +1,248 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { getJSON } from "@/api/client";
+import styles from "./TodayAttentionQueue.module.css";
+
+type AttentionItem = {
+  id: string;
+  source: "open_loop" | "care_reminder";
+  title: string;
+  description: string | null;
+  why: string | null;
+  workflow_status: string;
+  attention_state: string;
+  assigned_caregiver_id: string | null;
+  ownership_status: "assigned" | "unassigned";
+  owner_label: string | null;
+  due_at: string | null;
+  review_at: string | null;
+  priority: string | null;
+  missing_information: string[];
+  review_path: string;
+  version: number;
+};
+
+type QueueResponse = {
+  items: AttentionItem[];
+  limit: number;
+  offset: number;
+  count: number;
+  has_more: boolean;
+  sources: Record<string, { status: string; count: number | null }>;
+  generated_at: string;
+  clinical_urgency_assessed: false;
+};
+
+const PAGE_SIZE = 30;
+
+const STATE_LABELS: Record<string, string> = {
+  due_today: "Due today",
+  due_soon: "Due soon",
+  overdue: "Overdue",
+  awaiting_review: "Awaiting review",
+  waiting_for_another_person: "Waiting for another person",
+  blocked_by_missing_information: "Blocked by missing information",
+  in_progress: "In progress",
+};
+
+function dateLabel(value: string | null): string {
+  if (!value) return "No deadline recorded";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Date unavailable";
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
+
+function sourceLabel(source: AttentionItem["source"]): string {
+  return source === "care_reminder" ? "Reminder" : "Follow-up";
+}
+
+export function TodayAttentionQueue() {
+  const [items, setItems] = useState<AttentionItem[]>([]);
+  const [count, setCount] = useState<number | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [sources, setSources] = useState<QueueResponse["sources"]>({});
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
+
+  const loadPage = useCallback(async (offset: number, append: boolean) => {
+    if (append) setLoadingMore(true);
+    else setLoading(true);
+    setError("");
+    try {
+      const response = await getJSON(
+        `/open-loops/attention-queue?limit=${PAGE_SIZE}&offset=${offset}`,
+      ) as QueueResponse;
+      if (
+        !response ||
+        !Array.isArray(response.items) ||
+        !Number.isInteger(response.count) ||
+        response.count < 0 ||
+        response.items.length > PAGE_SIZE ||
+        typeof response.has_more !== "boolean" ||
+        !response.sources ||
+        response.clinical_urgency_assessed !== false
+      ) {
+        throw new Error("The attention queue response was incomplete.");
+      }
+      const ids = new Set<string>();
+      for (const item of response.items) {
+        if (
+          !item ||
+          typeof item.id !== "string" ||
+          !item.id ||
+          !["open_loop", "care_reminder"].includes(item.source) ||
+          typeof item.title !== "string" ||
+          typeof item.attention_state !== "string" ||
+          !["assigned", "unassigned"].includes(item.ownership_status)
+        ) {
+          throw new Error("An attention item was missing required persisted fields.");
+        }
+        const key = `${item.source}:${item.id}`;
+        if (ids.has(key)) throw new Error("The attention queue contained duplicate items.");
+        ids.add(key);
+      }
+      setItems((previous) => {
+        const merged = append ? [...previous, ...response.items] : response.items;
+        const unique = new Map<string, AttentionItem>();
+        for (const item of merged) unique.set(`${item.source}:${item.id}`, item);
+        return [...unique.values()];
+      });
+      setCount(response.count);
+      setHasMore(response.has_more);
+      setSources(response.sources);
+    } catch {
+      setError("We couldn’t load the complete attention list. Your previous results, if any, are retained. Try again.");
+    } finally {
+      setLoading(false);
+      setLoadingMore(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    setItems([]);
+    setCount(null);
+    setHasMore(false);
+    setSources({});
+    setLoading(true);
+    setError("");
+    const run = async () => {
+      try {
+        const response = await getJSON(
+          `/open-loops/attention-queue?limit=${PAGE_SIZE}&offset=0`,
+        ) as QueueResponse;
+        if (!active) return;
+        if (
+          !response || !Array.isArray(response.items) ||
+          !Number.isInteger(response.count) || response.count < 0 ||
+          response.items.length > PAGE_SIZE || typeof response.has_more !== "boolean" ||
+          !response.sources || response.clinical_urgency_assessed !== false
+        ) throw new Error("Incomplete queue response");
+        const seen = new Set<string>();
+        for (const item of response.items) {
+          if (!item || typeof item.id !== "string" || !item.id ||
+              !["open_loop", "care_reminder"].includes(item.source) ||
+              typeof item.title !== "string" || typeof item.attention_state !== "string" ||
+              !["assigned", "unassigned"].includes(item.ownership_status)) {
+            throw new Error("Invalid queue item");
+          }
+          const key = `${item.source}:${item.id}`;
+          if (seen.has(key)) throw new Error("Duplicate queue item");
+          seen.add(key);
+        }
+        setItems(response.items);
+        setCount(response.count);
+        setHasMore(response.has_more);
+        setSources(response.sources);
+      } catch {
+        if (active) setError("We couldn’t load the complete attention list. No empty state is being assumed. Try again.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void run();
+    const refresh = () => setRetry((value) => value + 1);
+    window.addEventListener("personIdChanged", refresh);
+    return () => {
+      active = false;
+      window.removeEventListener("personIdChanged", refresh);
+    };
+  }, [retry]);
+
+  const notIntegrated = Object.entries(sources)
+    .filter(([, source]) => source.status === "not_integrated")
+    .map(([name]) => name.replaceAll("_", " "));
+
+  return (
+    <section className={styles.panel} aria-labelledby="today-attention-title" aria-busy={loading || loadingMore}>
+      <header className={styles.header}>
+        <div>
+          <p className={styles.eyebrow}>YOUR NEXT STEPS</p>
+          <h2 id="today-attention-title">What needs attention</h2>
+          <p>Outstanding follow-ups and reminders from saved care workflows.</p>
+        </div>
+        <button type="button" className={styles.refresh} onClick={() => setRetry((value) => value + 1)} disabled={loading}>
+          Refresh
+        </button>
+      </header>
+
+      {count !== null && <p className={styles.count}>{count} outstanding {count === 1 ? "item" : "items"}</p>}
+      {loading && <p className={styles.message} role="status">Loading saved responsibilities…</p>}
+      {error && <div className={styles.error} role="alert"><p>{error}</p><button type="button" onClick={() => setRetry((value) => value + 1)}>Try again</button></div>}
+
+      {!loading && !error && items.length === 0 && (
+        <p className={styles.message}>No outstanding follow-ups or reminders were found in the connected sources.</p>
+      )}
+
+      {items.length > 0 && (
+        <ul className={styles.list}>
+          {items.map((item) => (
+            <li className={styles.item} key={`${item.source}:${item.id}`}>
+              <div className={styles.itemTop}>
+                <span className={styles.source}>{sourceLabel(item.source)}</span>
+                <span className={`${styles.state} ${item.attention_state === "overdue" ? styles.overdue : ""}`}>
+                  {STATE_LABELS[item.attention_state] || "Status needs review"}
+                </span>
+              </div>
+              <h3>{item.title}</h3>
+              {item.why && <p className={styles.why}>{item.why}</p>}
+              {item.missing_information.length > 0 && (
+                <p className={styles.missing}>Missing: {item.missing_information.join(", ")}</p>
+              )}
+              <div className={styles.meta}>
+                <span>{item.ownership_status === "assigned" ? (item.owner_label || "Assigned caregiver") : "Not assigned"}</span>
+                <span>{dateLabel(item.due_at || item.review_at)}</span>
+              </div>
+              <Link className={styles.open} href={item.review_path}>Open original record</Link>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {!loading && hasMore && (
+        <button
+          type="button"
+          className={styles.more}
+          disabled={loadingMore}
+          onClick={() => void loadPage(items.length, true)}
+        >
+          {loadingMore ? "Loading…" : "Load more"}
+        </button>
+      )}
+
+      {notIntegrated.length > 0 && (
+        <p className={styles.coverage} role="note">
+          This is not yet the complete SolenOS attention queue. Direct coverage is still missing for: {notIntegrated.join(", ")}. Existing follow-ups created by some of these workflows may already appear above.
+        </p>
+      )}
+      <nav className={styles.links} aria-label="Manage responsibilities">
+        <Link href="/workspace/open-loops">All follow-ups</Link>
+        <Link href="/workspace/reminders">All reminders</Link>
+      </nav>
+    </section>
+  );
+}
