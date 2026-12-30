@@ -15,6 +15,7 @@ type AttentionItem = {
   attention_state: string;
   assigned_caregiver_id: string | null;
   can_delegate?: boolean;
+  can_assign?: boolean;
   assigned_caregiver_name?: string | null;
   blocking_reason?: string | null;
   dependency_blocked?: boolean;
@@ -108,6 +109,7 @@ export function TodayAttentionQueue() {
   const [selectedRecipientId, setSelectedRecipientId] = useState("");
   const [delegateReason, setDelegateReason] = useState("");
   const [loadingMembers, setLoadingMembers] = useState(false);
+  const [assignmentItemId, setAssignmentItemId] = useState<string | null>(null);
 
   const loadPage = useCallback(async (offset: number, append: boolean) => {
     if (append) setLoadingMore(true);
@@ -290,6 +292,30 @@ export function TodayAttentionQueue() {
     } catch (error) { setActionError(error instanceof Error ? error.message : "The delegation request could not be saved."); }
     finally { setActionId(null); }
   }, [selectedRecipientId, delegateReason, loadPage]);
+  const beginReminderAssignment = useCallback(async (item: AttentionItem) => {
+    setAssignmentItemId(item.id); setDelegateMembers([]); setSelectedRecipientId(""); setActionError("");
+    setLoadingMembers(true);
+    try {
+      const members = await getJSON("/caregiver-access/assignable-members") as AssignableMember[];
+      if (!Array.isArray(members)) throw new Error("The authorised caregiver list could not be verified.");
+      const eligible = members.filter((member) => member && typeof member.caregiver_id === "string" && member.can_complete_assigned_reminders === true && member.caregiver_id !== item.assigned_caregiver_id);
+      setDelegateMembers(eligible);
+      if (eligible.length === 0) setActionError("No other authorised caregiver can currently complete assigned reminders.");
+    } catch (error) { setActionError(error instanceof Error ? error.message : "The authorised caregiver list could not be loaded."); setAssignmentItemId(null); }
+    finally { setLoadingMembers(false); }
+  }, []);
+
+  const saveReminderAssignment = useCallback(async (item: AttentionItem) => {
+    if (!item.version || !selectedRecipientId) { setActionError("Choose an authorised caregiver before assigning this reminder."); return; }
+    const key = item.source + ":" + item.id;
+    setActionId(key); setActionError(""); setActionMessage("");
+    try {
+      await patchJSON("/reminders/" + item.id + "/assignment", { assigned_to_caregiver_id: selectedRecipientId, expected_version: item.version });
+      setAssignmentItemId(null); setActionMessage("Reminder assignment saved. This reminder workflow records assignment, but does not track recipient acceptance.");
+      await loadPage(0, false);
+    } catch (error) { setActionError(error instanceof Error ? error.message : "The reminder could not be assigned."); }
+    finally { setActionId(null); }
+  }, [selectedRecipientId, loadPage]);
   const notIntegrated = Object.entries(sources)
     .filter(([, source]) => source.status === "not_integrated" || source.status === "partially_available")
     .map(([name]) => name.replaceAll("_", " "));
