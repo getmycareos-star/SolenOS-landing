@@ -1163,7 +1163,6 @@ export default function AppointmentWorkspace() {
         if (manualAppointmentTimezone.trim()) body.scheduled_at_timezone = manualAppointmentTimezone.trim()
       }
       const created = await postJSON('/appointments', body) as { id: string }
-      await refreshSavedWorkspace(created.id)
       setManualAppointmentTitle('')
       setManualAppointmentProvider('')
       setManualAppointmentOrg('')
@@ -1177,6 +1176,11 @@ export default function AppointmentWorkspace() {
       window.dispatchEvent(new Event('careRecordUpdated'))
       setMessage('Appointment saved to the Care Record as Not Booked. SolenOS has not contacted the provider or confirmed the booking.')
       completeProductUsageTask(measuredTask)
+      try {
+        await refreshSavedWorkspace(created.id)
+      } catch {
+        setError('The appointment was saved, but the updated appointment list could not be refreshed. Your saved record is unchanged; try refreshing.')
+      }
     } catch (cause) {
       if (isDefinitiveProductUsageFailure(cause)) failProductUsageTask(measuredTask, "server_rejected")
       setError(cause instanceof Error ? cause.message : 'The appointment could not be saved. Retry with the same details to avoid creating a duplicate.')
