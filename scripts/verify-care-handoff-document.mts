@@ -55,4 +55,10 @@ assert.match(document, /source_freshness/, "the document must consume backend so
 assert.match(document, /Check this handoff before sharing/, "stale or reassessment-required source state must be explained in caregiver language");
 assert.match(document, /lifecycleLabel = dependencyReviewRequired \|\| sourceFreshnessNeedsReview/, "a stale or reassessment-required draft must not be presented as simply ready for review");
 assert.match(sharing, /sourceFreshness\?\.status !== "current".*draft\.dependency_reassessment_status === "review_required"/s, "the share action must remain blocked when source freshness is not current or dependency reassessment is required");
+assert.match(sharing, /acknowledged\?: boolean; acknowledged_at\?: string \| null/,
+  "outbox recipient data must include the persisted receipt acknowledgement");
+assert.match(sharing, /Confirmed receipt/,
+  "the sending caregiver must see whether each recipient confirmed receipt");
+assert.match(sharing, /Accepted access · receipt not yet confirmed/,
+  "accepting access must remain distinct from acknowledging receipt");
 console.log("Care handoff document presentation contract verified.");
