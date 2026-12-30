@@ -704,6 +704,10 @@ export default function AppointmentWorkspace() {
           selectedAppointmentId = nextAppointment?.source_id || null
           selectedAppointmentStatus = nextAppointment?.status?.toLowerCase() || null
           setAppointmentId(selectedAppointmentId || '')
+          setBookingConfirmationNote('')
+          setBookingConfirmedDate('')
+          setBookingConfirmedTime('')
+          setBookingConfirmationMethod('phone')
           setAppointmentRevision(typeof nextAppointment?.revision === 'number' ? nextAppointment.revision : null)
           setAppointmentTimezone(typeof nextAppointment?.scheduled_at_timezone === 'string' ? nextAppointment.scheduled_at_timezone : '')
           if (!initialTaskStage.current && nextAppointment && ['completed', 'resolved', 'historical'].includes(nextAppointment.status.toLowerCase())) {
@@ -1105,7 +1109,7 @@ export default function AppointmentWorkspace() {
       setError('The latest appointment version could not be verified. Refresh before changing its booking status.')
       return
     }
-    const currentAppointment = brief?.appointments.find(item => item.source_id === appointmentId)
+    const currentAppointment = brief?.appointments.find(item => item.source_id === appointmentId) || (brief?.next_appointment?.source_id === appointmentId ? brief.next_appointment : undefined)
     if (status === 'confirmed') {
       if (!bookingConfirmationNote.trim() || bookingConfirmationNote.trim().length < 5) {
         setError('Record what the provider confirmed before marking this appointment as confirmed.')
@@ -1357,12 +1361,12 @@ export default function AppointmentWorkspace() {
                       <details className="guided-optional-capture">
                         <summary>Booking status and provider confirmation</summary>
                         <p>Current booking status: {caregiverStatusLabel(brief.next_appointment.booking_status || 'not_booked') || 'Not Booked'}. This is separate from whether the visit has happened.</p>
-                        {(!brief.next_appointment.booking_status || brief.next_appointment.booking_status === 'not_booked') && <button type="button" className="guided-secondary" disabled={proposalBusy} onClick={() => void updateAppointmentBookingStatus('booking_requested')}>Record that you requested the appointment</button>}
+                        {!['completed', 'resolved', 'historical', 'cancelled', 'canceled'].includes(brief.next_appointment.status.toLowerCase()) && (!brief.next_appointment.booking_status || brief.next_appointment.booking_status === 'not_booked') && <button type="button" className="guided-secondary" disabled={proposalBusy} onClick={() => void updateAppointmentBookingStatus('booking_requested')}>Record that you requested the appointment</button>}
                         {brief.next_appointment.booking_status === 'booking_requested' && <p>A booking request is recorded. Wait for the provider to confirm before marking it confirmed.</p>}
                         {brief.next_appointment.booking_status === 'rescheduled' && <p>The earlier slot is no longer current. Record the provider's confirmation of the replacement date below.</p>}
                         {brief.next_appointment.booking_status === 'confirmed' && <p>You recorded provider confirmation on this appointment. SolenOS did not independently verify it.</p>}
                         {brief.next_appointment.booking_status === 'cancelled' && <p>This booking is recorded as cancelled. Start a new booking request if the appointment needs to be arranged again.</p>}
-                        {['not_booked', 'booking_requested', 'rescheduled', undefined].includes(brief.next_appointment.booking_status) && <>
+                        {!['completed', 'resolved', 'historical', 'cancelled', 'canceled'].includes(brief.next_appointment.status.toLowerCase()) && ['not_booked', 'booking_requested', 'rescheduled', undefined].includes(brief.next_appointment.booking_status) && <>
                           <label className="guided-capture-label">How did the provider confirm?
                             <select value={bookingConfirmationMethod} onChange={event => setBookingConfirmationMethod(event.target.value as typeof bookingConfirmationMethod)}>
                               <option value="phone">Phone call</option>
