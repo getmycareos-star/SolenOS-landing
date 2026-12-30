@@ -38,13 +38,13 @@ function WorkspaceHomeInner() {
 
   return (
     <div className="mobile-screen feature-page solenos-lcr-home">
-      <FirstUseOrientation />
       <header className={`solenos-workspace-page-heading ${styles.heading}`}>
         <p className="solenos-home-eyebrow">YOUR CARE WORKSPACE</p>
         <h1>How can we help today?</h1>
         <p>Start with what is happening. You do not need to know where it belongs.</p>
       </header>
       <TaskAdaptiveNavigation variant="launch" />
+      <FirstUseOrientation />
       <LCRCurrentUnderstanding
         showNextStep
         viewMode="today"
