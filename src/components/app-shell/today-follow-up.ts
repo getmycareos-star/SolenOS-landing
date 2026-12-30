@@ -7,6 +7,7 @@ export type TodayFollowUp = {
   deadline_at: string | null;
   updated_at?: string;
   owner_label?: string | null;
+  assigned_caregiver_id?: string | null;
   overdue?: boolean;
   priority?: string | null;
   dependency_blocked?: boolean;
