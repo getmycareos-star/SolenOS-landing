@@ -1367,6 +1367,7 @@ export default function AppointmentWorkspace() {
         <div className="appointment-heading-copy">
           <span className="appointment-kicker">APPOINTMENTS</span>
           <h3 id="appointment-workspace-title">Your appointment, supported by SolenOS</h3>
+          <p>Organize, prepare, track and follow through on healthcare appointments without losing important care information.</p>
           <p>SolenOS prepares and organises the information. You only add what it cannot know.</p>
         </div>
         <button type="button" className="appointment-primary" onClick={() => setOpen(value => !value)} aria-expanded={open}>
