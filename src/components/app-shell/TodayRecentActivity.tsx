@@ -22,6 +22,22 @@ type TodayFollowUp = {
   updated_at?: string;
 };
 
+const CLOSED_FOLLOW_UP_STATUSES = new Set([
+  "resolved", "closed", "completed", "answered", "reconciled",
+  "withdrawn", "retracted", "superseded", "cancelled", "canceled",
+  "dismissed", "not_applicable", "known",
+]);
+
+/**
+ * A closed responsibility is not an outstanding task. The exception is a
+ * closed step whose dependency review is still pending: it must remain visible
+ * until the care-record reassessment has been reviewed.
+ */
+export function isOutstandingFollowUp(item: TodayFollowUp): boolean {
+  const status = String(item.status ?? "").trim().toLowerCase();
+  return item.dependency_review_required === true || !CLOSED_FOLLOW_UP_STATUSES.has(status);
+}
+
 async function loadOutstandingFollowUps(): Promise<TodayFollowUp[]> {
   const pageSize = 100;
   const maximumPages = 100;
@@ -50,7 +66,7 @@ async function loadOutstandingFollowUps(): Promise<TodayFollowUp[]> {
     }
     if (records.length === expectedCount) {
       return records
-        .filter((row) => !["closed", "cancelled"].includes(row.status) || row.dependency_review_required === true)
+        .filter(isOutstandingFollowUp)
         .sort((a, b) => {
           const aDueValue = a.deadline_at || a.review_at;
           const bDueValue = b.deadline_at || b.review_at;
