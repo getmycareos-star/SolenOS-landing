@@ -32,7 +32,7 @@ type GeneratedProposal = {
 }
 type SavedAppointment = { id: string; title: string; revision: number; booking_status?: string }
 
-const newAppointmentCreateKey = () => `appointment-create-${typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`}`
+const newAppointmentCreateKey = () => `appointment-create-${Date.now()}-${Math.random().toString(36).slice(2)}`
 
 function safeBookingUrl(value: string): string | null {
   try {
@@ -376,11 +376,11 @@ export default function AppointmentRequestPanel() {
             <label htmlFor="appointment-provider-location">Address or attendance location</label>
             <input id="appointment-provider-location" value={providerLocation} onChange={event => setProviderLocation(event.target.value)} placeholder="Only if known" />
             <label htmlFor="appointment-booking-destination">Provider website, phone number or scheduling email</label>
-            <input id="appointment-booking-destination" value={bookingDestination} onChange={event => setBookingDestination(event.target.value)} placeholder="Enter contact details supplied by the family" />
+            <input id="appointment-booking-destination" value={bookingDestination} onChange={event => setBookingDestination(event.target.value)} placeholder="Enter contact details supplied by the family" disabled={busy || Boolean(saved)} />
             <label htmlFor="appointment-booking-instructions">Booking instructions</label>
-            <textarea id="appointment-booking-instructions" value={bookingInstructions} onChange={event => setBookingInstructions(event.target.value)} placeholder="For example: ask for the neurology referral desk; have the referral letter ready." rows={3} />
-            <p className={styles.contactBoundary}>Contact details and instructions are caregiver-supplied. SolenOS has not verified them.</p>
-            <button type="button" className={styles.primaryAction} onClick={openBookingDestination} disabled={busy}>Open provider contact</button>
+            <textarea id="appointment-booking-instructions" value={bookingInstructions} onChange={event => setBookingInstructions(event.target.value)} placeholder="For example: ask for the neurology referral desk; have the referral letter ready." rows={3} disabled={busy || Boolean(saved)} />
+            <p className={styles.contactBoundary}>Contact details and instructions are caregiver-supplied. SolenOS has not verified them.</p>{saved && <p className={styles.contactBoundary}>These contact details and instructions are saved with this appointment plan.</p>}
+            <button type="button" className={styles.primaryAction} onClick={openBookingDestination} disabled={busy || !saved || !bookingDestination.trim()}>Open provider contact</button>
             {!saved && <button type="button" className={styles.primaryAction} onClick={() => void saveAppointmentPlan()} disabled={busy}>
               {busy ? 'Saving…' : 'Save appointment plan · Not Booked'}
             </button>}
