@@ -104,6 +104,7 @@ export function TodayRecentActivity() {
     }
 
     setOutstandingFollowUps(null);
+    setOutstandingFollowUpCount(null);
     setFollowUpsFailed(false);
     loadOutstandingFollowUps()
       .then((all) => {
