@@ -83,6 +83,7 @@ assert.equal(
 );
 assert.match(recentActivity, /dependency_review_required === true/, "completed follow-ups that need dependency review must remain visible on Today");
 assert.match(recentActivity, /This completed step needs another check/, "a completed follow-up awaiting dependency review must not be presented as an ordinary open task");
+assert.match(recentActivity, /item\.dependency_review_required === true/, "dependency-review explanation must not depend on a particular closed-state spelling");
 assert.match(recentActivity, /outstandingFollowUps\.slice\(0, 3\)/, "Today must keep the follow-up preview deliberately short");
 assert.match(recentActivity, /outstandingFollowUps !== null && outstandingFollowUps\.length === 0/, "Today may show an empty follow-up state only after the complete saved list loads");
 assert.match(recentActivity, /followUpsFailed/, "a failed follow-up read must remain visible instead of looking like an empty list");
