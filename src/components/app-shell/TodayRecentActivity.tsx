@@ -21,7 +21,7 @@ async function loadOutstandingFollowUps(): Promise<TodayFollowUp[]> {
   let expectedCount: number | null = null;
 
   for (let page = 0; page < maximumPages; page += 1) {
-    const response = await getJSON(`/open-loops?limit=${pageSize}&offset=${page * pageSize}`) as {
+    const response = await getJSON(`/open-loops?status=open&limit=${pageSize}&offset=${page * pageSize}`) as {
       items?: unknown;
       count?: unknown;
     };
