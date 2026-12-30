@@ -60,7 +60,7 @@ assert.ok(component.includes('brief.appointments.find(appointment => appointment
 assert.ok(companion.includes("appointment_workspace: 'Appointment notes'"), 'Companion citations must identify caregiver-authored appointment workspaces');
 assert.ok(companion.includes("appointment_workspace_revision: 'Earlier appointment notes'"), 'Companion citations must distinguish earlier appointment-note versions');
 
-assert.ok(component.includes('It does not book appointments or confirm them with a provider.'))
+assert.ok(component.includes('A Confirmed booking status means a caregiver recorded that the provider confirmed the appointment.'), 'appointment records must distinguish caregiver-reported confirmation from SolenOS provider contact')
 // Capture is optional. Voice capture is intentionally not part of this release.
 assert.ok(component.includes('You can leave this empty and return later.'))
 assert.ok(component.includes('You can leave notes empty.'))
@@ -113,6 +113,22 @@ assert.ok(component.includes('Add to this appointment'), 'existing care document
 assert.ok(component.includes("brief?.source_coverage?.documents === 'restricted'"), 'document attachment must respect caregiver document permissions')
 assert.ok(component.includes('Documents for this appointment'), 'documents linked to the selected visit must be distinguished from other care documents')
 assert.ok(component.includes("updateAppointmentLifecycle('cancelled')") && component.includes("updateAppointmentLifecycle('rescheduled')"), 'caregiver-recorded cancellation and rescheduling must be supported')
+assert.ok(component.includes("patchJSON('/appointments/' + encodeURIComponent(appointmentId) + '/booking-status'"), 'booking status must be editable from the persistent appointment workspace')
+assert.ok(component.includes('Manually record an appointment'), 'caregivers must be able to create appointments without using the Companion proposal flow')
+assert.ok(component.includes('Save appointment · Not Booked'), 'manual appointment creation must never imply that a provider booking exists')
+assert.ok(component.includes('A Confirmed booking status means a caregiver recorded that the provider confirmed the appointment.'), 'manual appointment lists must distinguish booking state from visit state')
+assert.ok(component.includes("postJSON('/appointments', body)"), 'manual appointment creation must use the backend appointment record')
+assert.ok(component.includes('idempotency_key: manualAppointmentIdempotencyKey'), 'manual appointment creation must be retry-safe')
+assert.ok(component.includes('booking_contact: manualBookingContact.trim()'), 'manual appointment creation must persist provider contact details')
+assert.ok(component.includes('booking_instructions: manualBookingInstructions.trim()'), 'manual appointment creation must persist booking instructions')
+assert.ok(component.includes("status: manualAppointmentDate ? 'scheduled' : 'date_unknown'"), 'manual creation must preserve unknown appointment dates instead of inventing one')
+assert.ok(component.includes("updateAppointmentBookingStatus('booking_requested')"), 'caregivers must be able to record a booking request after leaving the proposal flow')
+assert.ok(component.includes("updateAppointmentBookingStatus('confirmed')"), 'provider confirmation must be an explicit caregiver action in the persistent workspace')
+assert.ok(component.includes('Current booking status:'), 'the appointment workspace must show the actual booking state')
+assert.ok(component.includes('Organize, prepare, track and follow through on healthcare appointments without losing important care information.'), 'the appointment workspace must express the MVP product promise')
+assert.ok(component.includes('Record provider confirmation'), 'the workspace must collect provider confirmation separately from appointment attendance')
+assert.ok(component.includes('Manage this appointment'), 'caregivers must be able to select an appointment other than the next upcoming visit')
+assert.ok(component.includes('refreshSavedWorkspace(created.id)'), 'a newly created manual appointment must become the selected preparation record')
 const saveNoteStart = component.indexOf('const saveNote = async () =>');
 const saveNoteEnd = component.indexOf('const selectedAppointmentEvidenceIds', saveNoteStart);
 const saveNoteSource = component.slice(saveNoteStart, saveNoteEnd);
@@ -128,7 +144,7 @@ assert.ok(component.includes('generated.workspace?.appointment_id === selectedAp
 assert.ok(!component.includes('QwenAssistPanel'), 'appointment continuity must not depend on a separate chatbot panel');
 assert.ok(!component.includes('MediaRecorder') && !component.includes('getUserMedia'), 'voice capture remains deferred');
 assert.ok(component.includes("brief.next_appointment.scheduled_at ? 'Next appointment recorded' : 'Appointment · date not recorded'"), 'unknown dates must not be labelled as scheduled visits');
-assert.ok(component.includes('It does not book appointments or confirm them with a provider.'), 'recorded appointments must not be represented as external bookings');
+assert.ok(component.includes('A Confirmed booking status means a caregiver recorded that the provider confirmed the appointment.'), 'recorded appointments must not be represented as independently verified external bookings');
 
 console.log('PASS: automatic appointment continuity, explicit lifecycle states, optional text/document capture, provenance review and retry handling')
 
@@ -215,14 +231,23 @@ assert.ok(appointmentRequestPanel.includes("postJSON('/appointment-proposals/gen
 assert.ok(appointmentRequestPanel.includes('provider_resolution.candidates'), 'provider selection must use only candidates returned from the care recipient scoped server context')
 assert.ok(appointmentRequestPanel.includes('booking_channel') && appointmentRequestPanel.includes('availability'), 'the UI must preserve unknown booking channel and availability rather than claiming external confirmation')
 assert.ok(appointmentRequestPanel.includes("parsed.protocol === 'https:' || parsed.protocol === 'http:'"), 'external booking links must reject non-web protocols')
-assert.ok(appointmentRequestPanel.includes("if (!confirmedByProvider)"), 'an appointment cannot be persisted until the caregiver reports provider confirmation')
+assert.ok(appointmentRequestPanel.includes("if (!confirmedByProvider)"), 'an appointment cannot be marked confirmed until the caregiver reports provider confirmation')
 assert.ok(appointmentRequestPanel.includes("postJSON('/appointments'"), 'provider-confirmed appointments must use the existing governed appointment persistence route')
-assert.ok(appointmentRequestPanel.includes("status: appointmentDate ? 'scheduled' : 'date_unknown'"), 'a confirmed appointment without a known date must preserve date uncertainty')
+assert.ok(appointmentRequestPanel.includes("status: 'date_unknown'"), 'saving an appointment plan must not invent a booked date')
+assert.ok(appointmentRequestPanel.includes('Save appointment plan · Not Booked'), 'caregivers must be able to save a proposal before provider confirmation')
+assert.ok(appointmentRequestPanel.includes("status: 'booking_requested'"), 'caregivers must be able to record that they requested an appointment')
+assert.ok(appointmentRequestPanel.includes('Record that you requested the appointment'), 'booking-request status must be an explicit caregiver action')
+assert.ok(appointmentRequestPanel.includes("patchJSON('/appointments/' + encodeURIComponent(appointment.id) + '/booking-status'"), 'provider confirmation must be recorded through the separate booking lifecycle endpoint')
+assert.ok(appointmentRequestPanel.includes('idempotency_key: createIdempotencyKey'), 'appointment creation retries must reuse the same idempotency key')
+assert.ok(appointmentRequestPanel.includes('booking_instructions: bookingInstructions.trim()'), 'caregiver-supplied booking instructions must persist with the appointment')
+assert.ok(appointmentRequestPanel.includes('confirmation_method: confirmationMethod'), 'the provider confirmation channel must be recorded')
+assert.ok(appointmentRequestPanel.includes('confirmation_note: confirmationNote.trim()'), 'the caregiver must record what the provider confirmed')
+assert.ok(appointmentRequestPanel.includes("status: 'scheduled'"), 'a provider-confirmed appointment must have an explicit known date')
 assert.ok(appointmentRequestPanel.includes("body.scheduled_at_local = appointmentDate + 'T' + appointmentTime + ':00'"), 'exact appointment times must be sent as local wall times for server-side DST validation')
 assert.ok(appointmentRequestPanel.includes('scheduled_at_timezone = appointmentTimezone.trim()'), 'exact appointment times must carry an explicit IANA time zone')
 assert.ok(appointmentRequestPanel.includes('appointmentTime && !appointmentTimezone.trim()'), 'an exact appointment time cannot be saved without its time zone')
-assert.ok(appointmentRequestPanel.includes('SolenOS did not book the appointment'), 'the caregiver UI must not imply that opening a provider contact completed a booking')
-assert.ok(appointmentRequestPanel.includes('SolenOS has not verified it'), 'manual contact must not be presented as a verified provider integration')
+assert.ok(appointmentRequestPanel.includes('SolenOS did not contact or verify the provider'), 'the caregiver UI must not imply that SolenOS completed or independently verified a booking')
+assert.ok(appointmentRequestPanel.includes('SolenOS has not verified them'), 'caregiver-supplied contact details and instructions must not be presented as verified provider integrations')
 assert.ok(appointmentRequestPanel.includes('Suggested appointments') && appointmentRequestPanel.includes('Needs your review'), 'generated appointments must be visually separated as suggestions awaiting caregiver review')
 assert.ok(appointmentRequestPanel.includes('Review appointment') && appointmentRequestPanel.includes('Not now'), 'the suggestion card must offer a clear review action and a low-pressure dismissal')
 assert.ok(appointmentRequestPanel.includes('Appointment date') && appointmentRequestPanel.includes('Not booked'), 'an unbooked suggestion must explicitly state that no date is booked')
