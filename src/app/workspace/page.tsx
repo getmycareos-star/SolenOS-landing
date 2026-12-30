@@ -52,7 +52,7 @@ function WorkspaceHomeInner() {
         todayQuickActions={
           <>
             <details className={styles.secondaryTools}>
-              <summary>More ways to find information</summary>
+              <summary>More care tools and support</summary>
               <nav className={styles.quickActions} aria-label="More care information tools">
               <Link className={styles.quickAction} href="/workspace/documents">
                 <span className={styles.quickActionTitle}>Find a document</span>
