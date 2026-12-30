@@ -93,6 +93,12 @@ assert.deepEqual(rankedFollowUps.map((item) => item.id), ["overdue", "earlier", 
 assert.match(recentActivity, /caregiverStatusLabel\(item\.status\)/, "Today must show the persisted follow-up state");
 assert.match(recentActivity, /item\.owner_label/, "Today must show the recorded responsible person when one exists");
 assert.match(recentActivity, /item\.overdue === true/, "Today must identify server-classified overdue commitments without inferring urgency");
+assert.match(recentActivity, /item\.priority_reasons\?\.filter\(Boolean\)/, "Today must explain persisted priority using its recorded reasons");
+assert.match(recentActivity, /item\.description \?/, "Today must preserve the saved follow-up context instead of reducing it to a title");
+assert.match(recentActivity, /outstandingFollowUpCount > 100/, "Today must disclose when the server-ranked preview is bounded and the full list contains more items");
+assert.match(recentActivity, /Responsible: \{caregiverSourceText\(item\.owner_label\)/, "Today must identify the saved owner without guessing a name");
+assert.doesNotMatch(recentActivity, /: \{item\.assigned_caregiver_id/, "owner fallback rendering must not emit an object as JSX");
+
 assert.match(recentActivity, /item\.dependency_blocked === true/, "Today must explain when a follow-up is waiting on a prerequisite");
 assert.match(recentActivity, /item\.deadline_at/, "Today must show an explicitly recorded due date");
 
