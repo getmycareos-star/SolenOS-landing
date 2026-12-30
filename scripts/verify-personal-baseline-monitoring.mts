@@ -53,7 +53,9 @@ const asOf = new Date("2026-06-01T00:00:00.000Z");
     "2026-05-30T08:00:00.000Z",
   );
   const domains = domainsForEvent(row);
-  assert(domains.includes("physical_condition"));
+  assert(domains.includes("physical_condition"), "sleeping must match the physical-condition domain");
+  const pluralSleep = event("plural-sleep", "She sleeps poorly most nights.", "2026-05-21T08:00:00.000Z", "2026-05-21T08:01:00.000Z");
+  assert(domainsForEvent(pluralSleep).includes("physical_condition"), "sleeps must match the physical-condition domain");
   assert(domains.includes("cognitive_memory"));
   assert(domains.includes("mobility"));
   assert(domains.includes("daily_function_independence"));
