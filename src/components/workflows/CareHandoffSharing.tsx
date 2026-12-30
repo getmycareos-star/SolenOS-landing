@@ -205,7 +205,7 @@ type DraftRevision = {
 type Snapshot = {
   person_name?: string | null;
   caregiver_reviewed?: boolean;
-  plain_language_summary?:
+  plain_language_summary?: {
     overview?: string;
     overview_source_refs?: string[];
     key_points?: Array<{ text: string; source_refs: string[] }>;
