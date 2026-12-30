@@ -46,10 +46,11 @@ function WorkspaceHomeInner() {
       </header>
       <TaskAdaptiveNavigation variant="launch" />
       <FirstUseOrientation />
+      <TodayAttentionQueue />
       <LCRCurrentUnderstanding
         showNextStep
         viewMode="today"
-        todayActivity={<><TodayAttentionQueue /><TodayRecentActivity /></>}
+        todayActivity={<TodayRecentActivity />}
         todayQuickActions={
           <>
             <details className={styles.secondaryTools}>
