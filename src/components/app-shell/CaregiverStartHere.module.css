@@ -62,7 +62,7 @@
 }
 .primaryCopy, .taskCopy { display: grid; min-width: 0; gap: .22rem; }
 .primaryCopy strong { font-size: 1rem; line-height: 1.35; }
-.primaryCopy span { color: rgba(255,255,255,.86); font-size: .83rem; line-height: 1.45; }
+.primaryCopy span { color: rgba(255,255,255,.86); font-size: .875rem; line-height: 1.5; }
 .primaryArrow { flex: 0 0 auto; margin-left: auto; }
 .otherHeading { margin: 1.15rem 0 .65rem; }
 .otherHeading h3 {
@@ -100,8 +100,8 @@
   background: var(--sn-surface-soft, #f1f5ef);
   color: var(--sn-forest, #31513a);
 }
-.taskCopy strong { font-size: .84rem; font-weight: 700; line-height: 1.35; }
-.taskCopy > span { color: var(--sn-muted, #59665d); font-size: .76rem; line-height: 1.45; }
+.taskCopy strong { font-size: .9rem; font-weight: 700; line-height: 1.4; }
+.taskCopy > span { color: var(--sn-muted, #59665d); font-size: .875rem; line-height: 1.5; }
 .taskArrow { flex: 0 0 auto; margin: .15rem 0 0 auto; color: var(--sn-muted, #59665d); }
 .assistant {
   display: flex;
@@ -110,7 +110,7 @@
   gap: .3rem;
   margin: .85rem 0 0;
   color: var(--sn-muted, #59665d);
-  font-size: .8rem;
+  font-size: .85rem;
   line-height: 1.5;
 }
 .assistant a {
