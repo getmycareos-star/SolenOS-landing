@@ -995,7 +995,7 @@ export default function AppointmentWorkspace() {
           : updated
       })
       try {
-        await refreshSavedWorkspace()
+        await refreshSavedWorkspace(appointmentId || undefined)
       } catch {
         setError('Your review was saved, but appointment details could not refresh. Open the appointment again and try refreshing.')
       }
