@@ -712,8 +712,12 @@ export default function AppointmentWorkspace() {
         if (briefResult.status === 'fulfilled') {
           setBrief(briefResult.value)
           const nextAppointment = selectNextAppointment(briefResult.value)
-          selectedAppointmentId = nextAppointment?.source_id || null
-          selectedAppointmentStatus = nextAppointment?.status?.toLowerCase() || null
+          const preferredAppointment = appointmentId
+            ? briefResult.value.appointments.find(item => item.source_id === appointmentId) || (briefResult.value.next_appointment?.source_id === appointmentId ? briefResult.value.next_appointment : null)
+            : null
+          const selectedAppointment = preferredAppointment || nextAppointment
+          selectedAppointmentId = selectedAppointment?.source_id || null
+          selectedAppointmentStatus = selectedAppointment?.status?.toLowerCase() || null
           setAppointmentId(selectedAppointmentId || '')
           setBookingConfirmationNote('')
           setBookingConfirmedDate('')
@@ -819,7 +823,7 @@ export default function AppointmentWorkspace() {
       }
     })()
     return () => { cancelled = true }
-  }, [open, reloadToken])
+  }, [open, appointmentId, reloadToken])
 
   useEffect(() => {
     if (!open || !appointmentId) {
