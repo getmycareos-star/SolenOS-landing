@@ -137,6 +137,60 @@ export default function AppointmentRequestPanel() {
     setError('Enter a complete website address, phone number or email address.')
   }
 
+  const saveAppointmentPlan = async () => {
+    setBusy(true)
+    setError('')
+    setMessage('')
+    try {
+      const session = await ensureAnonymousSession()
+      const body: Record<string, string> = {
+        person_id: session.person.id,
+        created_by_caregiver_id: session.caregiver.id,
+        title: generated?.proposal.title || 'Care appointment',
+        provider: providerName.trim(),
+        healthcare_org: facilityName.trim(),
+        location: providerLocation.trim(),
+        booking_contact: bookingDestination.trim(),
+        booking_instructions: bookingInstructions.trim(),
+        status: 'date_unknown',
+        time_precision: 'unknown',
+        time_provenance: 'not_recorded',
+        preparation_notes: generated?.proposal.purpose || requestText.trim(),
+        idempotency_key: createIdempotencyKey,
+      }
+      if (providerLocation.trim()) body.location_provenance = 'caregiver_selected_or_confirmed_provider'
+      const appointment = await postJSON('/appointments', body) as SavedAppointment
+      setSaved(appointment)
+      window.dispatchEvent(new Event('careRecordUpdated'))
+      setMessage('Appointment plan saved as Not Booked. Contact the provider yourself; SolenOS has not requested or booked it.')
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'We could not save this appointment plan. Try again with the same request.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const markBookingRequested = async () => {
+    if (!saved) return
+    setBusy(true)
+    setError('')
+    setMessage('')
+    try {
+      const result = await patchJSON('/appointments/' + encodeURIComponent(saved.id) + '/booking-status', {
+        expected_revision: saved.revision,
+        status: 'booking_requested',
+        change_reason: 'Caregiver recorded that they contacted the provider and requested an appointment.',
+      }) as { revision?: number; booking_status?: string }
+      setSaved({ ...saved, revision: result.revision ?? saved.revision, booking_status: result.booking_status || 'booking_requested' })
+      setMessage('Booking Requested recorded from your report. The provider has not yet confirmed the appointment.')
+      window.dispatchEvent(new Event('careRecordUpdated'))
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'The booking request could not be recorded. The existing appointment has not been changed.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const saveConfirmedAppointment = async () => {
     if (!confirmedByProvider) {
       setError('Only record this as an appointment after the provider has confirmed the booking.')
@@ -195,13 +249,20 @@ export default function AppointmentRequestPanel() {
         setSaved(appointment)
       }
 
-      const confirmation = await patchJSON('/appointments/' + encodeURIComponent(appointment.id) + '/booking-status', {
+      const confirmationPayload: Record<string, string | number> = {
         expected_revision: appointment.revision,
         status: 'confirmed',
         confirmation_method: confirmationMethod,
         confirmation_note: confirmationNote.trim(),
         change_reason: 'Caregiver recorded the provider confirmation.',
-      }) as { revision?: number; booking_status?: string }
+      }
+      if (appointmentTime) {
+        confirmationPayload.scheduled_at_local = appointmentDate + 'T' + appointmentTime + ':00'
+        confirmationPayload.scheduled_at_timezone = appointmentTimezone.trim()
+      } else {
+        confirmationPayload.scheduled_date = appointmentDate
+      }
+      const confirmation = await patchJSON('/appointments/' + encodeURIComponent(appointment.id) + '/booking-status', confirmationPayload) as { revision?: number; booking_status?: string }
       setSaved({ ...appointment, revision: confirmation.revision ?? appointment.revision, booking_status: confirmation.booking_status || 'confirmed' })
       setReviewing(false)
       setMessage('Saved as Confirmed based on your report that the provider confirmed the booking. SolenOS did not contact or verify the provider.')
@@ -320,6 +381,13 @@ export default function AppointmentRequestPanel() {
             <textarea id="appointment-booking-instructions" value={bookingInstructions} onChange={event => setBookingInstructions(event.target.value)} placeholder="For example: ask for the neurology referral desk; have the referral letter ready." rows={3} />
             <p className={styles.contactBoundary}>Contact details and instructions are caregiver-supplied. SolenOS has not verified them.</p>
             <button type="button" className={styles.primaryAction} onClick={openBookingDestination} disabled={busy}>Open provider contact</button>
+            {!saved && <button type="button" className={styles.primaryAction} onClick={() => void saveAppointmentPlan()} disabled={busy}>
+              {busy ? 'Saving…' : 'Save appointment plan · Not Booked'}
+            </button>}
+            {saved && saved.booking_status === 'not_booked' && <button type="button" className={styles.primaryAction} onClick={() => void markBookingRequested()} disabled={busy}>
+              {busy ? 'Saving…' : 'Record that you requested the appointment'}
+            </button>}
+            {saved && saved.booking_status === 'booking_requested' && <p className={styles.contactBoundary}>Booking Requested · waiting for provider confirmation.</p>}
             <div className={styles.bookingPrompt}>
               <strong>What to ask when booking</strong>
               <p>Ask whether the provider can arrange this appointment, what dates are available, whether a referral or records are needed, and how the visit will take place.</p>
