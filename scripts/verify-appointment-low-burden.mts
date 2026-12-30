@@ -113,6 +113,11 @@ assert.ok(component.includes('Add to this appointment'), 'existing care document
 assert.ok(component.includes("brief?.source_coverage?.documents === 'restricted'"), 'document attachment must respect caregiver document permissions')
 assert.ok(component.includes('Documents for this appointment'), 'documents linked to the selected visit must be distinguished from other care documents')
 assert.ok(component.includes("updateAppointmentLifecycle('cancelled')") && component.includes("updateAppointmentLifecycle('rescheduled')"), 'caregiver-recorded cancellation and rescheduling must be supported')
+assert.ok(component.includes("patchJSON('/appointments/' + encodeURIComponent(appointmentId) + '/booking-status'"), 'booking status must be editable from the persistent appointment workspace')
+assert.ok(component.includes("updateAppointmentBookingStatus('booking_requested')"), 'caregivers must be able to record a booking request after leaving the proposal flow')
+assert.ok(component.includes("updateAppointmentBookingStatus('confirmed')"), 'provider confirmation must be an explicit caregiver action in the persistent workspace')
+assert.ok(component.includes('Current booking status:'), 'the appointment workspace must show the actual booking state')
+assert.ok(component.includes('Record provider confirmation'), 'the workspace must collect provider confirmation separately from appointment attendance')
 const saveNoteStart = component.indexOf('const saveNote = async () =>');
 const saveNoteEnd = component.indexOf('const selectedAppointmentEvidenceIds', saveNoteStart);
 const saveNoteSource = component.slice(saveNoteStart, saveNoteEnd);
