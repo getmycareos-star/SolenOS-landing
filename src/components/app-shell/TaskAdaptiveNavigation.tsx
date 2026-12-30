@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { CalendarDays, FileSearch, MessageSquarePlus, UsersRound, type LucideIcon } from "lucide-react";
 import styles from "./TaskAdaptiveNavigation.module.css";
 
-export type CareTask = "quick-update" | "evidence" | "appointment" | "handoff";
+export type CareTask = "quick-update" | "evidence" | "history" | "appointment" | "handoff";
 
 const TASKS: Array<{
   id: CareTask;
@@ -22,7 +22,7 @@ const TASKS: Array<{
     icon: MessageSquarePlus,
   },
   {
-    id: "evidence",
+    id: "history",
     href: "/workspace/timeline",
     title: "Find something from the past",
     description: "Look for an earlier update, document or decision.",
