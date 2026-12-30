@@ -41,8 +41,10 @@ export function sortTodayFollowUps<T extends TodayFollowUp>(items: T[]): T[] {
   return [...items].sort((left, right) => {
     const overdueOrder = Number(right.overdue === true) - Number(left.overdue === true);
     if (overdueOrder) return overdueOrder;
-    const dueOrder = timestamp(left.deadline_at || left.review_at) - timestamp(right.deadline_at || right.review_at);
-    if (dueOrder) return dueOrder;
+    const deadlineOrder = timestamp(left.deadline_at) - timestamp(right.deadline_at);
+    if (deadlineOrder) return deadlineOrder;
+    const reviewOrder = timestamp(left.review_at) - timestamp(right.review_at);
+    if (reviewOrder) return reviewOrder;
     const priorityRank = (value: string | null | undefined) => {
       switch (String(value ?? "").trim().toLowerCase()) {
         case "critical": return 0;
