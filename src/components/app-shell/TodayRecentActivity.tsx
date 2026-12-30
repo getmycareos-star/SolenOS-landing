@@ -256,6 +256,12 @@ export function TodayRecentActivity() {
       <div className={styles.followUpBlock} aria-labelledby="today-open-followups-title">
         <h3 id="today-open-followups-title">Follow-ups to review</h3>
         <p>Open care matters and completed steps that need another check.</p>
+        {outstandingFollowUpCount !== null && outstandingFollowUpCount > 0 && (
+          <p className={styles.activityFootnote}>
+            Showing the highest-priority saved items first. {outstandingFollowUpCount} outstanding {outstandingFollowUpCount === 1 ? "follow-up" : "follow-ups"} in the record.
+            {outstandingFollowUpCount > 100 ? " Open the full list to review the remaining items." : ""}
+          </p>
+        )}
         {outstandingFollowUps === null && !followUpsFailed && (
           <p className={styles.activityMessage} role="status">Checking saved follow-ups…</p>
         )}
