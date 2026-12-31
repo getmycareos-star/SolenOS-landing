@@ -160,6 +160,8 @@ assert.match(careInformationPage, /<CareResponsibilitiesPanel \/>/,
 assert.match(crossProductViews, /CareResponsibilitiesPanel/,
   "Daily Care, Appointments, Documents, Handoffs and Companion must consume the same responsibility board");
 
+assert.ok(dailyAttentionQueue.includes("setWorkloadSummary(response.workload_summary || null);"), "initial queue refresh must hydrate the workload projection instead of leaving the summary blank until an action occurs");
+assert.ok(dailyAttentionQueue.includes("The priority projection currently covers") && !dailyAttentionQueue.includes("Partial projection: showing"), "partial projection counts must not be described as the number of rows currently visible on the page");
 assert.ok(dailyAttentionQueue.includes("Preserve the last successfully loaded page during an ordinary refresh"), "a failed refresh must preserve the last successfully loaded attention items");
 assert.ok(dailyAttentionQueue.includes("A failed refresh must never turn previously visible work into an empty queue"), "refresh failure must not silently erase outstanding work");
 assert.ok(dailyAttentionQueue.includes("const refreshPerson = () => {") && dailyAttentionQueue.includes("window.addEventListener(\"personIdChanged\", refreshPerson)"), "changing care recipient must trigger a scope-safe refresh");
