@@ -643,6 +643,7 @@ export function TodayAttentionQueue() {
               {(item.source === "daily_care_review" || item.source === "document_review") && (item.pending_candidate_count || 0) > 0 && <p className={styles.why}>{item.pending_candidate_count} extracted observation(s) await caregiver review. AI extraction is not accepted care-record information until reviewed.</p>}
               {item.source === "appointment" && (item.provider || item.healthcare_org || item.location) && <p className={styles.why}>{[item.provider, item.healthcare_org, item.location].filter(Boolean).join(" · ")}</p>}
               {item.source === "appointment" && item.booking_status && <p className={styles.meta}>{bookingStatusLabel(item.booking_status)}</p>}
+              {item.source === "appointment" && item.can_update_booking === false && <p className={styles.meta}>Your current access allows review but not booking-status changes. Open the appointment workflow or ask a care-record administrator to review your permissions.</p>}
               {item.source === "appointment" && item.booking_status_reason && <p className={styles.why}>{item.booking_status_reason}</p>}
               {item.missing_information.length > 0 && <p className={styles.missing}>Missing: {item.missing_information.join(", ")}</p>}
               {item.assignment_blocked && <p className={styles.missing}>The assigned caregiver’s current access or permissions do not support this responsibility. Review access or request a transfer before relying on the assignment.</p>}
