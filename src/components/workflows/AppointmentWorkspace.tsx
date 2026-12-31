@@ -1048,6 +1048,35 @@ export default function AppointmentWorkspace() {
 
   const retryDocumentLink = async () => linkDocumentToAppointment()
 
+  const markAppointmentNotBooked = async () => {
+    if (!appointmentId || appointmentRevision === null) {
+      setError('The appointment version could not be verified. Refresh before updating booking status.')
+      return
+    }
+    setProposalBusy(true)
+    setError('')
+    setMessage('')
+    try {
+      const updated = await patchJSON(
+        '/appointment-workspaces/appointments/' + encodeURIComponent(appointmentId) + '/booking-status',
+        {
+          status: 'not_booked',
+          expected_revision: appointmentRevision,
+          reason: 'Caregiver clarified that this appointment is not booked with the provider.',
+          idempotency_key: 'booking-not-booked-' + newAppointmentSaveKey(),
+        },
+      ) as { revision?: number }
+      if (typeof updated.revision === 'number') setAppointmentRevision(updated.revision)
+      setMessage('Not booked is saved. The appointment remains in your Care Record, but no provider booking is being claimed.')
+      window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "appointment" } }))
+      setReloadToken(value => value + 1)
+    } catch {
+      setError('The not-booked status could not be saved. The existing appointment information has not been changed.')
+    } finally {
+      setProposalBusy(false)
+    }
+  }
+
   const markAppointmentBookingRequested = async () => {
     if (!appointmentId || appointmentRevision === null) {
       setError('The appointment version could not be verified. Refresh before updating booking status.')
@@ -1370,6 +1399,7 @@ export default function AppointmentWorkspace() {
                       <details className="guided-optional-capture"><summary>Change appointment details (optional)</summary>
                         <p className="guided-footnote">Only change this if you know the clinic or family changed the visit. This updates your Care Record; it does not contact the clinic.</p>
                         {brief.next_appointment.booking_status !== 'confirmed' && brief.next_appointment.booking_status !== 'cancelled' && brief.next_appointment.booking_status !== 'booking_requested' && <button type="button" className="guided-secondary" disabled={proposalBusy} onClick={() => void markAppointmentBookingRequested()}>Mark booking requested</button>}
+                      {brief.next_appointment.booking_status !== 'not_booked' && brief.next_appointment.booking_status !== 'confirmed' && brief.next_appointment.booking_status !== 'cancelled' && <button type="button" className="guided-secondary" disabled={proposalBusy} onClick={() => void markAppointmentNotBooked()}>Mark not booked</button>}
                       {brief.next_appointment.booking_status !== 'confirmed' && brief.next_appointment.booking_status !== 'cancelled' && <details className="guided-optional-capture"><summary>Record provider booking confirmation</summary><p className="guided-footnote">Use this only after the clinic or provider has actually confirmed the booking. Accepting a suggestion or requesting a booking is not confirmation.</p><label className="guided-capture-label">How did the provider confirm?
                           <select value={bookingConfirmationMethod} onChange={event => setBookingConfirmationMethod(event.target.value as typeof bookingConfirmationMethod)}>
                             <option value="phone">Phone call</option>
