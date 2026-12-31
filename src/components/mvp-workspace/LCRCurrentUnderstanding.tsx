@@ -750,6 +750,7 @@ type LCRFiveViewItem = {
   owner_label?: string | null;
   owner_role?: string | null;
   deadline_at?: string | null;
+  evidence_ids?: string[];
   follow_up_status?: string;
   follow_up_trust_state?: string;
   dependency_review_required?: boolean;
