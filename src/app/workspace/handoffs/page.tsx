@@ -3,8 +3,6 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { CareHandoffSharing } from "@/components/workflows/CareHandoffSharing";
-import { CaregiverHandoverInbox } from "@/components/mvp-workspace/CaregiverHandoverInbox";
-import CareResponsibilitiesPanel from "@/components/workflows/CareResponsibilitiesPanel";
 import { recordProductUsageEvent } from "@/api/client";
 import { FeatureIntroduction } from "@/components/ui/FeatureIntroduction";
 import { TaskAdaptiveNavigation } from "@/components/app-shell/TaskAdaptiveNavigation";
@@ -59,21 +57,17 @@ export default function HandoffsPage() {
   };
 
   return (
-    <section className="mobile-screen workspace-handoffs-page" aria-label="Care handoffs">
+    <section className="mobile-screen workspace-handoffs-page" aria-label="Family care summary">
       <FeatureIntroduction
-        title="Handoffs"
+        title="Family summary"
         titleId="care-handoffs-title"
-        purpose="Help another caregiver understand what has happened and what still needs attention."
+        purpose="Review and share the important care information another family caregiver needs."
         actionLabel="Prepare a care summary"
         actionHref="#prepare-handoff-heading"
         help={<p>Choose who the summary is for, review the reporting period and purpose, check the sources and missing information, then confirm exactly what will be shared. Preparing a draft does not share it.</p>}
       />
       <TaskAdaptiveNavigation activeTask="handoff" variant="switch" />
 
-      <details className="task-secondary-disclosure">
-        <summary>Care team and responsibilities</summary>
-        <CareResponsibilitiesPanel />
-      </details>
       <aside className="workspace-handoffs-boundary" role="note">
         <ShieldCheck size={20} aria-hidden="true" />
         <p>
@@ -88,10 +82,6 @@ export default function HandoffsPage() {
         </button>
       )}
 
-      <details className="task-secondary-disclosure">
-        <summary>Incoming care handoffs</summary>
-        <CaregiverHandoverInbox key={scopeEpoch} />
-      </details>
 
       <CareHandoffSharing
         key={scopeEpoch}
