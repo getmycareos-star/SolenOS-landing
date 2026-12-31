@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getJSON, patchJSON, postJSON } from "@/api/client";
 import styles from "./TodayAttentionQueue.module.css";
@@ -116,6 +116,7 @@ function sourceLabel(source: AttentionItem["source"]): string {
 
 export function TodayAttentionQueue() {
   const [items, setItems] = useState<AttentionItem[]>([]);
+  const requestSequence = useRef(0);
   const [count, setCount] = useState<number | null>(null);
   const [hasMore, setHasMore] = useState(false);
   const [sources, setSources] = useState<QueueResponse["sources"]>({});
@@ -147,6 +148,7 @@ export function TodayAttentionQueue() {
   const [assignmentItemId, setAssignmentItemId] = useState<string | null>(null);
 
   const loadPage = useCallback(async (offset: number, append: boolean) => {
+    const requestId = ++requestSequence.current;
     if (append) setLoadingMore(true);
     else setLoading(true);
     setError("");
@@ -154,6 +156,7 @@ export function TodayAttentionQueue() {
       const response = await getJSON(
         `/open-loops/attention-queue?limit=${PAGE_SIZE}&offset=${offset}`,
       ) as QueueResponse;
+      if (requestId !== requestSequence.current) return;
       if (
         !response ||
         !Array.isArray(response.items) ||
@@ -198,15 +201,20 @@ export function TodayAttentionQueue() {
       setDisplayTimezone(response.display_timezone);
       setTimezoneConfigured(response.timezone_configured);
     } catch {
-      setError("We couldn’t load the complete attention list. Your previous results, if any, are retained. Try again.");
+      if (requestId === requestSequence.current) {
+        setError("We couldn’t load the complete attention list. Your previous results, if any, are retained. Try again.");
+      }
     } finally {
-      setLoading(false);
-      setLoadingMore(false);
+      if (requestId === requestSequence.current) {
+        setLoading(false);
+        setLoadingMore(false);
+      }
     }
   }, [items]);
 
   useEffect(() => {
     let active = true;
+    const requestId = ++requestSequence.current;
     setItems([]);
     setCount(null);
     setHasMore(false);
@@ -220,7 +228,7 @@ export function TodayAttentionQueue() {
         const response = await getJSON(
           `/open-loops/attention-queue?limit=${PAGE_SIZE}&offset=0`,
         ) as QueueResponse;
-        if (!active) return;
+        if (!active || requestId !== requestSequence.current) return;
         if (
           !response || !Array.isArray(response.items) ||
           !Number.isInteger(response.count) || response.count < 0 ||
@@ -247,9 +255,11 @@ export function TodayAttentionQueue() {
         setDisplayTimezone(response.display_timezone);
         setTimezoneConfigured(response.timezone_configured);
       } catch {
-        if (active) setError("We couldn’t load the complete attention list. No empty state is being assumed. Try again.");
+        if (active && requestId === requestSequence.current) {
+          setError("We couldn’t load the complete attention list. No empty state is being assumed. Try again.");
+        }
       } finally {
-        if (active) setLoading(false);
+        if (active && requestId === requestSequence.current) setLoading(false);
       }
     };
     void run();
