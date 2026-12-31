@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import AppointmentWorkspace from "@/components/workflows/AppointmentWorkspace";
+import AppointmentRequestPanel from "@/components/workflows/AppointmentRequestPanel";
 import { recordProductUsageEvent } from "@/api/client";
 import { FeatureIntroduction } from "@/components/ui/FeatureIntroduction";
 import { TaskAdaptiveNavigation } from "@/components/app-shell/TaskAdaptiveNavigation";
@@ -26,6 +27,7 @@ export default function AppointmentsPage() {
         help={<p>Before: gather questions and relevant information. During: record what happened and who provided the information. After: save instructions and follow-up questions. Preparation may be incomplete if some saved information cannot be retrieved.</p>}
       />
       <TaskAdaptiveNavigation activeTask="appointment" variant="switch" />
+      <AppointmentRequestPanel />
       <div id="appointment-workspace" tabIndex={-1}><AppointmentWorkspace key={scopeEpoch} /></div>
     </section>
   );
