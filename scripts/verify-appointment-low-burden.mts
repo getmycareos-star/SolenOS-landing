@@ -6,7 +6,7 @@ const appointmentsPage = readFileSync('src/app/workspace/appointments/page.tsx',
 const companion = readFileSync('src/components/workflows/AICompanion.tsx', 'utf8')
 const upcomingAppointmentSummary = readFileSync('src/components/app-shell/UpcomingAppointmentSummary.tsx', 'utf8')
 
-// Preparation is generated from the existing care record; no appointment form is required.
+// Preparation uses the saved care record; appointment creation is a separate, simple caregiver-entered form.
 assert.ok(component.includes('Your visit summary'))
 assert.ok(component.includes("getJSON('/appointment-workspaces/preparation-brief?window_days=90')"))
 
