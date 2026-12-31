@@ -24,6 +24,7 @@ type AttentionItem = {
   can_withdraw?: boolean;
   can_accept?: boolean;
   can_decline?: boolean;
+  can_complete_transfer?: boolean;
   can_correct?: boolean;
   can_reject?: boolean;
   can_withdraw?: boolean;
@@ -151,6 +152,8 @@ export function TodayAttentionQueue() {
   const [delegateReason, setDelegateReason] = useState("");
   const [loadingMembers, setLoadingMembers] = useState(false);
   const [assignmentItemId, setAssignmentItemId] = useState<string | null>(null);
+  const [transferCompletionItemId, setTransferCompletionItemId] = useState<string | null>(null);
+  const [transferCompletionEvidence, setTransferCompletionEvidence] = useState("");
 
   const loadPage = useCallback(async (offset: number, append: boolean) => {
     const requestId = ++requestSequence.current;
@@ -401,6 +404,19 @@ export function TodayAttentionQueue() {
     } catch (error) { setActionError(error instanceof Error ? error.message : "The delegation request could not be saved."); }
     finally { setActionId(null); }
   }, [selectedRecipientId, delegateReason, loadPage]);
+  const saveTransferCompletion = useCallback(async (item: AttentionItem) => {
+    if (!transferCompletionEvidence.trim()) { setActionError("Describe what handover steps you completed before saving."); return; }
+    const key = item.source + ":" + item.id;
+    setActionId(key); setActionError(""); setActionMessage("");
+    try {
+      await postJSON("/caregiver-access/responsibility-transfers/" + item.id + "/complete", { completion_evidence: transferCompletionEvidence.trim() });
+      setTransferCompletionItemId(null); setTransferCompletionEvidence("");
+      setActionMessage("Handover completion was recorded. The underlying care responsibility remains open until its own workflow is completed.");
+      await loadPage(0, false);
+    } catch (error) { setActionError(error instanceof Error ? error.message : "Handover completion could not be recorded."); }
+    finally { setActionId(null); }
+  }, [transferCompletionEvidence, loadPage]);
+
   const beginReminderAssignment = useCallback(async (item: AttentionItem) => {
     setAssignmentItemId(item.id); setDelegateMembers([]); setSelectedRecipientId(""); setActionError("");
     setLoadingMembers(true);
@@ -535,10 +551,17 @@ export function TodayAttentionQueue() {
                 {item.source === "care_handoff" && item.transfer_direction !== "outgoing" && item.workflow_status === "pending" && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "accept")}>Accept handoff</button>}
                 {item.source === "care_handoff" && item.transfer_direction !== "outgoing" && item.workflow_status === "accepted" && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "acknowledge")}>Acknowledge receipt</button>}
                 {item.source === "responsibility_transfer" && item.transfer_direction === "incoming" && <>
+                  {item.can_complete_transfer && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setTransferCompletionItemId(item.id); setTransferCompletionEvidence(""); }}>Record handover completion</button>}
                   {item.can_accept && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "accept")}>Accept responsibility</button>}
                   {item.can_decline && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "decline")}>Decline</button>}
-                  {!item.can_accept && !item.can_decline && <p className={styles.meta}>This transfer is read-only or needs source review before a decision can be made.</p>}
+                  {!item.can_accept && !item.can_decline && !item.can_complete_transfer && <p className={styles.meta}>This transfer is read-only or needs source review before a decision can be made.</p>}
                 </>}
+                {transferCompletionItemId === item.id && item.source === "responsibility_transfer" && <div className={styles.editor}>
+                  <label>What handover steps have you completed? (required)<textarea value={transferCompletionEvidence} onChange={(event) => setTransferCompletionEvidence(event.target.value)} rows={3} maxLength={2000} /></label>
+                  <p className={styles.why}>This records completion of the handover only. It does not mark the underlying care task or linked follow-up complete.</p>
+                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void saveTransferCompletion(item)}>Save handover completion</button>
+                  <button type="button" onClick={() => setTransferCompletionItemId(null)}>Cancel</button>
+                </div>}
                 <Link className={styles.open} href={item.review_path}>Review source</Link>
                 {companionCorrectionItemId === item.id && item.source === "companion_proposal_review" && <div className={styles.editor}>
                   <label>Corrected care statement<textarea value={companionCorrectedText} onChange={(event) => setCompanionCorrectedText(event.target.value)} rows={3} maxLength={4000} /></label>
