@@ -13,7 +13,6 @@ import { ContextualHelp } from "@/components/ui/ContextualHelp";
 import { readTaskAdaptiveContext, updateTaskAdaptiveContext } from "@/lib/task-adaptive/context";
 
 type HandoffDraftPurpose = "family_transition" | "return_to_care" | "professional_appointment" | "hospital_discharge" | "period_summary";
-type HandoffWindowMode = "rolling" | "fixed";
 
 type DraftItem = {
   source_type: string;
@@ -528,8 +527,6 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
   const [showHistory, setShowHistory] = useState(false);
   const [preparePurpose, setPreparePurpose] = useState<HandoffDraftPurpose>("family_transition");
   const prepareAudience: "family" = "family";
-  const prepareWindowDays = "30";
-  const prepareWindowMode: HandoffWindowMode = "rolling";
   const [appointmentOptions, setAppointmentOptions] = useState<AppointmentOption[]>([]);
   const [prepareAppointmentId, setPrepareAppointmentId] = useState("");
   const [taskContextRestored, setTaskContextRestored] = useState(false);
@@ -811,10 +808,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
       setPrepareError("This appointment was affected by a care correction. Review the updated appointment before preparing a summary.");
       return;
     }
-    const reportingWindow: { window_days: number; window_mode: HandoffWindowMode } = {
-      window_days: 30,
-      window_mode: "rolling",
-    };
+    const reportingWindow = { window_days: 30, window_mode: "rolling" as const };
     const measuredTask = beginProductUsageTask("handoffs", "handoff_action", { action: "prepare_draft", purpose: preparePurpose, ...usageVersionProperties });
     setPreparing(true);
     setPrepareError("");
@@ -1074,10 +1068,10 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
       <section data-task-unsaved style={{ ...panel, marginTop: 0 }} aria-labelledby="prepare-handoff-heading">
         <h4 id="prepare-handoff-heading" tabIndex={-1} style={{ marginTop: 0 }}>Prepare a care summary to share</h4>
         <p style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.55, color: "#667267" }}>
-          SolenOS gathers the saved care information for the selected handoff. Review the draft before sharing. Missing or uncertain information stays clearly identified.
+          SolenOS gathers the saved care information for your family summary. Review the draft before sharing. Missing or uncertain information stays clearly identified.
         </p>
         <ContextualHelp label="What happens before anything is shared?">
-          <p>Preparing a draft does not send it. Check the selected audience and time period, review the included information and its sources, acknowledge anything missing, choose recipients and confirm sharing. SolenOS only reports a share after the sharing action is confirmed.</p>
+          <p>Preparing a draft does not send it. Review the included information and its sources, acknowledge anything missing, choose family recipients and confirm sharing. SolenOS only reports a share after the sharing action is confirmed.</p>
         </ContextualHelp>
         <form onSubmit={event => { event.preventDefault(); void prepareHandoffDraft(); }} style={{ display: "grid", gap: 10 }}>
           <label style={{ display: "grid", gap: 5, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>
