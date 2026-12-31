@@ -499,6 +499,16 @@ export default function AppointmentWorkspace() {
   const [message, setMessage] = useState('')
   const [reloadToken, setReloadToken] = useState(0)
 
+  useEffect(() => {
+    const refreshAppointments = () => setReloadToken(value => value + 1)
+    window.addEventListener('careRecordUpdated', refreshAppointments)
+    window.addEventListener('solenos:care-data-changed', refreshAppointments)
+    return () => {
+      window.removeEventListener('careRecordUpdated', refreshAppointments)
+      window.removeEventListener('solenos:care-data-changed', refreshAppointments)
+    }
+  }, [])
+
   const healthcareInteractionPayload = () => {
     if (!healthcareInteractionEnabled) return undefined
     const occurredAt = healthcareOccurredAt ? new Date(healthcareOccurredAt).toISOString() : undefined
