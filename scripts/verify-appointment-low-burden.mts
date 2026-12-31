@@ -203,6 +203,7 @@ assert.ok(upcomingAppointmentSummary.includes('Appointment details are temporari
 
 const appointmentRequestPanel = readFileSync('src/components/workflows/AppointmentRequestPanel.tsx', 'utf8')
 assert.ok(appointmentsPage.includes('AppointmentRequestPanel'), 'basic appointment entry must be reachable from the appointments route')
+assert.ok(component.includes("addEventListener('careRecordUpdated', refreshAppointments)"), 'appointment continuity must refresh after a new appointment is saved')
 assert.ok(appointmentRequestPanel.includes('postJSON("/appointments", payload)'), 'basic appointment entry must use the existing governed appointment endpoint')
 assert.ok(appointmentRequestPanel.includes('person_id: session.person.id'), 'appointment creation must use the authenticated care-recipient scope')
 assert.ok(appointmentRequestPanel.includes('created_by_caregiver_id: session.caregiver.id'), 'appointment creation must attribute the caregiver who entered it')
