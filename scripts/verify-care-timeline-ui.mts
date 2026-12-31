@@ -49,6 +49,10 @@ assert.match(source, /Load older care records/,
   "the full history can be paginated beyond the first 200 records");
 assert.match(source, /postJSON\("\/corrections"/,
   "care-history corrections use the existing persisted correction endpoint");
+assert.match(source, /source_value: \[/,
+  "Timeline retains the exact persisted source value separately from display-formatted text");
+assert.match(source, /original_text: event\.source_value \?\? event\.description \?\? ""/,
+  "correction requests send the original stored value rather than a transformed display string");
 assert.match(source, /idempotency_key: idempotencyKey/,
   "a correction retry reuses a stable idempotency key");
 assert.match(source, /processing_status === "completed"/,
