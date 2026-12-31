@@ -489,15 +489,7 @@ export function TodayAttentionQueue() {
     setActionId(key); setActionError(""); setActionMessage("");
     try {
       const idempotencyKey = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + "-queue-delegation";
-      let expectedVersion = item.version;
-      if (item.assignment_blocked && item.assigned_caregiver_id) {
-        await patchJSON("/open-loops/" + item.id, {
-          assigned_caregiver_id: null,
-          expected_version: expectedVersion,
-          idempotency_key: idempotencyKey + "-release",
-        });
-        expectedVersion += 1;
-      }
+      const expectedVersion = item.version;
       if (selectedRecipientId === getCaregiverId()) {
         await patchJSON("/open-loops/" + item.id, {
           assigned_caregiver_id: selectedRecipientId,
@@ -514,7 +506,7 @@ export function TodayAttentionQueue() {
         });
         setActionMessage(
           item.assignment_blocked
-            ? "The previous owner’s access was removed. The follow-up is now unassigned and the new assignment request is waiting for acceptance."
+            ? "A reassignment request was saved. The existing assignment remains recorded until the receiving caregiver explicitly accepts."
             : item.assigned_caregiver_id
               ? "Delegation request saved. The current owner remains responsible until the receiving caregiver accepts."
               : "Assignment request saved. This responsibility remains unassigned until the receiving caregiver accepts.",
