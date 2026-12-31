@@ -257,11 +257,13 @@ export function TodayAttentionQueue() {
     const refreshWhenVisible = () => { if (document.visibilityState === "visible") refresh(); };
     window.addEventListener("personIdChanged", refresh);
     window.addEventListener("focus", refresh);
+    window.addEventListener("solenos:care-data-changed", refresh);
     document.addEventListener("visibilitychange", refreshWhenVisible);
     return () => {
       active = false;
       window.removeEventListener("personIdChanged", refresh);
       window.removeEventListener("focus", refresh);
+      window.removeEventListener("solenos:care-data-changed", refresh);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
     };
   }, [retry]);
