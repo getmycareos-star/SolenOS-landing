@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { ensureAnonymousSession, postJSON } from "@/api/client";
 
 type SavedAppointment = { id: string; title: string };
@@ -15,7 +15,7 @@ export default function AppointmentRequestPanel() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  const saveAppointment = async (event: React.FormEvent<HTMLFormElement>) => {
+  const saveAppointment = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const cleanTitle = title.trim();
     if (!cleanTitle) {
