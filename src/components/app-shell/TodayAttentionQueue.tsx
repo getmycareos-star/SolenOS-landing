@@ -436,7 +436,7 @@ export function TodayAttentionQueue() {
     try {
       const idempotencyKey = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + "-reminder-assignment";
       await patchJSON("/reminders/" + item.id + "/assignment", { assigned_to_caregiver_id: selectedRecipientId, expected_version: item.version, idempotency_key: idempotencyKey });
-      setAssignmentItemId(null); setActionMessage("Reminder assignment saved. This reminder workflow records assignment, but does not track recipient acceptance.");
+      setAssignmentItemId(null); setActionMessage("Assignment request saved. The current owner remains responsible until the receiving caregiver explicitly accepts. The request is now visible in the shared attention queue.");
       await loadPage(0, false);
     } catch (error) { setActionError(error instanceof Error ? error.message : "The reminder could not be assigned."); }
     finally { setActionId(null); }
