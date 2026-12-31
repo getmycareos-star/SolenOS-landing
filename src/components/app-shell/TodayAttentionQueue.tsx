@@ -271,6 +271,7 @@ export function TodayAttentionQueue() {
         setCount(response.count);
         setHasMore(response.has_more);
         setSources(response.sources);
+        setWorkloadSummary(response.workload_summary || null);
         setDisplayTimezone(response.display_timezone);
         setTimezoneConfigured(response.timezone_configured);
       } catch {
@@ -529,7 +530,7 @@ export function TodayAttentionQueue() {
             <div className={styles.workloadCell}><strong>{workloadSummary.assignment.assignment_blocked}</strong><span>Assignment blocked</span></div>
             <div className={styles.workloadCell}><strong>{workloadSummary.assignment.named_owner_without_verified_membership}</strong><span>Named owner not linked to a verified member</span></div>
           </div>
-          {!workloadSummary.projection_complete && <p className={styles.workloadNote}>Partial projection: showing {workloadSummary.projected_item_count} of {workloadSummary.total_item_count} outstanding records. Load more to expand these counts.</p>}
+          {!workloadSummary.projection_complete && <p className={styles.workloadNote}>The priority projection currently covers {workloadSummary.projected_item_count} of {workloadSummary.total_item_count} outstanding records. Load more to expand the set considered for prioritisation.</p>}
           <p className={styles.workloadNote}>These are record counts, not estimates of time, caregiver capacity, burden, or clinical urgency.</p>
         </div>
       )}
