@@ -12,6 +12,8 @@ type AttentionItem = {
   description: string | null;
   why: string | null;
   workflow_status: string;
+  outcome_status?: string;
+  can_close?: boolean;
   attention_state: string;
   assigned_caregiver_id: string | null;
   can_delegate?: boolean;
@@ -135,6 +137,8 @@ export function TodayAttentionQueue() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
+  const [outcomeItemId, setOutcomeItemId] = useState<string | null>(null);
+  const [outcomeText, setOutcomeText] = useState("");
   const [delegateItemId, setDelegateItemId] = useState<string | null>(null);
   const [delegateMembers, setDelegateMembers] = useState<AssignableMember[]>([]);
   const [selectedRecipientId, setSelectedRecipientId] = useState("");
@@ -335,6 +339,19 @@ export function TodayAttentionQueue() {
     } catch (error) { setActionError(error instanceof Error ? error.message : "The correction could not be saved. The original record remains unchanged."); }
     finally { setActionId(null); }
   }, [editTitle, editDescription, loadPage]);
+  const saveOutcome = useCallback(async (item: AttentionItem) => {
+    if (!item.version || !outcomeText.trim()) { setActionError("Record what happened before saving the outcome."); return; }
+    setActionId(item.source + ":" + item.id); setActionError(""); setActionMessage("");
+    try {
+      const idempotencyKey = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + "-open-loop-outcome";
+      await postJSON("/open-loops/" + item.id + "/outcomes", { text: outcomeText.trim(), expected_version: item.version, idempotency_key: idempotencyKey });
+      setOutcomeItemId(null); setOutcomeText("");
+      setActionMessage("The caregiver-reported outcome was saved. The responsibility remains open until its supporting evidence is reviewed and verified.");
+      await loadPage(0, false);
+    } catch (error) { setActionError(error instanceof Error ? error.message : "The outcome could not be saved. The responsibility remains unchanged."); }
+    finally { setActionId(null); }
+  }, [outcomeText, loadPage]);
+
   const beginDelegation = useCallback(async (item: AttentionItem) => {
     setDelegateItemId(item.id); setDelegateMembers([]); setSelectedRecipientId(""); setDelegateReason(""); setActionError("");
     setLoadingMembers(true);
@@ -484,7 +501,7 @@ export function TodayAttentionQueue() {
                   {item.can_assign && <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void beginReminderAssignment(item)}>Assign</button>}
                 </>}
                 {item.source === "open_loop" && <>
-                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "complete")}>Complete</button>
+                  {item.can_close ? <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "complete")}>Close verified responsibility</button> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setOutcomeItemId(item.id); setOutcomeText(""); }}>Record outcome</button>}
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setEditingId(item.id); setEditTitle(item.title); setEditDescription(item.description || ""); }}>Correct details</button>
                   {item.can_assign && <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void beginDelegation(item)}>Assign</button>}{item.can_delegate && <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void beginDelegation(item)}>Delegate</button>}
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
@@ -523,6 +540,12 @@ export function TodayAttentionQueue() {
                   <label>{item.can_assign ? "Why are you assigning this?" : "Why are you delegating this?"} <textarea value={delegateReason} onChange={(event) => setDelegateReason(event.target.value)} rows={2} maxLength={2000} /></label>
                   <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void saveDelegation(item)}>{item.can_assign ? "Confirm assignment" : "Send delegation request"}</button>
                   <button type="button" onClick={() => setDelegateItemId(null)}>Cancel</button>
+                </div>}
+                {outcomeItemId === item.id && item.source === "open_loop" && <div className={styles.editor}>
+                  <label>What happened? (caregiver-reported outcome)<textarea value={outcomeText} onChange={(event) => setOutcomeText(event.target.value)} rows={3} maxLength={12000} /></label>
+                  <p className={styles.why}>This records the reported outcome. It does not verify the outcome or close the responsibility. Review supporting evidence in the original workflow before closure.</p>
+                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void saveOutcome(item)}>Save reported outcome</button>
+                  <button type="button" onClick={() => setOutcomeItemId(null)}>Cancel</button>
                 </div>}
                 {editingId === item.id && item.source === "open_loop" && <div className={styles.editor}>
                   <label>Corrected title<input value={editTitle} onChange={(event) => setEditTitle(event.target.value)} maxLength={240} /></label>
