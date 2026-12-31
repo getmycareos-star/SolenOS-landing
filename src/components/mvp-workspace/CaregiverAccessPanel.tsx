@@ -219,6 +219,16 @@ type InvitationResult = {
   invitation_token: string;
   delivery_status: "not_sent" | string;
 };
+type RevokedResponsibility = {
+  record_type: "caregiver_responsibility" | "open_loop";
+  record_id: string;
+  responsibility_type?: string;
+  title?: string;
+  scope?: string | null;
+  status?: string;
+  acceptance_status?: string;
+  requires_explicit_reassignment: boolean;
+};
 
 export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) {
   const [members, setMembers] = useState<Member[]>([]);
@@ -282,6 +292,7 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [revokedResponsibilities, setRevokedResponsibilities] = useState<RevokedResponsibility[]>([]);
   const [allowed, setAllowed] = useState(false);
   const [canManageMembers, setCanManageMembers] = useState(false);
   const [currentSessionCaregiverId, setCurrentSessionCaregiverId] = useState("");
@@ -343,6 +354,7 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
     setCareRoleScope("");
     setActivityDescription("");
     setNotice("");
+    setRevokedResponsibilities([]);
     setError("");
     setLoadWarnings([]);
   }, []);
@@ -1053,8 +1065,23 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
     setError("");
     setNotice("");
     try {
-      await deleteJSON("/caregiver-access/members/" + encodeURIComponent(member.caregiver_id));
-      setNotice(member.name + " can no longer open this Care Record. Their earlier notes are still saved.");
+      const result = await deleteJSON(
+        "/caregiver-access/members/" + encodeURIComponent(member.caregiver_id),
+      ) as {
+        responsibilities_requiring_reassignment?: RevokedResponsibility[];
+        reassignment_required?: boolean;
+        ownership_transferred?: boolean;
+      };
+      const affected = Array.isArray(result?.responsibilities_requiring_reassignment)
+        ? result.responsibilities_requiring_reassignment
+        : [];
+      setRevokedResponsibilities(affected);
+      setNotice(
+        member.name + " can no longer open this Care Record. Their earlier notes remain saved." +
+        (affected.length
+          ? " " + affected.length + " responsibility item(s) still need an authorised caregiver to accept an explicit reassignment."
+          : " No active responsibility requiring reassignment was returned."),
+      );
       await load();
     } catch {
       setError("We couldn't change this caregiver's access. No change has been made.");
@@ -1637,6 +1664,21 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
       {loadWarnings.length > 0 && <p className="mobile-settings-hint" role="status">Some caregiver information could not be refreshed: {loadWarnings.join(", ")}. Some lists may be out of date. Refresh before making changes based on those lists.</p>}
       {error && <p className="mobile-settings-hint" role="alert">{error}</p>}
       {notice && <p className="mobile-settings-hint" role="status">{notice}</p>}
+      {revokedResponsibilities.length > 0 && (
+        <section aria-labelledby="revoked-care-responsibilities-heading" className="mobile-settings-hint" style={{ border: "1px solid var(--border, #d8ded8)", borderRadius: "0.75rem", padding: "0.8rem" }}>
+          <h3 id="revoked-care-responsibilities-heading" style={{ margin: "0 0 0.45rem", fontSize: "0.95rem" }}>Responsibilities needing a new owner</h3>
+          <p style={{ margin: "0 0 0.65rem" }}>Access was removed, but these responsibilities were not completed or transferred. Open each item and request a transfer; the receiving caregiver must accept before ownership changes.</p>
+          <ul style={{ margin: 0, paddingLeft: "1.2rem" }}>
+            {revokedResponsibilities.map((item) => (
+              <li key={item.record_type + ":" + item.record_id} style={{ marginBottom: "0.4rem" }}>
+                <strong>{item.record_type === "open_loop" ? item.title || "Care follow-up" : caregiverFieldLabel(item.responsibility_type || "") || "Care responsibility"}</strong>
+                {item.scope ? <span> — {item.scope}</span> : null}
+                <span> · {item.status || "Status not available"} · reassignment required</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <Button type="button" variant="secondary" onClick={() => void load()} disabled={busy}>Refresh</Button>
     </section>
   );
