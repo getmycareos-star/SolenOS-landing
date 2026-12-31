@@ -208,11 +208,11 @@ export default function TemporalReconstructionPanel() {
         <div className="timeline-temporal-reconstruction__fields">
           <label>
             Events that had happened by
-            <input type="datetime-local" value={eventAsOf} onChange={(event) => setEventAsOf(event.target.value)} required />
+            <input type="datetime-local" value={eventAsOf} onChange={(event) => { setEventAsOf(event.target.value); setResult(null); setError(""); }} required />
           </label>
           <label>
             Information recorded by
-            <input type="datetime-local" value={recordedAsOf} onChange={(event) => setRecordedAsOf(event.target.value)} required />
+            <input type="datetime-local" value={recordedAsOf} onChange={(event) => { setRecordedAsOf(event.target.value); setResult(null); setError(""); }} required />
           </label>
         </div>
         <Button type="submit" variant="secondary" disabled={loading || !eventAsOf || !recordedAsOf}>
