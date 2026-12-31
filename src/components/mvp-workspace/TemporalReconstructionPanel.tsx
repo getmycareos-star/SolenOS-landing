@@ -17,6 +17,7 @@ type ReconstructedEvent = {
   occurred_at_timezone?: string | null;
   recorded_at?: string | null;
   time_provenance?: string | null;
+  evidence_ids?: string[];
   recorded_by_label?: string | null;
 };
 
@@ -143,6 +144,7 @@ export default function TemporalReconstructionPanel() {
                   <small>Recorded by: {caregiverSafeAssistantText(item.recorded_by_label) || "Caregiver not identified"}</small>
                   {item.occurred_at_precision && <small>Time precision: {caregiverSafeAssistantText(item.occurred_at_precision) || "Not established"}</small>}
                   {item.time_provenance && <small>Event-time source: {caregiverSafeAssistantText(item.time_provenance) || "Not established"}</small>}
+                  {item.evidence_ids?.length ? <small>Linked evidence records: {item.evidence_ids.length}</small> : <small>No linked evidence IDs were recorded.</small>}
                 </li>
               ))}
             </ul>
