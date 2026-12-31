@@ -160,6 +160,7 @@ assert.match(careInformationPage, /<CareResponsibilitiesPanel \/>/,
 assert.match(crossProductViews, /CareResponsibilitiesPanel/,
   "Daily Care, Appointments, Documents, Handoffs and Companion must consume the same responsibility board");
 
+assert.ok(dailyAttentionQueue.includes("can_update_booking?: boolean;") && dailyAttentionQueue.includes('item.source === "appointment" && item.can_update_booking && <>'), "appointment booking controls must be gated by the backend-derived permission");
 assert.ok(dailyAttentionQueue.includes('"/appointment-workspaces/appointments/" + encodeURIComponent(item.id) + "/booking-status"'), "appointment booking updates must use the authoritative booking lifecycle endpoint");
 assert.ok(dailyAttentionQueue.includes('status: "confirmed", expected_revision: item.version') && dailyAttentionQueue.includes("confirmation_method: appointmentConfirmationMethod") && dailyAttentionQueue.includes("confirmed_at: new Date().toISOString()"), "provider confirmation must include the current appointment revision and attributable confirmation evidence");
 assert.ok(dailyAttentionQueue.includes("SolenOS did not contact the clinic or independently verify the booking"), "caregiver-reported booking confirmation must not be represented as independent provider verification");
