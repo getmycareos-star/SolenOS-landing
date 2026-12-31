@@ -228,6 +228,7 @@ type RevokedResponsibility = {
   status?: string;
   acceptance_status?: string;
   requires_explicit_reassignment: boolean;
+  ownership_retained?: boolean;
 };
 
 export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) {
@@ -1666,14 +1667,14 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
       {notice && <p className="mobile-settings-hint" role="status">{notice}</p>}
       {revokedResponsibilities.length > 0 && (
         <section aria-labelledby="revoked-care-responsibilities-heading" className="mobile-settings-hint" style={{ border: "1px solid var(--border, #d8ded8)", borderRadius: "0.75rem", padding: "0.8rem" }}>
-          <h3 id="revoked-care-responsibilities-heading" style={{ margin: "0 0 0.45rem", fontSize: "0.95rem" }}>Responsibilities needing a new owner</h3>
-          <p style={{ margin: "0 0 0.65rem" }}>Access was removed, but these responsibilities were not completed or transferred. Review each item in the care responsibilities or follow-ups workspace and use its existing transfer action. The receiving caregiver must accept before ownership changes.</p>
+          <h3 id="revoked-care-responsibilities-heading" style={{ margin: "0 0 0.45rem", fontSize: "0.95rem" }}>Responsibilities and assignment requests to review</h3>
+          <p style={{ margin: "0 0 0.65rem" }}>Access was removed. These records were not completed or silently transferred. Some still have their previous owner; others remain unassigned. Review each item and request a new owner only where needed. Any new owner must explicitly accept.</p>
           <ul style={{ margin: 0, paddingLeft: "1.2rem" }}>
             {revokedResponsibilities.map((item) => (
               <li key={item.record_type + ":" + item.record_id} style={{ marginBottom: "0.4rem" }}>
                 <strong>{item.record_type === "open_loop" || item.record_type === "care_reminder" ? item.title || (item.record_type === "care_reminder" ? "Care reminder" : "Care follow-up") : caregiverFieldLabel(item.responsibility_type || "") || "Care responsibility"}</strong>
                 {item.scope ? <span> — {item.scope}</span> : null}
-                <span> · {item.status || "Status not available"} · reassignment required</span>
+                <span> · {item.status || "Status not available"} · {item.requires_explicit_reassignment ? "new owner required" : "previous owner retained; pending request invalidated"}</span>
               </li>
             ))}
           </ul>
