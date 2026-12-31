@@ -31,8 +31,8 @@ const TASKS: Array<{
   {
     id: "handoff",
     href: "/workspace/handoffs",
-    title: "Help someone take over care",
-    description: "Give the next caregiver a clear picture of recent events and open questions.",
+    title: "Prepare a family summary",
+    description: "Review the important care information another family caregiver needs.",
     icon: UsersRound,
   },
   {
