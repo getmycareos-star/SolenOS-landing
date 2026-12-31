@@ -42,6 +42,8 @@ assert.match(temporalReconstruction, /Events added later are kept out of the ear
 assert.match(temporalReconstruction, /Recorded events with no event time/);
 assert.match(temporalReconstruction, /events_occurred_by_event_cutoff_but_recorded_later/);
 assert.match(temporalReconstruction, /response\.person_id !== personId/);
+assert.match(styles, /\.timeline-temporal-reconstruction/);
+assert.match(styles, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
 assert.match(historyView, /daily-care\/intelligence\/history/);
 assert.match(historyView, /occurred_at/);
 assert.match(historyView, /recorded_at/);
