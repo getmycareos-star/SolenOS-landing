@@ -1141,6 +1141,88 @@ function missingInformationReasonLabel(reason?: string | null, epistemicStatus?:
   }
 }
 
+function LCRFiveViewsPanel({ data }: { data?: LCRFiveViews }) {
+  if (!data || data.contract_version !== "lcr-five-views.v1" || !data.views) return null;
+  const sections: Array<{
+    key: keyof LCRFiveViews["views"];
+    title: string;
+    empty: string;
+  }> = [
+    { key: "what_we_know", title: "What we know", empty: "No current information is available in this view." },
+    { key: "what_happened", title: "What happened", empty: "No events were returned in the available history." },
+    { key: "what_changed", title: "What changed", empty: "No recorded changes were returned." },
+    { key: "what_is_uncertain", title: "What is uncertain", empty: "No unresolved uncertainty was returned in this projection." },
+    { key: "what_needs_follow_up", title: "What needs follow-up", empty: "No open follow-up was returned in this projection." },
+  ];
+  return (
+    <section className="lcr-current-fact" aria-labelledby="lcr-five-views-heading">
+      <h3 id="lcr-five-views-heading">Living Care Record</h3>
+      <p>These five views are built from the same saved care record. Each detail keeps its source and reported status; missing information is not treated as proof that something did not happen.</p>
+      {data.coverage?.incomplete && (
+        <p className="lcr-entry-status" role="status">
+          This view is incomplete. Some history may be missing, bounded, unavailable or waiting for source review.
+        </p>
+      )}
+      <div className="lcr-five-views">
+        {sections.map((section) => {
+          const view = data.views[section.key];
+          return (
+            <details key={section.key} className="lcr-history-details">
+              <summary>{section.title} ({view.count})</summary>
+              {view.notice && <p className="lcr-entry-status">{caregiverSafeGeneratedText(view.notice) || "The available information has limitations."}</p>}
+              {view.items.length === 0 ? (
+                <p>{section.empty}</p>
+              ) : (
+                <ul className="lcr-current-facts">
+                  {view.items.map((item, index) => (
+                    <li key={item.id || item.kind || section.key + ":" + index} className="lcr-current-fact">
+                      <strong>{caregiverSafeGeneratedText(item.title) || "Care information"}</strong>
+                      {item.description && <p>{displayDescription(item.description)}</p>}
+                      {item.knowledge_state && (
+                        <p className="lcr-entry-status">
+                          Information status: {item.knowledge_state === "established"
+                            ? "Established in the saved record"
+                            : item.knowledge_state === "reported_not_independently_verified"
+                              ? "Caregiver-reported; not independently verified"
+                              : "Not established"}
+                        </p>
+                      )}
+                      {item.status && <small>Status: {caregiverLabel(item.status)}</small>}
+                      {item.epistemic_state && <small>How this information is known: {caregiverLabel(item.epistemic_state)}</small>}
+                      {item.owner_label && <small>Responsible person: {caregiverSafeAssistantText(item.owner_label) || "Not recorded"}</small>}
+                      {item.deadline_at && <small>Due: {formatWhen(item.deadline_at)}</small>}
+                      {(item.occurred_at || item.recorded_at) && (
+                        <small>
+                          {item.occurred_at
+                            ? "When it happened: " + formatWhen(item.occurred_at)
+                            : "Event time not recorded"}
+                          {item.recorded_at ? " · Saved: " + formatWhen(item.recorded_at) : ""}
+                        </small>
+                      )}
+                      {item.follow_up_trust_state === "source_review_required" && (
+                        <p className="lcr-entry-status">This follow-up needs review because related care information was corrected. Review the source before acting on it.</p>
+                      )}
+                      {item.interpretation_limit && (
+                        <small>{caregiverSafeGeneratedText(item.interpretation_limit) || "The available information has limitations."}</small>
+                      )}
+                      {item.count !== undefined && !item.id && (
+                        <small>Items affected: {item.count}</small>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {view.has_more && <p className="lcr-footer-note">More records exist than this view currently displays.</p>}
+              {view.ordering && <small>{caregiverSafeGeneratedText(view.ordering)}</small>}
+              {view.causal_inference === "not_performed" && <small>No cause is inferred from these recorded changes.</small>}
+            </details>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "complete", todayActivity, todayQuickActions }: { showNextStep?: boolean; viewMode?: "today" | "complete"; todayActivity?: ReactNode; todayQuickActions?: ReactNode } = {}) {
   const [personId, setPersonId] = useState("");
   const personIdRef = useRef("");
@@ -3918,6 +4000,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
             )}
       {viewMode === "complete" && (
         <>
+      <LCRFiveViewsPanel data={projection?.views} />
       <section id="lcr-clarification-workflow" className="lcr-current-fact" aria-labelledby="lcr-clarification-link-heading">
         <h3 id="lcr-clarification-link-heading">Details that still need checking</h3>
         <p>Review missing information, questions and reports that do not match. Original accounts remain available for comparison.</p>
