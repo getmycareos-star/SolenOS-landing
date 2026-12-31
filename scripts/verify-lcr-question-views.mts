@@ -87,7 +87,7 @@ assert.match(currentUnderstanding, /type LCRFiveViews =/);
 assert.match(currentUnderstanding, /function LCRFiveViewsPanel/);
 assert.match(currentUnderstanding, /<LCRFiveViewsPanel data=\{projection\?\.views\} \/>/);
 for (const label of ["What we know", "What happened", "What changed", "What is uncertain", "What needs follow-up"]) {
-  assert.match(currentUnderstanding, new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, "\\assert.match(currentUnderstanding, /This record reflects the care information saved here/);")));
+  assert.ok(currentUnderstanding.includes(label), `five-view panel includes ${label}`);
 }
 assert.match(currentUnderstanding, /Caregiver-reported; not independently verified/);
 assert.match(currentUnderstanding, /This follow-up needs review because related care information was corrected/);
