@@ -30,6 +30,7 @@ type TemporalReconstruction = {
   unanchored_events: ReconstructedEvent[];
   historical_state_unavailable: Array<{ id: string; title: string; reason: string }>;
   historical_state_unavailable_count: number;
+  historical_state_unavailable_has_more: boolean;
   coverage: {
     event_count_before_limit: number;
     returned_event_count: number;
@@ -182,6 +183,9 @@ export default function TemporalReconstructionPanel() {
                   </li>
                 ))}
               </ul>
+              {result.historical_state_unavailable_has_more && (
+                <p role="status">Additional records with unavailable historical state exist beyond this list.</p>
+              )}
             </section>
           )}
           {(result.coverage.candidate_scan_truncated || result.coverage.late_recorded_scan_truncated) && (
