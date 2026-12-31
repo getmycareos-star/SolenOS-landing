@@ -27,7 +27,6 @@ type AttentionItem = {
   can_complete_transfer?: boolean;
   can_correct?: boolean;
   can_reject?: boolean;
-  can_withdraw?: boolean;
   assigned_caregiver_name?: string | null;
   assigned_caregiver_access_active?: boolean;
   assignment_blocked?: boolean;
