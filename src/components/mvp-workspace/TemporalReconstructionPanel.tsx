@@ -28,6 +28,8 @@ type TemporalReconstruction = {
   record_time_cutoff: string;
   events: ReconstructedEvent[];
   unanchored_events: ReconstructedEvent[];
+  historical_state_unavailable: Array<{ id: string; title: string; reason: string }>;
+  historical_state_unavailable_count: number;
   coverage: {
     event_count_before_limit: number;
     returned_event_count: number;
@@ -36,6 +38,8 @@ type TemporalReconstruction = {
     unanchored_returned_count: number;
     unanchored_has_more: boolean;
     events_occurred_by_event_cutoff_but_recorded_later: number;
+    candidate_scan_truncated: boolean;
+    late_recorded_scan_truncated: boolean;
     complete_for_all_lcr_sources: boolean;
   };
   notice: string;
@@ -165,6 +169,23 @@ export default function TemporalReconstructionPanel() {
           )}
           {(result.coverage.has_more || result.coverage.unanchored_has_more) && (
             <p role="status">More matching records exist beyond this returned page. Narrow the time window to inspect a smaller period.</p>
+          )}
+          {result.historical_state_unavailable_count > 0 && (
+            <section aria-label="Historical state unavailable">
+              <h4>Past state could not be reconstructed</h4>
+              <p>{result.historical_state_unavailable_count} event(s) were not placed into the historical timeline because their state at the selected record cutoff could not be verified from saved revisions.</p>
+              <ul className="timeline-events">
+                {result.historical_state_unavailable.map((item) => (
+                  <li key={item.id}>
+                    <strong>{caregiverSafeAssistantText(item.title) || "Care event"}</strong>
+                    <p>{caregiverSafeGeneratedText(item.reason) || "Historical state unavailable."}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {(result.coverage.candidate_scan_truncated || result.coverage.late_recorded_scan_truncated) && (
+            <p role="status">The underlying history scan reached its safety limit. This result is partial and cannot establish that no other matching events exist.</p>
           )}
           <p className="timeline-event-provenance-note">{caregiverSafeGeneratedText(result.notice) || "This is a bounded event-history view, not a complete reconstruction of every care record."}</p>
         </section>
