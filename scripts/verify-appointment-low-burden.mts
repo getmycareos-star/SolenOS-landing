@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs'
 const component = readFileSync('src/components/workflows/AppointmentWorkspace.tsx', 'utf8')
 const appointmentsPage = readFileSync('src/app/workspace/appointments/page.tsx', 'utf8')
 const companion = readFileSync('src/components/workflows/AICompanion.tsx', 'utf8')
-const appointmentCoverage = readFileSync('src/components/workflows/AppointmentCoveragePanel.tsx', 'utf8')
 const upcomingAppointmentSummary = readFileSync('src/components/app-shell/UpcomingAppointmentSummary.tsx', 'utf8')
 
 // Preparation is generated from the existing care record; no appointment form is required.
@@ -194,13 +193,6 @@ assert.ok(component.includes('A document is source material; it does not by itse
 assert.ok(component.includes('Supporting document: '), 'outcome review must identify the source document linked to a healthcare item');
 assert.ok(component.includes('healthcareEvidenceSummary(item.evidence_ids)'), 'supporting document provenance must be shown for every healthcare item type');
 
-assert.ok(component.includes("import AppointmentCoveragePanel from '@/components/workflows/AppointmentCoveragePanel'"), 'appointment workspace must expose explicit coverage controls');
-assert.ok(component.includes('<AppointmentCoveragePanel appointmentId={appointmentId} />'), 'coverage controls must be bound to the selected appointment');
-assert.ok(appointmentCoverage.includes('/caregiver/adaptation/appointment-coverage'), 'coverage panel must load persisted coverage for the authenticated caregiver');
-assert.ok(appointmentCoverage.includes('coverage_role: role'), 'coverage must distinguish attendance, transport, preparation, follow-up and supervision');
-assert.ok(appointmentCoverage.includes('decision, timezone:'), 'the assigned caregiver must explicitly accept or decline');
-assert.ok(appointmentCoverage.includes('Coverage is not confirmed until that caregiver accepts'), 'pending proposals must never be presented as confirmed coverage');
-assert.ok(appointmentCoverage.includes('appointment creator is not assumed to be the attendee'), 'appointment authorship must not imply responsibility');
 
 assert.ok(component.includes("brief.appointment_context_status?.dependency_review_required === true"), 'appointments withheld after a correction must be clearly explained even when other follow-ups are present');
 assert.ok(component.includes("temporarily left out of this visit summary until the appointment details have been reviewed"), 'the caregiver must understand why the appointment is not included');
@@ -210,25 +202,16 @@ assert.ok(upcomingAppointmentSummary.includes('Appointment details are temporari
 
 
 const appointmentRequestPanel = readFileSync('src/components/workflows/AppointmentRequestPanel.tsx', 'utf8')
-assert.ok(appointmentsPage.includes('AppointmentRequestPanel'), 'the appointment request flow must be reachable from the appointments route')
-assert.ok(appointmentRequestPanel.includes("postJSON('/appointment-proposals/generate'"), 'appointment requests must use the server-governed proposal endpoint')
-assert.ok(appointmentRequestPanel.includes('provider_resolution.candidates'), 'provider selection must use only candidates returned from the care recipient scoped server context')
-assert.ok(appointmentRequestPanel.includes('booking_channel') && appointmentRequestPanel.includes('availability'), 'the UI must preserve unknown booking channel and availability rather than claiming external confirmation')
-assert.ok(appointmentRequestPanel.includes("parsed.protocol === 'https:' || parsed.protocol === 'http:'"), 'external booking links must reject non-web protocols')
-assert.ok(appointmentRequestPanel.includes("if (!confirmedByProvider)"), 'an appointment cannot be persisted until the caregiver reports provider confirmation')
-assert.ok(appointmentRequestPanel.includes("postJSON('/appointments'"), 'provider-confirmed appointments must use the existing governed appointment persistence route')
-assert.ok(appointmentRequestPanel.includes("status: appointmentDate ? 'scheduled' : 'date_unknown'"), 'a confirmed appointment without a known date must preserve date uncertainty')
-assert.ok(appointmentRequestPanel.includes("body.scheduled_at_local = appointmentDate + 'T' + appointmentTime + ':00'"), 'exact appointment times must be sent as local wall times for server-side DST validation')
-assert.ok(appointmentRequestPanel.includes('scheduled_at_timezone = appointmentTimezone.trim()'), 'exact appointment times must carry an explicit IANA time zone')
-assert.ok(appointmentRequestPanel.includes('appointmentTime && !appointmentTimezone.trim()'), 'an exact appointment time cannot be saved without its time zone')
-assert.ok(appointmentRequestPanel.includes('SolenOS did not book the appointment'), 'the caregiver UI must not imply that opening a provider contact completed a booking')
-assert.ok(appointmentRequestPanel.includes('SolenOS has not verified it'), 'manual contact must not be presented as a verified provider integration')
-assert.ok(appointmentRequestPanel.includes('Suggested appointments') && appointmentRequestPanel.includes('Needs your review'), 'generated appointments must be visually separated as suggestions awaiting caregiver review')
-assert.ok(appointmentRequestPanel.includes('Review appointment') && appointmentRequestPanel.includes('Not now'), 'the suggestion card must offer a clear review action and a low-pressure dismissal')
-assert.ok(appointmentRequestPanel.includes('Appointment date') && appointmentRequestPanel.includes('Not booked'), 'an unbooked suggestion must explicitly state that no date is booked')
-assert.ok(appointmentRequestPanel.includes('What to ask when booking'), 'the review screen must provide concise practical booking guidance')
-assert.ok(appointmentRequestPanel.includes('Already received confirmation from the provider?'), 'confirmed appointment capture must remain separate from the suggestion state')
-assert.ok(appointmentRequestPanel.includes('appointment was suggested from the care update'), 'the card must explain why it was suggested without presenting a clinical conclusion')
-assert.ok(!appointmentRequestPanel.includes('provider directory') && !appointmentRequestPanel.includes('insurance verification'), 'the MVP must not introduce provider discovery or insurance integration scope')
+assert.ok(appointmentsPage.includes('AppointmentRequestPanel'), 'basic appointment entry must be reachable from the appointments route')
+assert.ok(appointmentRequestPanel.includes('postJSON("/appointments", payload)'), 'basic appointment entry must use the existing governed appointment endpoint')
+assert.ok(appointmentRequestPanel.includes('person_id: session.person.id'), 'appointment creation must use the authenticated care-recipient scope')
+assert.ok(appointmentRequestPanel.includes('created_by_caregiver_id: session.caregiver.id'), 'appointment creation must attribute the caregiver who entered it')
+assert.ok(appointmentRequestPanel.includes('status: date ? "scheduled" : "date_unknown"'), 'unknown appointment dates must remain explicitly unknown')
+assert.ok(appointmentRequestPanel.includes('time_precision: date ? "date_only" : "unknown"'), 'date-only appointments must not be converted into invented times')
+assert.ok(appointmentRequestPanel.includes('time_provenance: date ? "caregiver_reported_date" : "not_recorded"'), 'caregiver-reported dates must retain their provenance')
+assert.ok(appointmentRequestPanel.includes('preparation_notes: preparationNotes.trim() || null'), 'caregivers must be able to save a simple preparation note')
+assert.ok(!appointmentRequestPanel.includes('/appointment-proposals/generate'), 'MVP appointment entry must not require AI proposal generation')
+assert.ok(!appointmentRequestPanel.includes('provider_resolution'), 'MVP appointment entry must not require provider resolution')
+assert.ok(!appointmentRequestPanel.includes('window.open'), 'MVP appointment entry must not implement external booking')
 
-console.log('PASS: caregiver-led appointment proposal, saved-provider selection, manual provider contact and explicit confirmation boundary')
+console.log('PASS: basic caregiver-entered appointments, date uncertainty, provenance and simple preparation notes')
