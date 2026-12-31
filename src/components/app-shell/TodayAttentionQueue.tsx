@@ -239,7 +239,7 @@ export function TodayAttentionQueue() {
         const seen = new Set<string>();
         for (const item of response.items) {
           if (!item || typeof item.id !== "string" || !item.id ||
-              !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff", "appointment", "daily_care_review", "document_review"].includes(item.source) ||
+              !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff", "appointment", "daily_care_review", "document_review", "companion_proposal_review"].includes(item.source) ||
               typeof item.title !== "string" || typeof item.attention_state !== "string" ||
               !["assigned", "named_owner", "unassigned", "pending_acceptance", "waiting_for_acceptance"].includes(item.ownership_status)) {
             throw new Error("Invalid queue item");
