@@ -50,6 +50,8 @@ assert.match(dependencyQueue, /postJSON\(/);
 assert.match(dependencyQueue, /rationale\.length < 8/);
 assert.match(styles, /\.dependency-reassessment-actions/);
 assert.match(temporalReconstruction, /event_as_of: eventDate\.toISOString\(\)/);
+assert.match(temporalReconstruction, /precision === "date"/);
+assert.match(temporalReconstruction, /precision === "approximate"/);
 assert.match(temporalReconstruction, /recorded_as_of: recordedDate\.toISOString\(\)/);
 assert.match(temporalReconstruction, /Events added later are kept out of the earlier record view/);
 assert.match(temporalReconstruction, /Recorded events with no event time/);
