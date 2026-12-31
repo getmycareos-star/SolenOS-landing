@@ -51,7 +51,7 @@ type AttentionItem = {
   to_caregiver_name?: string;
 };
 
-type AssignableMember = { caregiver_id: string; name: string; role: string; can_complete_assigned_reminders?: boolean };
+type AssignableMember = { caregiver_id: string; is_current?: boolean; name: string; role: string; can_complete_assigned_reminders?: boolean };
 
 type QueueResponse = {
   items: AttentionItem[];
@@ -339,7 +339,7 @@ export function TodayAttentionQueue() {
     try {
       const members = await getJSON("/caregiver-access/assignable-members") as AssignableMember[];
       if (!Array.isArray(members)) throw new Error("The authorised caregiver list could not be verified.");
-      const eligible = members.filter((member) => member && typeof member.caregiver_id === "string" && member.caregiver_id !== item.assigned_caregiver_id);
+      const eligible = members.filter((member) => member && typeof member.caregiver_id === "string" && member.is_current !== true && member.caregiver_id !== item.assigned_caregiver_id);
       setDelegateMembers(eligible);
       if (eligible.length === 0) setActionError("No other authorised caregiver is currently eligible to receive this responsibility.");
     } catch (error) { setActionError(error instanceof Error ? error.message : "The authorised caregiver list could not be loaded."); setDelegateItemId(null); }
@@ -352,8 +352,13 @@ export function TodayAttentionQueue() {
     setActionId(key); setActionError(""); setActionMessage("");
     try {
       const idempotencyKey = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + "-queue-delegation";
-      await postJSON("/open-loops/" + item.id + "/delegate", { to_caregiver_id: selectedRecipientId, reason: delegateReason.trim(), expected_version: item.version, idempotency_key: idempotencyKey });
-      setDelegateItemId(null); setActionMessage("Delegation request saved. The receiving caregiver must accept it before ownership changes.");
+      if (item.can_assign) {
+        await patchJSON("/open-loops/" + item.id, { assigned_caregiver_id: selectedRecipientId, expected_version: item.version, idempotency_key: idempotencyKey, reason: delegateReason.trim() });
+        setDelegateItemId(null); setActionMessage("Responsibility assigned. The queue records the assignment; recipient acceptance is not tracked by this direct-assignment workflow.");
+      } else {
+        await postJSON("/open-loops/" + item.id + "/delegate", { to_caregiver_id: selectedRecipientId, reason: delegateReason.trim(), expected_version: item.version, idempotency_key: idempotencyKey });
+        setDelegateItemId(null); setActionMessage("Delegation request saved. The receiving caregiver must accept it before ownership changes.");
+      }
       await loadPage(0, false);
     } catch (error) { setActionError(error instanceof Error ? error.message : "The delegation request could not be saved."); }
     finally { setActionId(null); }
@@ -476,7 +481,7 @@ export function TodayAttentionQueue() {
                 {item.source === "open_loop" && <>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "complete")}>Complete</button>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setEditingId(item.id); setEditTitle(item.title); setEditDescription(item.description || ""); }}>Correct details</button>
-                  {item.can_delegate && <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void beginDelegation(item)}>Delegate</button>}
+                  {item.can_assign && <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void beginDelegation(item)}>Assign</button>}{item.can_delegate && <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void beginDelegation(item)}>Delegate</button>}
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
                   {withdrawConfirmId === item.id ? <>
                     <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setWithdrawConfirmId(null); void performAction(item, "withdraw"); }}>Confirm withdrawal</button>
