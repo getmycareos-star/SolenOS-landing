@@ -16,6 +16,7 @@ const DementiaCareProfilePanel = dynamic(() => import("@/components/mvp-workspac
 const DementiaObservationPanel = dynamic(() => import("@/components/mvp-workspace/DementiaObservationPanel"), { ssr: false, loading: () => <p role="status">Loading observations…</p> });
 const SafetyIncidentPanel = dynamic(() => import("@/components/mvp-workspace/SafetyIncidentPanel"), { ssr: false, loading: () => <p role="status">Loading safety information…</p> });
 const EvidenceReviewPanel = dynamic(() => import("@/components/EvidenceReviewPanel"), { ssr: false, loading: () => <RecordState kind="loading" title="Loading your care information" /> });
+const DependencyReassessmentQueue = dynamic(() => import("@/components/mvp-workspace/DependencyReassessmentQueue"), { ssr: false, loading: () => <RecordState kind="loading" title="Loading source-review work" /> });
 const ClaimAssessmentPanel = dynamic(() => import("@/components/ClaimAssessmentPanel"), { ssr: false, loading: () => <RecordState kind="loading" title="Loading your care information" /> });
 const PersonVoicePanel = dynamic(() => import("@/components/mvp-workspace/PersonVoicePanel"), { ssr: false, loading: () => <p role="status">Loading Person’s Voice…</p> });
 
@@ -4015,6 +4016,7 @@ export function LCRCurrentUnderstanding({ showNextStep = false, viewMode = "comp
       {viewMode === "complete" && (
         <>
       <LCRFiveViewsPanel data={projection?.views} />
+      <DependencyReassessmentQueue />
       <section id="lcr-clarification-workflow" className="lcr-current-fact" aria-labelledby="lcr-clarification-link-heading">
         <h3 id="lcr-clarification-link-heading">Details that still need checking</h3>
         <p>Review missing information, questions and reports that do not match. Original accounts remain available for comparison.</p>
