@@ -37,6 +37,8 @@ type CareEvent = {
   updated_at?: string | null;
   title: string;
   description?: string | null;
+  /** Exact persisted source value; distinct from caregiver-readable display text. */
+  source_value?: string | null;
   evidence_ids?: string[] | null;
   time_provenance?: string | null;
   tags?: string[] | null;
@@ -148,6 +150,12 @@ function mapHistoryRecord(value: unknown, personId: string): CareEvent | null {
     updated_at: typeof row.updated_at === "string" ? row.updated_at : null,
     title,
     description,
+    source_value: [
+      lcrFields.asserted_value,
+      lcrFields.description,
+      row.asserted_value,
+      row.description,
+    ].find((value): value is string => typeof value === "string") ?? null,
     evidence_ids: Array.isArray(row.evidence_ids) ? row.evidence_ids.filter((item): item is string => typeof item === "string") : [],
     time_provenance: typeof row.time_provenance === "string" ? row.time_provenance : null,
     tags: Array.isArray(row.tags) ? row.tags.filter((item): item is string => typeof item === "string") : [],
@@ -643,7 +651,7 @@ export default function TimelinePage() {
         target_id: event.id,
         // Send the exact stored source value for optimistic concurrency checks.
         // parseDescription() is presentation-only and can transform structured captures.
-        original_text: event.description ?? "",
+        original_text: event.source_value ?? event.description ?? "",
         corrected_text: correctionText.trim(),
         reason: correctionReason.trim() || undefined,
         idempotency_key: idempotencyKey,
