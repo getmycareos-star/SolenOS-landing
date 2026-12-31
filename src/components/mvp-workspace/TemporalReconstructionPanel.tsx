@@ -153,8 +153,8 @@ export default function TemporalReconstructionPanel() {
     const appendEvents = nextEventOffset !== null;
     const appendUnanchored = nextUnanchoredOffset !== null;
     if (!appendEvents && !appendUnanchored) return;
-    const requestedEventOffset = appendEvents ? nextEventOffset : eventOffset;
-    const requestedUnanchoredOffset = appendUnanchored ? nextUnanchoredOffset : unanchoredOffset;
+    const requestedEventOffset = nextEventOffset ?? eventOffset;
+    const requestedUnanchoredOffset = nextUnanchoredOffset ?? unanchoredOffset;
     setLoading(true);
     setError("");
     try {
