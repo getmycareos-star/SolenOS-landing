@@ -383,7 +383,8 @@ export function TodayAttentionQueue() {
     const key = item.source + ":" + item.id;
     setActionId(key); setActionError(""); setActionMessage("");
     try {
-      await patchJSON("/reminders/" + item.id + "/assignment", { assigned_to_caregiver_id: selectedRecipientId, expected_version: item.version });
+      const idempotencyKey = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + "-reminder-assignment";
+      await patchJSON("/reminders/" + item.id + "/assignment", { assigned_to_caregiver_id: selectedRecipientId, expected_version: item.version, idempotency_key: idempotencyKey });
       setAssignmentItemId(null); setActionMessage("Reminder assignment saved. This reminder workflow records assignment, but does not track recipient acceptance.");
       await loadPage(0, false);
     } catch (error) { setActionError(error instanceof Error ? error.message : "The reminder could not be assigned."); }
