@@ -83,6 +83,15 @@ assert.match(styles, /\.lcr-question-nav/);
 assert.match(styles, /@media \(max-width: 900px\)[\s\S]*?\.lcr-question-nav/);
 assert.match(styles, /\.lcr-question-view__section/);
 assert.match(currentUnderstanding, /This record reflects the care information saved here/);
+assert.match(currentUnderstanding, /type LCRFiveViews =/);
+assert.match(currentUnderstanding, /function LCRFiveViewsPanel/);
+assert.match(currentUnderstanding, /<LCRFiveViewsPanel data=\{projection\?\.views\} \/>/);
+for (const label of ["What we know", "What happened", "What changed", "What is uncertain", "What needs follow-up"]) {
+  assert.match(currentUnderstanding, new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, "\\assert.match(currentUnderstanding, /This record reflects the care information saved here/);")));
+}
+assert.match(currentUnderstanding, /Caregiver-reported; not independently verified/);
+assert.match(currentUnderstanding, /This follow-up needs review because related care information was corrected/);
+assert.match(currentUnderstanding, /This view is incomplete/);
 assert.match(currentUnderstanding, /recorded_by_caregiver_id/);
 assert.doesNotMatch(currentUnderstanding, /Reported by: \{caregiverSafeGeneratedText\(source\.source_label\)/);
 assert.match(currentUnderstanding, /Source: \{caregiverSafeGeneratedText\(source\.source_label\)/);
