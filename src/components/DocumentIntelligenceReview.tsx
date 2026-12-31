@@ -11,6 +11,8 @@ type Candidate = {
   source_quote: string;
   review_status: string;
   review_decision?: string;
+  deferred_until?: string | null;
+  clarification_question_id?: string | null;
   longitudinal_retrieval_status?: "verified" | "unavailable" | "not_applicable";
   page_number?: number | null;
   field_type?: string;
@@ -47,7 +49,7 @@ type ReviewEvent = {
   source_analysis_id?: string;
   candidate_index: number;
   decision_version: number;
-  decision: "accept" | "correct" | "reject";
+  decision: "accept" | "correct" | "reject" | "clarify" | "defer" | "resume";
   rationale?: string | null;
   before: Record<string, unknown>;
   after: Record<string, unknown>;
@@ -151,6 +153,7 @@ export default function DocumentIntelligenceReview({ refreshToken = 0, documents
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [corrections, setCorrections] = useState<Record<string, { subject: string; observation: string }>>({});
+  const [clarificationQuestions, setClarificationQuestions] = useState<Record<string, string>>({});
   const [understandingConfirmed, setUnderstandingConfirmed] = useState<Record<string, boolean>>({});
   const [textLoading, setTextLoading] = useState<Record<string, boolean>>({});
   const [textErrors, setTextErrors] = useState<Record<string, string>>({});
@@ -283,9 +286,9 @@ export default function DocumentIntelligenceReview({ refreshToken = 0, documents
     }
   };
 
-  const decide = async (analysis: Analysis, candidate: Candidate, candidateIndex: number, decision: "accept" | "reject" | "correct") => {
+  const decide = async (analysis: Analysis, candidate: Candidate, candidateIndex: number, decision: "accept" | "reject" | "correct" | "clarify" | "defer" | "resume") => {
     const key = analysis.analysis_id + ":" + (candidate.canonical_candidate?.candidate_id || candidateIndex + ":" + candidate.subject + ":" + candidate.observation + ":" + candidate.source_quote);
-    if (decision !== "reject" && understandingConfirmed[key] !== true) {
+    if ((decision === "accept" || decision === "correct") && understandingConfirmed[key] !== true) {
       setError("Review the extracted wording and source quotation before approving or correcting this detail.");
       return;
     }
@@ -295,6 +298,11 @@ export default function DocumentIntelligenceReview({ refreshToken = 0, documents
       const correction = corrections[key];
       const sourceQuote = typeof candidate.source_quote === "string" ? candidate.source_quote : "";
       const correctedSubject = correction?.subject ?? candidate.subject;
+      const clarificationQuestion = (clarificationQuestions[key] || "").trim();
+      if (decision === "clarify" && clarificationQuestion.length < 3) {
+        setError("Write the question you need answered before requesting clarification.");
+        return;
+      }
       if (decision === "correct" && (!correctedSubject.trim() || !sourceQuote)) {
         setError("Enter a short, clear label. The text SolenOS read will stay unchanged.");
         return;
@@ -307,7 +315,12 @@ export default function DocumentIntelligenceReview({ refreshToken = 0, documents
         expected_observation: candidate.observation,
         expected_candidate_id: candidate.canonical_candidate?.candidate_id,
         expected_review_status: candidate.review_status,
-        understanding_confirmed: decision !== "reject" && understandingConfirmed[key] === true,
+        understanding_confirmed: (decision === "accept" || decision === "correct") && understandingConfirmed[key] === true,
+        ...(decision === "clarify" ? { rationale: clarificationQuestion } : {}),
+        ...(decision === "defer" ? {
+          defer_until: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+          rationale: "Caregiver deferred this document detail for one day.",
+        } : {}),
         ...(decision === "correct" ? {
           corrected_subject: correctedSubject,
           corrected_observation: sourceQuote,
@@ -318,7 +331,12 @@ export default function DocumentIntelligenceReview({ refreshToken = 0, documents
         longitudinal_retrieval_status?: "verified" | "unavailable" | "not_applicable";
       };
       recordProductUsageEvent(
-        decision === "accept" ? "ai_suggestion_accepted" : decision === "correct" ? "document_review_corrected" : "ai_suggestion_rejected",
+        decision === "accept" ? "ai_suggestion_accepted"
+          : decision === "correct" ? "document_review_corrected"
+          : decision === "reject" ? "ai_suggestion_rejected"
+          : decision === "clarify" ? "document_review_clarification_requested"
+          : decision === "defer" ? "document_review_deferred"
+          : "document_review_resumed",
         "documents",
         { stage: "document_candidate_review", ...(decision === "correct" ? { correction_kind: "caregiver_correction" } : {}) },
       );
@@ -478,6 +496,7 @@ export default function DocumentIntelligenceReview({ refreshToken = 0, documents
             const candidateIndex = typeof candidate.candidate_index === "number" ? candidate.candidate_index : index;
             const key = analysis.analysis_id + ":" + (candidate.canonical_candidate?.candidate_id || candidateIndex + ":" + candidate.subject + ":" + candidate.observation + ":" + candidate.source_quote);
             const pending = candidate.review_status === "pending_review" || candidate.review_status === "corrected_pending_approval";
+            const deferred = candidate.review_status === "deferred_by_caregiver";
             const caregiverCorrected = candidate.review_status === "corrected_pending_approval";
             const safeSubject = caregiverCorrected ? candidate.subject : caregiverSafeGeneratedText(candidate.subject);
             const safeObservation = caregiverCorrected ? candidate.observation : caregiverSafeGeneratedText(candidate.observation);
@@ -494,6 +513,8 @@ export default function DocumentIntelligenceReview({ refreshToken = 0, documents
             const hasCorrectionSubject = Boolean(correction.subject.trim());
             const statusPresentation = pending
               ? { label: candidate.review_status === "corrected_pending_approval" ? "Correction saved — waiting for approval" : "Waiting for your review", border: "#8c8067", background: "#f3f0e7", color: "#4d4437" }
+              : deferred
+                ? { label: "Review deferred", border: "var(--border)", background: "var(--surface)", color: "var(--text)" }
               : candidate.review_status === "accepted_by_caregiver" && candidate.professional_confirmation_question_id
                 ? { label: "Saved as a report — not confirmed by a healthcare professional", border: "#8c8067", background: "#f3f0e7", color: "#4d4437" }
                 : candidate.review_status === "accepted_by_caregiver" && candidate.longitudinal_retrieval_status !== "verified"
@@ -539,6 +560,7 @@ export default function DocumentIntelligenceReview({ refreshToken = 0, documents
               <div style={{ padding: 10, borderRadius: 8, background: "var(--bg)", border: "1px solid var(--border)" }}><span style={{ display: "block", marginBottom: 4, fontSize: "calc(11px * var(--solenos-text-scale, 1))", fontWeight: 700, color: "var(--text-secondary)" }}>Text SolenOS read from the document</span><p style={{ margin: 0, fontSize: "calc(13px * var(--solenos-text-scale, 1))", lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{candidate.source_quote || "The document text is available to review."}</p></div>
               {pending && <>
                 <label style={{ display: "grid", gap: 4, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Short label for this detail<input value={correction.subject} placeholder="For example, mobility, sleep or medicine." maxLength={120} onChange={(event) => setCorrections((old) => ({ ...old, [key]: { ...correction, subject: event.target.value } }))} style={{ minHeight: 38, padding: 8, border: "1px solid var(--border)", borderRadius: 7, background: "var(--surface)", color: "var(--text)" }} /></label>
+                <label style={{ display: "grid", gap: 4, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Question for clarification<textarea value={clarificationQuestions[key] || ""} placeholder="What is unclear about this detail?" maxLength={1000} rows={2} onChange={(event) => setClarificationQuestions((old) => ({ ...old, [key]: event.target.value }))} style={{ minHeight: 48, padding: 8, border: "1px solid var(--border)", borderRadius: 7, background: "var(--surface)", color: "var(--text)" }} /></label>
                 <label style={{ display: "grid", gap: 4, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Text SolenOS read from the document<textarea value={sourceQuote} readOnly rows={3} style={{ padding: 8, border: "1px solid var(--border)", borderRadius: 7, background: "var(--surface)", color: "var(--text)", resize: "vertical" }} /></label>
                 <p style={{ margin: 0, fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "var(--text-secondary)" }}>This text stays unchanged in this review. Check the original document before adding anything to your Care Record.</p>
                 <label style={{ display: "flex", alignItems: "flex-start", gap: 8, fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.45 }}>
@@ -554,15 +576,22 @@ export default function DocumentIntelligenceReview({ refreshToken = 0, documents
                   <button type="button" disabled={busy !== null || candidateNeedsRewrite || sourcePageUnresolved || understandingConfirmed[key] !== true} onClick={() => void decide(analysis, candidate, candidateIndex, "accept")} style={{ minHeight: 38, padding: "7px 11px", border: "1px solid #8eae8a", borderRadius: 8, background: "#b9d5b5", color: "#17251c", fontWeight: 700 }} data-testid={`accept-document-candidate-${candidateIndex}`}>Add to Care Record</button>
                   <button type="button" disabled={busy !== null || !hasCorrectionSubject || sourcePageUnresolved || understandingConfirmed[key] !== true} onClick={() => void decide(analysis, candidate, candidateIndex, "correct")} style={{ minHeight: 38, padding: "7px 11px", border: "1px solid var(--border)", borderRadius: 8, background: "var(--surface)", color: "var(--text)" }} data-testid={`correct-document-candidate-${candidateIndex}`}>Suggest a correction</button>
                   <button type="button" disabled={busy !== null} onClick={() => void decide(analysis, candidate, candidateIndex, "reject")} style={{ minHeight: 38, padding: "7px 11px", border: "1px solid var(--border)", borderRadius: 8, background: "var(--surface)", color: "var(--text)" }} data-testid={`reject-document-candidate-${candidateIndex}`}>Do not add</button>
+                  <button type="button" disabled={busy !== null || (clarificationQuestions[key] || "").trim().length < 3} onClick={() => void decide(analysis, candidate, candidateIndex, "clarify")} style={{ minHeight: 38, padding: "7px 11px", border: "1px solid var(--border)", borderRadius: 8, background: "var(--surface)", color: "var(--text)" }}>Request clarification</button>
+                  <button type="button" disabled={busy !== null} onClick={() => void decide(analysis, candidate, candidateIndex, "defer")} style={{ minHeight: 38, padding: "7px 11px", border: "1px solid var(--border)", borderRadius: 8, background: "var(--surface)", color: "var(--text)" }}>Defer 1 day</button>
                 </div>
               </>}
               {candidate.review_status === "accepted_by_caregiver" && candidate.professional_confirmation_question_id && <p style={{ margin: 0, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>This was saved as a report, but your medicine list was not changed. A healthcare professional or pharmacist must confirm the current instructions.</p>}
               {candidate.review_status === "accepted_by_caregiver" && !candidate.professional_confirmation_question_id && candidate.longitudinal_retrieval_status === "verified" && <p style={{ margin: 0, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>You approved this detail. It is visible in your Care Record with a link to the original document. This does not mean a healthcare professional has confirmed it.</p>}
               {candidate.review_status === "accepted_by_caregiver" && !candidate.professional_confirmation_question_id && candidate.longitudinal_retrieval_status !== "verified" && <p role="status" style={{ margin: 0, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Your choice was saved, but SolenOS could not confirm that this detail is visible in your Care Record yet. Refresh your Care Record before relying on it.</p>}
               {candidate.review_status === "rejected_by_caregiver" && <p style={{ margin: 0, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>You chose not to add this detail to your Care Record.</p>}
+              {deferred && <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <p style={{ margin: 0, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Review deferred until {candidate.deferred_until ? new Date(candidate.deferred_until).toLocaleString() : "a later review"}.</p>
+                <button type="button" disabled={busy !== null} onClick={() => void decide(analysis, candidate, candidateIndex, "resume")} style={{ minHeight: 38, padding: "7px 11px", border: "1px solid var(--border)", borderRadius: 8, background: "var(--surface)", color: "var(--text)" }}>Return to review</button>
+              </div>}
+              {candidate.clarification_question_id && <p style={{ margin: 0, fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>A clarification question is saved in the care record. This detail has not been added.</p>}
             </div>;
           }) : !documentExtractionIsComplete(analysis) ? <p role="alert" style={{ margin: 0, fontSize: "calc(13px * var(--solenos-text-scale, 1))", color: "var(--text-secondary)" }}>We couldn't read every page, so there are no details to review yet. Try those pages again or upload a clearer copy.</p> : null}
-          {analysis.has_more_candidates && !(analysis.retryable_page_numbers?.length) && !(analysis.unprocessed_page_numbers?.length) && !processingJobs.some((job) => job.evidence_id === analysis.source_evidence_id && ["queued", "processing"].includes(job.status)) && analysis.observations.length > 0 && analysis.observations.every((candidate) => ["accepted_by_caregiver", "rejected_by_caregiver"].includes(candidate.review_status)) && <button type="button" disabled={busy !== null} onClick={() => void showNextCandidateGroup(analysis)} style={{ justifySelf: "start", minHeight: 38, padding: "7px 11px", border: "1px solid var(--border)", borderRadius: 8, background: "var(--surface)", color: "var(--text)" }}>Show the next {Math.min(60, analysis.remaining_candidate_count ?? 0)} details</button>}
+          {analysis.has_more_candidates && !(analysis.retryable_page_numbers?.length) && !(analysis.unprocessed_page_numbers?.length) && !processingJobs.some((job) => job.evidence_id === analysis.source_evidence_id && ["queued", "processing"].includes(job.status)) && analysis.observations.length > 0 && analysis.observations.every((candidate) => ["accepted_by_caregiver", "rejected_by_caregiver", "deferred_by_caregiver"].includes(candidate.review_status)) && <button type="button" disabled={busy !== null} onClick={() => void showNextCandidateGroup(analysis)} style={{ justifySelf: "start", minHeight: 38, padding: "7px 11px", border: "1px solid var(--border)", borderRadius: 8, background: "var(--surface)", color: "var(--text)" }}>Show the next {Math.min(60, analysis.remaining_candidate_count ?? 0)} details</button>}
           <details onToggle={(event) => { if (event.currentTarget.open) void loadReviewHistory(analysis.analysis_id); }} style={{ border: "1px solid var(--border)", borderRadius: 8, padding: 10 }}>
             <summary style={{ cursor: "pointer", fontSize: "calc(13px * var(--solenos-text-scale, 1))", fontWeight: 650 }}>Review history{analysis.reviewEvents ? " · " + analysis.reviewEvents.length + " updates" : ""}</summary>
             {historyLoading[analysis.analysis_id] ? <p role="status" style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Loading saved review history…</p>
@@ -577,7 +606,7 @@ export default function DocumentIntelligenceReview({ refreshToken = 0, documents
                         const sourcePage = typeof after.page_number === "number" ? after.page_number : null;
                         const earlierExtraction = !!event.source_analysis_id && event.source_analysis_id !== analysis.analysis_id;
                         return <li key={event.id} style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))", lineHeight: 1.5 }}>
-                          <strong>Detail {event.candidate_index + 1} · {event.decision === "accept" ? "Added to Care Record" : event.decision === "correct" ? "Correction saved" : "Not added"}</strong>
+                          <strong>Detail {event.candidate_index + 1} · {event.decision === "accept" ? "Added to Care Record" : event.decision === "correct" ? "Correction saved" : event.decision === "clarify" ? "Clarification requested" : event.decision === "defer" ? "Review deferred" : event.decision === "resume" ? "Returned to review" : "Not added"}</strong>
                           {earlierExtraction ? <span> · Earlier reading of this document</span> : null}
                           {sourcePage ? <span> · Page {sourcePage}</span> : null}
                           {event.created_at ? <span> · {new Date(event.created_at).toLocaleString()}</span> : null}
