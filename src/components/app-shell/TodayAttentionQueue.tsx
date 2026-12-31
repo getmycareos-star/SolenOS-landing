@@ -7,7 +7,7 @@ import styles from "./TodayAttentionQueue.module.css";
 
 type AttentionItem = {
   id: string;
-  source: "open_loop" | "care_reminder" | "responsibility_transfer" | "care_handoff" | "appointment" | "daily_care_review" | "document_review";
+  source: "open_loop" | "care_reminder" | "responsibility_transfer" | "care_handoff" | "appointment" | "daily_care_review" | "document_review" | "companion_proposal_review";
   title: string;
   description: string | null;
   why: string | null;
@@ -34,6 +34,7 @@ type AttentionItem = {
   missing_information: string[];
   review_path: string;
   source_type?: string | null;
+  source_quote?: string | null;
   completion_rule?: string | null;
   version: number | null;
   transfer_direction?: "incoming" | "outgoing";
@@ -85,6 +86,7 @@ function sourceLabel(source: AttentionItem["source"]): string {
   if (source === "appointment") return "Appointment";
   if (source === "daily_care_review") return "Daily Care review";
   if (source === "document_review") return "Document review";
+  if (source === "companion_proposal_review") return "Companion proposal";
   return "Follow-up";
 }
 
@@ -103,6 +105,10 @@ export function TodayAttentionQueue() {
   const [actionMessage, setActionMessage] = useState("");
   const [actionError, setActionError] = useState("");
   const [withdrawConfirmId, setWithdrawConfirmId] = useState<string | null>(null);
+  const [companionCorrectionItemId, setCompanionCorrectionItemId] = useState<string | null>(null);
+  const [companionCorrectedText, setCompanionCorrectedText] = useState("");
+  const [companionCorrectionContext, setCompanionCorrectionContext] = useState("");
+  const [companionDecisionConfirmId, setCompanionDecisionConfirmId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
@@ -141,7 +147,7 @@ export function TodayAttentionQueue() {
           !item ||
           typeof item.id !== "string" ||
           !item.id ||
-          !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff", "appointment", "daily_care_review", "document_review"].includes(item.source) ||
+          !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff", "appointment", "daily_care_review", "document_review", "companion_proposal_review"].includes(item.source) ||
           typeof item.title !== "string" ||
           typeof item.attention_state !== "string" ||
           !["assigned", "named_owner", "unassigned", "pending_acceptance", "waiting_for_acceptance"].includes(item.ownership_status)
@@ -258,6 +264,29 @@ export function TodayAttentionQueue() {
     } catch (error) { setActionError(error instanceof Error ? error.message : "The action could not be completed. The saved source record has not been assumed to change."); }
     finally { setActionId(null); }
   }, [loadPage]);
+  const reviewCompanionProposal = useCallback(async (item: AttentionItem, decision: "accept" | "reject" | "withdraw") => {
+    setActionId(item.source + ":" + item.id); setActionError(""); setActionMessage("");
+    try {
+      await postJSON("/companion/care-updates/" + item.id + "/review", { decision });
+      setCompanionDecisionConfirmId(null);
+      setActionMessage(decision === "accept" ? "The proposal was accepted through the Companion review workflow. The Care Record write is controlled by the backend." : decision === "reject" ? "The proposal was rejected and its decision retained in history." : "The proposal was withdrawn without writing it to the Care Record.");
+      await loadPage(0, false);
+    } catch (error) { setActionError(error instanceof Error ? error.message : "The Companion proposal decision could not be saved."); }
+    finally { setActionId(null); }
+  }, [loadPage]);
+
+  const saveCompanionCorrection = useCallback(async (item: AttentionItem) => {
+    if (!companionCorrectedText.trim()) { setActionError("Enter the corrected care statement."); return; }
+    setActionId(item.source + ":" + item.id); setActionError(""); setActionMessage("");
+    try {
+      await postJSON("/companion/care-updates/" + item.id + "/review", { decision: "correct", corrected_text: companionCorrectedText.trim(), correction_context: companionCorrectionContext.trim() || undefined });
+      setCompanionCorrectionItemId(null); setCompanionCorrectedText(""); setCompanionCorrectionContext("");
+      setActionMessage("A corrected proposal was created as a new review version. It has not been accepted into the Care Record.");
+      await loadPage(0, false);
+    } catch (error) { setActionError(error instanceof Error ? error.message : "The corrected proposal could not be saved. The original proposal remains unchanged."); }
+    finally { setActionId(null); }
+  }, [companionCorrectedText, companionCorrectionContext, loadPage]);
+
   const saveCorrection = useCallback(async (item: AttentionItem) => {
     if (!item.version || !editTitle.trim()) { setActionError("A current version and non-empty title are required to correct this follow-up."); return; }
     const key = item.source + ":" + item.id;
@@ -362,6 +391,7 @@ export function TodayAttentionQueue() {
               <h3>{item.title}</h3>
               {item.description && <p className={styles.why}>{item.description}</p>}
               {item.why && <p className={styles.why}>{item.why}</p>}
+              {item.source === "companion_proposal_review" && item.source_quote && <blockquote className={styles.why}>Original caregiver wording: “{item.source_quote}”</blockquote>}
               {item.source_type && <p className={styles.meta}>Origin: {item.source_type.replaceAll("_", " ")}</p>}
               {item.priority && <p className={styles.meta}>Priority: {item.priority}</p>}
               {item.completion_rule && <p className={styles.meta}>Complete when: {item.completion_rule}</p>}
@@ -376,6 +406,15 @@ export function TodayAttentionQueue() {
                 <span>{item.source === "care_handoff" && item.expires_at ? "Expires " + dateLabel(item.expires_at, displayTimezone) : item.scheduled_date ? "Date: " + item.scheduled_date : item.workflow_status === "deferred" && item.review_at ? "Review " + dateLabel(item.review_at, displayTimezone) : item.due_at ? (item.source === "appointment" ? "Scheduled " : "Due ") + dateLabel(item.due_at, displayTimezone) : item.review_at ? "Review " + dateLabel(item.review_at, displayTimezone) : "No deadline recorded"}</span>
               </div>
               <div className={styles.actions}>
+                {item.source === "companion_proposal_review" && <>
+                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void reviewCompanionProposal(item, "accept")}>Accept proposal</button>
+                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setCompanionCorrectionItemId(item.id); setCompanionCorrectedText(item.description || ""); setCompanionCorrectionContext(""); }}>Correct</button>
+                  {companionDecisionConfirmId === item.id ? <>
+                    <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void reviewCompanionProposal(item, "reject")}>Confirm rejection</button>
+                    <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void reviewCompanionProposal(item, "withdraw")}>Confirm withdrawal</button>
+                    <button type="button" onClick={() => setCompanionDecisionConfirmId(null)}>Cancel</button>
+                  </> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => setCompanionDecisionConfirmId(item.id)}>Reject / withdraw</button>}
+                </>}
                 {item.source === "care_reminder" && <>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "complete")}>Complete</button>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
@@ -401,6 +440,12 @@ export function TodayAttentionQueue() {
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "decline")}>Decline</button>
                 </>}
                 <Link className={styles.open} href={item.review_path}>Review source</Link>
+                {companionCorrectionItemId === item.id && item.source === "companion_proposal_review" && <div className={styles.editor}>
+                  <label>Corrected care statement<textarea value={companionCorrectedText} onChange={(event) => setCompanionCorrectedText(event.target.value)} rows={3} maxLength={4000} /></label>
+                  <label>Correction context (required if the corrected wording is not in the original message)<textarea value={companionCorrectionContext} onChange={(event) => setCompanionCorrectionContext(event.target.value)} rows={3} maxLength={4000} /></label>
+                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void saveCompanionCorrection(item)}>Save corrected proposal</button>
+                  <button type="button" onClick={() => setCompanionCorrectionItemId(null)}>Cancel</button>
+                </div>}
                 {assignmentItemId === item.id && item.source === "care_reminder" && <div className={styles.editor}>
                   <label>Assign to caregiver<select value={selectedRecipientId} onChange={(event) => setSelectedRecipientId(event.target.value)} disabled={loadingMembers}>
                     <option value="">Choose an authorised caregiver</option>
