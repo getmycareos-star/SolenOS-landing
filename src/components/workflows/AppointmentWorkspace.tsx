@@ -1078,6 +1078,10 @@ export default function AppointmentWorkspace() {
   }
 
   const recordProviderBookingConfirmation = async () => {
+    if (!bookingContactName.trim() && !bookingConfirmationNotes.trim()) {
+      setError('Add the provider contact name or a note describing what the provider confirmed before saving this report.')
+      return
+    }
     if (!appointmentId || appointmentRevision === null) {
       setError('The appointment version could not be verified. Refresh before recording provider confirmation.')
       return
