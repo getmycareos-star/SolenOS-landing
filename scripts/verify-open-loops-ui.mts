@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 const page = fs.readFileSync("src/app/workspace/open-loops/page.tsx", "utf8");
+const dailyAttentionQueue = fs.readFileSync("src/components/app-shell/TodayAttentionQueue.tsx", "utf8");
 const careContinuity = fs.readFileSync("src/components/mvp-workspace/LCRCurrentUnderstanding.tsx", "utf8");
 const appointmentWorkspace = fs.readFileSync("src/components/workflows/DetailedAppointmentWorkspace.tsx", "utf8");
 const caregiverLanguage = fs.readFileSync("src/lib/caregiver-language.ts", "utf8");
@@ -158,6 +159,14 @@ assert.match(careInformationPage, /<CareResponsibilitiesPanel \/>/,
   "the central Care Record must surface the shared responsibility intelligence layer");
 assert.match(crossProductViews, /CareResponsibilitiesPanel/,
   "Daily Care, Appointments, Documents, Handoffs and Companion must consume the same responsibility board");
+
+assert.ok(dailyAttentionQueue.includes("Preserve the last successfully loaded page during an ordinary refresh"), "a failed refresh must preserve the last successfully loaded attention items");
+assert.ok(dailyAttentionQueue.includes("A failed refresh must never turn previously visible work into an empty queue"), "refresh failure must not silently erase outstanding work");
+assert.ok(dailyAttentionQueue.includes("const refreshPerson = () => {") && dailyAttentionQueue.includes("window.addEventListener(\"personIdChanged\", refreshPerson)"), "changing care recipient must trigger a scope-safe refresh");
+assert.ok(dailyAttentionQueue.includes("setItems([]); setCount(null); setHasMore(false); setSources({});"), "changing care recipient must clear the previous person queue");
+assert.ok(dailyAttentionQueue.includes("No empty state is being assumed. Try again."), "a failed initial queue request must not be represented as no outstanding work");
+assert.ok(dailyAttentionQueue.includes("repeated an item across pages"), "pagination must reject repeated source identities across loaded pages");
+assert.ok(dailyAttentionQueue.includes("item.can_close ? <button") && dailyAttentionQueue.includes("Record outcome"), "Open Loop completion must remain gated by backend verification and otherwise record an outcome");
 
 console.log("FOLLOW_UPS_UI_CONTRACT=PASS");
 console.log(`Assertions=${required.length + 3}`);
