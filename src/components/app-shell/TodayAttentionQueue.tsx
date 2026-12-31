@@ -16,6 +16,10 @@ type AttentionItem = {
   assigned_caregiver_id: string | null;
   can_delegate?: boolean;
   can_assign?: boolean;
+  can_accept?: boolean;
+  can_correct?: boolean;
+  can_reject?: boolean;
+  can_withdraw?: boolean;
   assigned_caregiver_name?: string | null;
   blocking_reason?: string | null;
   dependency_blocked?: boolean;
@@ -407,13 +411,13 @@ export function TodayAttentionQueue() {
               </div>
               <div className={styles.actions}>
                 {item.source === "companion_proposal_review" && <>
-                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void reviewCompanionProposal(item, "accept")}>Accept proposal</button>
-                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setCompanionCorrectionItemId(item.id); setCompanionCorrectedText(item.description || ""); setCompanionCorrectionContext(""); }}>Correct</button>
-                  {companionDecisionConfirmId === item.id ? <>
-                    <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void reviewCompanionProposal(item, "reject")}>Confirm rejection</button>
-                    <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void reviewCompanionProposal(item, "withdraw")}>Confirm withdrawal</button>
+                  {item.can_accept && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void reviewCompanionProposal(item, "accept")}>Accept proposal</button>}
+                  {item.can_correct && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setCompanionCorrectionItemId(item.id); setCompanionCorrectedText(item.description || ""); setCompanionCorrectionContext(""); }}>Correct</button>}
+                  {(item.can_reject || item.can_withdraw) && (companionDecisionConfirmId === item.id ? <>
+                    {item.can_reject && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void reviewCompanionProposal(item, "reject")}>Confirm rejection</button>}
+                    {item.can_withdraw && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void reviewCompanionProposal(item, "withdraw")}>Confirm withdrawal</button>}
                     <button type="button" onClick={() => setCompanionDecisionConfirmId(null)}>Cancel</button>
-                  </> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => setCompanionDecisionConfirmId(item.id)}>Reject / withdraw</button>}
+                  </> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => setCompanionDecisionConfirmId(item.id)}>Reject / withdraw</button>)}
                 </>}
                 {item.source === "care_reminder" && <>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "complete")}>Complete</button>
