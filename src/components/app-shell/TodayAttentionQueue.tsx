@@ -44,6 +44,7 @@ type AttentionItem = {
   location?: string | null;
   booking_status?: string | null;
   booking_status_reason?: string | null;
+  can_update_booking?: boolean;
   review_at: string | null;
   priority: string | null;
   missing_information: string[];
@@ -690,7 +691,7 @@ export function TodayAttentionQueue() {
                     </> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => setWithdrawConfirmId(item.id)}>Withdraw</button>}
                   </> : <p className={styles.meta}>You can review this responsibility, but your current permissions do not allow changing it.</p>}
                 </>}
-                {item.source === "appointment" && <>
+                {item.source === "appointment" && item.can_update_booking && <>
                   {["not_booked", "unverified_legacy"].includes(item.booking_status || "") && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void saveAppointmentBookingStatus(item, "booking_requested")}>Record booking requested</button>}
                   {["not_booked", "unverified_legacy", "booking_requested", "rescheduled"].includes(item.booking_status || "") && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setAppointmentConfirmationItemId(item.id); setAppointmentConfirmationMethod("phone"); setAppointmentConfirmationContact(""); setAppointmentConfirmationNotes(""); }}>Record provider confirmation</button>}
                   {["booking_requested", "confirmed", "rescheduled", "unverified_legacy"].includes(item.booking_status || "") && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void saveAppointmentBookingStatus(item, "cancelled")}>Record booking cancelled</button>}
