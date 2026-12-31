@@ -1667,7 +1667,7 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
       {revokedResponsibilities.length > 0 && (
         <section aria-labelledby="revoked-care-responsibilities-heading" className="mobile-settings-hint" style={{ border: "1px solid var(--border, #d8ded8)", borderRadius: "0.75rem", padding: "0.8rem" }}>
           <h3 id="revoked-care-responsibilities-heading" style={{ margin: "0 0 0.45rem", fontSize: "0.95rem" }}>Responsibilities needing a new owner</h3>
-          <p style={{ margin: "0 0 0.65rem" }}>Access was removed, but these responsibilities were not completed or transferred. Open each item and request a transfer; the receiving caregiver must accept before ownership changes.</p>
+          <p style={{ margin: "0 0 0.65rem" }}>Access was removed, but these responsibilities were not completed or transferred. Review each item in the care responsibilities or follow-ups workspace and use its existing transfer action. The receiving caregiver must accept before ownership changes.</p>
           <ul style={{ margin: 0, paddingLeft: "1.2rem" }}>
             {revokedResponsibilities.map((item) => (
               <li key={item.record_type + ":" + item.record_id} style={{ marginBottom: "0.4rem" }}>
