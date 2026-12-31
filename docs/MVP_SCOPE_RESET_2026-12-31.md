@@ -37,7 +37,7 @@ Reuse existing backend services and data owners. Do not create parallel stores o
 ## Defer
 
 - Universal appointment generation protocol expansion and external booking/provider integrations.
-- Professional accounts, credential verification, professional dashboard and professional handoffs.
+- Professional accounts, credential verification, professional dashboards and professional-specific access workflows.
 - Universal Care Handoff Engine expansion, arbitrary reporting-window workflows and complex recipient acknowledgement machinery.
 - Advanced delegation, workload scoring, capacity prediction and care coordination automation.
 - Broad dependency orchestration beyond correctness of current user workflows.
