@@ -74,12 +74,17 @@ function displayEventTime(
       return value.slice(0, 10);
     }
   }
-  const formatted = new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: timezone || undefined,
-  }).format(date);
-  return precision === "approximate" ? `About ${formatted}` : formatted;
+  try {
+    const formatted = new Intl.DateTimeFormat(undefined, {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: timezone || undefined,
+    }).format(date);
+    return precision === "approximate" ? `About ${formatted}` : formatted;
+  } catch {
+    const formatted = displayTime(value);
+    return precision === "approximate" ? `About ${formatted}` : formatted;
+  }
 }
 
 export default function TemporalReconstructionPanel() {
