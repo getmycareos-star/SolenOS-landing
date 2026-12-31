@@ -46,6 +46,7 @@ assert.match(temporalReconstruction, /events_occurred_by_event_cutoff_but_record
 assert.match(temporalReconstruction, /Past state could not be reconstructed/);
 assert.match(temporalReconstruction, /Historical state unavailable/);
 assert.match(temporalReconstruction, /candidate_scan_truncated/);
+assert.match(temporalReconstruction, /revision_scan_truncated/);
 assert.match(temporalReconstruction, /response\.person_id !== personId/);
 assert.match(styles, /\.timeline-temporal-reconstruction/);
 assert.match(styles, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
