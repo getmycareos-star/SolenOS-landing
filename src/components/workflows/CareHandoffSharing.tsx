@@ -1558,7 +1558,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
                   <strong style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Some care information has changed since this summary was shared</strong>
                   <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "5px 0" }}>This is an earlier copy. Do not treat it as the current care information. Ask the sending caregiver to review and share an updated summary.</p>
                 </section>}
-                {activeSnapshot.source_freshness?.status === "unavailable" && <section data-task-unsaved role="alert" style={{ margin: "10px 0", padding: 10, border: "1px solid #d8c9a5", borderRadius: 8, background: "#fbf8ef" }}>
+                {activeSnapshot.source_freshness?.status !== "current" && activeSnapshot.source_freshness?.status !== "stale" && <section data-task-unsaved role="alert" style={{ margin: "10px 0", padding: 10, border: "1px solid #d8c9a5", borderRadius: 8, background: "#fbf8ef" }}>
                   <strong style={{ fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>SolenOS could not check whether this information is current</strong>
                   <p style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", margin: "5px 0" }}>Ask the sending caregiver to review the source information before accepting this handoff.</p>
                 </section>}
@@ -1591,7 +1591,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
                   <input type="checkbox" checked={incomingReviewConfirmed} onChange={event => setIncomingReviewConfirmed(event.target.checked)} />
                   <span>I have checked this summary. That does not mean a healthcare professional confirmed every detail or that every follow-up is complete.</span>
                 </label>
-                <button type="button" style={button} disabled={busy || !incomingReviewConfirmed || ["stale", "unavailable"].includes(activeSnapshot.source_freshness?.status ?? "")} onClick={() => void acceptIncoming()}><CheckCircle2 size={14} style={{ verticalAlign: "middle", marginRight: 5 }} />Confirm you received this summary</button>
+                <button type="button" style={button} disabled={busy || !incomingReviewConfirmed || activeSnapshot.source_freshness?.status !== "current"} onClick={() => void acceptIncoming()}><CheckCircle2 size={14} style={{ verticalAlign: "middle", marginRight: 5 }} />Confirm you received this summary</button>
                 <button type="button" style={quietButton} onClick={() => { setActiveInbox(null); setActiveSnapshot(null); setIncomingReviewConfirmed(false); }}>Close review</button>
               </article>
             )}
