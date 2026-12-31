@@ -519,8 +519,8 @@ export function TodayAttentionQueue() {
                     <option value="">Choose an authorised caregiver</option>
                     {delegateMembers.map((member) => <option key={member.caregiver_id} value={member.caregiver_id}>{member.name} · {member.role}</option>)}
                   </select></label>
-                  <label>Why are you delegating this? <textarea value={delegateReason} onChange={(event) => setDelegateReason(event.target.value)} rows={2} maxLength={2000} /></label>
-                  <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void saveDelegation(item)}>Send delegation request</button>
+                  <label>{item.can_assign ? "Why are you assigning this?" : "Why are you delegating this?"} <textarea value={delegateReason} onChange={(event) => setDelegateReason(event.target.value)} rows={2} maxLength={2000} /></label>
+                  <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void saveDelegation(item)}>{item.can_assign ? "Confirm assignment" : "Send delegation request"}</button>
                   <button type="button" onClick={() => setDelegateItemId(null)}>Cancel</button>
                 </div>}
                 {editingId === item.id && item.source === "open_loop" && <div className={styles.editor}>
