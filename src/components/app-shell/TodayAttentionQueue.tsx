@@ -21,6 +21,8 @@ type AttentionItem = {
   can_reject?: boolean;
   can_withdraw?: boolean;
   assigned_caregiver_name?: string | null;
+  assigned_caregiver_access_active?: boolean;
+  assignment_blocked?: boolean;
   blocking_reason?: string | null;
   dependency_blocked?: boolean;
   ownership_status: "assigned" | "named_owner" | "unassigned" | "pending_acceptance" | "waiting_for_acceptance";
@@ -42,7 +44,7 @@ type AttentionItem = {
   source_type?: string | null;
   source_id?: string | null;
   source_quote?: string | null;
-  related_reminders?: Array<{ id: string; title: string; due_at: string | null; assigned_caregiver_id: string | null; assigned_caregiver_name: string | null; version: number; can_dismiss: boolean }>;
+  related_reminders?: Array<{ id: string; title: string; due_at: string | null; assigned_caregiver_id: string | null; assigned_caregiver_name: string | null; assigned_caregiver_access_active?: boolean; version: number; can_dismiss: boolean }>;
   completion_rule?: string | null;
   version: number | null;
   transfer_direction?: "incoming" | "outgoing";
@@ -437,6 +439,7 @@ export function TodayAttentionQueue() {
                 {item.related_reminders.map((reminder) => <div key={reminder.id} className={styles.relatedItem}>
                   <p className={styles.meta}>{reminder.title} · Reminder time: {dateLabel(reminder.due_at, displayTimezone)}</p>
                   {reminder.assigned_caregiver_name && <p className={styles.meta}>Reminder assigned to {reminder.assigned_caregiver_name}; this does not change the Open Loop owner.</p>}
+                  {reminder.assigned_caregiver_id && reminder.assigned_caregiver_access_active === false && <p className={styles.missing}>The reminder assignee no longer has verified active full-record access.</p>}
                   <p className={styles.why}>Dismissing this reminder does not complete or withdraw the underlying follow-up.</p>
                   {reminder.can_dismiss && (dismissReminderConfirmId === reminder.id ? <>
                     <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void dismissLinkedReminder(item, reminder.id)}>Confirm dismiss reminder</button>
@@ -454,7 +457,8 @@ export function TodayAttentionQueue() {
               {item.source === "appointment" && item.booking_status && <p className={styles.meta}>{bookingStatusLabel(item.booking_status)}</p>}
               {item.source === "appointment" && item.booking_status_reason && <p className={styles.why}>{item.booking_status_reason}</p>}
               {item.missing_information.length > 0 && <p className={styles.missing}>Missing: {item.missing_information.join(", ")}</p>}
-              {item.blocking_reason && <p className={styles.missing}>{item.blocking_reason}</p>}
+              {item.assignment_blocked && <p className={styles.missing}>The assigned caregiver no longer has verified active full-record access. Reassign this responsibility before relying on the assignment.</p>}
+                            {item.blocking_reason && <p className={styles.missing}>{item.blocking_reason}</p>}
               <div className={styles.meta}>
                 <span>{item.source === "care_handoff" && item.transfer_direction === "outgoing" && item.recipient_access_active === false ? "Recipient access is not active · handoff blocked" : item.source === "care_handoff" && item.transfer_direction === "outgoing" ? (item.workflow_status === "accepted" ? "Accepted by " + (item.assigned_caregiver_name || "recipient") + " · awaiting acknowledgement" : "Waiting for " + (item.assigned_caregiver_name || "recipient") + " to accept") : item.source === "care_handoff" && item.workflow_status === "accepted" ? "You accepted the shared snapshot · acknowledge receipt; no care task ownership is transferred" : item.ownership_status === "pending_acceptance" ? "Proposed to you · not yet accepted" : item.ownership_status === "waiting_for_acceptance" ? "Waiting for " + (item.assigned_caregiver_name || "the receiving caregiver") + " to accept" : item.source === "care_reminder" && item.ownership_status === "assigned" ? "Assigned to " + (item.assigned_caregiver_name || "caregiver") + " · acceptance is not tracked" : item.ownership_status === "assigned" ? (item.owner_label || item.assigned_caregiver_name || "Assigned caregiver") : item.ownership_status === "named_owner" ? (item.owner_label || item.owner_role || "Named owner; caregiver assignment not recorded") : "Not assigned"}</span>
                 <span>{item.source === "care_handoff" && item.expires_at ? "Expires " + dateLabel(item.expires_at, displayTimezone) : item.scheduled_date ? "Date: " + item.scheduled_date : item.workflow_status === "deferred" && item.review_at ? "Review " + dateLabel(item.review_at, displayTimezone) : item.due_at ? (item.source === "appointment" ? "Scheduled " : "Due ") + dateLabel(item.due_at, displayTimezone) : item.review_at ? "Review " + dateLabel(item.review_at, displayTimezone) : "No deadline recorded"}</span>
