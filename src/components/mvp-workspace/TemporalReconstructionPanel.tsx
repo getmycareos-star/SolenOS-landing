@@ -164,7 +164,7 @@ export default function TemporalReconstructionPanel() {
             </div>
           )}
           {(result.coverage.has_more || result.coverage.unanchored_has_more) && (
-            <p role="status">This reconstruction is paginated. More matching records exist than are shown here.</p>
+            <p role="status">More matching records exist beyond this returned page. Narrow the time window to inspect a smaller period.</p>
           )}
           <p className="timeline-event-provenance-note">{caregiverSafeGeneratedText(result.notice) || "This is a bounded event-history view, not a complete reconstruction of every care record."}</p>
         </section>
