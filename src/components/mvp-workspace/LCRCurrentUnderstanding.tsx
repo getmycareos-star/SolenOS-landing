@@ -734,7 +734,51 @@ type PersonUnderstanding = {
   interpretation_boundary?: string;
 };
 
+type LCRFiveViewItem = {
+  id?: string;
+  kind?: string;
+  source_collection?: string;
+  source_type?: string;
+  title?: string;
+  description?: string;
+  status?: string;
+  epistemic_state?: string;
+  knowledge_state?: string;
+  occurred_at?: string | null;
+  recorded_at?: string | null;
+  event_time_basis?: string;
+  owner_label?: string | null;
+  owner_role?: string | null;
+  deadline_at?: string | null;
+  follow_up_status?: string;
+  follow_up_trust_state?: string;
+  dependency_review_required?: boolean;
+  interpretation_limit?: string | null;
+  kind?: string;
+  count?: number;
+};
+
+type LCRFiveViews = {
+  contract_version: string;
+  projection_source: string;
+  read_only: boolean;
+  views: Record<"what_we_know" | "what_happened" | "what_changed" | "what_is_uncertain" | "what_needs_follow_up", {
+    items: LCRFiveViewItem[];
+    count: number;
+    has_more?: boolean;
+    notice?: string;
+    ordering?: string;
+    causal_inference?: string;
+  }>;
+  coverage?: {
+    incomplete?: boolean;
+    retrieval_status?: string;
+    history_coverage?: string;
+  };
+};
+
 type CurrentCareProjection = {
+  views?: LCRFiveViews;
   person_id: string;
   as_of?: string | null;
   projection_type: string;
