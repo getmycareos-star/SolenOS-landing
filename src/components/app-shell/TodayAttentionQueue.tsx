@@ -65,6 +65,7 @@ type AttentionItem = {
   completion_rule?: string | null;
   version: number | null;
   transfer_direction?: "incoming" | "outgoing";
+  handoff_direction?: "incoming" | "outgoing";
   recipient_access_active?: boolean;
   from_caregiver_name?: string;
   to_caregiver_name?: string;
@@ -740,7 +741,7 @@ export function TodayAttentionQueue() {
                     <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performRespiteAction(item, "not_delivered")}>Report non-delivery</button>
                     <button type="button" onClick={() => { setRespiteFailureItemId(null); setRespiteFailureReason(""); }}>Cancel</button>
                   </div> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setRespiteFailureItemId(item.id); setRespiteFailureReason(""); }}>Report not delivered</button>)}
-                  {item.can_accept === false && item.can_decline === false && item.workflow_status === "unconfirmed" && <p className={styles.meta}>Your current access does not permit accepting or declining respite requests.</p>}
+                  {item.handoff_direction === "incoming" && item.can_accept === false && item.can_decline === false && item.workflow_status === "unconfirmed" && <p className={styles.meta}>Your current access does not permit accepting or declining respite requests.</p>}
                 </>}
                 {item.source === "appointment_coverage" && <>
                   {item.can_accept && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performCoverageAction(item, "accept")}>Accept coverage</button>}
