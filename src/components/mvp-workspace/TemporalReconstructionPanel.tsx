@@ -36,9 +36,11 @@ type TemporalReconstruction = {
     event_count_before_limit: number;
     returned_event_count: number;
     has_more: boolean;
+    next_offset: number | null;
     unanchored_event_count: number;
     unanchored_returned_count: number;
     unanchored_has_more: boolean;
+    next_unanchored_offset: number | null;
     events_occurred_by_event_cutoff_but_recorded_later: number;
     candidate_scan_truncated: boolean;
     revision_scan_truncated: boolean;
@@ -91,6 +93,8 @@ export default function TemporalReconstructionPanel() {
   const [eventAsOf, setEventAsOf] = useState("");
   const [recordedAsOf, setRecordedAsOf] = useState("");
   const [result, setResult] = useState<TemporalReconstruction | null>(null);
+  const [eventOffset, setEventOffset] = useState(0);
+  const [unanchoredOffset, setUnanchoredOffset] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -109,6 +113,8 @@ export default function TemporalReconstructionPanel() {
     setLoading(true);
     setError("");
     setResult(null);
+    setEventOffset(0);
+    setUnanchoredOffset(0);
     try {
       const session = await ensureAnonymousSession();
       const personId = session.person?.id;
@@ -117,6 +123,8 @@ export default function TemporalReconstructionPanel() {
         event_as_of: eventDate.toISOString(),
         recorded_as_of: recordedDate.toISOString(),
         limit: "200",
+        offset: "0",
+        unanchored_offset: "0",
       });
       const response = await getJSON(
         `/care-continuity/temporal-reconstruction?${params.toString()}`,
@@ -133,6 +141,59 @@ export default function TemporalReconstructionPanel() {
       setResult(response);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "The historical reconstruction could not be loaded.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadNextPage = async () => {
+    if (!result || loading) return;
+    const nextEventOffset = result.coverage.next_offset;
+    const nextUnanchoredOffset = result.coverage.next_unanchored_offset;
+    const appendEvents = nextEventOffset !== null;
+    const appendUnanchored = nextUnanchoredOffset !== null;
+    if (!appendEvents && !appendUnanchored) return;
+    const requestedEventOffset = appendEvents ? nextEventOffset : eventOffset;
+    const requestedUnanchoredOffset = appendUnanchored ? nextUnanchoredOffset : unanchoredOffset;
+    setLoading(true);
+    setError("");
+    try {
+      const session = await ensureAnonymousSession();
+      const personId = session.person?.id;
+      if (!personId) throw new Error("The active care record could not be confirmed.");
+      const params = new URLSearchParams({
+        event_as_of: result.event_time_cutoff,
+        recorded_as_of: result.record_time_cutoff,
+        limit: "200",
+        offset: String(requestedEventOffset),
+        unanchored_offset: String(requestedUnanchoredOffset),
+      });
+      const response = await getJSON(
+        `/care-continuity/temporal-reconstruction?${params.toString()}`,
+      ) as TemporalReconstruction;
+      if (
+        response.person_id !== personId
+        || response.projection_type !== "dual_time_event_history"
+        || response.read_only !== true
+        || !Array.isArray(response.events)
+        || !Array.isArray(response.unanchored_events)
+      ) {
+        throw new Error("The historical reconstruction did not match the active care record.");
+      }
+      setResult((current) => current ? {
+        ...response,
+        events: appendEvents ? [...current.events, ...response.events] : current.events,
+        unanchored_events: appendUnanchored
+          ? [...current.unanchored_events, ...response.unanchored_events]
+          : current.unanchored_events,
+        historical_state_unavailable: current.historical_state_unavailable,
+        historical_state_unavailable_count: response.historical_state_unavailable_count,
+        historical_state_unavailable_has_more: response.historical_state_unavailable_has_more,
+      } : response);
+      setEventOffset(requestedEventOffset);
+      setUnanchoredOffset(requestedUnanchoredOffset);
+    } catch {
+      setError("The next historical page could not be loaded. Retry without changing the selected cutoffs.");
     } finally {
       setLoading(false);
     }
@@ -162,7 +223,7 @@ export default function TemporalReconstructionPanel() {
       {result && (
         <section aria-live="polite">
           <p>
-            Showing {result.coverage.returned_event_count} event(s) that happened by {displayTime(result.event_time_cutoff)}
+            Showing {result.events.length} event(s) that happened by {displayTime(result.event_time_cutoff)}
             {" "}and were already recorded by {displayTime(result.record_time_cutoff)}.
           </p>
           {result.events.length ? (
@@ -207,7 +268,12 @@ export default function TemporalReconstructionPanel() {
             </div>
           )}
           {(result.coverage.has_more || result.coverage.unanchored_has_more) && (
-            <p role="status">More matching records exist beyond this returned page. Narrow the time window to inspect a smaller period.</p>
+            <div>
+              <p role="status">More matching records exist beyond this returned page.</p>
+              <Button type="button" variant="secondary" disabled={loading} onClick={() => void loadNextPage()}>
+                {loading ? "Loading…" : "Load next history page"}
+              </Button>
+            </div>
           )}
           {result.historical_state_unavailable_count > 0 && (
             <section aria-label="Historical state unavailable">
