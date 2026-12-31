@@ -33,6 +33,8 @@ type AttentionItem = {
   provider?: string | null;
   healthcare_org?: string | null;
   location?: string | null;
+  booking_status?: string | null;
+  booking_status_reason?: string | null;
   review_at: string | null;
   priority: string | null;
   missing_information: string[];
@@ -83,6 +85,18 @@ function dateLabel(value: string | null, timeZone: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Date unavailable";
   return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short", timeZone }).format(date);
+}
+
+function bookingStatusLabel(status: string): string {
+  const labels: Record<string, string> = {
+    confirmed: "Booking confirmed",
+    not_booked: "Not booked",
+    booking_requested: "Booking requested · awaiting provider",
+    cancelled: "Booking cancelled",
+    rescheduled: "Rescheduled · review updated details",
+    unverified_legacy: "Booking status not verified",
+  };
+  return labels[status] || status.replaceAll("_", " ");
 }
 
 function sourceLabel(source: AttentionItem["source"]): string {
@@ -432,6 +446,8 @@ export function TodayAttentionQueue() {
               {item.source === "care_handoff" && item.from_caregiver_name && <p className={styles.why}>Shared by {item.from_caregiver_name}.</p>}
               {(item.source === "daily_care_review" || item.source === "document_review") && (item.pending_candidate_count || 0) > 0 && <p className={styles.why}>{item.pending_candidate_count} extracted observation(s) await caregiver review. AI extraction is not accepted care-record information until reviewed.</p>}
               {item.source === "appointment" && (item.provider || item.healthcare_org || item.location) && <p className={styles.why}>{[item.provider, item.healthcare_org, item.location].filter(Boolean).join(" · ")}</p>}
+              {item.source === "appointment" && item.booking_status && <p className={styles.meta}>{bookingStatusLabel(item.booking_status)}</p>}
+              {item.source === "appointment" && item.booking_status_reason && <p className={styles.why}>{item.booking_status_reason}</p>}
               {item.missing_information.length > 0 && <p className={styles.missing}>Missing: {item.missing_information.join(", ")}</p>}
               {item.blocking_reason && <p className={styles.missing}>{item.blocking_reason}</p>}
               <div className={styles.meta}>
