@@ -641,7 +641,9 @@ export default function TimelinePage() {
         caregiver_id: caregiverId,
         target_type: event.source_type === "care_assertion" ? "care_assertion" : "care_event",
         target_id: event.id,
-        original_text: parseDescription(event.description) || event.title,
+        // Send the exact stored source value for optimistic concurrency checks.
+        // parseDescription() is presentation-only and can transform structured captures.
+        original_text: event.description ?? "",
         corrected_text: correctionText.trim(),
         reason: correctionReason.trim() || undefined,
         idempotency_key: idempotencyKey,
