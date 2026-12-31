@@ -11,6 +11,7 @@ type Reassessment = {
   changed_record_id: string;
   dependent_type: string;
   dependent_id: string;
+  system_reconciliation_required?: boolean;
   consumer_kind: string;
   status: "pending" | "in_progress" | "completed" | "review_required" | "failed" | "no_longer_applicable" | "reviewed_current" | "reviewed_rejected" | "reviewed_corrected";
   review_rationale?: string | null;
@@ -136,7 +137,10 @@ export default function DependencyReassessmentQueue() {
               <small>Changed source: {caregiverSafeAssistantText(item.changed_record_type) || "Care record"}</small>
               <small>Dependent record: {caregiverSafeAssistantText(item.dependent_type) || "Care record"}</small>
               {item.review_rationale && <p>{caregiverSafeGeneratedText(item.review_rationale) || "A review rationale was recorded."}</p>}
-              {actions[item.status]?.length > 0 && (
+              {item.system_reconciliation_required && (
+                <p>This is a person-wide safety barrier. It can only be cleared after the system completes a full dependency re-enumeration.</p>
+              )}
+              {!item.system_reconciliation_required && actions[item.status]?.length > 0 && (
                 <>
                   <label>
                     Review note
