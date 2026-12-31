@@ -53,7 +53,7 @@ type HandoffDocumentDraft = {
   source_freshness?: { status: string; stale_source_count?: number; unknown_source_count?: number };
   dependency_reassessment_status?: "review_required" | "no_pending_reassessment" | "not_checked" | string;
   warning?: string;
-  selected_appointment?: { title: string; scheduled_at: string | null; provider?: string | null } | null;
+  selected_appointment?: { title: string; scheduled_at: string | null; provider?: string | null; booking_status?: string | null; booking_confirmation_evidence_id?: string | null } | null;
 };
 
 type Props = {
@@ -247,7 +247,7 @@ export function CareHandoffDocument({ draft, audience, recipientNames = [], prof
       {draft.selected_appointment && (
         <section style={{ padding: "14px 0", borderBottom: "1px solid #e4ebe4" }}>
           <h3 style={{ margin: "0 0 5px", fontSize: 14 }}>Appointment details</h3>
-          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5 }}>{safeText(draft.selected_appointment.title) ?? "Saved appointment"} · {dateTimeLabel(draft.selected_appointment.scheduled_at)}{draft.selected_appointment.provider ? " · " + (safeText(draft.selected_appointment.provider) ?? "Provider recorded") : ""}</p>
+          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5 }}>{safeText(draft.selected_appointment.title) ?? "Saved appointment"} · {dateTimeLabel(draft.selected_appointment.scheduled_at)}{draft.selected_appointment.provider ? " · " + (safeText(draft.selected_appointment.provider) ?? "Provider recorded") : ""}</p><p style={{ margin: "5px 0 0", fontSize: 12, lineHeight: 1.5, color: "#526052" }}>Booking status: {draft.selected_appointment.booking_status === "confirmed" ? "Provider confirmation reported by caregiver; not independently verified by SolenOS." : draft.selected_appointment.booking_status === "booking_requested" ? "Booking requested; provider confirmation not recorded." : draft.selected_appointment.booking_status === "not_booked" ? "Not booked." : draft.selected_appointment.booking_status === "cancelled" ? "Booking cancelled." : draft.selected_appointment.booking_status === "rescheduled" ? "Rescheduled; provider confirmation of the new schedule not recorded." : "Booking status not verified."}</p>
         </section>
       )}
 
