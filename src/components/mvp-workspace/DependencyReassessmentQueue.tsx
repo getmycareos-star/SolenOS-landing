@@ -47,7 +47,11 @@ const actions: Record<Reassessment["status"], Array<{ status: Reassessment["stat
     { status: "in_progress", label: "Start review" },
     { status: "no_longer_applicable", label: "Not applicable" },
   ],
-  completed: [],
+  completed: [
+    { status: "reviewed_current", label: "Confirm dependent record remains current" },
+    { status: "reviewed_rejected", label: "Reject dependent record" },
+    { status: "reviewed_corrected", label: "I corrected the dependent record" },
+  ],
   no_longer_applicable: [],
   reviewed_current: [],
   reviewed_rejected: [],
