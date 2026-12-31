@@ -144,6 +144,8 @@ export default function DependencyReassessmentQueue() {
               {item.status === "reviewed_corrected" && <p>The dependent record was corrected through its owning workspace and the review outcome was recorded.</p>}
               <small>Changed source: {caregiverSafeAssistantText(item.changed_record_type) || "Care record"}</small>
               <small>Dependent record: {caregiverSafeAssistantText(item.dependent_type) || "Care record"}</small>
+              <small>Source reference: {caregiverSafeAssistantText(item.changed_record_id) || "Unavailable"}</small>
+              <small>Dependent reference: {caregiverSafeAssistantText(item.dependent_id) || "Unavailable"}</small>
               {item.review_rationale && <p>{caregiverSafeGeneratedText(item.review_rationale) || "A review rationale was recorded."}</p>}
               {item.system_reconciliation_required && (
                 <p>This is a person-wide safety barrier. It can only be cleared after the system completes a full dependency re-enumeration.</p>
