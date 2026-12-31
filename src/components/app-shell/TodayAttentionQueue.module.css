@@ -35,7 +35,9 @@
 .actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-top:.65rem; }
 .actions button { min-height:40px; border:1px solid var(--border,#cfcfcf); border-radius:9px; padding:.45rem .7rem; background:var(--muted,#f5f5f5); color:inherit; font:inherit; font-size:.84rem; cursor:pointer; }
 .actions button:disabled { opacity:.55; cursor:wait; }
-
+.refresh:focus-visible,.more:focus-visible,.error button:focus-visible,.actions button:focus-visible,.editor button:focus-visible,.editor input:focus-visible,.editor textarea:focus-visible,.editor select:focus-visible,.related summary:focus-visible,.relatedItem button:focus-visible,.open:focus-visible,.links a:focus-visible { outline:3px solid var(--focus-ring,#2563eb); outline-offset:2px; }
+.actions button { flex:0 1 auto; max-width:100%; overflow-wrap:anywhere; }
+@media (max-width:520px) { .actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } .actions button { width:100%; min-width:0; } .editor button { width:100%; } .meta { display:grid; grid-template-columns:minmax(0,1fr); } }
 .editor { display:grid; gap:.6rem; width:100%; margin-top:.6rem; padding:.75rem; border:1px solid var(--border,#ccc); border-radius:10px; }
 .editor label { display:grid; gap:.25rem; font-size:.84rem; }
 .editor input,.editor textarea,.editor select { width:100%; min-width:0; border:1px solid var(--border,#bbb); border-radius:8px; padding:.55rem; color:inherit; background:var(--background,#fff); font:inherit; }
