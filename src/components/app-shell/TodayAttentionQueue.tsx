@@ -23,6 +23,7 @@ type AttentionItem = {
   can_defer?: boolean;
   can_withdraw?: boolean;
   can_accept?: boolean;
+  can_decline?: boolean;
   can_correct?: boolean;
   can_reject?: boolean;
   can_withdraw?: boolean;
@@ -534,8 +535,9 @@ export function TodayAttentionQueue() {
                 {item.source === "care_handoff" && item.transfer_direction !== "outgoing" && item.workflow_status === "pending" && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "accept")}>Accept handoff</button>}
                 {item.source === "care_handoff" && item.transfer_direction !== "outgoing" && item.workflow_status === "accepted" && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "acknowledge")}>Acknowledge receipt</button>}
                 {item.source === "responsibility_transfer" && item.transfer_direction === "incoming" && <>
-                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "accept")}>Accept responsibility</button>
-                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "decline")}>Decline</button>
+                  {item.can_accept && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "accept")}>Accept responsibility</button>}
+                  {item.can_decline && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "decline")}>Decline</button>}
+                  {!item.can_accept && !item.can_decline && <p className={styles.meta}>This transfer is read-only or needs source review before a decision can be made.</p>}
                 </>}
                 <Link className={styles.open} href={item.review_path}>Review source</Link>
                 {companionCorrectionItemId === item.id && item.source === "companion_proposal_review" && <div className={styles.editor}>
