@@ -27,7 +27,6 @@ type QueueResponse = {
 const actions: Record<Reassessment["status"], Array<{ status: Reassessment["status"]; label: string }>> = {
   pending: [
     { status: "in_progress", label: "Start review" },
-    { status: "no_longer_applicable", label: "Not applicable" },
   ],
   in_progress: [
     { status: "reviewed_current", label: "Confirm dependent record remains current" },
@@ -35,13 +34,11 @@ const actions: Record<Reassessment["status"], Array<{ status: Reassessment["stat
     { status: "completed", label: "Complete work without clearing the review block" },
     { status: "pending", label: "Return to pending" },
     { status: "review_required", label: "Needs further review" },
-    { status: "no_longer_applicable", label: "Not applicable" },
   ],
   failed: [
     { status: "pending", label: "Return to pending" },
     { status: "in_progress", label: "Retry review" },
     { status: "review_required", label: "Needs further review" },
-    { status: "no_longer_applicable", label: "Not applicable" },
   ],
   review_required: [
     { status: "in_progress", label: "Start review" },
