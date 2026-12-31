@@ -142,6 +142,7 @@ export default function TemporalReconstructionPanel() {
                   <small>Happened: {displayTime(item.occurred_at)} · Recorded: {displayTime(item.recorded_at)}</small>
                   <small>Recorded by: {caregiverSafeAssistantText(item.recorded_by_label) || "Caregiver not identified"}</small>
                   {item.occurred_at_precision && <small>Time precision: {caregiverSafeAssistantText(item.occurred_at_precision) || "Not established"}</small>}
+                  {item.time_provenance && <small>Event-time source: {caregiverSafeAssistantText(item.time_provenance) || "Not established"}</small>}
                 </li>
               ))}
             </ul>
