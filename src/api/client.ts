@@ -895,6 +895,12 @@ export async function getBlob(path: string): Promise<Blob> {
   return res.blob()
 }
 
+function notifyCareDataChanged(): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("solenos:care-data-changed"));
+  }
+}
+
 function hasStableIdempotencyKey(body: unknown): boolean {
   if (!body || typeof body !== "object") return false;
   const value = body as Record<string, unknown>;
@@ -926,7 +932,9 @@ export async function postJSON(path: string, body: unknown, extraHeaders: Record
     });
   }
   recordApiWriteOutcome(path, res.status);
-  return handleResponse(res);
+  const result = await handleResponse(res);
+  notifyCareDataChanged();
+  return result;
 }
 
 export async function patchJSON(path: string, body: unknown) {
@@ -937,7 +945,9 @@ export async function patchJSON(path: string, body: unknown) {
     body: JSON.stringify(body),
   })
   recordApiWriteOutcome(path, res.status);
-  return handleResponse(res)
+  const result = await handleResponse(res);
+  notifyCareDataChanged();
+  return result;
 }
 
 
@@ -949,7 +959,9 @@ export async function deleteJSON(path: string, body?: unknown) {
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   recordApiWriteOutcome(path, res.status);
-  return handleResponse(res);
+  const result = await handleResponse(res);
+  notifyCareDataChanged();
+  return result;
 }
 
 export type AccountLoginResponse = {
@@ -1064,7 +1076,9 @@ export async function putJSON(path: string, body: unknown) {
     body: JSON.stringify(body),
   })
   recordApiWriteOutcome(path, res.status);
-  return handleResponse(res)
+  const result = await handleResponse(res);
+  notifyCareDataChanged();
+  return result;
 }
 
 /** Revoke the current server-issued bearer session; never silently replace it. */
