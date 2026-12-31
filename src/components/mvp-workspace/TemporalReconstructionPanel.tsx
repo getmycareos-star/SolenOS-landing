@@ -1,0 +1,170 @@
+"use client";
+
+import { useState } from "react";
+import { ensureAnonymousSession, getJSON } from "@/api/client";
+import { Button } from "@/components/ui/Button";
+import { caregiverSafeAssistantText, caregiverSafeGeneratedText } from "@/lib/caregiver-language";
+
+type ReconstructedEvent = {
+  id: string;
+  title: string;
+  description?: string | null;
+  status: string;
+  event_type: string;
+  occurred_at?: string | null;
+  occurred_at_precision?: string | null;
+  occurred_at_timezone?: string | null;
+  recorded_at?: string | null;
+  time_provenance?: string | null;
+  recorded_by_label?: string | null;
+};
+
+type TemporalReconstruction = {
+  person_id: string;
+  projection_type: string;
+  read_only: boolean;
+  event_time_cutoff: string;
+  record_time_cutoff: string;
+  events: ReconstructedEvent[];
+  unanchored_events: ReconstructedEvent[];
+  coverage: {
+    event_count_before_limit: number;
+    returned_event_count: number;
+    has_more: boolean;
+    unanchored_event_count: number;
+    unanchored_returned_count: number;
+    unanchored_has_more: boolean;
+    events_occurred_by_event_cutoff_but_recorded_later: number;
+    complete_for_all_lcr_sources: boolean;
+  };
+  notice: string;
+};
+
+function displayTime(value?: string | null): string {
+  if (!value) return "Time not recorded";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Time not recorded"
+    : new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
+
+export default function TemporalReconstructionPanel() {
+  const [eventAsOf, setEventAsOf] = useState("");
+  const [recordedAsOf, setRecordedAsOf] = useState("");
+  const [result, setResult] = useState<TemporalReconstruction | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const reconstruct = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!eventAsOf || !recordedAsOf) {
+      setError("Choose both the event-time cutoff and the record-time cutoff.");
+      return;
+    }
+    const eventDate = new Date(eventAsOf);
+    const recordedDate = new Date(recordedAsOf);
+    if (Number.isNaN(eventDate.getTime()) || Number.isNaN(recordedDate.getTime())) {
+      setError("Both dates must be valid.");
+      return;
+    }
+    setLoading(true);
+    setError("");
+    setResult(null);
+    try {
+      const session = await ensureAnonymousSession();
+      const personId = session.person?.id;
+      if (!personId) throw new Error("The active care record could not be confirmed.");
+      const params = new URLSearchParams({
+        event_as_of: eventDate.toISOString(),
+        recorded_as_of: recordedDate.toISOString(),
+        limit: "200",
+      });
+      const response = await getJSON(
+        `/care-continuity/temporal-reconstruction?${params.toString()}`,
+      ) as TemporalReconstruction;
+      if (
+        response.person_id !== personId
+        || response.projection_type !== "dual_time_event_history"
+        || response.read_only !== true
+        || !Array.isArray(response.events)
+        || !Array.isArray(response.unanchored_events)
+      ) {
+        throw new Error("The historical reconstruction did not match the active care record.");
+      }
+      setResult(response);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "The historical reconstruction could not be loaded.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <details className="timeline-temporal-reconstruction">
+      <summary>Reconstruct what the record showed at a past time</summary>
+      <p>Set two separate cutoffs. Event time asks when care happened; record time asks what had already been entered into SolenOS. Events added later are kept out of the earlier record view.</p>
+      <form onSubmit={(event) => void reconstruct(event)}>
+        <div className="timeline-temporal-reconstruction__fields">
+          <label>
+            Events that had happened by
+            <input type="datetime-local" value={eventAsOf} onChange={(event) => setEventAsOf(event.target.value)} required />
+          </label>
+          <label>
+            Information recorded by
+            <input type="datetime-local" value={recordedAsOf} onChange={(event) => setRecordedAsOf(event.target.value)} required />
+          </label>
+        </div>
+        <Button type="submit" variant="secondary" disabled={loading || !eventAsOf || !recordedAsOf}>
+          {loading ? "Reconstructing…" : "Reconstruct history"}
+        </Button>
+      </form>
+      {error && <p role="alert">{error}</p>}
+      {result && (
+        <section aria-live="polite">
+          <p>
+            Showing {result.coverage.returned_event_count} event(s) that happened by {displayTime(result.event_time_cutoff)}
+            {" "}and were already recorded by {displayTime(result.record_time_cutoff)}.
+          </p>
+          {result.events.length ? (
+            <ul className="timeline-events">
+              {result.events.map((item) => (
+                <li key={item.id}>
+                  <strong>{caregiverSafeAssistantText(item.title) || "Care event"}</strong>
+                  {item.description && <p>{caregiverSafeGeneratedText(item.description) || "No readable description was saved."}</p>}
+                  <small>Happened: {displayTime(item.occurred_at)} · Recorded: {displayTime(item.recorded_at)}</small>
+                  <small>Recorded by: {caregiverSafeAssistantText(item.recorded_by_label) || "Caregiver not identified"}</small>
+                  {item.occurred_at_precision && <small>Time precision: {caregiverSafeAssistantText(item.occurred_at_precision) || "Not established"}</small>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>No event with a known event time was found within both cutoffs.</p>
+          )}
+          {result.coverage.events_occurred_by_event_cutoff_but_recorded_later > 0 && (
+            <p role="status">
+              {result.coverage.events_occurred_by_event_cutoff_but_recorded_later} event(s) occurred before the event cutoff but were entered after the record cutoff. They were excluded to prevent hindsight from changing the historical view.
+            </p>
+          )}
+          {result.unanchored_events.length > 0 && (
+            <div>
+              <h4>Recorded events with no event time</h4>
+              <p>These were already saved by the record cutoff, but their event time is unknown. They are not placed into the event chronology.</p>
+              <ul className="timeline-events">
+                {result.unanchored_events.map((item) => (
+                  <li key={item.id}>
+                    <strong>{caregiverSafeAssistantText(item.title) || "Care event"}</strong>
+                    <small>Recorded: {displayTime(item.recorded_at)}</small>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {(result.coverage.has_more || result.coverage.unanchored_has_more) && (
+            <p role="status">This reconstruction is paginated. More matching records exist than are shown here.</p>
+          )}
+          <p className="timeline-event-provenance-note">{caregiverSafeGeneratedText(result.notice) || "This is a bounded event-history view, not a complete reconstruction of every care record."}</p>
+        </section>
+      )}
+    </details>
+  );
+}
