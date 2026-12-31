@@ -40,6 +40,7 @@ type TemporalReconstruction = {
     unanchored_has_more: boolean;
     events_occurred_by_event_cutoff_but_recorded_later: number;
     candidate_scan_truncated: boolean;
+    revision_scan_truncated: boolean;
     late_recorded_scan_truncated: boolean;
     complete_for_all_lcr_sources: boolean;
   };
@@ -188,8 +189,8 @@ export default function TemporalReconstructionPanel() {
               )}
             </section>
           )}
-          {(result.coverage.candidate_scan_truncated || result.coverage.late_recorded_scan_truncated) && (
-            <p role="status">The underlying history scan reached its safety limit. This result is partial and cannot establish that no other matching events exist.</p>
+          {(result.coverage.candidate_scan_truncated || result.coverage.revision_scan_truncated || result.coverage.late_recorded_scan_truncated) && (
+            <p role="status">The underlying event or revision scan reached its safety limit. This result is partial and cannot establish that no other matching events exist or reconstruct every historical state.</p>
           )}
           <p className="timeline-event-provenance-note">{caregiverSafeGeneratedText(result.notice) || "This is a bounded event-history view, not a complete reconstruction of every care record."}</p>
         </section>
