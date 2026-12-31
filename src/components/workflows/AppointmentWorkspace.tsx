@@ -1048,6 +1048,35 @@ export default function AppointmentWorkspace() {
 
   const retryDocumentLink = async () => linkDocumentToAppointment()
 
+  const markAppointmentBookingRequested = async () => {
+    if (!appointmentId || appointmentRevision === null) {
+      setError('The appointment version could not be verified. Refresh before updating booking status.')
+      return
+    }
+    setProposalBusy(true)
+    setError('')
+    setMessage('')
+    try {
+      const updated = await patchJSON(
+        '/appointment-workspaces/appointments/' + encodeURIComponent(appointmentId) + '/booking-status',
+        {
+          status: 'booking_requested',
+          expected_revision: appointmentRevision,
+          reason: 'Caregiver recorded that arranging the appointment has been requested or started.',
+          idempotency_key: 'booking-request-' + newAppointmentSaveKey(),
+        },
+      ) as { revision?: number }
+      if (typeof updated.revision === 'number') setAppointmentRevision(updated.revision)
+      setMessage('Booking requested is saved. The appointment is not marked confirmed until you record actual confirmation from the provider.')
+      window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "appointment" } }))
+      setReloadToken(value => value + 1)
+    } catch {
+      setError('The booking request status could not be saved. The existing appointment information has not been changed.')
+    } finally {
+      setProposalBusy(false)
+    }
+  }
+
   const recordProviderBookingConfirmation = async () => {
     if (!appointmentId || appointmentRevision === null) {
       setError('The appointment version could not be verified. Refresh before recording provider confirmation.')
@@ -1336,7 +1365,8 @@ export default function AppointmentWorkspace() {
                     {brief.next_appointment ? <section><h6>{['cancelled', 'canceled'].includes(brief.next_appointment.status.toLowerCase()) || brief.next_appointment.booking_status === 'cancelled' ? 'Appointment cancelled' : brief.next_appointment.status === 'overdue' ? 'Appointment date has passed · visit not confirmed' : brief.next_appointment.scheduled_at ? 'Next appointment recorded' : 'Appointment · date not recorded'}</h6><strong>{caregiverSourceText(brief.next_appointment.title) || "Appointment"}</strong><p>{appointmentTimeLabel(brief.next_appointment.scheduled_at, brief.next_appointment.scheduled_at_timezone, brief.next_appointment.scheduled_date)} · {caregiverStatusLabel(brief.next_appointment.status) || "Not recorded"}</p><p><strong>Booking:</strong> {brief.next_appointment.booking_status === 'confirmed' ? 'Provider confirmation reported by caregiver' : brief.next_appointment.booking_status === 'booking_requested' ? 'Booking requested · provider confirmation not recorded' : brief.next_appointment.booking_status === 'not_booked' ? 'Not booked' : brief.next_appointment.booking_status === 'rescheduled' ? 'Rescheduled · new provider confirmation not recorded' : brief.next_appointment.booking_status === 'cancelled' ? 'Booking cancelled' : 'Booking status not verified'}</p><small>This status records what the caregiver reported. SolenOS does not contact the provider or independently verify availability.</small>{brief.next_appointment.provider && <small>{caregiverSourceText(brief.next_appointment.provider)}</small>}{brief.next_appointment.location && <small>{caregiverSourceText(brief.next_appointment.location)}</small>}
                       <details className="guided-optional-capture"><summary>Change appointment details (optional)</summary>
                         <p className="guided-footnote">Only change this if you know the clinic or family changed the visit. This updates your Care Record; it does not contact the clinic.</p>
-                        {brief.next_appointment.booking_status !== 'confirmed' && brief.next_appointment.booking_status !== 'cancelled' && <details className="guided-optional-capture"><summary>Record provider booking confirmation</summary><p className="guided-footnote">Use this only after the clinic or provider has actually confirmed the booking. Accepting a suggestion or requesting a booking is not confirmation.</p><label className="guided-capture-label">How did the provider confirm?
+                        {brief.next_appointment.booking_status !== 'confirmed' && brief.next_appointment.booking_status !== 'cancelled' && brief.next_appointment.booking_status !== 'booking_requested' && <button type="button" className="guided-secondary" disabled={proposalBusy} onClick={() => void markAppointmentBookingRequested()}>Mark booking requested</button>}
+                      {brief.next_appointment.booking_status !== 'confirmed' && brief.next_appointment.booking_status !== 'cancelled' && <details className="guided-optional-capture"><summary>Record provider booking confirmation</summary><p className="guided-footnote">Use this only after the clinic or provider has actually confirmed the booking. Accepting a suggestion or requesting a booking is not confirmation.</p><label className="guided-capture-label">How did the provider confirm?
                           <select value={bookingConfirmationMethod} onChange={event => setBookingConfirmationMethod(event.target.value as typeof bookingConfirmationMethod)}>
                             <option value="phone">Phone call</option>
                             <option value="in_person">In person</option>
