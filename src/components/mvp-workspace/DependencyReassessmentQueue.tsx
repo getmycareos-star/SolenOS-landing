@@ -12,7 +12,7 @@ type Reassessment = {
   dependent_type: string;
   dependent_id: string;
   consumer_kind: string;
-  status: "pending" | "in_progress" | "completed" | "review_required" | "failed" | "no_longer_applicable";
+  status: "pending" | "in_progress" | "completed" | "review_required" | "failed" | "no_longer_applicable" | "reviewed_current" | "reviewed_rejected" | "reviewed_corrected";
   review_rationale?: string | null;
   reason_code?: string | null;
   created_at?: string | null;
@@ -46,6 +46,9 @@ const actions: Record<Reassessment["status"], Array<{ status: Reassessment["stat
   ],
   completed: [],
   no_longer_applicable: [],
+  reviewed_current: [],
+  reviewed_rejected: [],
+  reviewed_corrected: [],
 };
 
 function statusLabel(status: string): string {
