@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CareInformationQuestionNav from "@/components/mvp-workspace/CareInformationQuestionNav";
+import TemporalReconstructionPanel from "@/components/mvp-workspace/TemporalReconstructionPanel";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -788,6 +789,7 @@ export default function TimelinePage() {
       </header>
 
       <CareInformationQuestionNav activeId="care-history" />
+      <TemporalReconstructionPanel />
 
       {allRecordsOpen && (
         <section className="care-history-source-explorer" aria-label="All saved care records">
