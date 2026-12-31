@@ -1156,6 +1156,10 @@ export default function AppointmentWorkspace() {
 
   const updateAppointmentLifecycle = async (status: 'completed' | 'cancelled' | 'rescheduled') => {
     if (!appointmentId) return
+    if (status === 'rescheduled' && !rescheduleDate && !rescheduleDateOnly) {
+      setError('Enter the replacement calendar date or exact appointment time before marking this appointment rescheduled.')
+      return
+    }
     if (status === 'rescheduled' && rescheduleDate && !appointmentTimezone.trim()) {
       setError("Enter the clinic's IANA time zone before saving an exact appointment time.")
       return
@@ -1176,8 +1180,6 @@ export default function AppointmentWorkspace() {
           body.scheduled_at_timezone = appointmentTimezone.trim()
         } else if (rescheduleDateOnly) {
           body.scheduled_date = rescheduleDateOnly
-        } else {
-          body.scheduled_at = null
         }
       }
       const updated = await patchJSON('/appointments/' + encodeURIComponent(appointmentId) + '/lifecycle', body) as { revision?: number }
@@ -1193,7 +1195,7 @@ export default function AppointmentWorkspace() {
             ? 'The new date and time are saved in the Care Record. SolenOS has not booked or confirmed them with the provider.'
             : rescheduleDateOnly
               ? 'The new calendar date is saved. The appointment time is still unknown, and SolenOS has not booked or confirmed it with the provider.'
-              : 'The appointment is marked rescheduled, but its new date is still unknown.')
+              : 'The replacement date is saved in the Care Record. SolenOS has not booked or confirmed it with the provider.')
       setReloadToken(value => value + 1)
       completeProductUsageTask(measuredTask)
     } catch (cause) {
