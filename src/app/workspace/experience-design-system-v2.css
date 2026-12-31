@@ -4225,3 +4225,44 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* Source dependency reassessment is an auditable workflow, not a silent trust reset. */
+.solenos-chat-app .solenos-chat-main .dependency-reassessment-queue {
+  margin-top: 18px;
+}
+.solenos-chat-app .solenos-chat-main .dependency-reassessment-queue textarea {
+  display: block;
+  width: 100%;
+  min-height: 76px;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--sn-line);
+  border-radius: 10px;
+  background: var(--sn-surface);
+  color: var(--sn-ink);
+  font: inherit;
+  resize: vertical;
+}
+.solenos-chat-app .solenos-chat-main .dependency-reassessment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+.solenos-chat-app .solenos-chat-main .dependency-reassessment-actions button,
+.solenos-chat-app .solenos-chat-main .dependency-reassessment-queue > button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--sn-line);
+  border-radius: 9px;
+  background: var(--sn-surface);
+  color: var(--sn-ink);
+  font: inherit;
+  font-weight: 650;
+}
+.solenos-chat-app .solenos-chat-main .dependency-reassessment-actions button:disabled,
+.solenos-chat-app .solenos-chat-main .dependency-reassessment-queue > button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
