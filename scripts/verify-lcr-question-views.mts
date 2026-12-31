@@ -40,6 +40,7 @@ assert.match(temporalReconstruction, /event_as_of: eventDate\.toISOString\(\)/);
 assert.match(temporalReconstruction, /recorded_as_of: recordedDate\.toISOString\(\)/);
 assert.match(temporalReconstruction, /Events added later are kept out of the earlier record view/);
 assert.match(temporalReconstruction, /Recorded events with no event time/);
+assert.match(temporalReconstruction, /Stored event timestamp not used for chronology because its precision is unverified/);
 assert.match(temporalReconstruction, /events_occurred_by_event_cutoff_but_recorded_later/);
 assert.match(temporalReconstruction, /response\.person_id !== personId/);
 assert.match(styles, /\.timeline-temporal-reconstruction/);
