@@ -162,6 +162,7 @@ export default function TemporalReconstructionPanel() {
                   <li key={item.id}>
                     <strong>{caregiverSafeAssistantText(item.title) || "Care event"}</strong>
                     <small>Recorded: {displayTime(item.recorded_at)}</small>
+                    <small>Recorded by: {caregiverSafeAssistantText(item.recorded_by_label) || "Caregiver not identified"}</small>
                     {item.unverified_occurred_at && (
                       <small>Stored event timestamp not used for chronology because its precision is unverified: {displayTime(item.unverified_occurred_at)}</small>
                     )}
