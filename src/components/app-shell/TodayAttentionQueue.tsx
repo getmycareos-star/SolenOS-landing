@@ -219,12 +219,8 @@ export function TodayAttentionQueue() {
   useEffect(() => {
     let active = true;
     const requestId = ++requestSequence.current;
-    setItems([]);
-    setCount(null);
-    setHasMore(false);
-    setSources({});
-    setDisplayTimezone("UTC");
-    setTimezoneConfigured(false);
+    // Preserve the last successfully loaded page during an ordinary refresh.
+    // A failed refresh must never turn previously visible work into an empty queue.
     setLoading(true);
     setError("");
     const run = async () => {
@@ -268,14 +264,20 @@ export function TodayAttentionQueue() {
     };
     void run();
     const refresh = () => setRetry((value) => value + 1);
+    const refreshPerson = () => {
+      // Never carry the previous care recipient queue into a new person scope.
+      setItems([]); setCount(null); setHasMore(false); setSources({});
+      setDisplayTimezone("UTC"); setTimezoneConfigured(false);
+      refresh();
+    };
     const refreshWhenVisible = () => { if (document.visibilityState === "visible") refresh(); };
-    window.addEventListener("personIdChanged", refresh);
+    window.addEventListener("personIdChanged", refreshPerson);
     window.addEventListener("focus", refresh);
     window.addEventListener("solenos:care-data-changed", refresh);
     document.addEventListener("visibilitychange", refreshWhenVisible);
     return () => {
       active = false;
-      window.removeEventListener("personIdChanged", refresh);
+      window.removeEventListener("personIdChanged", refreshPerson);
       window.removeEventListener("focus", refresh);
       window.removeEventListener("solenos:care-data-changed", refresh);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
