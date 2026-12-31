@@ -456,6 +456,7 @@ export function TodayAttentionQueue() {
                   {item.can_assign && <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void beginReminderAssignment(item)}>Assign</button>}
                 </>}
                 {item.source === "open_loop" && <>
+                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "complete")}>Complete</button>
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setEditingId(item.id); setEditTitle(item.title); setEditDescription(item.description || ""); }}>Correct details</button>
                   {item.can_delegate && <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void beginDelegation(item)}>Delegate</button>}
                   <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
