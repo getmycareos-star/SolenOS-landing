@@ -39,6 +39,7 @@ type AttentionItem = {
   review_path: string;
   source_type?: string | null;
   source_quote?: string | null;
+  related_reminders?: Array<{ id: string; title: string; due_at: string | null; assigned_caregiver_id: string | null; assigned_caregiver_name: string | null; version: number; can_dismiss: boolean }>;
   completion_rule?: string | null;
   version: number | null;
   transfer_direction?: "incoming" | "outgoing";
@@ -113,6 +114,7 @@ export function TodayAttentionQueue() {
   const [companionCorrectedText, setCompanionCorrectedText] = useState("");
   const [companionCorrectionContext, setCompanionCorrectionContext] = useState("");
   const [companionDecisionConfirmId, setCompanionDecisionConfirmId] = useState<string | null>(null);
+  const [dismissReminderConfirmId, setDismissReminderConfirmId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
@@ -268,6 +270,17 @@ export function TodayAttentionQueue() {
     } catch (error) { setActionError(error instanceof Error ? error.message : "The action could not be completed. The saved source record has not been assumed to change."); }
     finally { setActionId(null); }
   }, [loadPage]);
+  const dismissLinkedReminder = useCallback(async (item: AttentionItem, reminderId: string) => {
+    setActionId(item.source + ":" + item.id); setActionError(""); setActionMessage("");
+    try {
+      await patchJSON("/reminders/" + reminderId + "/cancel", {});
+      setDismissReminderConfirmId(null);
+      setActionMessage("The reminder was dismissed. The underlying Open Loop remains outstanding and still requires its own verified closure.");
+      await loadPage(0, false);
+    } catch (error) { setActionError(error instanceof Error ? error.message : "The reminder could not be dismissed. The underlying responsibility remains unchanged."); }
+    finally { setActionId(null); }
+  }, [loadPage]);
+
   const reviewCompanionProposal = useCallback(async (item: AttentionItem, decision: "accept" | "reject" | "withdraw") => {
     setActionId(item.source + ":" + item.id); setActionError(""); setActionMessage("");
     try {
@@ -399,6 +412,18 @@ export function TodayAttentionQueue() {
               {item.description && <p className={styles.why}>{item.description}</p>}
               {item.why && <p className={styles.why}>{item.why}</p>}
               {item.source === "companion_proposal_review" && item.source_quote && <blockquote className={styles.why}>Original caregiver wording: “{item.source_quote}”</blockquote>}
+              {item.related_reminders && item.related_reminders.length > 0 && <details className={styles.related}>
+                <summary>Linked reminder{item.related_reminders.length > 1 ? "s" : ""} · separate from this responsibility</summary>
+                {item.related_reminders.map((reminder) => <div key={reminder.id} className={styles.relatedItem}>
+                  <p className={styles.meta}>{reminder.title} · Reminder time: {dateLabel(reminder.due_at, displayTimezone)}</p>
+                  {reminder.assigned_caregiver_name && <p className={styles.meta}>Reminder assigned to {reminder.assigned_caregiver_name}; this does not change the Open Loop owner.</p>}
+                  <p className={styles.why}>Dismissing this reminder does not complete or withdraw the underlying follow-up.</p>
+                  {reminder.can_dismiss && (dismissReminderConfirmId === reminder.id ? <>
+                    <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void dismissLinkedReminder(item, reminder.id)}>Confirm dismiss reminder</button>
+                    <button type="button" onClick={() => setDismissReminderConfirmId(null)}>Keep reminder</button>
+                  </> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => setDismissReminderConfirmId(reminder.id)}>Dismiss reminder only</button>)}
+                </div>)}
+              </details>
               {item.source_type && <p className={styles.meta}>Origin: {item.source_type.replaceAll("_", " ")}</p>}
               {item.priority && <p className={styles.meta}>Priority: {item.priority}</p>}
               {item.completion_rule && <p className={styles.meta}>Complete when: {item.completion_rule}</p>}
