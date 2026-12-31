@@ -4178,3 +4178,50 @@
   color: #59636f !important;
   -webkit-text-fill-color: #59636f !important;
 }
+
+
+/* Dual-time event reconstruction keeps event chronology and record chronology visible. */
+.solenos-chat-app .solenos-chat-main .timeline-temporal-reconstruction {
+  margin: 0 0 20px;
+  padding: 16px;
+  border: 1px solid var(--sn-line);
+  border-radius: 14px;
+  background: var(--sn-surface);
+}
+.solenos-chat-app .solenos-chat-main .timeline-temporal-reconstruction > summary {
+  color: var(--sn-forest);
+  font-weight: 700;
+  cursor: pointer;
+}
+.solenos-chat-app .solenos-chat-main .timeline-temporal-reconstruction__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.solenos-chat-app .solenos-chat-main .timeline-temporal-reconstruction__fields label {
+  display: grid;
+  gap: 6px;
+  color: var(--sn-ink);
+  font-size: calc(13px * var(--solenos-text-scale, 1));
+  font-weight: 650;
+}
+.solenos-chat-app .solenos-chat-main .timeline-temporal-reconstruction__fields input {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 10px;
+  border: 1px solid var(--sn-line);
+  border-radius: 9px;
+  background: var(--sn-surface);
+  color: var(--sn-ink);
+  font: inherit;
+}
+.solenos-chat-app .solenos-chat-main .timeline-temporal-reconstruction__fields input:focus-visible {
+  outline: 2px solid var(--sn-focus);
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .solenos-chat-app .solenos-chat-main .timeline-temporal-reconstruction__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
