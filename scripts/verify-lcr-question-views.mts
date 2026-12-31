@@ -54,6 +54,8 @@ assert.match(temporalReconstruction, /recorded_as_of: recordedDate\.toISOString\
 assert.match(temporalReconstruction, /Events added later are kept out of the earlier record view/);
 assert.match(temporalReconstruction, /Recorded events with no event time/);
 assert.match(temporalReconstruction, /Stored event timestamp not used for chronology because its precision is unverified/);
+assert.match(temporalReconstruction, /Linked evidence records:/);
+assert.match(temporalReconstruction, /Event-time source:/);
 assert.match(temporalReconstruction, /Narrow the time window to inspect a smaller period/);
 assert.match(temporalReconstruction, /events_occurred_by_event_cutoff_but_recorded_later/);
 assert.match(temporalReconstruction, /Past state could not be reconstructed/);
