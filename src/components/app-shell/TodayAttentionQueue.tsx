@@ -38,6 +38,7 @@ type AttentionItem = {
   missing_information: string[];
   review_path: string;
   source_type?: string | null;
+  source_id?: string | null;
   source_quote?: string | null;
   related_reminders?: Array<{ id: string; title: string; due_at: string | null; assigned_caregiver_id: string | null; assigned_caregiver_name: string | null; version: number; can_dismiss: boolean }>;
   completion_rule?: string | null;
