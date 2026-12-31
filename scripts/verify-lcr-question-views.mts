@@ -42,6 +42,8 @@ assert.match(dependencyQueue, /Reviews required after a care correction/);
 assert.match(dependencyQueue, /completing a review does not automatically restore/);
 assert.match(dependencyQueue, /Confirm dependent record remains current/);
 assert.match(dependencyQueue, /Reject dependent record/);
+assert.match(dependencyQueue, /person-wide safety barrier/);
+assert.match(dependencyQueue, /system_reconciliation_required/);
 assert.match(dependencyQueue, /postJSON\(/);
 assert.match(dependencyQueue, /rationale\.length < 8/);
 assert.match(styles, /\.dependency-reassessment-actions/);
