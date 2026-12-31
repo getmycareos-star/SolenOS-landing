@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { ensureAnonymousSession, getJSON } from "@/api/client";
 import { Button } from "@/components/ui/Button";
 import { caregiverSafeAssistantText, caregiverSafeGeneratedText } from "@/lib/caregiver-language";
@@ -55,7 +55,7 @@ export default function TemporalReconstructionPanel() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const reconstruct = async (event: React.FormEvent<HTMLFormElement>) => {
+  const reconstruct = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!eventAsOf || !recordedAsOf) {
       setError("Choose both the event-time cutoff and the record-time cutoff.");
