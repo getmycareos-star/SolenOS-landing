@@ -753,6 +753,9 @@ type LCRFiveViewItem = {
   follow_up_status?: string;
   follow_up_trust_state?: string;
   dependency_review_required?: boolean;
+  before_summary?: string;
+  after_summary?: string;
+  revision_number?: number;
   interpretation_limit?: string | null;
   count?: number;
 };
@@ -1201,6 +1204,11 @@ function LCRFiveViewsPanel({ data }: { data?: LCRFiveViews }) {
                       {item.follow_up_trust_state === "source_review_required" && (
                         <p className="lcr-entry-status">This follow-up needs review because related care information was corrected. Review the source before acting on it.</p>
                       )}
+                      {item.before_summary && <p className="lcr-entry-status">Previously recorded: {caregiverSafeGeneratedText(item.before_summary) || "Earlier state unavailable"}</p>}
+                      {item.after_summary && <p className="lcr-entry-status">Now recorded: {caregiverSafeGeneratedText(item.after_summary) || "Latest state unavailable"}</p>}
+                      {item.revision_number !== undefined && <small>Record revision: {item.revision_number}</small>}
+                      {item.source_collection && <small>Saved in: {caregiverLabel(item.source_collection)}</small>}
+                      {item.evidence_ids?.length ? <small>Linked source records: {item.evidence_ids.length}</small> : null}
                       {item.interpretation_limit && (
                         <small>{caregiverSafeGeneratedText(item.interpretation_limit) || "The available information has limitations."}</small>
                       )}
