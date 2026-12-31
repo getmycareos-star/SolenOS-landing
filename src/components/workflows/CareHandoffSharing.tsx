@@ -189,8 +189,14 @@ type InboxItem = {
 type OutboxItem = {
   id: string; status: string; scope: string[]; created_at: string | null;
   expires_at: string | null; has_summary: boolean; is_expired?: boolean;
+  delivery_status?: string;
   source_freshness?: string; requires_review?: boolean;
-  recipients?: Array<{ caregiver_id: string; name?: string; status?: string; acknowledged?: boolean; acknowledged_at?: string | null }>;
+  recipients?: Array<{
+    caregiver_id: string; name?: string; status?: string;
+    invited_at?: string | null; accepted_at?: string | null;
+    opened_at?: string | null; last_opened_at?: string | null; open_count?: number;
+    acknowledged?: boolean; acknowledged_at?: string | null; revoked_at?: string | null;
+  }>;
 };
 type DraftRevision = {
   revision_number: number;
@@ -1524,6 +1530,7 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
                 <strong>{caregiverSafeAssistantText(item.from_caregiver_name) || "Linked caregiver"}</strong>
                 <p style={{ margin: "4px 0", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Status: {readableStatus(item.status)} · Expires: {formatDate(item.expires_at)}</p>
                 <p style={{ margin: "4px 0 8px", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Information shared: {item.scope.map(readableScope).join(", ")} · {item.has_summary ? "Summary attached" : "No summary attached"}</p>
+                <p style={{ margin: "4px 0", fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#667267" }}>Notification state: {item.delivery_status === "in_app_notification_enqueued" ? "In-app notification queued; delivery has not been independently confirmed." : item.delivery_status ? readableStatus(item.delivery_status) : "Delivery state not recorded."}</p>
                 {item.requires_review && <p role="status" style={{ margin: "4px 0", fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#8a5a18" }}>Some information may have changed since this was shared. Review the updated summary with the sending caregiver before accepting the handoff.</p>}
                 <button type="button" style={button} disabled={busy || !item.has_summary} onClick={() => void reviewIncoming(item)}>Open shared summary</button>
               </article>
@@ -1602,7 +1609,11 @@ export function CareHandoffSharing({ draft, audience, purpose, onResumeDraft, re
                 <p style={{ margin: "4px 0", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Status: {readableStatus(item.status)}{item.is_expired ? " · Expired" : ""} · Expires: {formatDate(item.expires_at)}</p>
                 <p style={{ margin: "4px 0 8px", fontSize: "calc(12px * var(--solenos-text-scale, 1))" }}>Information shared: {item.scope.map(readableScope).join(", ")} · {item.has_summary ? "Summary attached" : "No summary attached"}</p>
                 {item.requires_review && <p role="status" style={{ fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#8a5a18" }}>The information in this shared summary has changed or could not be checked. Review it and share an updated summary.</p>}
-                {item.recipients?.map(recipient => <p key={recipient.caregiver_id} style={{ margin: "3px 0", fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#667267" }}>{caregiverSafeAssistantText(recipient.name) || "Recipient"}: {recipient.acknowledged ? "Confirmed receipt" + (recipient.acknowledged_at ? " · " + formatDate(recipient.acknowledged_at) : "") : recipient.status === "accepted" ? "Accepted access · receipt not yet confirmed" : recipient.status ? readableStatus(recipient.status) + " · receipt not yet confirmed" : "Receipt status unavailable"}</p>)}
+                {item.recipients?.map(recipient => <p key={recipient.caregiver_id} style={{ margin: "3px 0", fontSize: "calc(11px * var(--solenos-text-scale, 1))", color: "#667267" }}>
+                  {caregiverSafeAssistantText(recipient.name) || "Recipient"}: {recipient.status === "revoked" || recipient.revoked_at ? "Access revoked" : recipient.status === "accepted" ? "Access accepted" : recipient.status === "pending" ? "Invitation created" : recipient.status ? readableStatus(recipient.status) : "Invitation status unavailable"}
+                  {recipient.open_count && recipient.open_count > 0 ? " · Opened " + recipient.open_count + (recipient.open_count === 1 ? " time" : " times") + (recipient.last_opened_at ? " · Last opened " + formatDate(recipient.last_opened_at) : "") : " · Not yet opened"}
+                  {recipient.acknowledged ? " · Receipt acknowledged" + (recipient.acknowledged_at ? " " + formatDate(recipient.acknowledged_at) : "") : " · Receipt not acknowledged"}
+                </p>)}
                 {item.status !== "revoked" && !item.is_expired && <button type="button" style={quietButton} disabled={busy} onClick={() => void revoke(item)}>Remove access</button>}
               </article>
             ))}
