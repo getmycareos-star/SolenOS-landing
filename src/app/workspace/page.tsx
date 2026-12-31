@@ -68,10 +68,6 @@ function WorkspaceHomeInner() {
                 <span className={styles.quickActionTitle}>See the full care picture</span>
                 <span className={styles.quickActionDescription}>Review what is known, what changed and what remains unclear.</span>
               </Link>
-              <Link className={styles.quickAction} href="/workspace/settings#settings-caregiver-adaptation">
-                <span className={styles.quickActionTitle}>Get support with your own workload</span>
-                <span className={styles.quickActionDescription}>Review the responsibilities you carry, support you have reported and ways to arrange help. Nothing is reassigned automatically.</span>
-              </Link>
               </nav>
             </details>
             <UpcomingAppointmentSummary />
