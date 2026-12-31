@@ -56,6 +56,32 @@ function displayTime(value?: string | null): string {
     : new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
+function displayEventTime(
+  value?: string | null,
+  precision?: string | null,
+  timezone?: string | null,
+): string {
+  if (!value) return "Event time not recorded";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Event time not recorded";
+  if (precision === "date") {
+    try {
+      return new Intl.DateTimeFormat(undefined, {
+        dateStyle: "medium",
+        timeZone: timezone || undefined,
+      }).format(date);
+    } catch {
+      return value.slice(0, 10);
+    }
+  }
+  const formatted = new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: timezone || undefined,
+  }).format(date);
+  return precision === "approximate" ? `About ${formatted}` : formatted;
+}
+
 export default function TemporalReconstructionPanel() {
   const [eventAsOf, setEventAsOf] = useState("");
   const [recordedAsOf, setRecordedAsOf] = useState("");
@@ -140,7 +166,7 @@ export default function TemporalReconstructionPanel() {
                 <li key={item.id}>
                   <strong>{caregiverSafeAssistantText(item.title) || "Care event"}</strong>
                   {item.description && <p>{caregiverSafeGeneratedText(item.description) || "No readable description was saved."}</p>}
-                  <small>Happened: {displayTime(item.occurred_at)} · Recorded: {displayTime(item.recorded_at)}</small>
+                  <small>Happened: {displayEventTime(item.occurred_at, item.occurred_at_precision, item.occurred_at_timezone)} · Recorded: {displayTime(item.recorded_at)}</small>
                   <small>Recorded by: {caregiverSafeAssistantText(item.recorded_by_label) || "Caregiver not identified"}</small>
                   {item.occurred_at_precision && <small>Time precision: {caregiverSafeAssistantText(item.occurred_at_precision) || "Not established"}</small>}
                   {item.time_provenance && <small>Event-time source: {caregiverSafeAssistantText(item.time_provenance) || "Not established"}</small>}
