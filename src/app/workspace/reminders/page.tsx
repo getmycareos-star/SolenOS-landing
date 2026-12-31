@@ -136,7 +136,7 @@ export default function CareRemindersPage() {
     setAssignableMembers(memberRows);
     setAssignableMembersLoadState(membersAvailable ? "available" : "unavailable");
     const eligibleRows = memberRows.filter((member) => member.can_complete_assigned_reminders);
-    setAssignedTo((current) => eligibleRows.some((member) => member.caregiver_id === current) ? current : (eligibleRows[0]?.caregiver_id || ""));
+    setAssignedTo((current) => eligibleRows.some((member) => member.caregiver_id === current) ? current : "");
     hasLoadedRef.current = true;
     setSnoozeSupported(items.length > 0 && items.every((item) => typeof item.snooze_count === "number"));
   }, []);
@@ -213,17 +213,24 @@ export default function CareRemindersPage() {
     setError("");
     setNotice("");
     try {
-      await postJSON("/reminders", {
+      const saved = await postJSON("/reminders", {
         person_id: requestPersonId,
         title: title.trim(),
         note: note.trim() || null,
         due_at: new Date(dueAt).toISOString(),
         assigned_to_caregiver_id: assignedTo || undefined,
-      });
+      }) as { assigned_to_caregiver_id?: string | null; pending_assignment_transfer_id?: string | null };
       if (!isCurrentScope(requestPersonId, requestCaregiverId, requestScopeSequence)) return;
       setTitle("");
       setNote("");
-      setNotice("Reminder saved. It will appear in this list. SolenOS can show an in-app notification here when it is due; email alerts are not sent.");
+      setAssignedTo("");
+      setNotice(
+        saved.pending_assignment_transfer_id
+          ? "Reminder saved without an owner. The selected caregiver has been asked to accept; ownership will change only after acceptance."
+          : saved.assigned_to_caregiver_id
+            ? "Reminder saved with an explicitly selected owner."
+            : "Reminder saved as unassigned. No caregiver is treated as responsible until someone explicitly accepts ownership.",
+      );
       try {
         await refresh(requestPersonId);
       } catch {
@@ -250,12 +257,16 @@ export default function CareRemindersPage() {
     setError("");
     setNotice("");
     try {
-      await patchJSON(`/reminders/${encodeURIComponent(reminder.id)}/assignment`, {
+      const assignment = await patchJSON(`/reminders/${encodeURIComponent(reminder.id)}/assignment`, {
         assigned_to_caregiver_id: caregiverId,
         expected_version: reminder.version,
-      });
+      }) as { pending_assignment_transfer_id?: string | null; assigned_to_caregiver_id?: string | null };
       if (!isCurrentScope(requestPersonId, requestCaregiverId, requestScopeSequence)) return;
-      setNotice("Reminder responsibility updated and saved.");
+      setNotice(
+        assignment.pending_assignment_transfer_id
+          ? "Assignment request sent. The current owner remains responsible until the receiving caregiver accepts."
+          : "You explicitly accepted ownership of this reminder.",
+      );
       try {
         await refresh(requestPersonId);
       } catch {
@@ -397,8 +408,8 @@ export default function CareRemindersPage() {
         </label>
         <label>
           <span>Who is responsible?</span>
-          <select value={assignedTo} onChange={(event) => setAssignedTo(event.target.value)} disabled={reminderAssignableMembers.length === 0}>
-            {reminderAssignableMembers.length === 0 ? <option value="">{assignableMembersLoadState === "loading" ? "Checking caregiver access…" : assignableMembersLoadState === "unavailable" ? "Caregiver access unavailable" : "No caregiver is currently eligible"}</option> : null}
+          <select value={assignedTo} onChange={(event) => setAssignedTo(event.target.value)} disabled={assignableMembersLoadState === "loading" || assignableMembersLoadState === "unavailable"}>
+            <option value="">Leave unassigned — no owner until accepted</option>
             {reminderAssignableMembers.map((member) => (
               <option key={member.caregiver_id} value={member.caregiver_id}>{caregiverSourceText(member.name) || "Caregiver"}</option>
             ))}
@@ -417,8 +428,8 @@ export default function CareRemindersPage() {
         <ContextualHelp label="What should I write here?">
           <p>Add the reason for the reminder or what needs checking. This note stays with the reminder so another authorised caregiver can understand its context.</p>
         </ContextualHelp>
-        {assignableMembersLoadState === "unavailable" ? <p role="alert">We couldn’t check which caregivers can take responsibility. Check your connection and try again before creating a reminder.</p> : assignableMembersLoadState === "available" && reminderAssignableMembers.length === 0 ? <p role="status">No active caregiver currently has permission to take responsibility for reminders. Update caregiver access before creating one.</p> : null}
-        <Button type="submit" variant="primary" disabled={saving || !title.trim() || !dueAt || assignableMembersLoadState !== "available" || reminderAssignableMembers.length === 0}>
+        {assignableMembersLoadState === "unavailable" ? <p role="status">Caregiver access could not be checked. You can still save this reminder as unassigned; refresh the roster before proposing an owner.</p> : assignableMembersLoadState === "available" && reminderAssignableMembers.length === 0 ? <p role="status">No active caregiver currently has permission to take responsibility. You can still save this reminder as unassigned.</p> : null}
+        <Button type="submit" variant="primary" disabled={saving || !title.trim() || !dueAt}>
           {saving ? "Saving…" : "Save reminder"}
         </Button>
         {saving ? <RecordState kind="saving" title="Saving reminder" description="SolenOS is saving this reminder. Wait for confirmation before trying again." /> : null}
