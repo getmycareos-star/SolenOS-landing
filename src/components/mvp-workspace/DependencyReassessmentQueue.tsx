@@ -63,6 +63,7 @@ function statusLabel(status: string): string {
 
 export default function DependencyReassessmentQueue() {
   const [items, setItems] = useState<Reassessment[]>([]);
+  const [hasMore, setHasMore] = useState(false);
   const [rationales, setRationales] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState("");
@@ -75,8 +76,9 @@ export default function DependencyReassessmentQueue() {
     setPermissionDenied(false);
     try {
       await ensureAnonymousSession();
-      const result = await getJSON("/care-continuity/dependency-reassessments?limit=100") as QueueResponse;
+      const result = await getJSON("/care-continuity/dependency-reassessments?limit=500") as QueueResponse;
       setItems(Array.isArray(result.items) ? result.items : []);
+      setHasMore(result.coverage?.has_more === true);
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "";
       if (/403|not authorized|not authorised|permission/i.test(message)) {
@@ -122,6 +124,9 @@ export default function DependencyReassessmentQueue() {
       {error && <p role="alert">{error}</p>}
       {!loading && !permissionDenied && !error && items.length === 0 && (
         <p>No current dependency reassessment work was returned.</p>
+      )}
+      {!loading && hasMore && (
+        <p role="status">More than 500 current review items exist. This queue is showing the first 500; the remaining work is not represented here.</p>
       )}
       {!loading && items.length > 0 && (
         <ul className="lcr-current-facts">
