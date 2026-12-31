@@ -28,7 +28,7 @@ This is a real integrated home experience, but it exposes a broad operational su
 | `/workspace/appointments` | Appointment record and preparation | Keep basic workflow; defer protocol expansion |
 | `/workspace/timeline` | Find past events | Keep if it is the canonical history view; inspect overlap with continuity |
 | `/workspace/open-loops` | Responsibility/follow-up management | Simplify to only caregiver-visible unresolved follow-ups |
-| `/workspace/handoffs` | Prepare/share summaries, incoming handoffs and responsibilities | Keep only the reviewed family-summary use case for MVP; professional/advanced handoff expansion deferred |
+| `/workspace/handoffs` | Prepare/share summaries, incoming handoffs and responsibilities | Keep only the reviewed family-summary use case for MVP; professional workflows deferred |
 | `/workspace/reminders` | Reminder management | Keep only if it supports core appointment/follow-up workflow |
 | `/workspace/notifications` | In-app notifications | Keep basic system feedback; not a standalone product pillar |
 | `/workspace/settings` | Account, privacy, access and caregiver settings | Keep essential account/privacy/access controls; defer advanced workload analytics |
