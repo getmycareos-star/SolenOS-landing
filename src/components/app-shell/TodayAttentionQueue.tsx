@@ -256,7 +256,8 @@ export function TodayAttentionQueue() {
         else if (action === "withdraw") await patchJSON("/reminders/" + item.id + "/cancel", {});
       } else if (item.source === "open_loop") {
         if (!item.version) throw new Error("This follow-up has no current version. Open the original record before changing it.");
-        if (action === "defer") await patchJSON("/open-loops/" + item.id, { status: "deferred", review_at: new Date(Date.now() + 86400000).toISOString(), deferred_reason: "Caregiver deferred from the daily attention queue.", expected_version: item.version, idempotency_key: idempotencyKey, reason: "Caregiver deferred from the daily attention queue." });
+        if (action === "complete") await postJSON("/open-loops/" + item.id + "/close", { text: "Caregiver recorded completion from the daily attention queue. Verify the recorded outcome and supporting care evidence in the source workflow.", expected_version: item.version, idempotency_key: idempotencyKey });
+        else if (action === "defer") await patchJSON("/open-loops/" + item.id, { status: "deferred", review_at: new Date(Date.now() + 86400000).toISOString(), deferred_reason: "Caregiver deferred from the daily attention queue.", expected_version: item.version, idempotency_key: idempotencyKey, reason: "Caregiver deferred from the daily attention queue." });
         else if (action === "withdraw") await postJSON("/open-loops/" + item.id + "/cancel", { text: "Caregiver marked this responsibility no longer applicable from the daily attention queue.", expected_version: item.version, idempotency_key: idempotencyKey });
       } else if (item.source === "care_handoff") {
         if (action === "accept") await postJSON("/handoffs/" + item.source_id + "/accept", {});
@@ -390,8 +391,6 @@ export function TodayAttentionQueue() {
 
       {count !== null && <p className={styles.count}>{count} outstanding {count === 1 ? "item" : "items"}{!timezoneConfigured ? " · Dates use UTC because no caregiver timezone is configured." : ""}</p>}
       {loading && <p className={styles.message} role="status">Loading saved responsibilities…</p>}
-      {actionMessage && <p className={styles.message} role="status">{actionMessage}</p>}
-      {actionError && <p className={styles.error} role="alert">{actionError}</p>}
       {actionMessage && <p className={styles.message} role="status">{actionMessage}</p>}
       {actionError && <p className={styles.error} role="alert">{actionError}</p>}
       {error && <div className={styles.error} role="alert"><p>{error}</p><button type="button" onClick={() => setRetry((value) => value + 1)}>Try again</button></div>}
