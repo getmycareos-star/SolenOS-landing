@@ -739,6 +739,9 @@ type LCRFiveViewItem = {
   kind?: string;
   source_collection?: string;
   source_type?: string;
+  source_label?: string | null;
+  reported_by_label?: string | null;
+  recorded_by_label?: string | null;
   title?: string;
   description?: string;
   status?: string;
@@ -1209,6 +1212,9 @@ function LCRFiveViewsPanel({ data }: { data?: LCRFiveViews }) {
                       {item.after_summary && <p className="lcr-entry-status">Now recorded: {caregiverSafeGeneratedText(item.after_summary) || "Latest state unavailable"}</p>}
                       {item.revision_number !== undefined && <small>Record revision: {item.revision_number}</small>}
                       {item.source_collection && <small>Saved in: {caregiverLabel(item.source_collection)}</small>}
+                      {item.source_label && <small>Original source: {caregiverSafeAssistantText(item.source_label) || "Source not identified"}</small>}
+                      {item.reported_by_label && <small>Reported by: {caregiverSafeAssistantText(item.reported_by_label) || "Reporter not identified"}</small>}
+                      {item.recorded_by_label && <small>Saved by: {caregiverSafeAssistantText(item.recorded_by_label) || "Recorder not identified"}</small>}
                       {item.evidence_ids?.length ? <small>Linked source records: {item.evidence_ids.length}</small> : null}
                       {item.interpretation_limit && (
                         <small>{caregiverSafeGeneratedText(item.interpretation_limit) || "The available information has limitations."}</small>
