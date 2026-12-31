@@ -18,6 +18,10 @@ type AttentionItem = {
   assigned_caregiver_id: string | null;
   can_delegate?: boolean;
   can_assign?: boolean;
+  can_manage?: boolean;
+  can_complete?: boolean;
+  can_defer?: boolean;
+  can_withdraw?: boolean;
   can_accept?: boolean;
   can_correct?: boolean;
   can_reject?: boolean;
@@ -504,23 +508,26 @@ export function TodayAttentionQueue() {
                   </> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => setCompanionDecisionConfirmId(item.id)}>Reject / withdraw</button>)}
                 </>}
                 {item.source === "care_reminder" && <>
-                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "complete")}>Complete</button>
-                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
-                  {withdrawConfirmId === item.id ? <>
+                  {item.can_complete && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "complete")}>Complete</button>}
+                  {item.can_defer && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>}
+                  {item.can_withdraw && (withdrawConfirmId === item.id ? <>
                     <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setWithdrawConfirmId(null); void performAction(item, "withdraw"); }}>Confirm withdrawal</button>
                     <button type="button" onClick={() => setWithdrawConfirmId(null)}>Keep reminder</button>
-                  </> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => setWithdrawConfirmId(item.id)}>Withdraw</button>}
+                  </> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => setWithdrawConfirmId(item.id)}>Withdraw</button>)}
                   {item.can_assign && <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void beginReminderAssignment(item)}>Assign</button>}
+                  {!item.can_complete && !item.can_defer && !item.can_withdraw && <p className={styles.meta}>You can review this reminder, but your current permissions do not allow changing it.</p>}
                 </>}
                 {item.source === "open_loop" && <>
-                  {item.can_close ? <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "complete")}>Close verified responsibility</button> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setOutcomeItemId(item.id); setOutcomeText(""); }}>Record outcome</button>}
-                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setEditingId(item.id); setEditTitle(item.title); setEditDescription(item.description || ""); }}>Correct details</button>
-                  {item.can_assign && <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void beginDelegation(item)}>Assign</button>}{item.can_delegate && <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void beginDelegation(item)}>Delegate</button>}
-                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
-                  {withdrawConfirmId === item.id ? <>
-                    <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setWithdrawConfirmId(null); void performAction(item, "withdraw"); }}>Confirm withdrawal</button>
-                    <button type="button" onClick={() => setWithdrawConfirmId(null)}>Keep follow-up</button>
-                  </> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => setWithdrawConfirmId(item.id)}>Withdraw</button>}
+                  {item.can_manage ? <>
+                    {item.can_close ? <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "complete")}>Close verified responsibility</button> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setOutcomeItemId(item.id); setOutcomeText(""); }}>Record outcome</button>}
+                    <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setEditingId(item.id); setEditTitle(item.title); setEditDescription(item.description || ""); }}>Correct details</button>
+                    {item.can_assign && <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void beginDelegation(item)}>Assign</button>}{item.can_delegate && <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void beginDelegation(item)}>Delegate</button>}
+                    <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "defer")}>Defer 1 day</button>
+                    {withdrawConfirmId === item.id ? <>
+                      <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setWithdrawConfirmId(null); void performAction(item, "withdraw"); }}>Confirm withdrawal</button>
+                      <button type="button" onClick={() => setWithdrawConfirmId(null)}>Keep follow-up</button>
+                    </> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => setWithdrawConfirmId(item.id)}>Withdraw</button>}
+                  </> : <p className={styles.meta}>You can review this responsibility, but your current permissions do not allow changing it.</p>}
                 </>}
                 {item.source === "care_handoff" && item.transfer_direction !== "outgoing" && item.workflow_status === "pending" && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "accept")}>Accept handoff</button>}
                 {item.source === "care_handoff" && item.transfer_direction !== "outgoing" && item.workflow_status === "accepted" && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "acknowledge")}>Acknowledge receipt</button>}
