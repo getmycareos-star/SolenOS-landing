@@ -1,0 +1,161 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { ensureAnonymousSession, getJSON, postJSON } from "@/api/client";
+import { caregiverSafeAssistantText, caregiverSafeGeneratedText } from "@/lib/caregiver-language";
+
+type Reassessment = {
+  id: string;
+  correction_id: string;
+  changed_record_type: string;
+  changed_record_id: string;
+  dependent_type: string;
+  dependent_id: string;
+  consumer_kind: string;
+  status: "pending" | "in_progress" | "completed" | "review_required" | "failed" | "no_longer_applicable";
+  review_rationale?: string | null;
+  reason_code?: string | null;
+  created_at?: string | null;
+};
+
+type QueueResponse = {
+  items: Reassessment[];
+  coverage: { total_current_items: number; returned_count: number; has_more: boolean };
+};
+
+const actions: Record<Reassessment["status"], Array<{ status: Reassessment["status"]; label: string }>> = {
+  pending: [
+    { status: "in_progress", label: "Start review" },
+    { status: "no_longer_applicable", label: "Not applicable" },
+  ],
+  in_progress: [
+    { status: "completed", label: "Mark review complete" },
+    { status: "pending", label: "Return to pending" },
+    { status: "review_required", label: "Needs further review" },
+    { status: "no_longer_applicable", label: "Not applicable" },
+  ],
+  failed: [
+    { status: "pending", label: "Return to pending" },
+    { status: "in_progress", label: "Retry review" },
+    { status: "review_required", label: "Needs further review" },
+    { status: "no_longer_applicable", label: "Not applicable" },
+  ],
+  review_required: [
+    { status: "in_progress", label: "Start review" },
+    { status: "no_longer_applicable", label: "Not applicable" },
+  ],
+  completed: [],
+  no_longer_applicable: [],
+};
+
+function statusLabel(status: string): string {
+  return status.replaceAll("_", " ");
+}
+
+export default function DependencyReassessmentQueue() {
+  const [items, setItems] = useState<Reassessment[]>([]);
+  const [rationales, setRationales] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState("");
+  const [error, setError] = useState("");
+  const [permissionDenied, setPermissionDenied] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    setPermissionDenied(false);
+    try {
+      await ensureAnonymousSession();
+      const result = await getJSON("/care-continuity/dependency-reassessments?limit=100") as QueueResponse;
+      setItems(Array.isArray(result.items) ? result.items : []);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "";
+      if (/403|not authorized|not authorised|permission/i.test(message)) {
+        setPermissionDenied(true);
+      } else {
+        setError("The source-review queue could not be loaded. Retry when the care record is available.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const transition = async (item: Reassessment, status: Reassessment["status"]) => {
+    const rationale = (rationales[item.id] || "").trim();
+    if (rationale.length < 8) {
+      setError("Add a short explanation of the review decision before changing its state.");
+      return;
+    }
+    setBusyId(item.id);
+    setError("");
+    try {
+      await postJSON(
+        `/care-continuity/dependency-reassessments/${encodeURIComponent(item.id)}/transition`,
+        { status, rationale },
+      );
+      setRationales((current) => ({ ...current, [item.id]: "" }));
+      await load();
+    } catch {
+      setError("This review state could not be saved. The queue may have changed; refresh it before trying again.");
+    } finally {
+      setBusyId("");
+    }
+  };
+
+  return (
+    <section className="lcr-current-fact dependency-reassessment-queue" aria-labelledby="dependency-reassessment-heading">
+      <h3 id="dependency-reassessment-heading">Reviews required after a care correction</h3>
+      <p>When a source is corrected, dependent summaries or follow-ups can require reassessment. This queue tracks the review work; completing a review does not automatically restore a dependent record's currentness.</p>
+      {loading && <p role="status">Loading source-review work…</p>}
+      {permissionDenied && <p role="status">This queue is available to caregivers with responsibility-management permission.</p>}
+      {error && <p role="alert">{error}</p>}
+      {!loading && !permissionDenied && !error && items.length === 0 && (
+        <p>No current dependency reassessment work was returned.</p>
+      )}
+      {!loading && items.length > 0 && (
+        <ul className="lcr-current-facts">
+          {items.map((item) => (
+            <li key={item.id} className="lcr-current-fact">
+              <strong>{caregiverSafeAssistantText(item.consumer_kind) || "Dependent care record"} review</strong>
+              <p>Status: {statusLabel(item.status)}</p>
+              <small>Changed source: {caregiverSafeAssistantText(item.changed_record_type) || "Care record"}</small>
+              <small>Dependent record: {caregiverSafeAssistantText(item.dependent_type) || "Care record"}</small>
+              {item.review_rationale && <p>{caregiverSafeGeneratedText(item.review_rationale) || "A review rationale was recorded."}</p>}
+              {actions[item.status]?.length > 0 && (
+                <>
+                  <label>
+                    Review note
+                    <textarea
+                      value={rationales[item.id] || ""}
+                      onChange={(event) => setRationales((current) => ({ ...current, [item.id]: event.target.value }))}
+                      rows={2}
+                      maxLength={2000}
+                      placeholder="What did you check, decide or find?"
+                    />
+                  </label>
+                  <div className="dependency-reassessment-actions">
+                    {actions[item.status].map((action) => (
+                      <button
+                        key={action.status}
+                        type="button"
+                        disabled={busyId === item.id}
+                        onClick={() => void transition(item, action.status)}
+                      >
+                        {busyId === item.id ? "Saving…" : action.label}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <button type="button" onClick={() => void load()} disabled={loading || !!busyId}>
+        Refresh review queue
+      </button>
+    </section>
+  );
+}
