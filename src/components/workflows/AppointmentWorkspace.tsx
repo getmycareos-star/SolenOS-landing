@@ -17,8 +17,8 @@ type PreparationBrief = {
   snapshot_at: string
   facts: Array<{ source_id: string; fact_type: string; value: string | null; epistemic_status: string; effective_at?: string | null }>
   events: Array<{ source_id: string; title: string; description?: string | null; occurred_at?: string | null; status: string; information_status?: string; correction_lineage_status?: string; interpretation_limit?: string; corrections?: Array<{ corrected_text?: string | null; reason?: string | null }>; pending_corrections?: Array<{ corrected_text?: string | null; reason?: string | null }>; recorded_by_role?: string; time_provenance?: string | null; evidence_ids?: string[] }>
-  appointments: Array<{ source_id: string; revision?: number; title: string; scheduled_at?: string | null; scheduled_date?: string | null; time_precision?: 'exact' | 'date_only' | 'unknown'; scheduled_at_timezone?: string | null; provider?: string | null; location?: string | null; status: string; evidence_ids?: string[] }>
-  next_appointment?: { source_id: string; revision?: number; title: string; scheduled_at?: string | null; scheduled_date?: string | null; time_precision?: 'exact' | 'date_only' | 'unknown'; scheduled_at_timezone?: string | null; provider?: string | null; location?: string | null; status: string; evidence_ids?: string[] } | null
+  appointments: Array<{ source_id: string; revision?: number; title: string; scheduled_at?: string | null; scheduled_date?: string | null; time_precision?: 'exact' | 'date_only' | 'unknown'; scheduled_at_timezone?: string | null; provider?: string | null; location?: string | null; status: string; booking_status?: 'unverified_legacy' | 'not_booked' | 'booking_requested' | 'confirmed' | 'cancelled' | 'rescheduled'; booking_confirmation_evidence_id?: string | null; evidence_ids?: string[] }>
+  next_appointment?: { source_id: string; revision?: number; title: string; scheduled_at?: string | null; scheduled_date?: string | null; time_precision?: 'exact' | 'date_only' | 'unknown'; scheduled_at_timezone?: string | null; provider?: string | null; location?: string | null; status: string; booking_status?: 'unverified_legacy' | 'not_booked' | 'booking_requested' | 'confirmed' | 'cancelled' | 'rescheduled'; booking_confirmation_evidence_id?: string | null; evidence_ids?: string[] } | null
   appointment_context_status?: { code: string; has_appointment_information: boolean; date_known: boolean | null; next_appointment_id?: string | null; dependency_review_required?: boolean; withheld_appointment_count?: number; interpretation_limit?: string }
   appointment_recorded_events?: Array<{ source_id: string; title: string; description?: string | null; occurred_at?: string | null; status: string; information_status?: string; correction_lineage_status?: string; interpretation_limit?: string; corrections?: Array<{ corrected_text?: string | null; reason?: string | null }>; pending_corrections?: Array<{ corrected_text?: string | null; reason?: string | null }>; recorded_by_role?: string; time_provenance?: string | null; evidence_ids?: string[] }>
   previous_appointment?: { source_id: string; title: string; scheduled_at?: string | null; scheduled_date?: string | null; time_precision?: 'exact' | 'date_only' | 'unknown'; scheduled_at_timezone?: string | null; provider?: string | null; status: string } | null
@@ -454,6 +454,9 @@ export default function AppointmentWorkspace() {
   const [appointmentId, setAppointmentId] = useState('')
   const [appointmentRevision, setAppointmentRevision] = useState<number | null>(null)
   const [appointmentTimezone, setAppointmentTimezone] = useState('')
+  const [bookingConfirmationMethod, setBookingConfirmationMethod] = useState<'phone' | 'in_person' | 'provider_message' | 'provider_portal' | 'other'>('phone')
+  const [bookingContactName, setBookingContactName] = useState('')
+  const [bookingConfirmationNotes, setBookingConfirmationNotes] = useState('')
   const [rescheduleDateOnly, setRescheduleDateOnly] = useState('')
   const [linkedCalendarEvents, setLinkedCalendarEvents] = useState<LinkedCalendarEvent[]>([])
   const [linkedCalendarStatus, setLinkedCalendarStatus] = useState<'idle' | 'loaded' | 'unavailable'>('idle')
@@ -1045,6 +1048,50 @@ export default function AppointmentWorkspace() {
 
   const retryDocumentLink = async () => linkDocumentToAppointment()
 
+  const recordProviderBookingConfirmation = async () => {
+    if (!appointmentId || appointmentRevision === null) {
+      setError('The appointment version could not be verified. Refresh before recording provider confirmation.')
+      return
+    }
+    setProposalBusy(true)
+    setError('')
+    setMessage('')
+    const measuredTask = beginProductUsageTask("appointments", "appointment_action", {
+      action: "record_provider_booking_confirmation",
+      confirmation_method: bookingConfirmationMethod,
+      ...usageVersionProperties,
+    })
+    try {
+      const updated = await patchJSON(
+        '/appointment-workspaces/appointments/' + encodeURIComponent(appointmentId) + '/booking-status',
+        {
+          status: 'confirmed',
+          expected_revision: appointmentRevision,
+          reason: 'Caregiver reported that the provider confirmed the appointment.',
+          idempotency_key: 'booking-confirm-' + newAppointmentSaveKey(),
+          evidence: {
+            confirmation_method: bookingConfirmationMethod,
+            provider_contact_name: bookingContactName.trim() || null,
+            confirmation_notes: bookingConfirmationNotes.trim() || null,
+            confirmed_at: new Date().toISOString(),
+          },
+        },
+      ) as { revision?: number; booking_status?: string }
+      if (typeof updated.revision === 'number') setAppointmentRevision(updated.revision)
+      setBookingContactName('')
+      setBookingConfirmationNotes('')
+      setMessage('Your report that the provider confirmed the appointment has been saved with its source details. SolenOS did not contact the provider or verify the booking independently.')
+      window.dispatchEvent(new CustomEvent("taskChangesSaved", { detail: { task: "appointment" } }))
+      setReloadToken(value => value + 1)
+      completeProductUsageTask(measuredTask)
+    } catch (cause) {
+      if (isDefinitiveProductUsageFailure(cause)) failProductUsageTask(measuredTask, "server_rejected")
+      setError('The provider confirmation report could not be saved. The appointment is not marked confirmed by this action.')
+    } finally {
+      setProposalBusy(false)
+    }
+  }
+
   const updateAppointmentLifecycle = async (status: 'completed' | 'cancelled' | 'rescheduled') => {
     if (!appointmentId) return
     if (status === 'rescheduled' && rescheduleDate && !appointmentTimezone.trim()) {
@@ -1286,10 +1333,27 @@ export default function AppointmentWorkspace() {
                     {brief.appointment_needs?.length ? <section><h6>Appointment details to check</h6><ul>{brief.appointment_needs.slice(0, 3).map(item => <li key={item.source_id}><strong>{caregiverSafeGeneratedText(item.question) || "An appointment detail needs checking"}</strong><small>{item.intended_answerer_label ? caregiverSafeGeneratedText(item.intended_answerer_label) || "Who may know was not recorded" : "Who may know was not recorded"} · {caregiverStatusLabel(item.priority) || "Priority not recorded"}</small><p>{caregiverSafeGeneratedText(item.necessity_rationale) || "This detail may matter for the visit."}</p><small>{caregiverSafeGeneratedText(item.interpretation_limit) || "This is not a booked or confirmed visit."}</small></li>)}</ul></section> : null}
                     {brief.appointment_recorded_events?.length ? <section><h6>Earlier visits and clinic discussions</h6><ul>{brief.appointment_recorded_events.slice(0, 3).map(item => <li key={item.source_id}><strong>{caregiverSourceText(item.title) || "Visit saved by a caregiver"}</strong>{item.description && <p>{caregiverSourceText(item.description)}</p>}<small>{item.occurred_at ? new Date(item.occurred_at).toLocaleString() : "Date not recorded"} · {item.recorded_by_role === 'caregiver' ? 'Added by a caregiver' : 'Who added this is not recorded'} · The clinic has not confirmed this visit</small></li>)}</ul></section> : null}
                     {brief.previous_appointment && <section><h6>Previous visit</h6><strong>{caregiverSourceText(brief.previous_appointment.title) || "Appointment"}</strong><p>{appointmentTimeLabel(brief.previous_appointment.scheduled_at, brief.previous_appointment.scheduled_at_timezone, brief.previous_appointment.scheduled_date)} · {caregiverStatusLabel(brief.previous_appointment.status) || "Not recorded"}</p></section>}
-                    {brief.next_appointment ? <section><h6>{['cancelled', 'canceled'].includes(brief.next_appointment.status.toLowerCase()) ? 'Appointment cancelled' : brief.next_appointment.status === 'overdue' ? 'Appointment date has passed · visit not confirmed' : brief.next_appointment.scheduled_at ? 'Next appointment recorded' : 'Appointment · date not recorded'}</h6><strong>{caregiverSourceText(brief.next_appointment.title) || "Appointment"}</strong><p>{appointmentTimeLabel(brief.next_appointment.scheduled_at, brief.next_appointment.scheduled_at_timezone, brief.next_appointment.scheduled_date)} · {caregiverStatusLabel(brief.next_appointment.status) || "Not recorded"}</p><small>This is saved information only. SolenOS has not booked or confirmed the appointment with the clinic.</small>{brief.next_appointment.provider && <small>{caregiverSourceText(brief.next_appointment.provider)}</small>}{brief.next_appointment.location && <small>{caregiverSourceText(brief.next_appointment.location)}</small>}
+                    {brief.next_appointment ? <section><h6>{['cancelled', 'canceled'].includes(brief.next_appointment.status.toLowerCase()) || brief.next_appointment.booking_status === 'cancelled' ? 'Appointment cancelled' : brief.next_appointment.status === 'overdue' ? 'Appointment date has passed · visit not confirmed' : brief.next_appointment.scheduled_at ? 'Next appointment recorded' : 'Appointment · date not recorded'}</h6><strong>{caregiverSourceText(brief.next_appointment.title) || "Appointment"}</strong><p>{appointmentTimeLabel(brief.next_appointment.scheduled_at, brief.next_appointment.scheduled_at_timezone, brief.next_appointment.scheduled_date)} · {caregiverStatusLabel(brief.next_appointment.status) || "Not recorded"}</p><p><strong>Booking:</strong> {brief.next_appointment.booking_status === 'confirmed' ? 'Provider confirmation reported by caregiver' : brief.next_appointment.booking_status === 'booking_requested' ? 'Booking requested · provider confirmation not recorded' : brief.next_appointment.booking_status === 'not_booked' ? 'Not booked' : brief.next_appointment.booking_status === 'rescheduled' ? 'Rescheduled · new provider confirmation not recorded' : brief.next_appointment.booking_status === 'cancelled' ? 'Booking cancelled' : 'Booking status not verified'}</p><small>This status records what the caregiver reported. SolenOS does not contact the provider or independently verify availability.</small>{brief.next_appointment.provider && <small>{caregiverSourceText(brief.next_appointment.provider)}</small>}{brief.next_appointment.location && <small>{caregiverSourceText(brief.next_appointment.location)}</small>}
                       <details className="guided-optional-capture"><summary>Change appointment details (optional)</summary>
                         <p className="guided-footnote">Only change this if you know the clinic or family changed the visit. This updates your Care Record; it does not contact the clinic.</p>
-                        {brief.next_appointment.status === 'overdue' && <button type="button" className="guided-secondary" disabled={proposalBusy} onClick={() => void updateAppointmentLifecycle('completed')}>Confirm the visit occurred</button>}
+                        {brief.next_appointment.booking_status !== 'confirmed' && brief.next_appointment.booking_status !== 'cancelled' && <details className="guided-optional-capture"><summary>Record provider booking confirmation</summary><p className="guided-footnote">Use this only after the clinic or provider has actually confirmed the booking. Accepting a suggestion or requesting a booking is not confirmation.</p><label className="guided-capture-label">How did the provider confirm?
+                          <select value={bookingConfirmationMethod} onChange={event => setBookingConfirmationMethod(event.target.value as typeof bookingConfirmationMethod)}>
+                            <option value="phone">Phone call</option>
+                            <option value="in_person">In person</option>
+                            <option value="provider_message">Provider message</option>
+                            <option value="provider_portal">Provider portal</option>
+                            <option value="other">Other</option>
+                          </select>
+                        </label>
+                        <label className="guided-capture-label">Provider contact name (optional)
+                          <input value={bookingContactName} onChange={event => setBookingContactName(event.target.value)} maxLength={240} />
+                        </label>
+                        <label className="guided-capture-label">What did the provider confirm? (optional)
+                          <textarea value={bookingConfirmationNotes} onChange={event => setBookingConfirmationNotes(event.target.value)} maxLength={4000} rows={3} />
+                        </label>
+                        <button type="button" className="guided-secondary" disabled={proposalBusy} onClick={() => void recordProviderBookingConfirmation()}>Save provider confirmation report</button>
+                      </details>}
+                      {brief.next_appointment.status === 'overdue' && <button type="button" className="guided-secondary" disabled={proposalBusy} onClick={() => void updateAppointmentLifecycle('completed')}>Confirm the visit occurred</button>}
                         {!['cancelled', 'canceled'].includes(brief.next_appointment.status.toLowerCase()) && <button type="button" className="guided-secondary" disabled={proposalBusy} onClick={() => void updateAppointmentLifecycle('cancelled')}>Mark as cancelled</button>}
                         <label className="guided-capture-label">New date and time, if known
                           <input type="datetime-local" value={rescheduleDate} onChange={event => { setRescheduleDate(event.target.value); if (event.target.value) setRescheduleDateOnly('') }} />
