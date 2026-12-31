@@ -7,7 +7,7 @@ import styles from "./TodayAttentionQueue.module.css";
 
 type AttentionItem = {
   id: string;
-  source: "open_loop" | "care_reminder" | "responsibility_transfer" | "care_handoff" | "appointment" | "daily_care_review" | "document_review" | "companion_proposal_review" | "appointment_outcome_review" | "appointment_coverage";
+  source: "open_loop" | "care_reminder" | "responsibility_transfer" | "care_handoff" | "appointment" | "daily_care_review" | "document_review" | "companion_proposal_review" | "appointment_outcome_review" | "appointment_coverage" | "respite_handoff";
   title: string;
   description: string | null;
   why: string | null;
@@ -48,6 +48,11 @@ type AttentionItem = {
   coverage_role?: string | null;
   can_complete_coverage?: boolean;
   can_withdraw_coverage?: boolean;
+  can_complete_respite?: boolean;
+  can_report_respite_not_delivered?: boolean;
+  support_scope?: string | null;
+  planned_duration_hours?: number | null;
+  is_expired?: boolean;
   can_update_booking?: boolean;
   review_at: string | null;
   priority: string | null;
@@ -123,6 +128,7 @@ function sourceLabel(source: AttentionItem["source"]): string {
   if (source === "companion_proposal_review") return "Companion proposal";
   if (source === "appointment_outcome_review") return "Appointment outcome review";
   if (source === "appointment_coverage") return "Appointment coverage";
+  if (source === "respite_handoff") return "Respite support request";
   return "Follow-up";
 }
 
@@ -164,6 +170,12 @@ export function TodayAttentionQueue() {
   const [appointmentConfirmationMethod, setAppointmentConfirmationMethod] = useState<"phone" | "in_person" | "provider_message" | "provider_portal" | "other">("phone");
   const [appointmentConfirmationContact, setAppointmentConfirmationContact] = useState("");
   const [appointmentConfirmationNotes, setAppointmentConfirmationNotes] = useState("");
+  const [respiteDeclineItemId, setRespiteDeclineItemId] = useState<string | null>(null);
+  const [respiteDeclineReason, setRespiteDeclineReason] = useState("");
+  const [respiteCompletionItemId, setRespiteCompletionItemId] = useState<string | null>(null);
+  const [respiteCompletionEvidence, setRespiteCompletionEvidence] = useState("");
+  const [respiteFailureItemId, setRespiteFailureItemId] = useState<string | null>(null);
+  const [respiteFailureReason, setRespiteFailureReason] = useState("");
 
   const loadPage = useCallback(async (offset: number, append: boolean) => {
     const requestId = ++requestSequence.current;
@@ -195,7 +207,7 @@ export function TodayAttentionQueue() {
           !item ||
           typeof item.id !== "string" ||
           !item.id ||
-          !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff", "appointment", "daily_care_review", "document_review", "companion_proposal_review", "appointment_outcome_review", "appointment_coverage"].includes(item.source) ||
+          !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff", "appointment", "daily_care_review", "document_review", "companion_proposal_review", "appointment_outcome_review", "appointment_coverage", "respite_handoff"].includes(item.source) ||
           typeof item.title !== "string" ||
           typeof item.attention_state !== "string" ||
           !["assigned", "named_owner", "unassigned", "pending_acceptance", "waiting_for_acceptance"].includes(item.ownership_status)
@@ -253,7 +265,7 @@ export function TodayAttentionQueue() {
         const seen = new Set<string>();
         for (const item of response.items) {
           if (!item || typeof item.id !== "string" || !item.id ||
-              !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff", "appointment", "daily_care_review", "document_review", "companion_proposal_review", "appointment_outcome_review", "appointment_coverage"].includes(item.source) ||
+              !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff", "appointment", "daily_care_review", "document_review", "companion_proposal_review", "appointment_outcome_review", "appointment_coverage", "respite_handoff"].includes(item.source) ||
               typeof item.title !== "string" || typeof item.attention_state !== "string" ||
               !["assigned", "named_owner", "unassigned", "pending_acceptance", "waiting_for_acceptance"].includes(item.ownership_status)) {
             throw new Error("Invalid queue item");
@@ -383,6 +395,43 @@ export function TodayAttentionQueue() {
     } catch (error) { setActionError(error instanceof Error ? error.message : "The outcome could not be saved. The responsibility remains unchanged."); }
     finally { setActionId(null); }
   }, [outcomeText, loadPage]);
+
+  const performRespiteAction = useCallback(async (item: AttentionItem, action: "accept" | "decline" | "complete" | "not_delivered") => {
+    const key = item.source + ":" + item.id;
+    setActionId(key); setActionError(""); setActionMessage("");
+    try {
+      if (action === "accept") {
+        await postJSON("/caregiver-handoffs/" + encodeURIComponent(item.id) + "/accept", {});
+      } else if (action === "decline") {
+        if (!respiteDeclineReason.trim()) throw new Error("Explain why this respite request cannot be accepted.");
+        await postJSON("/caregiver-handoffs/" + encodeURIComponent(item.id) + "/reject", { reason: respiteDeclineReason.trim() });
+        setRespiteDeclineItemId(null); setRespiteDeclineReason("");
+      } else if (action === "complete") {
+        if (!respiteCompletionEvidence.trim()) throw new Error("Record what respite support was delivered before completing this request.");
+        await postJSON("/caregiver-handoffs/" + encodeURIComponent(item.id) + "/complete", { completion_evidence: respiteCompletionEvidence.trim() });
+        setRespiteCompletionItemId(null); setRespiteCompletionEvidence("");
+      } else {
+        if (!respiteFailureReason.trim()) throw new Error("Explain why the planned respite support was not delivered.");
+        await postJSON("/caregiver/adaptation/respite-requests/" + encodeURIComponent(item.id) + "/not-delivered", { reason: respiteFailureReason.trim() });
+        setRespiteFailureItemId(null); setRespiteFailureReason("");
+      }
+      setActionMessage(
+        action === "accept"
+          ? "Respite support accepted. The receiving caregiver must still report delivery or non-delivery."
+          : action === "decline"
+            ? "Respite request declined with a reason. The requester can review alternative support."
+            : action === "complete"
+              ? "Respite completion was recorded with caregiver-reported evidence. It has not been independently verified."
+              : "Non-delivery was recorded separately from completion. Review what support is still needed.",
+      );
+      window.dispatchEvent(new Event("careRecordUpdated"));
+      await loadPage(0, false);
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "The respite request could not be updated. The existing handoff record remains authoritative.");
+    } finally {
+      setActionId(null);
+    }
+  }, [respiteDeclineReason, respiteCompletionEvidence, respiteFailureReason, loadPage]);
 
   const performCoverageAction = useCallback(async (item: AttentionItem, action: "accept" | "decline" | "complete" | "withdraw") => {
     if (!item.appointment_id) { setActionError("The appointment linked to this coverage record is unavailable. Open the source workflow before changing it."); return; }
@@ -673,6 +722,25 @@ export function TodayAttentionQueue() {
                       <button type="button" onClick={() => setWithdrawConfirmId(null)}>Keep follow-up</button>
                     </> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => setWithdrawConfirmId(item.id)}>Withdraw</button>}
                   </> : <p className={styles.meta}>You can review this responsibility, but your current permissions do not allow changing it.</p>}
+                </>}
+                {item.source === "respite_handoff" && <>
+                  {item.can_accept && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performRespiteAction(item, "accept")}>Accept respite request</button>}
+                  {item.can_decline && (respiteDeclineItemId === item.id ? <div className={styles.editor}>
+                    <label>Why can you not accept this support request?<textarea value={respiteDeclineReason} onChange={(event) => setRespiteDeclineReason(event.target.value)} rows={3} maxLength={2000} /></label>
+                    <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performRespiteAction(item, "decline")}>Submit decline</button>
+                    <button type="button" onClick={() => { setRespiteDeclineItemId(null); setRespiteDeclineReason(""); }}>Cancel</button>
+                  </div> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setRespiteDeclineItemId(item.id); setRespiteDeclineReason(""); }}>Decline request</button>)}
+                  {item.can_complete_respite && (respiteCompletionItemId === item.id ? <div className={styles.editor}>
+                    <label>What respite support was delivered?<textarea value={respiteCompletionEvidence} onChange={(event) => setRespiteCompletionEvidence(event.target.value)} rows={3} maxLength={2000} /></label>
+                    <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performRespiteAction(item, "complete")}>Record completion</button>
+                    <button type="button" onClick={() => { setRespiteCompletionItemId(null); setRespiteCompletionEvidence(""); }}>Cancel</button>
+                  </div> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setRespiteCompletionItemId(item.id); setRespiteCompletionEvidence(""); }}>Record respite completed</button>)}
+                  {item.can_report_respite_not_delivered && (respiteFailureItemId === item.id ? <div className={styles.editor}>
+                    <label>Why was the planned respite support not delivered?<textarea value={respiteFailureReason} onChange={(event) => setRespiteFailureReason(event.target.value)} rows={3} maxLength={2000} /></label>
+                    <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performRespiteAction(item, "not_delivered")}>Report non-delivery</button>
+                    <button type="button" onClick={() => { setRespiteFailureItemId(null); setRespiteFailureReason(""); }}>Cancel</button>
+                  </div> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setRespiteFailureItemId(item.id); setRespiteFailureReason(""); }}>Report not delivered</button>)}
+                  {item.can_accept === false && item.can_decline === false && item.workflow_status === "unconfirmed" && <p className={styles.meta}>Your current access does not permit accepting or declining respite requests.</p>}
                 </>}
                 {item.source === "appointment_coverage" && <>
                   {item.can_accept && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performCoverageAction(item, "accept")}>Accept coverage</button>}
