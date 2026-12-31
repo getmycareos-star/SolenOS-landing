@@ -92,6 +92,10 @@ for (const label of ["What we know", "What happened", "What changed", "What is u
 assert.match(currentUnderstanding, /Caregiver-reported; not independently verified/);
 assert.match(currentUnderstanding, /This follow-up needs review because related care information was corrected/);
 assert.match(currentUnderstanding, /This view is incomplete/);
+assert.match(currentUnderstanding, /Previously recorded:/);
+assert.match(currentUnderstanding, /Now recorded:/);
+assert.match(currentUnderstanding, /Saved in:/);
+assert.match(currentUnderstanding, /Linked source records:/);
 assert.match(currentUnderstanding, /recorded_by_caregiver_id/);
 assert.doesNotMatch(currentUnderstanding, /Reported by: \{caregiverSafeGeneratedText\(source\.source_label\)/);
 assert.match(currentUnderstanding, /Source: \{caregiverSafeGeneratedText\(source\.source_label\)/);
