@@ -426,7 +426,7 @@ export function TodayAttentionQueue() {
                   <button type="button" onClick={() => setEditingId(null)}>Cancel</button>
                 </div>}
               </div>
-            </li>       </li>
+            </li>
           ))}
         </ul>
       )}
