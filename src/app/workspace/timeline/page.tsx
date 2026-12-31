@@ -19,7 +19,7 @@ import { RecordState } from "@/components/ui/RecordState";
 import CaptureAnalysisReview from "@/components/workflows/CaptureAnalysisReview";
 import { HistoryDrawer } from "@/components/app-shell/HistoryDrawer";
 import { caregiverInformationLabel, caregiverSourceText, caregiverSafeAssistantText, caregiverStatusLabel } from "@/lib/caregiver-language";
-import { ensureAnonymousSession, getCaregiverId, getPersonId, getJSON, postJSON } from "@/api/client";
+import { ApiResponseError, ensureAnonymousSession, getCaregiverId, getPersonId, getJSON, postJSON } from "@/api/client";
 const CareChangeHistoryPanel = dynamic(() => import("@/components/mvp-workspace/CareChangeHistoryPanel"), { ssr: false, loading: () => <p role="status">Loading saved care changes…</p> });
 const ChangeIntelligencePanel = dynamic(() => import("@/components/mvp-workspace/ChangeIntelligencePanel").then((module) => module.ChangeIntelligencePanel), { ssr: false, loading: () => <p role="status">Loading care changes…</p> });
 const BehaviouralIntelligencePanel = dynamic(() => import("@/components/mvp-workspace/BehaviouralIntelligencePanel").then((module) => module.BehaviouralIntelligencePanel), { ssr: false, loading: () => <p role="status">Loading behaviour patterns…</p> });
@@ -674,9 +674,23 @@ export default function TimelinePage() {
       setCorrectionReason("");
       setCorrectionIdempotencyKey(null);
       await loadEvents(true, appliedQuery);
-    } catch {
-      // Keep the same key while the caregiver retries the unchanged correction.
-      if (isCurrentScope()) setCorrectionMessage("We could not confirm the correction yet. Try saving again; SolenOS will check the same correction rather than create another one.");
+    } catch (cause) {
+      if (
+        cause instanceof ApiResponseError
+        && cause.status === 409
+        && typeof cause.detail === "string"
+        && /changed|older version/i.test(cause.detail)
+      ) {
+        if (isCurrentScope()) {
+          setCorrectionMessage("This entry changed after you opened it. Refresh the history, then reopen the latest entry before correcting it.");
+          setCorrectionTargetId(null);
+          setCorrectionIdempotencyKey(null);
+          await loadEvents(true, appliedQuery);
+        }
+      } else {
+        // Keep the same key while the caregiver retries the unchanged correction.
+        if (isCurrentScope()) setCorrectionMessage("We could not confirm the correction yet. Try saving again; SolenOS will check the same correction rather than create another one.");
+      }
     } finally {
       if (isCurrentScope()) setCorrectionSaving(false);
     }
