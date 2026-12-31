@@ -135,8 +135,8 @@ export const CARE_INFORMATION_NAVIGATION: WorkspaceNavigationItem[] = [
   {
     id: "care-sharing",
     href: "/workspace/handoffs",
-    label: "Handoffs",
-    description: "Prepare and review care summaries shared with others",
+    label: "Family summary",
+    description: "Review and share a care summary with another family caregiver",
     icon: Handshake,
   },
   {
@@ -152,13 +152,6 @@ export const CARE_INFORMATION_NAVIGATION: WorkspaceNavigationItem[] = [
     label: "Care history",
     description: "Earlier updates, changes and corrections",
     icon: History,
-  },
-  {
-    id: "reminders",
-    href: "/workspace/reminders",
-    label: "Reminders",
-    description: "Manage reminders you have saved",
-    icon: Clock3,
   },
 ];
 
