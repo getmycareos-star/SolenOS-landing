@@ -12,6 +12,7 @@ type ReconstructedEvent = {
   status: string;
   event_type: string;
   occurred_at?: string | null;
+  unverified_occurred_at?: string | null;
   occurred_at_precision?: string | null;
   occurred_at_timezone?: string | null;
   recorded_at?: string | null;
@@ -154,6 +155,9 @@ export default function TemporalReconstructionPanel() {
                   <li key={item.id}>
                     <strong>{caregiverSafeAssistantText(item.title) || "Care event"}</strong>
                     <small>Recorded: {displayTime(item.recorded_at)}</small>
+                    {item.unverified_occurred_at && (
+                      <small>Stored event timestamp not used for chronology because its precision is unverified: {displayTime(item.unverified_occurred_at)}</small>
+                    )}
                   </li>
                 ))}
               </ul>
