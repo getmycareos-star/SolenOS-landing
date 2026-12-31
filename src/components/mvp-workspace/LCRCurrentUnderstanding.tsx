@@ -754,7 +754,6 @@ type LCRFiveViewItem = {
   follow_up_trust_state?: string;
   dependency_review_required?: boolean;
   interpretation_limit?: string | null;
-  kind?: string;
   count?: number;
 };
 
