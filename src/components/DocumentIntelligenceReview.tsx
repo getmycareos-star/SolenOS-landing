@@ -330,16 +330,15 @@ export default function DocumentIntelligenceReview({ refreshToken = 0, documents
         source_record_ref?: { record_id?: string } | null;
         longitudinal_retrieval_status?: "verified" | "unavailable" | "not_applicable";
       };
-      recordProductUsageEvent(
-        decision === "accept" ? "ai_suggestion_accepted"
-          : decision === "correct" ? "document_review_corrected"
-          : decision === "reject" ? "ai_suggestion_rejected"
-          : decision === "clarify" ? "document_review_clarification_requested"
-          : decision === "defer" ? "document_review_deferred"
-          : "document_review_resumed",
-        "documents",
-        { stage: "document_candidate_review", ...(decision === "correct" ? { correction_kind: "caregiver_correction" } : {}) },
-      );
+      if (decision === "accept" || decision === "correct" || decision === "reject") {
+        recordProductUsageEvent(
+          decision === "accept" ? "ai_suggestion_accepted"
+            : decision === "correct" ? "document_review_corrected"
+            : "ai_suggestion_rejected",
+          "documents",
+          { stage: "document_candidate_review", ...(decision === "correct" ? { correction_kind: "caregiver_correction" } : {}) },
+        );
+      }
       if (decision === "accept") {
         if (reviewResult.written_to_lcr !== true || !reviewResult.source_record_ref?.record_id) {
           throw new Error("SolenOS could not confirm that this detail was saved to your Care Record.");
