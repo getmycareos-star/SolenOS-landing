@@ -70,43 +70,11 @@ type QueueResponse = {
   count: number;
   has_more: boolean;
   sources: Record<string, { status: string; count: number | null }>;
-  workload_summary: {
-    projected_item_count: number;
-    total_item_count: number;
-    projection_complete: boolean;
-    assignment: {
-      unassigned: number;
-      named_owner_without_verified_membership: number;
-      assigned_to_current_caregiver: number;
-      assigned_to_another_caregiver: number;
-      assignment_blocked: number;
-      awaiting_acceptance: number;
-    };
-    interpretation_limit: string;
-  };
   generated_at: string;
   clinical_urgency_assessed: false;
   display_timezone: string;
   timezone_configured: boolean;
 };
-
-function validWorkloadSummary(summary: QueueResponse["workload_summary"]): boolean {
-  if (!summary || !Number.isInteger(summary.projected_item_count) ||
-      !Number.isInteger(summary.total_item_count) ||
-      summary.projected_item_count < 0 ||
-      summary.total_item_count < summary.projected_item_count ||
-      typeof summary.projection_complete !== "boolean" ||
-      typeof summary.interpretation_limit !== "string" ||
-      !summary.assignment) return false;
-  return [
-    summary.assignment.unassigned,
-    summary.assignment.named_owner_without_verified_membership,
-    summary.assignment.assigned_to_current_caregiver,
-    summary.assignment.assigned_to_another_caregiver,
-    summary.assignment.assignment_blocked,
-    summary.assignment.awaiting_acceptance,
-  ].every((value) => Number.isInteger(value) && value >= 0);
-}
 
 const PAGE_SIZE = 30;
 
@@ -210,7 +178,6 @@ export function TodayAttentionQueue() {
         response.items.length > PAGE_SIZE ||
         typeof response.has_more !== "boolean" ||
         !response.sources ||
-        !validWorkloadSummary(response.workload_summary) ||
         response.clinical_urgency_assessed !== false ||
         typeof response.display_timezone !== "string" ||
         typeof response.timezone_configured !== "boolean"
@@ -244,7 +211,6 @@ export function TodayAttentionQueue() {
       setCount(response.count);
       setHasMore(response.has_more);
       setSources(response.sources);
-      setWorkloadSummary(response.workload_summary);
       setDisplayTimezone(response.display_timezone);
       setTimezoneConfigured(response.timezone_configured);
     } catch {
@@ -276,7 +242,7 @@ export function TodayAttentionQueue() {
           !response || !Array.isArray(response.items) ||
           !Number.isInteger(response.count) || response.count < 0 ||
           response.items.length > PAGE_SIZE || typeof response.has_more !== "boolean" ||
-          !response.sources || !validWorkloadSummary(response.workload_summary) || response.clinical_urgency_assessed !== false ||
+          !response.sources || response.clinical_urgency_assessed !== false ||
           typeof response.display_timezone !== "string" || typeof response.timezone_configured !== "boolean"
         ) throw new Error("Incomplete queue response");
         const seen = new Set<string>();
@@ -309,7 +275,7 @@ export function TodayAttentionQueue() {
     const refresh = () => setRetry((value) => value + 1);
     const refreshPerson = () => {
       // Never carry the previous care recipient queue into a new person scope.
-      setItems([]); setCount(null); setHasMore(false); setSources({}); setWorkloadSummary(null);
+      setItems([]); setCount(null); setHasMore(false); setSources({});
       setDisplayTimezone("UTC"); setTimezoneConfigured(false);
       refresh();
     };
