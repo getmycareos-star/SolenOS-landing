@@ -168,6 +168,10 @@ export function TodayAttentionQueue() {
   const [assignmentItemId, setAssignmentItemId] = useState<string | null>(null);
   const [transferCompletionItemId, setTransferCompletionItemId] = useState<string | null>(null);
   const [transferCompletionEvidence, setTransferCompletionEvidence] = useState("");
+  const [appointmentConfirmationItemId, setAppointmentConfirmationItemId] = useState<string | null>(null);
+  const [appointmentConfirmationMethod, setAppointmentConfirmationMethod] = useState<"phone" | "in_person" | "provider_message" | "provider_portal" | "other">("phone");
+  const [appointmentConfirmationContact, setAppointmentConfirmationContact] = useState("");
+  const [appointmentConfirmationNotes, setAppointmentConfirmationNotes] = useState("");
 
   const loadPage = useCallback(async (offset: number, append: boolean) => {
     const requestId = ++requestSequence.current;
@@ -389,6 +393,57 @@ export function TodayAttentionQueue() {
     } catch (error) { setActionError(error instanceof Error ? error.message : "The outcome could not be saved. The responsibility remains unchanged."); }
     finally { setActionId(null); }
   }, [outcomeText, loadPage]);
+
+  const saveAppointmentBookingStatus = useCallback(async (item: AttentionItem, status: "not_booked" | "booking_requested" | "cancelled") => {
+    if (!item.version) { setActionError("The appointment revision is missing. Open and refresh the appointment before changing its booking status."); return; }
+    const key = item.source + ":" + item.id;
+    setActionId(key); setActionError(""); setActionMessage("");
+    try {
+      const idempotencyKey = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + "-appointment-booking";
+      const reason = status === "booking_requested"
+        ? "Caregiver recorded that a booking request has been made; provider confirmation is still outstanding."
+        : status === "not_booked"
+          ? "Caregiver clarified that this appointment is not booked with the provider."
+          : "Caregiver recorded that the appointment booking was cancelled; review whether a new appointment is needed.";
+      await patchJSON("/appointment-workspaces/appointments/" + encodeURIComponent(item.id) + "/booking-status", {
+        status, expected_revision: item.version, reason, idempotency_key: idempotencyKey,
+      });
+      setActionMessage(status === "booking_requested"
+        ? "Booking request recorded. The appointment is not marked confirmed; the provider response remains outstanding."
+        : status === "not_booked"
+          ? "Not booked is recorded. The appointment remains in the Care Record."
+          : "Booking cancellation recorded. Review whether the appointment needs to be rescheduled.");
+      window.dispatchEvent(new Event("careRecordUpdated"));
+      await loadPage(0, false);
+    } catch (error) { setActionError(error instanceof Error ? error.message : "The booking status could not be saved. The existing appointment record has not been assumed to change."); }
+    finally { setActionId(null); }
+  }, [loadPage]);
+
+  const saveAppointmentConfirmation = useCallback(async (item: AttentionItem) => {
+    if (!item.version) { setActionError("The appointment revision is missing. Refresh the appointment before recording provider confirmation."); return; }
+    if (!appointmentConfirmationContact.trim() && !appointmentConfirmationNotes.trim()) { setActionError("Enter the provider contact name or a note describing what the provider confirmed."); return; }
+    const key = item.source + ":" + item.id;
+    setActionId(key); setActionError(""); setActionMessage("");
+    try {
+      const idempotencyKey = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + "-appointment-confirmation";
+      await patchJSON("/appointment-workspaces/appointments/" + encodeURIComponent(item.id) + "/booking-status", {
+        status: "confirmed", expected_revision: item.version,
+        reason: "Caregiver reported that the provider confirmed the appointment.",
+        idempotency_key: idempotencyKey,
+        evidence: {
+          confirmation_method: appointmentConfirmationMethod,
+          provider_contact_name: appointmentConfirmationContact.trim() || null,
+          confirmation_notes: appointmentConfirmationNotes.trim() || null,
+          confirmed_at: new Date().toISOString(),
+        },
+      });
+      setAppointmentConfirmationItemId(null); setAppointmentConfirmationContact(""); setAppointmentConfirmationNotes("");
+      setActionMessage("Your report of provider confirmation was saved with its source details. SolenOS did not contact the provider or independently verify the booking.");
+      window.dispatchEvent(new Event("careRecordUpdated"));
+      await loadPage(0, false);
+    } catch (error) { setActionError(error instanceof Error ? error.message : "Provider confirmation could not be saved. The appointment has not been marked confirmed by this action."); }
+    finally { setActionId(null); }
+  }, [appointmentConfirmationMethod, appointmentConfirmationContact, appointmentConfirmationNotes, loadPage]);
 
   const beginDelegation = useCallback(async (item: AttentionItem) => {
     setDelegateItemId(item.id); setDelegateMembers([]); setSelectedRecipientId(""); setDelegateReason(""); setActionError("");
@@ -616,6 +671,22 @@ export function TodayAttentionQueue() {
                     </> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => setWithdrawConfirmId(item.id)}>Withdraw</button>}
                   </> : <p className={styles.meta}>You can review this responsibility, but your current permissions do not allow changing it.</p>}
                 </>}
+                {item.source === "appointment" && <>
+                  {["not_booked", "unverified_legacy"].includes(item.booking_status || "") && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void saveAppointmentBookingStatus(item, "booking_requested")}>Record booking requested</button>}
+                  {["not_booked", "unverified_legacy", "booking_requested", "rescheduled"].includes(item.booking_status || "") && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => { setAppointmentConfirmationItemId(item.id); setAppointmentConfirmationMethod("phone"); setAppointmentConfirmationContact(""); setAppointmentConfirmationNotes(""); }}>Record provider confirmation</button>}
+                  {["booking_requested", "confirmed", "rescheduled", "unverified_legacy"].includes(item.booking_status || "") && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void saveAppointmentBookingStatus(item, "cancelled")}>Record booking cancelled</button>}
+                  {item.booking_status === "cancelled" && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void saveAppointmentBookingStatus(item, "not_booked")}>Confirm not booked</button>}
+                </>}
+                {appointmentConfirmationItemId === item.id && item.source === "appointment" && <div className={styles.editor}>
+                  <p className={styles.why}>This records your report of what the provider confirmed. SolenOS does not contact the clinic or independently verify the booking.</p>
+                  <label>How was confirmation received?<select value={appointmentConfirmationMethod} onChange={(event) => setAppointmentConfirmationMethod(event.target.value as typeof appointmentConfirmationMethod)}>
+                    <option value="phone">Phone</option><option value="in_person">In person</option><option value="provider_message">Provider message</option><option value="provider_portal">Provider portal</option><option value="other">Other</option>
+                  </select></label>
+                  <label>Provider contact name<input value={appointmentConfirmationContact} onChange={(event) => setAppointmentConfirmationContact(event.target.value)} maxLength={240} /></label>
+                  <label>What did the provider confirm?<textarea value={appointmentConfirmationNotes} onChange={(event) => setAppointmentConfirmationNotes(event.target.value)} rows={3} maxLength={4000} /></label>
+                  <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void saveAppointmentConfirmation(item)}>Save provider confirmation report</button>
+                  <button type="button" onClick={() => setAppointmentConfirmationItemId(null)}>Cancel</button>
+                </div>}
                 {item.source === "care_handoff" && item.transfer_direction !== "outgoing" && item.workflow_status === "pending" && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "accept")}>Accept handoff</button>}
                 {item.source === "care_handoff" && item.transfer_direction !== "outgoing" && item.workflow_status === "accepted" && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performAction(item, "acknowledge")}>Acknowledge receipt</button>}
                 {item.source === "responsibility_transfer" && item.transfer_direction === "incoming" && <>
