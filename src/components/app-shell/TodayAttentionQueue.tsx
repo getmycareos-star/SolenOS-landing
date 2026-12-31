@@ -392,13 +392,18 @@ export function TodayAttentionQueue() {
     setActionId(key); setActionError(""); setActionMessage("");
     try {
       const idempotencyKey = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + "-queue-delegation";
-      if (item.can_assign) {
-        await patchJSON("/open-loops/" + item.id, { assigned_caregiver_id: selectedRecipientId, expected_version: item.version, idempotency_key: idempotencyKey, reason: delegateReason.trim() });
-        setDelegateItemId(null); setActionMessage("Responsibility assigned. The queue records the assignment; recipient acceptance is not tracked by this direct-assignment workflow.");
-      } else {
-        await postJSON("/open-loops/" + item.id + "/delegate", { to_caregiver_id: selectedRecipientId, reason: delegateReason.trim(), expected_version: item.version, idempotency_key: idempotencyKey });
-        setDelegateItemId(null); setActionMessage("Delegation request saved. The receiving caregiver must accept it before ownership changes.");
-      }
+      await postJSON("/open-loops/" + item.id + "/delegate", {
+        to_caregiver_id: selectedRecipientId,
+        reason: delegateReason.trim(),
+        expected_version: item.version,
+        idempotency_key: idempotencyKey,
+      });
+      setDelegateItemId(null);
+      setActionMessage(
+        item.assigned_caregiver_id
+          ? "Delegation request saved. The current owner remains responsible until the receiving caregiver accepts."
+          : "Assignment request saved. This responsibility remains unassigned until the receiving caregiver accepts.",
+      );
       await loadPage(0, false);
     } catch (error) { setActionError(error instanceof Error ? error.message : "The delegation request could not be saved."); }
     finally { setActionId(null); }
@@ -590,7 +595,7 @@ export function TodayAttentionQueue() {
                     {delegateMembers.map((member) => <option key={member.caregiver_id} value={member.caregiver_id}>{member.name} · {member.role}</option>)}
                   </select></label>
                   <label>{item.can_assign ? "Why are you assigning this?" : "Why are you delegating this?"} <textarea value={delegateReason} onChange={(event) => setDelegateReason(event.target.value)} rows={2} maxLength={2000} /></label>
-                  <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void saveDelegation(item)}>{item.can_assign ? "Confirm assignment" : "Send delegation request"}</button>
+                  <button type="button" disabled={actionId === item.source + ":" + item.id || loadingMembers} onClick={() => void saveDelegation(item)}>{item.can_assign ? "Request assignment" : "Send delegation request"}</button>
                   <button type="button" onClick={() => setDelegateItemId(null)}>Cancel</button>
                 </div>}
                 {outcomeItemId === item.id && item.source === "open_loop" && <div className={styles.editor}>
