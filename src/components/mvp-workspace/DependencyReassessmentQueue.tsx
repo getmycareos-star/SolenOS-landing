@@ -29,7 +29,10 @@ const actions: Record<Reassessment["status"], Array<{ status: Reassessment["stat
     { status: "no_longer_applicable", label: "Not applicable" },
   ],
   in_progress: [
-    { status: "completed", label: "Mark review complete" },
+    { status: "reviewed_current", label: "Confirm dependent record remains current" },
+    { status: "reviewed_rejected", label: "Reject dependent record" },
+    { status: "reviewed_corrected", label: "I corrected the dependent record" },
+    { status: "completed", label: "Complete work without clearing the review block" },
     { status: "pending", label: "Return to pending" },
     { status: "review_required", label: "Needs further review" },
     { status: "no_longer_applicable", label: "Not applicable" },
@@ -110,7 +113,7 @@ export default function DependencyReassessmentQueue() {
   return (
     <section className="lcr-current-fact dependency-reassessment-queue" aria-labelledby="dependency-reassessment-heading">
       <h3 id="dependency-reassessment-heading">Reviews required after a care correction</h3>
-      <p>When a source is corrected, dependent summaries or follow-ups can require reassessment. This queue tracks the review work; completing a review does not automatically restore a dependent record's currentness.</p>
+      <p>When a source is corrected, dependent summaries or follow-ups can require reassessment. Only an explicit reviewed outcome resolves this correction's review block; it does not independently verify a medical fact or override other unresolved dependencies.</p>
       {loading && <p role="status">Loading source-review work…</p>}
       {permissionDenied && <p role="status">This queue is available to caregivers with responsibility-management permission.</p>}
       {error && <p role="alert">{error}</p>}
@@ -123,6 +126,7 @@ export default function DependencyReassessmentQueue() {
             <li key={item.id} className="lcr-current-fact">
               <strong>{caregiverSafeAssistantText(item.consumer_kind) || "Dependent care record"} review</strong>
               <p>Status: {statusLabel(item.status)}</p>
+              {item.status === "in_progress" && <p>Choose a reviewed outcome only after checking the dependent record against the corrected source. If you have not established an outcome, keep it in review.</p>}
               <small>Changed source: {caregiverSafeAssistantText(item.changed_record_type) || "Care record"}</small>
               <small>Dependent record: {caregiverSafeAssistantText(item.dependent_type) || "Care record"}</small>
               {item.review_rationale && <p>{caregiverSafeGeneratedText(item.review_rationale) || "A review rationale was recorded."}</p>}
