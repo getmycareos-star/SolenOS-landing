@@ -397,25 +397,35 @@ export function TodayAttentionQueue() {
     setActionId(key); setActionError(""); setActionMessage("");
     try {
       const idempotencyKey = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + "-queue-delegation";
+      let expectedVersion = item.version;
+      if (item.assignment_blocked && item.assigned_caregiver_id) {
+        await patchJSON("/open-loops/" + item.id, {
+          assigned_caregiver_id: null,
+          expected_version: expectedVersion,
+          idempotency_key: idempotencyKey + "-release",
+        });
+        expectedVersion += 1;
+      }
       if (selectedRecipientId === getCaregiverId()) {
         await patchJSON("/open-loops/" + item.id, {
           assigned_caregiver_id: selectedRecipientId,
-          expected_version: item.version,
-          idempotency_key: idempotencyKey,
-          reason: delegateReason.trim(),
+          expected_version: expectedVersion,
+          idempotency_key: idempotencyKey + "-self",
         });
         setActionMessage("You explicitly accepted ownership of this follow-up.");
       } else {
         await postJSON("/open-loops/" + item.id + "/delegate", {
           to_caregiver_id: selectedRecipientId,
           reason: delegateReason.trim(),
-          expected_version: item.version,
+          expected_version: expectedVersion,
           idempotency_key: idempotencyKey,
         });
         setActionMessage(
-          item.assigned_caregiver_id
-            ? "Delegation request saved. The current owner remains responsible until the receiving caregiver accepts."
-            : "Assignment request saved. This responsibility remains unassigned until the receiving caregiver accepts.",
+          item.assignment_blocked
+            ? "The previous owner’s access was removed. The follow-up is now unassigned and the new assignment request is waiting for acceptance."
+            : item.assigned_caregiver_id
+              ? "Delegation request saved. The current owner remains responsible until the receiving caregiver accepts."
+              : "Assignment request saved. This responsibility remains unassigned until the receiving caregiver accepts.",
         );
       }
       setDelegateItemId(null);
