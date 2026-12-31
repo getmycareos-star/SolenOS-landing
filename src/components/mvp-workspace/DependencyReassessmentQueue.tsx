@@ -104,8 +104,13 @@ export default function DependencyReassessmentQueue() {
       );
       setRationales((current) => ({ ...current, [item.id]: "" }));
       await load();
-    } catch {
-      setError("This review state could not be saved. The queue may have changed; refresh it before trying again.");
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "";
+      if (/prerequisite changed|prerequisite revision|revision cannot be found/i.test(message)) {
+        setError("A prerequisite changed or could not be verified. Rebuild or revalidate the dependent record in its owning workspace before resolving this review.");
+      } else {
+        setError("This review state could not be saved. The queue may have changed; refresh it before trying again.");
+      }
     } finally {
       setBusyId("");
     }
