@@ -13,7 +13,6 @@ import NaturalLanguageDailyUpdate from "@/components/workflows/NaturalLanguageDa
 import DailyCareOfflineQueueNotice from "@/components/workflows/DailyCareOfflineQueueNotice";
 import DailyCarePhotoCapture from "@/components/workflows/DailyCarePhotoCapture";
 import DailyCareRecentDocuments from "@/components/workflows/DailyCareRecentDocuments";
-import CareResponsibilitiesPanel from "@/components/workflows/CareResponsibilitiesPanel";
 import { useCaregiverAdaptationPolicy } from "@/lib/adaptation-engine/use-adaptation-policy";
 import { TaskAdaptiveNavigation } from "@/components/app-shell/TaskAdaptiveNavigation";
 import { readTaskAdaptiveContext, updateTaskAdaptiveContext } from "@/lib/task-adaptive/context";
@@ -182,7 +181,6 @@ export default function DailyCarePage() {
         {supportingToolsOpen && (
           <div className="daily-care-supporting-tools__content">
             <p className="daily-care-muted">These tools are optional. You do not need to complete them to add a care update.</p>
-            <CareResponsibilitiesPanel />
             <DailyCareRecentDocuments />
             <p className="daily-care-muted add-update-history-link">
               Need to review something already saved? <Link href="/workspace/timeline">Open Care history</Link>.
