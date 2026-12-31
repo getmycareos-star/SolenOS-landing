@@ -69,6 +69,20 @@ type QueueResponse = {
   count: number;
   has_more: boolean;
   sources: Record<string, { status: string; count: number | null }>;
+  workload_summary?: {
+    projected_item_count: number;
+    total_item_count: number;
+    projection_complete: boolean;
+    assignment: {
+      unassigned: number;
+      named_owner_without_verified_membership: number;
+      assigned_to_current_caregiver: number;
+      assigned_to_another_caregiver: number;
+      assignment_blocked: number;
+      awaiting_acceptance: number;
+    };
+    interpretation_limit: string;
+  };
   generated_at: string;
   clinical_urgency_assessed: false;
   display_timezone: string;
@@ -125,6 +139,7 @@ export function TodayAttentionQueue() {
   const [count, setCount] = useState<number | null>(null);
   const [hasMore, setHasMore] = useState(false);
   const [sources, setSources] = useState<QueueResponse["sources"]>({});
+  const [workloadSummary, setWorkloadSummary] = useState<NonNullable<QueueResponse["workload_summary"]> | null>(null);
   const [displayTimezone, setDisplayTimezone] = useState("UTC");
   const [timezoneConfigured, setTimezoneConfigured] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -205,6 +220,7 @@ export function TodayAttentionQueue() {
       setCount(response.count);
       setHasMore(response.has_more);
       setSources(response.sources);
+      if (response.workload_summary) setWorkloadSummary(response.workload_summary);
       setDisplayTimezone(response.display_timezone);
       setTimezoneConfigured(response.timezone_configured);
     } catch {
@@ -269,7 +285,7 @@ export function TodayAttentionQueue() {
     const refresh = () => setRetry((value) => value + 1);
     const refreshPerson = () => {
       // Never carry the previous care recipient queue into a new person scope.
-      setItems([]); setCount(null); setHasMore(false); setSources({});
+      setItems([]); setCount(null); setHasMore(false); setSources({}); setWorkloadSummary(null);
       setDisplayTimezone("UTC"); setTimezoneConfigured(false);
       refresh();
     };
@@ -502,6 +518,21 @@ export function TodayAttentionQueue() {
       </header>
 
       {count !== null && <p className={styles.count}>{count} outstanding {count === 1 ? "item" : "items"}{!timezoneConfigured ? " · Dates use UTC because no caregiver timezone is configured." : ""}</p>}
+      {workloadSummary && (
+        <div className={styles.workloadSummary} aria-label="Operational workload summary">
+          <p className={styles.workloadHeading}>Responsibility distribution</p>
+          <div className={styles.workloadGrid}>
+            <div className={styles.workloadCell}><strong>{workloadSummary.assignment.unassigned}</strong><span>Unassigned</span></div>
+            <div className={styles.workloadCell}><strong>{workloadSummary.assignment.awaiting_acceptance}</strong><span>Awaiting acceptance</span></div>
+            <div className={styles.workloadCell}><strong>{workloadSummary.assignment.assigned_to_current_caregiver}</strong><span>Assigned to you</span></div>
+            <div className={styles.workloadCell}><strong>{workloadSummary.assignment.assigned_to_another_caregiver}</strong><span>Assigned to another caregiver</span></div>
+            <div className={styles.workloadCell}><strong>{workloadSummary.assignment.assignment_blocked}</strong><span>Assignment blocked</span></div>
+            <div className={styles.workloadCell}><strong>{workloadSummary.assignment.named_owner_without_verified_membership}</strong><span>Named owner not linked to a verified member</span></div>
+          </div>
+          {!workloadSummary.projection_complete && <p className={styles.workloadNote}>Partial projection: showing {workloadSummary.projected_item_count} of {workloadSummary.total_item_count} outstanding records. Load more to expand these counts.</p>}
+          <p className={styles.workloadNote}>These are record counts, not estimates of time, caregiver capacity, burden, or clinical urgency.</p>
+        </div>
+      )}
       {loading && <p className={styles.message} role="status">Loading saved responsibilities…</p>}
       {actionMessage && <p className={styles.message} role="status">{actionMessage}</p>}
       {actionError && <p className={styles.error} role="alert">{actionError}</p>}
