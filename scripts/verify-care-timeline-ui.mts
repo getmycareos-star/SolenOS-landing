@@ -57,6 +57,10 @@ assert.match(source, /idempotency_key: idempotencyKey/,
   "a correction retry reuses a stable idempotency key");
 assert.match(source, /processing_status === "completed"/,
   "the UI only reports a completed correction after durable backend processing");
+assert.match(source, /cause instanceof ApiResponseError[\\s\\S]*cause\.status === 409[\\s\\S]*older version/i,
+  "a stale-source conflict is distinguished from a transient save failure");
+assert.match(source, /This entry changed after you opened it[\\s\\S]*await loadEvents\(true, appliedQuery\)/,
+  "the Timeline refreshes source history and requires reopening the latest entry after a stale correction conflict");
 assert.ok(source.includes('/corrections/${encodeURIComponent(session.person.id)}/${encodeURIComponent(correctionId)}/retry'),
   "a pending correction can be retried through its person-scoped backend receipt");
 assert.match(source, /\["pending", "processing"\]\.includes\(item\.processing_status \|\| ""\)/,
