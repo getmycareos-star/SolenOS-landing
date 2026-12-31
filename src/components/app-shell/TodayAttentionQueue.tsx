@@ -379,7 +379,12 @@ export function TodayAttentionQueue() {
     try {
       const members = await getJSON("/caregiver-access/assignable-members") as AssignableMember[];
       if (!Array.isArray(members)) throw new Error("The authorised caregiver list could not be verified.");
-      const eligible = members.filter((member) => member && typeof member.caregiver_id === "string" && member.is_current !== true && member.caregiver_id !== item.assigned_caregiver_id);
+      const eligible = members.filter((member) =>
+        member
+        && typeof member.caregiver_id === "string"
+        && member.caregiver_id !== item.assigned_caregiver_id
+        && (member.is_current !== true || item.can_assign === true),
+      );
       setDelegateMembers(eligible);
       if (eligible.length === 0) setActionError("No other authorised caregiver is currently eligible to receive this responsibility.");
     } catch (error) { setActionError(error instanceof Error ? error.message : "The authorised caregiver list could not be loaded."); setDelegateItemId(null); }
@@ -392,18 +397,28 @@ export function TodayAttentionQueue() {
     setActionId(key); setActionError(""); setActionMessage("");
     try {
       const idempotencyKey = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + "-queue-delegation";
-      await postJSON("/open-loops/" + item.id + "/delegate", {
-        to_caregiver_id: selectedRecipientId,
-        reason: delegateReason.trim(),
-        expected_version: item.version,
-        idempotency_key: idempotencyKey,
-      });
+      if (selectedRecipientId === getCaregiverId()) {
+        await patchJSON("/open-loops/" + item.id, {
+          assigned_caregiver_id: selectedRecipientId,
+          expected_version: item.version,
+          idempotency_key: idempotencyKey,
+          reason: delegateReason.trim(),
+        });
+        setActionMessage("You explicitly accepted ownership of this follow-up.");
+      } else {
+        await postJSON("/open-loops/" + item.id + "/delegate", {
+          to_caregiver_id: selectedRecipientId,
+          reason: delegateReason.trim(),
+          expected_version: item.version,
+          idempotency_key: idempotencyKey,
+        });
+        setActionMessage(
+          item.assigned_caregiver_id
+            ? "Delegation request saved. The current owner remains responsible until the receiving caregiver accepts."
+            : "Assignment request saved. This responsibility remains unassigned until the receiving caregiver accepts.",
+        );
+      }
       setDelegateItemId(null);
-      setActionMessage(
-        item.assigned_caregiver_id
-          ? "Delegation request saved. The current owner remains responsible until the receiving caregiver accepts."
-          : "Assignment request saved. This responsibility remains unassigned until the receiving caregiver accepts.",
-      );
       await loadPage(0, false);
     } catch (error) { setActionError(error instanceof Error ? error.message : "The delegation request could not be saved."); }
     finally { setActionId(null); }
