@@ -220,7 +220,7 @@ type InvitationResult = {
   delivery_status: "not_sent" | string;
 };
 type RevokedResponsibility = {
-  record_type: "caregiver_responsibility" | "open_loop";
+  record_type: "caregiver_responsibility" | "open_loop" | "care_reminder";
   record_id: string;
   responsibility_type?: string;
   title?: string;
@@ -1671,7 +1671,7 @@ export function CaregiverAccessPanel({ enabled = true }: { enabled?: boolean }) 
           <ul style={{ margin: 0, paddingLeft: "1.2rem" }}>
             {revokedResponsibilities.map((item) => (
               <li key={item.record_type + ":" + item.record_id} style={{ marginBottom: "0.4rem" }}>
-                <strong>{item.record_type === "open_loop" ? item.title || "Care follow-up" : caregiverFieldLabel(item.responsibility_type || "") || "Care responsibility"}</strong>
+                <strong>{item.record_type === "open_loop" || item.record_type === "care_reminder" ? item.title || (item.record_type === "care_reminder" ? "Care reminder" : "Care follow-up") : caregiverFieldLabel(item.responsibility_type || "") || "Care responsibility"}</strong>
                 {item.scope ? <span> — {item.scope}</span> : null}
                 <span> · {item.status || "Status not available"} · reassignment required</span>
               </li>
