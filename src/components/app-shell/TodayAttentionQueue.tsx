@@ -7,7 +7,7 @@ import styles from "./TodayAttentionQueue.module.css";
 
 type AttentionItem = {
   id: string;
-  source: "open_loop" | "care_reminder" | "responsibility_transfer" | "care_handoff" | "appointment" | "daily_care_review" | "document_review" | "companion_proposal_review";
+  source: "open_loop" | "care_reminder" | "responsibility_transfer" | "care_handoff" | "appointment" | "daily_care_review" | "document_review" | "companion_proposal_review" | "appointment_outcome_review";
   title: string;
   description: string | null;
   why: string | null;
@@ -149,6 +149,7 @@ function sourceLabel(source: AttentionItem["source"]): string {
   if (source === "daily_care_review") return "Daily Care review";
   if (source === "document_review") return "Document review";
   if (source === "companion_proposal_review") return "Companion proposal";
+  if (source === "appointment_outcome_review") return "Appointment outcome review";
   return "Follow-up";
 }
 
@@ -223,7 +224,7 @@ export function TodayAttentionQueue() {
           !item ||
           typeof item.id !== "string" ||
           !item.id ||
-          !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff", "appointment", "daily_care_review", "document_review", "companion_proposal_review"].includes(item.source) ||
+          !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff", "appointment", "daily_care_review", "document_review", "companion_proposal_review", "appointment_outcome_review"].includes(item.source) ||
           typeof item.title !== "string" ||
           typeof item.attention_state !== "string" ||
           !["assigned", "named_owner", "unassigned", "pending_acceptance", "waiting_for_acceptance"].includes(item.ownership_status)
@@ -621,7 +622,7 @@ export function TodayAttentionQueue() {
               <h3>{item.title}</h3>
               {item.description && <p className={styles.why}>{item.description}</p>}
               {item.why && <p className={styles.why}>{item.why}</p>}
-              {item.source === "companion_proposal_review" && item.source_quote && <blockquote className={styles.why}>Original caregiver wording: “{item.source_quote}”</blockquote>}
+              {(item.source === "companion_proposal_review" || item.source === "appointment_outcome_review") && item.source_quote && <blockquote className={styles.why}>Original caregiver wording: “{item.source_quote}”</blockquote>}
               {item.related_reminders && item.related_reminders.length > 0 && <details className={styles.related}>
                 <summary>Linked reminder{item.related_reminders.length > 1 ? "s" : ""} · separate from this responsibility</summary>
                 {item.related_reminders.map((reminder) => <div key={reminder.id} className={styles.relatedItem}>
