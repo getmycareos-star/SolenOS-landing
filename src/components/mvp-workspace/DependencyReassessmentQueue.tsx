@@ -139,6 +139,9 @@ export default function DependencyReassessmentQueue() {
               {item.status === "completed" && <p>Review work is marked complete, but the dependency remains blocked until a reviewed outcome is recorded.</p>}
               {["in_progress", "completed"].includes(item.status) && <p>If the dependent record needs correction, make and save that correction in its owning workspace first. This queue will not certify an unsaved correction.</p>}
               {item.status === "no_longer_applicable" && <p>This workflow state does not clear the dependent record's correction block. Resolve or close the dependent record in its owning workspace.</p>}
+              {item.status === "reviewed_current" && <p>This correction's review block was resolved. This is a caregiver review outcome, not independent verification of a medical fact.</p>}
+              {item.status === "reviewed_rejected" && <p>The dependent record was rejected during review. It must not be treated as a current accepted record.</p>}
+              {item.status === "reviewed_corrected" && <p>The dependent record was corrected through its owning workspace and the review outcome was recorded.</p>}
               <small>Changed source: {caregiverSafeAssistantText(item.changed_record_type) || "Care record"}</small>
               <small>Dependent record: {caregiverSafeAssistantText(item.dependent_type) || "Care record"}</small>
               {item.review_rationale && <p>{caregiverSafeGeneratedText(item.review_rationale) || "A review rationale was recorded."}</p>}
