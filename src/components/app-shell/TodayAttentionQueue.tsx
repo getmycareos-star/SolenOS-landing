@@ -358,6 +358,9 @@ export function TodayAttentionQueue() {
   const unavailableSources = Object.entries(sources)
     .filter(([, source]) => source.status === "unavailable")
     .map(([name]) => name.replaceAll("_", " "));
+  const restrictedSources = Object.entries(sources)
+    .filter(([, source]) => source.status === "restricted")
+    .map(([name]) => name.replaceAll("_", " "));
 
   return (
     <section className={styles.panel} aria-labelledby="today-attention-title" aria-busy={loading || loadingMore}>
@@ -499,6 +502,11 @@ export function TodayAttentionQueue() {
       {unavailableSources.length > 0 && (
         <p className={styles.coverage} role="alert">
           SolenOS could not confirm coverage for: {unavailableSources.join(", ")}. Do not treat their absence here as proof that nothing is outstanding.
+        </p>
+      )}
+      {restrictedSources.length > 0 && (
+        <p className={styles.coverage} role="note">
+          Some workflow information is hidden by current access permissions: {restrictedSources.join(", ")}.
         </p>
       )}
       <nav className={styles.links} aria-label="Manage responsibilities">
