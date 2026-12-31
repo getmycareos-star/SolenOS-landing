@@ -7,7 +7,7 @@ import styles from "./TodayAttentionQueue.module.css";
 
 type AttentionItem = {
   id: string;
-  source: "open_loop" | "care_reminder" | "responsibility_transfer" | "care_handoff" | "appointment" | "daily_care_review" | "document_review" | "companion_proposal_review" | "appointment_outcome_review";
+  source: "open_loop" | "care_reminder" | "responsibility_transfer" | "care_handoff" | "appointment" | "daily_care_review" | "document_review" | "companion_proposal_review" | "appointment_outcome_review" | "appointment_coverage";
   title: string;
   description: string | null;
   why: string | null;
@@ -44,6 +44,10 @@ type AttentionItem = {
   location?: string | null;
   booking_status?: string | null;
   booking_status_reason?: string | null;
+  appointment_id?: string | null;
+  coverage_role?: string | null;
+  can_complete_coverage?: boolean;
+  can_withdraw_coverage?: boolean;
   can_update_booking?: boolean;
   review_at: string | null;
   priority: string | null;
@@ -118,6 +122,7 @@ function sourceLabel(source: AttentionItem["source"]): string {
   if (source === "document_review") return "Document review";
   if (source === "companion_proposal_review") return "Companion proposal";
   if (source === "appointment_outcome_review") return "Appointment outcome review";
+  if (source === "appointment_coverage") return "Appointment coverage";
   return "Follow-up";
 }
 
@@ -190,7 +195,7 @@ export function TodayAttentionQueue() {
           !item ||
           typeof item.id !== "string" ||
           !item.id ||
-          !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff", "appointment", "daily_care_review", "document_review", "companion_proposal_review", "appointment_outcome_review"].includes(item.source) ||
+          !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff", "appointment", "daily_care_review", "document_review", "companion_proposal_review", "appointment_outcome_review", "appointment_coverage"].includes(item.source) ||
           typeof item.title !== "string" ||
           typeof item.attention_state !== "string" ||
           !["assigned", "named_owner", "unassigned", "pending_acceptance", "waiting_for_acceptance"].includes(item.ownership_status)
@@ -248,7 +253,7 @@ export function TodayAttentionQueue() {
         const seen = new Set<string>();
         for (const item of response.items) {
           if (!item || typeof item.id !== "string" || !item.id ||
-              !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff", "appointment", "daily_care_review", "document_review", "companion_proposal_review", "appointment_outcome_review"].includes(item.source) ||
+              !["open_loop", "care_reminder", "responsibility_transfer", "care_handoff", "appointment", "daily_care_review", "document_review", "companion_proposal_review", "appointment_outcome_review", "appointment_coverage"].includes(item.source) ||
               typeof item.title !== "string" || typeof item.attention_state !== "string" ||
               !["assigned", "named_owner", "unassigned", "pending_acceptance", "waiting_for_acceptance"].includes(item.ownership_status)) {
             throw new Error("Invalid queue item");
@@ -378,6 +383,41 @@ export function TodayAttentionQueue() {
     } catch (error) { setActionError(error instanceof Error ? error.message : "The outcome could not be saved. The responsibility remains unchanged."); }
     finally { setActionId(null); }
   }, [outcomeText, loadPage]);
+
+  const performCoverageAction = useCallback(async (item: AttentionItem, action: "accept" | "decline" | "complete" | "withdraw") => {
+    if (!item.appointment_id) { setActionError("The appointment linked to this coverage record is unavailable. Open the source workflow before changing it."); return; }
+    const key = item.source + ":" + item.id;
+    setActionId(key); setActionError(""); setActionMessage("");
+    try {
+      const base = "/caregiver/adaptation/appointments/" + encodeURIComponent(item.appointment_id) + "/coverage/" + encodeURIComponent(item.id);
+      if (action === "accept" || action === "decline") {
+        await postJSON(base + "/respond", {
+          decision: action === "accept" ? "accepted" : "declined",
+          timezone: displayTimezone || "UTC",
+        });
+      } else if (action === "complete") {
+        await postJSON(base + "/complete", {});
+      } else {
+        await postJSON(base + "/withdraw", {});
+        setWithdrawConfirmId(null);
+      }
+      setActionMessage(
+        action === "accept"
+          ? "You accepted this appointment coverage responsibility. Report completion after the appointment; acceptance alone does not prove it occurred."
+          : action === "decline"
+            ? "You declined the coverage request. The care team can review and arrange replacement coverage."
+            : action === "complete"
+              ? "Coverage completion was recorded as a caregiver report. It has not been independently verified."
+              : "You withdrew this coverage commitment. The care team should review whether replacement coverage is needed.",
+      );
+      window.dispatchEvent(new Event("careRecordUpdated"));
+      await loadPage(0, false);
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "The appointment coverage change could not be saved. The previous source state remains authoritative.");
+    } finally {
+      setActionId(null);
+    }
+  }, [displayTimezone, loadPage]);
 
   const saveAppointmentBookingStatus = useCallback(async (item: AttentionItem, status: "not_booked" | "booking_requested" | "cancelled") => {
     if (!item.version) { setActionError("The appointment revision is missing. Open and refresh the appointment before changing its booking status."); return; }
@@ -633,6 +673,15 @@ export function TodayAttentionQueue() {
                       <button type="button" onClick={() => setWithdrawConfirmId(null)}>Keep follow-up</button>
                     </> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => setWithdrawConfirmId(item.id)}>Withdraw</button>}
                   </> : <p className={styles.meta}>You can review this responsibility, but your current permissions do not allow changing it.</p>}
+                </>}
+                {item.source === "appointment_coverage" && <>
+                  {item.can_accept && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performCoverageAction(item, "accept")}>Accept coverage</button>}
+                  {item.can_decline && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performCoverageAction(item, "decline")}>Decline</button>}
+                  {item.can_complete_coverage && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performCoverageAction(item, "complete")}>Record coverage completed</button>}
+                  {item.can_withdraw_coverage && (withdrawConfirmId === item.id ? <>
+                    <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void performCoverageAction(item, "withdraw")}>Confirm withdrawal</button>
+                    <button type="button" onClick={() => setWithdrawConfirmId(null)}>Keep coverage</button>
+                  </> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => setWithdrawConfirmId(item.id)}>Withdraw coverage</button>)}
                 </>}
                 {item.source === "appointment" && item.can_update_booking && <>
                   {["not_booked", "unverified_legacy"].includes(item.booking_status || "") && <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => void saveAppointmentBookingStatus(item, "booking_requested")}>Record booking requested</button>}
