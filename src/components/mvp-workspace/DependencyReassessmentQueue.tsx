@@ -32,7 +32,6 @@ const actions: Record<Reassessment["status"], Array<{ status: Reassessment["stat
   in_progress: [
     { status: "reviewed_current", label: "Confirm dependent record remains current" },
     { status: "reviewed_rejected", label: "Reject dependent record" },
-    { status: "reviewed_corrected", label: "I corrected the dependent record" },
     { status: "completed", label: "Complete work without clearing the review block" },
     { status: "pending", label: "Return to pending" },
     { status: "review_required", label: "Needs further review" },
@@ -51,7 +50,6 @@ const actions: Record<Reassessment["status"], Array<{ status: Reassessment["stat
   completed: [
     { status: "reviewed_current", label: "Confirm dependent record remains current" },
     { status: "reviewed_rejected", label: "Reject dependent record" },
-    { status: "reviewed_corrected", label: "I corrected the dependent record" },
   ],
   no_longer_applicable: [],
   reviewed_current: [],
@@ -133,6 +131,7 @@ export default function DependencyReassessmentQueue() {
               <p>Status: {statusLabel(item.status)}</p>
               {item.status === "in_progress" && <p>Choose a reviewed outcome only after checking the dependent record against the corrected source. If you have not established an outcome, keep it in review.</p>}
               {item.status === "completed" && <p>Review work is marked complete, but the dependency remains blocked until a reviewed outcome is recorded.</p>}
+              {["in_progress", "completed"].includes(item.status) && <p>If the dependent record needs correction, make and save that correction in its owning workspace first. This queue will not certify an unsaved correction.</p>}
               {item.status === "no_longer_applicable" && <p>This workflow state does not clear the dependent record's correction block. Resolve or close the dependent record in its owning workspace.</p>}
               <small>Changed source: {caregiverSafeAssistantText(item.changed_record_type) || "Care record"}</small>
               <small>Dependent record: {caregiverSafeAssistantText(item.dependent_type) || "Care record"}</small>
