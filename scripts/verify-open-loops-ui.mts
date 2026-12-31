@@ -160,6 +160,8 @@ assert.match(careInformationPage, /<CareResponsibilitiesPanel \/>/,
 assert.match(crossProductViews, /CareResponsibilitiesPanel/,
   "Daily Care, Appointments, Documents, Handoffs and Companion must consume the same responsibility board");
 
+assert.ok(dailyAttentionQueue.includes("const expectedVersion = item.version;") && !dailyAttentionQueue.includes('assigned_caregiver_id: null,\n          expected_version: expectedVersion'), "delegation must not release a responsibility in a separate write before creating the recipient-accepted transfer");
+assert.ok(dailyAttentionQueue.includes("The existing assignment remains recorded until the receiving caregiver explicitly accepts"), "recovery delegation must explain that the old assignment remains in force until acceptance");
 assert.ok(dailyAttentionQueue.includes("can_update_booking?: boolean;") && dailyAttentionQueue.includes('item.source === "appointment" && item.can_update_booking && <>'), "appointment booking controls must be gated by the backend-derived permission");
 assert.ok(dailyAttentionQueue.includes('"/appointment-workspaces/appointments/" + encodeURIComponent(item.id) + "/booking-status"'), "appointment booking updates must use the authoritative booking lifecycle endpoint");
 assert.ok(dailyAttentionQueue.includes('status: "confirmed", expected_revision: item.version') && dailyAttentionQueue.includes("confirmation_method: appointmentConfirmationMethod") && dailyAttentionQueue.includes("confirmed_at: new Date().toISOString()"), "provider confirmation must include the current appointment revision and attributable confirmation evidence");
