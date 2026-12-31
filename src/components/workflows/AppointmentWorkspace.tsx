@@ -8,7 +8,6 @@ import { readTaskAdaptiveContext, updateTaskAdaptiveContext } from "@/lib/task-a
 import { caregiverFieldLabel, caregiverInformationAreaLabel, caregiverInformationLabel, caregiverRoleLabel, caregiverSourceText, caregiverSafeAssistantText, caregiverSafeGeneratedText, caregiverStatusLabel } from '@/lib/caregiver-language'
 import { CalendarDays, ShieldCheck } from 'lucide-react'
 import { extractAttachedDocument } from '@/components/mvp-workspace/capture/extract-attached'
-import AppointmentCoveragePanel from '@/components/workflows/AppointmentCoveragePanel'
 import { ContextualHelp } from '@/components/ui/ContextualHelp'
 
 type Stage = 'prepare' | 'during' | 'after'
@@ -1328,7 +1327,6 @@ export default function AppointmentWorkspace() {
       </div>
 
       {open && <>
-        {appointmentId && <AppointmentCoveragePanel appointmentId={appointmentId} />}
         <div className="appointment-boundary"><ShieldCheck size={17} aria-hidden="true" /><span>You do not have to fill in forms before, during or after a visit. Notes are optional. Your reports stay marked as yours, and nothing here changes your Care Record without your approval.</span></div>
         {linkedCalendarEvents.length > 0 && <section className="guided-panel" aria-label="Linked calendar schedule">
           <div className="guided-panel-heading"><div><h4>Schedule details</h4><p>Linked from a calendar you approved. This does not confirm that the visit took place.</p></div><span className="guided-state">External source</span></div>
