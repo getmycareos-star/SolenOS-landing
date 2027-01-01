@@ -294,7 +294,8 @@
     "verify:landing-hero-image": "node scripts/verify-landing-hero-image.mjs",
     "verify:lcr-question-views": "tsx scripts/verify-lcr-question-views.mts",
     "verify:caregiver-install-prompt": "tsx scripts/verify-caregiver-install-prompt.mts",
-    "verify:task-adaptive-context": "tsx scripts/verify-task-adaptive-context.mts"
+    "verify:task-adaptive-context": "tsx scripts/verify-task-adaptive-context.mts",
+    "verify:security-headers": "node scripts/verify-security-headers.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-polly": "^3.1100.0",
