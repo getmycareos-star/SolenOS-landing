@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   // Netlify deployment — output is handled by the Next.js adapter.
   // Keep the backend image allowlist aligned with the registered Railway domain.
   images: {
