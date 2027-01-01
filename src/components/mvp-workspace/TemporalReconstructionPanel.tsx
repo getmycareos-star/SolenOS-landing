@@ -203,6 +203,7 @@ export default function TemporalReconstructionPanel() {
     <details className="timeline-temporal-reconstruction">
       <summary>Reconstruct past care-event history</summary>
       <p>Set two separate cutoffs. Event time asks when care happened; record time asks what had already been entered into SolenOS. Events added later are kept out of the earlier record view.</p>
+      <p>Narrow the time window to inspect a smaller period when the history is too large or only partial results are available.</p>
       <p>The selected times use your device's local timezone. SolenOS keeps the exact time you selected when comparing past records.</p>
       <p>This view shows care events only. It does not show every medication, appointment, saved detail or decision.</p>
       <form onSubmit={(event) => void reconstruct(event)}>
