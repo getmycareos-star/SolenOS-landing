@@ -69,6 +69,34 @@ jobs:
           }
           console.log("Production backend exposes saved care history and the privacy-safe JSON feedback contract.");
           NODE
+
+      - name: Require production readiness and restricted PostgreSQL runtime identity
+        if: (github.event_name == 'workflow_dispatch' && inputs.release_approved == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[release-approved]'))
+        env:
+          BACKEND_READY_URL: https://solenosbackend-production.up.railway.app/ready
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error "$BACKEND_READY_URL" -o /tmp/solenos-backend-ready.json
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const ready = JSON.parse(fs.readFileSync("/tmp/solenos-backend-ready.json", "utf8"));
+          const role = ready.runtime_role_certification;
+          if (
+            ready.status !== "ready" ||
+            role?.status !== "restricted" ||
+            role?.restricted !== true ||
+            role?.checks?.migration_identity_separation_configured !== true
+          ) {
+            console.error("Production PostgreSQL runtime identity is not certified as restricted. Production frontend deployment is blocked.");
+            console.error(JSON.stringify({
+              status: ready.status,
+              runtime_role_certification: role || null,
+            }));
+            process.exit(1);
+          }
+          console.log("Production readiness confirms a restricted PostgreSQL runtime identity and separate migration identity.");
+          NODE
       - name: Type-check
         run: npm run typecheck
       - name: Run product and safety regression checks
