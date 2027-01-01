@@ -45,6 +45,8 @@ jobs:
 
       - name: Install locked dependencies
         run: npm ci
+      - name: Verify deployed browser security headers
+        run: npm run verify:security-headers
       - name: Verify caregiver-facing language before other checks
         run: npm run verify:caregiver-ui-language-all
       - name: Verify shared first-use orientation and consent contract
