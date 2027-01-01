@@ -42,7 +42,7 @@ assert.match(
 );
 assert.match(
   apiClient,
-  /storedCookieMode && !shouldUseHttpOnlyBrowserSession\(\)[\\s\\S]*?throw new Error/,
+  /storedCookieMode && !shouldUseHttpOnlyBrowserSession\(\)[\s\S]*?throw new Error/,
   "stale production-cookie state on a preview must fail closed rather than silently create another care record",
 );
 console.log("PASS: global Netlify security headers enforce HSTS, clickjacking/MIME protections, strict referrer policy and disabled unused browser capabilities.");
