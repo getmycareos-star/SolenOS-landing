@@ -6343,6 +6343,68 @@ const assertTaskHydrationClean = (result, label) => {
   }
 }
 
+
+const attentionQueueSession = await newSession("unified daily attention queue pagination");
+const attentionQueueIdentity = auth(attentionQueueSession);
+const attentionQueueTitles = [];
+for (let index = 0; index < 31; index += 1) {
+  const title = `Daily queue pagination responsibility ${String(index).padStart(2, "0")}`;
+  const created = await request("/api/v1/open-loops", {
+    token: attentionQueueIdentity.token,
+    method: "POST",
+    body: {
+      loop_type: "follow_up",
+      title,
+      description: "A caregiver-recorded follow-up created to verify the unified daily attention queue.",
+      uncertainty: "unknown",
+      source_type: "caregiver_report",
+    },
+  });
+  assert.equal(created.status, 201, JSON.stringify(created.payload));
+  attentionQueueTitles.push(title);
+}
+const attentionQueueApi = await request("/api/v1/open-loops/attention-queue?limit=100&offset=0", {
+  token: attentionQueueIdentity.token,
+});
+assert.equal(attentionQueueApi.status, 200, JSON.stringify(attentionQueueApi.payload));
+assert.ok(attentionQueueTitles.every((title) => attentionQueueApi.payload.items.some((item) => item.title === title)),
+  "all persisted responsibilities must be represented in the merged attention queue before browser pagination");
+
+const attentionQueueBrowser = await createBrowserPage(
+  attentionQueueSession,
+  "/workspace",
+  { width: 390, height: 844 },
+);
+try {
+  await attentionQueueBrowser.page.getByRole("heading", { name: "What needs attention" }).waitFor({ timeout: 20_000 });
+  await attentionQueueBrowser.page.getByText(`${attentionQueueApi.payload.count} outstanding items`, { exact: true }).waitFor({ timeout: 20_000 });
+  await attentionQueueBrowser.page.getByText(attentionQueueTitles[0], { exact: true }).waitFor({ timeout: 20_000 });
+  await attentionQueueBrowser.page.getByRole("button", { name: "Load more" }).waitFor({ timeout: 20_000 });
+  assert.equal(await attentionQueueBrowser.page.getByText(attentionQueueTitles[30], { exact: true }).count(), 0,
+    "the final persisted responsibility must not appear before the first page is expanded");
+
+  await attentionQueueBrowser.page.getByRole("button", { name: "Load more" }).click();
+  await attentionQueueBrowser.page.getByText(attentionQueueTitles[30], { exact: true }).waitFor({ timeout: 20_000 });
+  assert.deepEqual(attentionQueueBrowser.pageErrors, [], "daily queue pagination must not produce browser runtime errors");
+
+  let failNextAttentionRefresh = true;
+  await attentionQueueBrowser.page.route("**/api/v1/open-loops/attention-queue*", async (route) => {
+    if (failNextAttentionRefresh) {
+      failNextAttentionRefresh = false;
+      await route.abort("failed");
+      return;
+    }
+    await route.fallback();
+  });
+  await attentionQueueBrowser.page.getByRole("button", { name: "Refresh" }).click();
+  await attentionQueueBrowser.page.getByText(/No empty state is being assumed\. Try again\./).waitFor({ timeout: 20_000 });
+  await attentionQueueBrowser.page.getByText(attentionQueueTitles[30], { exact: true }).waitFor({ timeout: 20_000 });
+  assert.deepEqual(attentionQueueBrowser.pageErrors, [], "a failed queue refresh must preserve loaded responsibilities without browser runtime errors");
+  process.stdout.write("✓ Unified daily attention queue: persisted responsibilities, page expansion and failed-refresh preservation.\\n");
+} finally {
+  await attentionQueueBrowser.context.close();
+}
+
 const responsiveViewports = [
   { name: "small phone", width: 320, height: 568 },
   { name: "compact phone", width: 360, height: 640 },
