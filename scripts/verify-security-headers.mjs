@@ -34,4 +34,15 @@ assert.doesNotMatch(
   /--solenosai|\.test\(hostname\)/,
   "Netlify deploy previews must not inherit production cookie authority",
 );
+
+assert.match(
+  apiClient,
+  /shouldUseHttpOnlyBrowserSession\(\) && window\.localStorage\.getItem\(ANONYMOUS_COOKIE_MODE_KEY\)/,
+  "the cookie sentinel must not be used outside the canonical production origin",
+);
+assert.match(
+  apiClient,
+  /storedCookieMode && !shouldUseHttpOnlyBrowserSession\(\)[\\s\\S]*?throw new Error/,
+  "stale production-cookie state on a preview must fail closed rather than silently create another care record",
+);
 console.log("PASS: global Netlify security headers enforce HSTS, clickjacking/MIME protections, strict referrer policy and disabled unused browser capabilities.");
