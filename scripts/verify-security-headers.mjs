@@ -24,7 +24,7 @@ assert.ok(
   "the application must not be embeddable in an attacker-controlled frame",
 );
 
-const cookiePolicy = apiClient.match(/function shouldUseHttpOnlyBrowserSession\\(\\): boolean \\{([\\s\\S]*?)\\n\\}/)?.[1] ?? "";
+const cookiePolicy = apiClient.match(/function shouldUseHttpOnlyBrowserSession\(\): boolean \{([\s\S]*?)\n\}/)?.[1] ?? "";
 assert.ok(
   cookiePolicy.includes('return hostname === "solenosai.netlify.app";'),
   "only the canonical production origin may receive ambient HttpOnly browser-session cookies",
