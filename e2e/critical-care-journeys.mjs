@@ -6407,6 +6407,13 @@ try {
   assert.equal(savedReminders.status, 200, JSON.stringify(savedReminders.payload));
   assert.equal(savedReminders.payload.find((item) => item.id === attentionQueueReminderId)?.status, "completed",
     "the queue completion action must persist the reminder lifecycle transition in the backend");
+  const queueAfterReminderCompletion = await request("/api/v1/open-loops/attention-queue?limit=100&offset=0", {
+    token: attentionQueueIdentity.token,
+  });
+  assert.equal(queueAfterReminderCompletion.status, 200, JSON.stringify(queueAfterReminderCompletion.payload));
+  assert.equal(queueAfterReminderCompletion.payload.count, 31);
+  assert.ok(!queueAfterReminderCompletion.payload.items.some((item) => item.source === "care_reminder" && item.id === attentionQueueReminderId),
+    "completed reminders must disappear from the outstanding attention queue");
 
   await attentionQueueBrowser.page.getByRole("button", { name: "Load more" }).click();
   await attentionQueueBrowser.page.getByText(attentionQueueTitles[30], { exact: true }).waitFor({ timeout: 20_000 });
