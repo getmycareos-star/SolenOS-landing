@@ -674,7 +674,7 @@ export function TodayAttentionQueue() {
                     <button type="button" onClick={() => setDismissReminderConfirmId(null)}>Keep reminder</button>
                   </> : <button type="button" disabled={actionId === item.source + ":" + item.id} onClick={() => setDismissReminderConfirmId(reminder.id)}>Dismiss reminder only</button>)}
                 </div>)}
-              </details>
+              </details>}
               {item.source_type && <p className={styles.meta}>Origin: {item.source_type.replaceAll("_", " ")}</p>}
               {item.priority && <p className={styles.meta}>Priority: {item.priority}</p>}
               {item.completion_rule && <p className={styles.meta}>Complete when: {item.completion_rule}</p>}
