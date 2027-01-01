@@ -520,9 +520,9 @@ async function main() {
   // represented in JavaScript only by the non-secret sentinel. The previous
   // implementation read ANONYMOUS_TOKEN_KEY directly and always returned
   // unauthenticated after a successful secure login.
-  let accountMeRequest: { url: string; init?: RequestInit } | null = null;
+  const accountMeRequest: { value: { url: string; init?: RequestInit } | null } = { value: null };
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-    accountMeRequest = { url: String(input), init };
+    accountMeRequest.value = { url: String(input), init };
     return response({
       account: {
         id: "account-cookie-1",
@@ -532,15 +532,15 @@ async function main() {
     });
   }) as typeof fetch;
   const cookieAccountState = await checkAuthState();
-  assert.equal(accountMeRequest?.url, "/api/v1/accounts/me");
+  assert.equal(accountMeRequest.value?.url, "/api/v1/accounts/me");
   assert.equal(
-    new Headers(accountMeRequest?.init?.headers).get("Authorization"),
+    new Headers(accountMeRequest.value?.init?.headers).get("Authorization"),
     "Bearer cookie-session",
     "account-state validation must use the cookie-session sentinel, not require a readable bearer",
   );
-  assert.equal(accountMeRequest?.init?.credentials, "same-origin",
+  assert.equal(accountMeRequest.value?.init?.credentials, "same-origin",
     "the browser must attach its HttpOnly session cookie to the same-origin account check");
-  assert.equal(accountMeRequest?.init?.cache, "no-store",
+  assert.equal(accountMeRequest.value?.init?.cache, "no-store",
     "account authorization state must not be served from a browser cache");
   assert.equal(cookieAccountState.authenticated, true,
     "a valid HttpOnly-cookie account session must be recognized as authenticated");
@@ -548,10 +548,10 @@ async function main() {
 
   // An expired session must fail closed without making an account request.
   values.set("solenos_anonymous_session_expires_at", new Date(Date.now() - 1000).toISOString());
-  accountMeRequest = null;
+  accountMeRequest.value = null;
   const expiredCookieAccountState = await checkAuthState();
   assert.equal(expiredCookieAccountState.authenticated, false);
-  assert.equal(accountMeRequest, null, "expired session metadata must not trigger a protected account request");
+  assert.equal(accountMeRequest.value, null, "expired session metadata must not trigger a protected account request");
 
   // The deployment proxy must expose every backend root route used by apiUrl.
   const netlifyConfig = readFileSync(new URL("../netlify.toml", import.meta.url), "utf8");
