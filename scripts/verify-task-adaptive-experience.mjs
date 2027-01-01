@@ -39,7 +39,7 @@ assert.match(component, /aria-current=\{isCurrent \? "page" : undefined\}/);
 assert.match(component, /Start with what is happening/);
 assert.match(component, /Tell us what.s happening/);
 assert.match(component, /Find something from the past/);
-assert.match(component, /Help someone take over care/);
+assert.match(component, /Prepare a family summary/);
 const captureOrder = component.indexOf('id: "quick-update"');
 const appointmentOrder = component.indexOf('id: "appointment"');
 const handoffOrder = component.indexOf('id: "handoff"');
