@@ -16,6 +16,11 @@ jobs:
   secret-scan:
     name: Secret and credential scan
     runs-on: ubuntu-latest
+    permissions:
+      checks: write
+      contents: read
+      pull-requests: read
+      security-events: write
     steps:
       - name: Check out full history for secret detection
         uses: actions/checkout@v4
