@@ -3,6 +3,7 @@ import fs from "node:fs";
 
 const config = fs.readFileSync("netlify.toml", "utf8");
 const apiClient = fs.readFileSync("src/api/client.ts", "utf8");
+const nextConfig = fs.readFileSync("next.config.ts", "utf8");
 const globalHeaders = config.match(/\[\[headers\]\]\s*for = "\/\*"\s*\[headers\.values\]([\s\S]*?)(?=\n\[\[|$)/)?.[1] ?? "";
 
 for (const [name, value] of [
@@ -23,6 +24,8 @@ assert.ok(
   globalHeaders.includes('X-Frame-Options = "DENY"'),
   "the application must not be embeddable in an attacker-controlled frame",
 );
+
+assert.match(nextConfig, /poweredByHeader:\s*false/);
 
 const cookiePolicy = apiClient.match(/function shouldUseHttpOnlyBrowserSession\(\): boolean \{([\s\S]*?)\n\}/)?.[1] ?? "";
 assert.ok(
