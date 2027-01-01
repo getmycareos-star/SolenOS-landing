@@ -22,7 +22,7 @@ assert.match(quickUpdate, /TaskAdaptiveNavigation activeTask="quick-update" vari
 assert.match(evidence, /TaskAdaptiveNavigation activeTask="evidence" variant="switch"/);
 assert.match(appointment, /TaskAdaptiveNavigation activeTask="appointment" variant="switch"/);
 assert.match(handoff, /TaskAdaptiveNavigation activeTask="handoff" variant="switch"/);
-assert.match(appointment, /<details className="task-secondary-disclosure">\s*<summary>Care team and responsibilities<\/summary>\s*<CareResponsibilitiesPanel \/>/);
+assert.match(home, /<summary>More care details<\/summary>[\s\S]*?<CareResponsibilitiesPanel \/>/, "care responsibilities are progressively available from the care-information home");
 assert.match(handoff, /<summary>Incoming care handoffs<\/summary>\s*<CaregiverHandoverInbox/);
 assert.match(handoff, /<summary>Care team and responsibilities<\/summary>\s*<CareResponsibilitiesPanel \/>/);
 const globalStyles = read("src/app/globals.css");
