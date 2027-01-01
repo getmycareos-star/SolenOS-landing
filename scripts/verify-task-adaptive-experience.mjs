@@ -9,6 +9,7 @@ const quickUpdate = read("src/app/workspace/daily-care/page.tsx");
 const evidence = read("src/app/workspace/care-continuity/clarification/page.tsx");
 const appointment = read("src/app/workspace/appointments/page.tsx");
 const handoff = read("src/app/workspace/handoffs/page.tsx");
+const handoffSharing = read("src/components/workflows/CareHandoffSharing.tsx");
 
 for (const route of [
   "/workspace/daily-care",
@@ -24,8 +25,10 @@ assert.match(evidence, /TaskAdaptiveNavigation activeTask="evidence" variant="sw
 assert.match(appointment, /TaskAdaptiveNavigation activeTask="appointment" variant="switch"/);
 assert.match(handoff, /TaskAdaptiveNavigation activeTask="handoff" variant="switch"/);
 assert.match(careInformationHome, /<summary>More care details<\/summary>[\s\S]*?<CareResponsibilitiesPanel \/>/, "care responsibilities are progressively available from the care-information home");
-assert.match(handoff, /<summary>Incoming care handoffs<\/summary>\s*<CaregiverHandoverInbox/);
-assert.match(handoff, /<summary>Care team and responsibilities<\/summary>\s*<CareResponsibilitiesPanel \/>/);
+assert.match(handoff, /<CareHandoffSharing/);
+assert.match(handoffSharing, /Shared with you and shared by you/);
+assert.match(handoffSharing, /inbox\.map\(item/);
+assert.match(careInformationHome, /<summary>More care details<\/summary>[\s\S]*?<CareResponsibilitiesPanel \/>/, "care responsibilities are available from the care-information home");
 const globalStyles = read("src/app/globals.css");
 assert.match(globalStyles, /\.task-secondary-disclosure > summary:focus-visible/);
 assert.match(globalStyles, /min-height: 48px/);
