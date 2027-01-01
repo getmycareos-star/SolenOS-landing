@@ -31,7 +31,7 @@ assert.ok(
 );
 assert.doesNotMatch(
   cookiePolicy,
-  /--solenosai|\\.test\\(hostname\\)/,
+  /--solenosai|\.test\(hostname\)/,
   "Netlify deploy previews must not inherit production cookie authority",
 );
 console.log("PASS: global Netlify security headers enforce HSTS, clickjacking/MIME protections, strict referrer policy and disabled unused browser capabilities.");
