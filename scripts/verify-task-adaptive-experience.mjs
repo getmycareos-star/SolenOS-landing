@@ -4,6 +4,7 @@ import fs from "node:fs";
 const read = (path) => fs.readFileSync(path, "utf8");
 const component = read("src/components/app-shell/TaskAdaptiveNavigation.tsx");
 const home = read("src/app/workspace/page.tsx");
+const careInformationHome = read("src/app/workspace/care-continuity/page.tsx");
 const quickUpdate = read("src/app/workspace/daily-care/page.tsx");
 const evidence = read("src/app/workspace/care-continuity/clarification/page.tsx");
 const appointment = read("src/app/workspace/appointments/page.tsx");
@@ -22,7 +23,7 @@ assert.match(quickUpdate, /TaskAdaptiveNavigation activeTask="quick-update" vari
 assert.match(evidence, /TaskAdaptiveNavigation activeTask="evidence" variant="switch"/);
 assert.match(appointment, /TaskAdaptiveNavigation activeTask="appointment" variant="switch"/);
 assert.match(handoff, /TaskAdaptiveNavigation activeTask="handoff" variant="switch"/);
-assert.match(home, /<summary>More care details<\/summary>[\s\S]*?<CareResponsibilitiesPanel \/>/, "care responsibilities are progressively available from the care-information home");
+assert.match(careInformationHome, /<summary>More care details<\/summary>[\s\S]*?<CareResponsibilitiesPanel \/>/, "care responsibilities are progressively available from the care-information home");
 assert.match(handoff, /<summary>Incoming care handoffs<\/summary>\s*<CaregiverHandoverInbox/);
 assert.match(handoff, /<summary>Care team and responsibilities<\/summary>\s*<CareResponsibilitiesPanel \/>/);
 const globalStyles = read("src/app/globals.css");
