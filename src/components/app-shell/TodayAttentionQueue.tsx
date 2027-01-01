@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { getJSON, patchJSON, postJSON } from "@/api/client";
+import { getCaregiverId, getJSON, patchJSON, postJSON } from "@/api/client";
 import styles from "./TodayAttentionQueue.module.css";
 
 type AttentionItem = {
