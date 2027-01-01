@@ -51,6 +51,9 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Verify deployed browser security headers
+        run: npm run verify:security-headers
+
       - name: Type-check Next.js application
         run: npm run typecheck
       - name: Verify privacy-safe browser crash reporting
