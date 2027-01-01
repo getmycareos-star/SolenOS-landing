@@ -1251,20 +1251,29 @@ export interface AuthSessionInfo {
 export async function checkAuthState(): Promise<{ authenticated: boolean; sessionInfo: AuthSessionInfo | null }> {
   if (typeof window === "undefined") return { authenticated: false, sessionInfo: null };
 
-  const token = window.localStorage.getItem(ANONYMOUS_TOKEN_KEY);
+  // In production the backend deliberately removes the readable bearer
+  // after issuing its first-party HttpOnly cookie. getAnonymousAccessToken()
+  // returns the non-secret cookie-session sentinel in that mode; the browser
+  // sends the actual cookie through fetchWithTimeout's same-origin credentials.
+  // Reading ANONYMOUS_TOKEN_KEY directly incorrectly marked every cookie-mode
+  // account as signed out.
+  const token = getAnonymousAccessToken();
   const personId = window.localStorage.getItem(ANONYMOUS_PERSON_KEY);
   const caregiverId = window.localStorage.getItem(ANONYMOUS_CAREGIVER_KEY);
   const expiresAt = window.localStorage.getItem(ANONYMOUS_EXPIRY_KEY);
-  if (!token || !personId || !caregiverId || !expiresAt) {
+  const expiry = expiresAt ? Date.parse(expiresAt) : Number.NaN;
+  if (!token || !personId || !caregiverId || !Number.isFinite(expiry) || expiry <= Date.now()) {
     return { authenticated: false, sessionInfo: null };
   }
 
   // Validate the current capability without calling getJSON(): that helper may
   // bootstrap a new anonymous record when no token exists. Auth checks must
-  // never create or silently switch a care record.
+  // never create or silently switch a care record. In cookie mode the sentinel
+  // tells the backend to resolve the HttpOnly cookie, never a fake bearer.
   const response = await fetchWithTimeout("/api/v1/accounts/me", {
     method: "GET",
     headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
   });
   if (response.status === 401 || response.status === 403) {
     return { authenticated: false, sessionInfo: null };
