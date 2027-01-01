@@ -6363,6 +6363,20 @@ for (let index = 0; index < 31; index += 1) {
   assert.equal(created.status, 201, JSON.stringify(created.payload));
   attentionQueueTitles.push(title);
 }
+const attentionQueueReminderTitle = "Daily queue completion test reminder";
+const attentionQueueReminder = await request("/api/v1/reminders", {
+  token: attentionQueueIdentity.token,
+  method: "POST",
+  body: {
+    person_id: attentionQueueIdentity.personId,
+    title: attentionQueueReminderTitle,
+    note: "This reminder is assigned to the current caregiver for the daily queue completion journey.",
+    due_at: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
+    assigned_to_caregiver_id: attentionQueueIdentity.caregiverId,
+  },
+});
+assert.equal(attentionQueueReminder.status, 201, JSON.stringify(attentionQueueReminder.payload));
+const attentionQueueReminderId = attentionQueueReminder.payload.id;
 const attentionQueueApi = await request("/api/v1/open-loops/attention-queue?limit=100&offset=0", {
   token: attentionQueueIdentity.token,
 });
@@ -6383,9 +6397,20 @@ try {
   assert.equal(await attentionQueueBrowser.page.getByText(attentionQueueTitles[30], { exact: true }).count(), 0,
     "the final persisted responsibility must not appear before the first page is expanded");
 
+  const reminderCard = attentionQueueBrowser.page.locator("li").filter({ hasText: attentionQueueReminderTitle });
+  await reminderCard.getByRole("button", { name: "Complete", exact: true }).click();
+  await reminderCard.waitFor({ state: "detached", timeout: 20_000 });
+  await attentionQueueBrowser.page.getByText(new RegExp("^31 outstanding items")).waitFor({ timeout: 20_000 });
+  const savedReminders = await request(`/api/v1/reminders/${attentionQueueIdentity.personId}`, {
+    token: attentionQueueIdentity.token,
+  });
+  assert.equal(savedReminders.status, 200, JSON.stringify(savedReminders.payload));
+  assert.equal(savedReminders.payload.find((item) => item.id === attentionQueueReminderId)?.status, "completed",
+    "the queue completion action must persist the reminder lifecycle transition in the backend");
+
   await attentionQueueBrowser.page.getByRole("button", { name: "Load more" }).click();
   await attentionQueueBrowser.page.getByText(attentionQueueTitles[30], { exact: true }).waitFor({ timeout: 20_000 });
-  assert.deepEqual(attentionQueueBrowser.pageErrors, [], "daily queue pagination must not produce browser runtime errors");
+  assert.deepEqual(attentionQueueBrowser.pageErrors, [], "daily queue pagination and completion must not produce browser runtime errors");
 
   let failNextAttentionRefresh = true;
   await attentionQueueBrowser.page.route("**/api/v1/open-loops/attention-queue*", async (route) => {
