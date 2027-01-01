@@ -379,6 +379,33 @@ async function main() {
   assert.equal(values.get("solenos_backend_person_id"), "person-cookie-2");
   assert.equal(values.get("solenos_backend_caregiver_id"), "caregiver-cookie-2");
 
+  // A preview must not reuse a production HttpOnly cookie or silently create
+  // a replacement care record when stale cookie-mode metadata is present.
+  values.clear();
+  values.set("solenos_http_only_session", "1");
+  values.set("solenos_backend_person_id", "person-preview-stale");
+  values.set("solenos_backend_caregiver_id", "caregiver-preview-stale");
+  values.set("solenos_anonymous_session_expires_at", new Date(Date.now() + 60 * 60 * 1000).toISOString());
+  (globalThis.window as unknown as { location: { protocol: string; hostname: string } }).location = {
+    protocol: "https:",
+    hostname: "feature-preview--solenosai.netlify.app",
+  };
+  let previewNetworkRequests = 0;
+  globalThis.fetch = (async () => {
+    previewNetworkRequests += 1;
+    return response({ detail: "preview must not reuse production cookie" }, 401);
+  }) as typeof fetch;
+  await assert.rejects(
+    ensureAnonymousSession(),
+    /cannot reuse a production HttpOnly session/,
+  );
+  assert.equal(previewNetworkRequests, 0, "preview must not issue API requests with a production cookie sentinel");
+  assert.equal(values.get("solenos_http_only_session"), undefined);
+  (globalThis.window as unknown as { location: { protocol: string; hostname: string } }).location = {
+    protocol: "https:",
+    hostname: "solenosai.netlify.app",
+  };
+
   // Large document uploads bypass the Netlify proxy body limit only with a
   // one-use capability minted through the first-party HttpOnly session.
   values.clear();
