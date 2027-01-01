@@ -160,6 +160,7 @@ type InboxItem = {
   id: string; from_caregiver_id: string; from_caregiver_name: string;
   from_caregiver_relationship?: string | null; scope: string[]; status: string;
   created_at: string | null; expires_at: string | null; has_summary: boolean;
+  delivery_status?: string;
   source_freshness?: string;
   requires_review?: boolean;
 };
