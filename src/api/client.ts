@@ -190,7 +190,7 @@ function shouldUseHttpOnlyBrowserSession(): boolean {
 
 export function getAnonymousAccessToken(): string | null {
   if (typeof window === "undefined") return null;
-  if (window.localStorage.getItem(ANONYMOUS_COOKIE_MODE_KEY) === "1") {
+  if (shouldUseHttpOnlyBrowserSession() && window.localStorage.getItem(ANONYMOUS_COOKIE_MODE_KEY) === "1") {
     return COOKIE_AUTH_SENTINEL;
   }
   return window.localStorage.getItem(ANONYMOUS_TOKEN_KEY);
@@ -374,7 +374,12 @@ async function ensureAnonymousSessionInternal(): Promise<AnonymousSession> {
     window.localStorage.removeItem(ANONYMOUS_EXPIRY_KEY);
   }
 
-  const cookieMode = window.localStorage.getItem(ANONYMOUS_COOKIE_MODE_KEY) === "1";
+  const storedCookieMode = window.localStorage.getItem(ANONYMOUS_COOKIE_MODE_KEY) === "1";
+  if (storedCookieMode && !shouldUseHttpOnlyBrowserSession()) {
+    window.localStorage.removeItem(ANONYMOUS_COOKIE_MODE_KEY);
+    throw new Error("This preview or development origin cannot reuse a production HttpOnly session. Open the canonical SolenOS site to continue.");
+  }
+  const cookieMode = storedCookieMode && shouldUseHttpOnlyBrowserSession();
   const token = window.localStorage.getItem(ANONYMOUS_TOKEN_KEY);
   const personId = window.localStorage.getItem(ANONYMOUS_PERSON_KEY);
   const caregiverId = window.localStorage.getItem(ANONYMOUS_CAREGIVER_KEY);
