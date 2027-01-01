@@ -183,7 +183,9 @@ function shouldUseHttpOnlyBrowserSession(): boolean {
     window.location.protocol !== "https:"
   ) return false;
   const hostname = window.location.hostname.toLowerCase();
-  return hostname === "solenosai.netlify.app" || /^[a-z0-9-]+--solenosai\.netlify\.app$/.test(hostname);
+  // Only the canonical production origin receives ambient HttpOnly session cookies.
+  // Deploy previews use explicit bearer credentials and synthetic test data.
+  return hostname === "solenosai.netlify.app";
 }
 
 export function getAnonymousAccessToken(): string | null {
