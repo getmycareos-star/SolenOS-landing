@@ -57,3 +57,30 @@ jobs:
           build-mode: none
       - name: Analyze JavaScript and TypeScript source
         uses: github/codeql-action/analyze@v3
+
+      - name: Block unresolved critical and high CodeQL alerts
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const response = await github.rest.codeScanning.listAlertsForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              ref: "refs/heads/main",
+              state: "open",
+              severity: "critical,high",
+              per_page: 100,
+            });
+            const alerts = response.data || [];
+            if (alerts.length) {
+              const summary = alerts.map(alert => ({
+                number: alert.number,
+                rule: alert.rule?.id,
+                severity: alert.rule?.security_severity_level || alert.rule?.severity,
+                path: alert.most_recent_instance?.location?.path,
+                line: alert.most_recent_instance?.location?.start_line,
+                url: alert.html_url,
+              }));
+              core.setFailed("Unresolved critical/high CodeQL alerts block release: " + JSON.stringify(summary));
+            } else {
+              core.notice("No open critical or high CodeQL alerts remain on main.");
+            }
