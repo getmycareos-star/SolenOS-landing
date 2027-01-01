@@ -143,7 +143,9 @@ jobs:
             },
             {
               name: "Security scan",
-              paths: ["backend/app/", "backend/alembic/", "backend/tests/", "backend/scripts/", "backend/pyproject.toml", "backend/alembic.ini", "ci/", "Dockerfile", "start-with-qwen.sh", "railway.json", ".dockerignore"],
+              // Gitleaks scans repository history and CodeQL/dependency audit
+              // cover the complete backend tree. Require an exact-source scan.
+              paths: ["."],
             },
             {
               name: "Production readiness monitor",
