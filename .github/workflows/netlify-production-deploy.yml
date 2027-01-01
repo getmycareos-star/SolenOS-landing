@@ -25,6 +25,7 @@ on:
       - "scripts/**"
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -72,6 +73,34 @@ jobs:
         run: npm run typecheck
       - name: Run product and safety regression checks
         run: npm test
+
+      - name: Require a successful frontend security scan for this exact release commit
+        if: (github.event_name == 'workflow_dispatch' && inputs.release_approved == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[release-approved]'))
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${GITHUB_SHA}&event=push&per_page=100" \
+            -o /tmp/frontend-security-runs.json
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const runs = JSON.parse(fs.readFileSync("/tmp/frontend-security-runs.json", "utf8")).workflow_runs || [];
+          const matches = runs.filter(run =>
+            run.workflow_id === 477235982 &&
+            run.head_sha === process.env.GITHUB_SHA &&
+            run.head_branch === "main" &&
+            run.event === "push"
+          ).sort((a, b) => Number(b.run_attempt || 0) - Number(a.run_attempt || 0));
+          const run = matches[0];
+          if (!run || run.status !== "completed" || run.conclusion !== "success") {
+            console.error("Frontend security scan is not successful for this exact release SHA.");
+            console.error(JSON.stringify(run || { result: "not_triggered" }));
+            process.exit(1);
+          }
+          console.log("Frontend secret, dependency and CodeQL scans passed for " + process.env.GITHUB_SHA);
+          NODE
       - name: Build Next.js production app
         run: npm run build
 
@@ -110,6 +139,10 @@ jobs:
             },
             {
               name: "Document lifecycle PostgreSQL integration",
+              paths: ["backend/app/", "backend/alembic/", "backend/tests/", "backend/scripts/", "backend/pyproject.toml", "backend/alembic.ini", "ci/", "Dockerfile", "start-with-qwen.sh", "railway.json", ".dockerignore"],
+            },
+            {
+              name: "Security scan",
               paths: ["backend/app/", "backend/alembic/", "backend/tests/", "backend/scripts/", "backend/pyproject.toml", "backend/alembic.ini", "ci/", "Dockerfile", "start-with-qwen.sh", "railway.json", ".dockerignore"],
             },
             {
