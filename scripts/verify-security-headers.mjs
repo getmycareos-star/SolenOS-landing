@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 const config = fs.readFileSync("netlify.toml", "utf8");
+const apiClient = fs.readFileSync("src/api/client.ts", "utf8");
 const globalHeaders = config.match(/\[\[headers\]\]\s*for = "\/\*"\s*\[headers\.values\]([\s\S]*?)(?=\n\[\[|$)/)?.[1] ?? "";
 
 for (const [name, value] of [
@@ -21,5 +22,16 @@ for (const [name, value] of [
 assert.ok(
   globalHeaders.includes('X-Frame-Options = "DENY"'),
   "the application must not be embeddable in an attacker-controlled frame",
+);
+
+const cookiePolicy = apiClient.match(/function shouldUseHttpOnlyBrowserSession\\(\\): boolean \\{([\\s\\S]*?)\\n\\}/)?.[1] ?? "";
+assert.ok(
+  cookiePolicy.includes('return hostname === "solenosai.netlify.app";'),
+  "only the canonical production origin may receive ambient HttpOnly browser-session cookies",
+);
+assert.doesNotMatch(
+  cookiePolicy,
+  /--solenosai|\\.test\\(hostname\\)/,
+  "Netlify deploy previews must not inherit production cookie authority",
 );
 console.log("PASS: global Netlify security headers enforce HSTS, clickjacking/MIME protections, strict referrer policy and disabled unused browser capabilities.");
