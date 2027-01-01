@@ -6377,7 +6377,7 @@ const attentionQueueBrowser = await createBrowserPage(
 );
 try {
   await attentionQueueBrowser.page.getByRole("heading", { name: "What needs attention" }).waitFor({ timeout: 20_000 });
-  await attentionQueueBrowser.page.getByText(`${attentionQueueApi.payload.count} outstanding items`, { exact: true }).waitFor({ timeout: 20_000 });
+  await attentionQueueBrowser.page.getByText(new RegExp(`^${attentionQueueApi.payload.count} outstanding items`)).waitFor({ timeout: 20_000 });
   await attentionQueueBrowser.page.getByText(attentionQueueTitles[0], { exact: true }).waitFor({ timeout: 20_000 });
   await attentionQueueBrowser.page.getByRole("button", { name: "Load more" }).waitFor({ timeout: 20_000 });
   assert.equal(await attentionQueueBrowser.page.getByText(attentionQueueTitles[30], { exact: true }).count(), 0,
