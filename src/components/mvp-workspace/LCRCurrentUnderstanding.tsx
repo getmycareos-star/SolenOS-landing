@@ -1163,7 +1163,7 @@ function LCRFiveViewsPanel({ data }: { data?: LCRFiveViews }) {
   ];
   return (
     <section className="lcr-current-fact" aria-labelledby="lcr-five-views-heading">
-      <h3 id="lcr-five-views-heading">Living Care Record</h3>
+      <h3 id="lcr-five-views-heading">Current care picture</h3>
       <p>These five views are built from the same saved care record. Each detail keeps its source and reported status; missing information is not treated as proof that something did not happen.</p>
       {data.coverage?.incomplete && (
         <p className="lcr-entry-status" role="status">
