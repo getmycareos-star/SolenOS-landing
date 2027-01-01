@@ -435,7 +435,7 @@ export default function CareRemindersPage() {
         {saving ? <RecordState kind="saving" title="Saving reminder" description="SolenOS is saving this reminder. Wait for confirmation before trying again." /> : null}
       </form>
 
-      {error ? <RecordState kind="error" description={error} onAction={() => {
+      {error ? <div role="alert" aria-live="assertive"><RecordState kind="error" description={error} onAction={() => {
         const requestPersonId = personId;
         const requestCaregiverId = getCaregiverId();
         const requestScopeSequence = scopeSequenceRef.current;
@@ -457,7 +457,7 @@ export default function CareRemindersPage() {
               setLoading(false);
             }
           });
-      }} /> : null}
+      }} /></div> : null}
       {notice ? <RecordState kind="success" title="Reminder change saved" description={notice} /> : null}
 
       <section className="care-reminders-list" aria-labelledby="care-reminders-list-title">
