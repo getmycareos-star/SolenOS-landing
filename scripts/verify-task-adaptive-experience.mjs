@@ -46,7 +46,7 @@ const handoffOrder = component.indexOf('id: "handoff"');
 const historyOrder = component.indexOf('id: "history"');
 assert.ok(captureOrder < appointmentOrder && appointmentOrder < handoffOrder && handoffOrder < historyOrder, "the home presents immediate capture, upcoming care, handoff, then historical lookup in caregiver priority order");
 assert.match(home, /How can we help today\?/);
-assert.match(home, /More ways to find information/);
+assert.match(home, /More care tools and support/);
 assert.ok(home.indexOf('<TaskAdaptiveNavigation variant="launch" />') < home.indexOf("<LCRCurrentUnderstanding"), "caregiver intentions must be offered before the detailed care record");
 assert.ok(home.indexOf("<details className={styles.secondaryTools}>") >= 0, "secondary specialist destinations must be progressively disclosed");
 assert.doesNotMatch(component, /localStorage|sessionStorage|lastSeen|lastActive|idleTime|useCaregiverAdaptationPolicy|useAdaptationPolicy/i,
