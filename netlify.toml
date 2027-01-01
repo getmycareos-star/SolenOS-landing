@@ -59,6 +59,9 @@
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    X-Permitted-Cross-Domain-Policies = "none"
 
 # API calls use this site's same-origin /api/* proxy. Browser CORS is not
 # required for same-origin requests; the Railway backend owns its explicit
