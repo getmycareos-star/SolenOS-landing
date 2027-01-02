@@ -4,6 +4,7 @@
 
 import type { Pool } from "pg";
 import { createPostgresPool } from "../telemetry-persistence/postgres-store";
+import { isOpsEventName } from "./event-names";
 
 export type SolenEventRow = {
   id: number;
@@ -20,7 +21,12 @@ let idCounter = 1;
 
 async function getPool(): Promise<Pool | null> {
   if (!process.env.DATABASE_URL?.trim()) return null;
-  if (!poolPromise) poolPromise = createPostgresPool();
+  if (!poolPromise) {
+    poolPromise = createPostgresPool().catch((error) => {
+      poolPromise = null;
+      throw error;
+    });
+  }
   return poolPromise;
 }
 
@@ -34,15 +40,32 @@ export function resetSolenEventsMemoryForTests(): void {
   poolPromise = null;
 }
 
-export type SolenEventPersistenceStatus = "server_persisted" | "memory_only";
+export type SolenEventPersistenceStatus = "server_persisted" | "memory_only" | "not_persisted";
 
 export async function insertSolenEvent(input: {
   user_id: string | null;
   event_name: string;
   session_id: string;
   metadata?: Record<string, unknown>;
-}): Promise<{ success: true; persistence_status: SolenEventPersistenceStatus }> {
+}): Promise<{ success: boolean; persistence_status: SolenEventPersistenceStatus; reason?: string }> {
+  if (!isOpsEventName(input.event_name)) {
+    return { success: false, persistence_status: "not_persisted", reason: "invalid_event" };
+  }
+  const sessionId = input.session_id?.trim();
+  const userId = input.user_id?.trim() || null;
   const metadata = input.metadata ?? {};
+  if (!sessionId || sessionId.length > 160 || (userId !== null && userId.length > 160) || typeof metadata !== "object" || Array.isArray(metadata)) {
+    return { success: false, persistence_status: "not_persisted", reason: "invalid_payload" };
+  }
+  let serializedMetadata: string;
+  try {
+    serializedMetadata = JSON.stringify(metadata);
+    if (new TextEncoder().encode(serializedMetadata).byteLength > 8192) {
+      return { success: false, persistence_status: "not_persisted", reason: "invalid_payload" };
+    }
+  } catch {
+    return { success: false, persistence_status: "not_persisted", reason: "invalid_payload" };
+  }
   let pool: Pool | null = null;
   try {
     pool = await getPool();
@@ -53,27 +76,32 @@ export async function insertSolenEvent(input: {
   if (pool) {
     try {
       await pool.query(
-        `INSERT INTO solen_events (user_id, event_name, session_id, metadata)
+        `INSERT INTO public.solen_events (user_id, event_name, session_id, metadata)
          VALUES ($1, $2, $3, $4::jsonb)`,
         [
-          input.user_id,
+          userId,
           input.event_name,
-          input.session_id,
-          JSON.stringify(metadata),
+          sessionId,
+          serializedMetadata,
         ],
       );
-      return { success: true, persistence_status: "server_persisted" };
+      if (true) return { success: true, persistence_status: "server_persisted" };
     } catch {
-      // Preserve non-blocking telemetry, but never represent the event as durable.
+      // Do not retain a rejected pool promise; the next event may recover.
+      poolPromise = null;
     }
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    return { success: false, persistence_status: "not_persisted", reason: process.env.DATABASE_URL?.trim() ? "database_unavailable" : "database_not_configured" };
   }
 
   memoryEvents.push({
     id: idCounter++,
-    user_id: input.user_id,
+    user_id: userId,
     event_name: input.event_name,
     timestamp: new Date().toISOString(),
-    session_id: input.session_id,
+    session_id: sessionId,
     metadata,
   });
   return { success: true, persistence_status: "memory_only" };
