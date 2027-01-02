@@ -193,7 +193,7 @@ assert.match(dailyAttentionQueue, /item\.ownership_status === "pending_acceptanc
 assert.match(dailyAttentionQueue, /count !== null[\s\S]*?outstanding[\s\S]*?No outstanding follow-ups or reminders were found in the connected sources/, "the interface must distinguish a real empty result from a failed queue request");
 
 console.log("FOLLOW_UPS_UI_CONTRACT=PASS");
-console.log(`Assertions=${required.length + 3}`);
+console.log(`Assertions=${required.length + 6}`);
 console.log("Scope=frontend source contract; not a browser or deployed-system test");
 
 assert.match(page, /Pages use immutable creation order[\s\S]*?displayOrdered[\s\S]*?deadline_at[\s\S]*?setLoops\(displayOrdered\)/,
