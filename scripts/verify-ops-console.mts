@@ -42,6 +42,24 @@ async function main(): Promise<void> {
   assert(isOpsEventName("care_record_viewed"), "continuity event registered");
   assert(OPS_EVENT_NAMES.includes("return_visit"), "return_visit required");
 
+  const previousNodeEnvForPersistence = process.env.NODE_ENV;
+  const previousDatabaseUrlForPersistence = process.env.DATABASE_URL;
+  process.env.NODE_ENV = "production";
+  delete process.env.DATABASE_URL;
+  resetSolenEventsMemoryForTests();
+  const productionWithoutDatabase = await insertSolenEvent({
+    user_id: "verify_user",
+    event_name: "page_view",
+    session_id: "verify_production_session",
+    metadata: {},
+  });
+  assert(productionWithoutDatabase.success === false && productionWithoutDatabase.persistence_status === "not_persisted", "production ops telemetry must fail closed without PostgreSQL");
+  assert(getMemorySolenEvents().length === 0, "production ops telemetry must never fall back to process memory");
+  if (previousNodeEnvForPersistence === undefined) delete process.env.NODE_ENV;
+  else process.env.NODE_ENV = previousNodeEnvForPersistence;
+  if (previousDatabaseUrlForPersistence === undefined) delete process.env.DATABASE_URL;
+  else process.env.DATABASE_URL = previousDatabaseUrlForPersistence;
+
   resetSolenEventsMemoryForTests();
   await insertSolenEvent({
     user_id: "verify_user",
