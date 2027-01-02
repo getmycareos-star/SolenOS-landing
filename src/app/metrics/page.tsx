@@ -37,10 +37,10 @@ export default async function MetricsPage({
 
       <p className="metrics-note">
         Aggregated company visibility only. No user IDs, sessions, raw events, or error
-        payloads. Continuity health measures whether SolenOS is becoming caregivers&apos;
-        external memory. Retention includes only users whose first recorded activity was at least
-        seven days ago. 30-day growth compares the latest 30 days with the immediately
-        preceding 30 days. These are product-usage measures, not revenue or paid conversion.
+        payloads. Retention is the share of users with a recorded event on any of days 1–7
+        after their first recorded activity; the cohort is eligible once seven days have elapsed.
+        It is not strict day-7 retention. 30-day growth compares the latest 30 days with the
+        immediately preceding 30 days. These are product-usage measures, not revenue or paid conversion.
       </p>
 
       <section className="ops-section">
@@ -111,7 +111,7 @@ export default async function MetricsPage({
             <span className="value">{data.engagement.avg_sessions_per_user}</span>
           </div>
           <div className="ops-stat">
-            <span className="label">Avg inputs</span>
+            <span className="label">Avg inputs / event-active user</span>
             <span className="value">{data.engagement.avg_inputs_per_user}</span>
           </div>
           <div className="ops-stat">
