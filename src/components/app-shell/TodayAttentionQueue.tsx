@@ -832,7 +832,7 @@ export function TodayAttentionQueue() {
         </ul>
       )}
 
-      {!loading && hasMore && (
+      {!loading && !error && hasMore && (
         <button
           type="button"
           className={styles.more}
