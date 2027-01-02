@@ -292,6 +292,10 @@ export function TodayAttentionQueue() {
     void run();
     const refresh = () => setRetry((value) => value + 1);
     const refreshPerson = () => {
+      // Invalidate every in-flight request synchronously before React schedules
+      // the new effect. Otherwise an old-person response can win the race and
+      // repopulate the queue after the visible scope has changed.
+      requestSequence.current += 1;
       // Never carry the previous care recipient queue into a new person scope.
       setItems([]); setCount(null); setHasMore(false); setSources({});
       setDisplayTimezone("UTC"); setTimezoneConfigured(false);
