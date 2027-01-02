@@ -117,7 +117,7 @@ export default async function OpsPage({
           <h2>Operational · Users table</h2>
           <div className="ops-panel">
             <div>Total registered: {data.operational_users.total_registered}</div>
-            <div>Verified (email/auth): {data.operational_users.verified_users}</div>
+            <div>Auth enabled or email present (not verification): {data.operational_users.verified_users}</div>
             <div>Created 7d: {data.operational_users.created_7d}</div>
             <div>Created 30d: {data.operational_users.created_30d}</div>
             <div>Most recent signup: {data.operational_users.most_recent_signup ?? "—"}</div>
@@ -139,17 +139,18 @@ export default async function OpsPage({
         <section className="ops-section">
           <h2>Care record health</h2>
           <div className="ops-panel">
-            <div>With inputs: {data.care_record_health.with_inputs}</div>
+            <div>With care events: {data.care_record_health.with_inputs}</div>
             <div>With documents: {data.care_record_health.with_documents}</div>
             <div>Multiple sessions: {data.care_record_health.with_multiple_sessions}</div>
-            <div>Revisited: {data.care_record_health.revisited}</div>
+            <div>Cases with at least one care-record view event: {data.care_record_health.revisited}</div>
             <div>Empty: {data.care_record_health.empty}</div>
           </div>
         </section>
       </div>
 
       <section className="ops-section">
-        <h2>B · Funnel</h2>
+        <h2>B · Event progression (raw counts)</h2>
+        <p className="ops-meta">Counts are event totals, not cohort conversion rates. Conversion and drop-off are intentionally not reported until identity-linked, ordered cohort instrumentation exists.</p>
         <div className="ops-table-wrap">
           <table className="ops-table">
             <thead>
@@ -157,8 +158,6 @@ export default async function OpsPage({
                 <th>Step</th>
                 <th>Event</th>
                 <th>Count</th>
-                <th>Conversion %</th>
-                <th>Drop-off %</th>
               </tr>
             </thead>
             <tbody>
@@ -167,8 +166,6 @@ export default async function OpsPage({
                   <td>{row.step}</td>
                   <td>{row.event_name}</td>
                   <td>{row.count}</td>
-                  <td>{row.conversion_pct ?? "—"}</td>
-                  <td>{row.dropoff_pct ?? "—"}</td>
                 </tr>
               ))}
             </tbody>
