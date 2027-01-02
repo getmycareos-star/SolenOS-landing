@@ -188,6 +188,9 @@ assert.ok(dailyAttentionQueue.includes("setItems([]); setCount(null); setHasMore
 assert.ok(dailyAttentionQueue.includes("No empty state is being assumed. Try again."), "a failed initial queue request must not be represented as no outstanding work");
 assert.ok(dailyAttentionQueue.includes("repeated an item across pages"), "pagination must reject repeated source identities across loaded pages");
 assert.ok(dailyAttentionQueue.includes("item.can_close ? <button") && dailyAttentionQueue.includes("Record outcome"), "Open Loop completion must remain gated by backend verification and otherwise record an outcome");
+assert.match(dailyAttentionQueue, /const STATE_LABELS[\s\S]*?due_today: "Due today"[\s\S]*?due_soon: "Due soon"[\s\S]*?overdue: "Overdue"[\s\S]*?awaiting_review: "Awaiting review"[\s\S]*?waiting_for_another_person: "Waiting for another person"[\s\S]*?blocked_by_missing_information: "Blocked by missing information"[\s\S]*?in_progress: "In progress"/, "the daily queue must render explicit human-readable attention states instead of raw backend codes");
+assert.match(dailyAttentionQueue, /item\.ownership_status === "pending_acceptance"[\s\S]*?Proposed to you · not yet accepted[\s\S]*?item\.ownership_status === "waiting_for_acceptance"[\s\S]*?Waiting for[\s\S]*?Not assigned/, "the daily queue must distinguish pending acceptance, waiting for a recipient, and unassigned ownership");
+assert.match(dailyAttentionQueue, /count !== null[\s\S]*?outstanding[\s\S]*?No outstanding follow-ups or reminders were found in the connected sources/, "the interface must distinguish a real empty result from a failed queue request");
 
 console.log("FOLLOW_UPS_UI_CONTRACT=PASS");
 console.log(`Assertions=${required.length + 3}`);
