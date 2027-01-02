@@ -183,6 +183,7 @@ assert.ok(dailyAttentionQueue.includes("The priority projection currently covers
 assert.ok(dailyAttentionQueue.includes("Preserve the last successfully loaded page during an ordinary refresh"), "a failed refresh must preserve the last successfully loaded attention items");
 assert.ok(dailyAttentionQueue.includes("A failed refresh must never turn previously visible work into an empty queue"), "refresh failure must not silently erase outstanding work");
 assert.ok(dailyAttentionQueue.includes("const refreshPerson = () => {") && dailyAttentionQueue.includes("window.addEventListener(\"personIdChanged\", refreshPerson)"), "changing care recipient must trigger a scope-safe refresh");
+assert.ok(dailyAttentionQueue.includes("requestSequence.current += 1;") && dailyAttentionQueue.includes("Invalidate every in-flight request synchronously before React schedules"), "care-recipient changes must invalidate in-flight responses before they can repopulate the previous scope");
 assert.ok(dailyAttentionQueue.includes("setItems([]); setCount(null); setHasMore(false); setSources({});"), "changing care recipient must clear the previous person queue");
 assert.ok(dailyAttentionQueue.includes("No empty state is being assumed. Try again."), "a failed initial queue request must not be represented as no outstanding work");
 assert.ok(dailyAttentionQueue.includes("repeated an item across pages"), "pagination must reject repeated source identities across loaded pages");
