@@ -75,7 +75,7 @@ export async function insertSolenEvent(input: {
 
   if (pool) {
     try {
-      await pool.query(
+      const inserted = await pool.query(
         `INSERT INTO public.solen_events (user_id, event_name, session_id, metadata)
          VALUES ($1, $2, $3, $4::jsonb)`,
         [
@@ -85,7 +85,7 @@ export async function insertSolenEvent(input: {
           serializedMetadata,
         ],
       );
-      if (true) return { success: true, persistence_status: "server_persisted" };
+      if (inserted.rowCount === 1) return { success: true, persistence_status: "server_persisted" };
     } catch {
       // Do not retain a rejected pool promise; the next event may recover.
       poolPromise = null;
