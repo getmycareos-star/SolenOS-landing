@@ -219,6 +219,9 @@ export function TodayAttentionQueue() {
         if (ids.has(key)) throw new Error("The attention queue contained duplicate items.");
         ids.add(key);
       }
+      if (append && count !== null && response.count !== count) {
+        throw new Error("The outstanding responsibility count changed while pages were being loaded. Refresh the queue before continuing.");
+      }
       if (append) {
         const existing = new Set(items.map((item) => `${item.source}:${item.id}`));
         if (response.items.some((item) => existing.has(`${item.source}:${item.id}`))) {
@@ -241,7 +244,7 @@ export function TodayAttentionQueue() {
         setLoadingMore(false);
       }
     }
-  }, [items]);
+  }, [items, count]);
 
   useEffect(() => {
     let active = true;
