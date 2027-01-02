@@ -11,7 +11,12 @@ let poolPromise: Promise<Pool> | null = null;
 
 async function getPool(): Promise<Pool | null> {
   if (!process.env.DATABASE_URL?.trim()) return null;
-  if (!poolPromise) poolPromise = createPostgresPool();
+  if (!poolPromise) {
+    poolPromise = createPostgresPool().catch((error) => {
+      poolPromise = null;
+      throw error;
+    });
+  }
   return poolPromise;
 }
 
@@ -228,25 +233,15 @@ async function buildFunnel(pool: Pool | null): Promise<FunnelStep[]> {
     }
   }
 
-  return steps.map((s, i) => {
-    const count = counts[i] ?? 0;
-    const prev = i === 0 ? null : counts[i - 1] ?? 0;
-    const conversion_pct =
-      i === 0 || prev == null || prev === 0
-        ? i === 0
-          ? 100
-          : null
-        : Math.round((count / prev) * 1000) / 10;
-    const dropoff_pct =
-      conversion_pct == null ? null : Math.round((100 - conversion_pct) * 10) / 10;
-    return {
-      step: s.step,
-      event_name: s.event_name,
-      count,
-      conversion_pct,
-      dropoff_pct: i === 0 ? null : dropoff_pct,
-    };
-  });
+  // These are raw event totals across the full dataset, not a user cohort.
+  // Conversion/drop-off rates are intentionally null until ordered cohort tracking exists.
+  return steps.map((s, i) => ({
+    step: s.step,
+    event_name: s.event_name,
+    count: counts[i] ?? 0,
+    conversion_pct: null,
+    dropoff_pct: null,
+  }));
 }
 
 export async function loadOpsDashboard(input?: {
